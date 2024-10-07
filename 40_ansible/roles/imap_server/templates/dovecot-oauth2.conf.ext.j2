@@ -1,7 +1,7 @@
-client_id = "{{ oidc_client_id }}"
-client_secret = "{{ oidc_client_secret }}"
+client_id = {{ oidc_client_id }}
+client_secret = {{ oidc_client_secret }}
 introspection_mode = post
-introspection_url = "https://{{ oidc_keycloak_domain }}/realms/{{ oidc_keycloak_realm }}/protocol/openid-connect/token/introspect"
+introspection_url = https://{{ oidc_keycloak_domain }}/realms/{{ oidc_keycloak_realm }}/protocol/openid-connect/token/introspect
 username_attribute = email
 tls_ca_cert_file = /etc/ssl/certs/ca-certificates.crt
 debug = yes
