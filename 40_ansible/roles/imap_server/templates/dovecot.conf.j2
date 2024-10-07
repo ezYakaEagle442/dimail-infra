@@ -31,6 +31,7 @@ namespace inbox {
 }
 auth_master_user_separator = *
 auth_proxy_self = {{ tech_fqdn }}
+auth_mechanisms = plain login oauthbearer
 
 passdb {
   driver = passwd-file
@@ -43,16 +44,22 @@ passdb {
   args = /etc/dovecot/dovecot-sql.conf.ext
   driver = sql
 }
-{% if 'ldap_server' in groups and groups['ldap_server'] | length > 0 %}
-{% for domain in ldap_domains %}
-passdb {
-  args = /etc/dovecot/dovecot-ldap.{{ domain }}.conf.ext
-  driver = ldap
-  username_filter = *@{{ domain }}
-}
-{% endfor %}
-{% endif %}
 
+passdb {
+  driver = oauth2
+  mechanisms = oauthbearer
+  args = /etc/dovecot/dovecot-oauth2.conf.ext
+}
+
+userdb {
+  args = /etc/dovecot/dovecot-sql.conf.ext
+  driver = sql
+}
+
+userdb {
+  driver = static
+  args = uid=dovenull gid=dovenull home=/var/mail/sieve/%d/%2n/%n
+}
 
 protocols = "pop3 imap lmtp sieve"
 service auth {
@@ -69,17 +76,19 @@ service auth {
   # + de la marge (un peu)
   client_limit = 2600
 }
+
 service anvil {
   # Meme calcul que pour le service auth
   client_limit = 2600
 }
+
 service lmtp {
   inet_listener lmtp {
     address = 127.0.0.1
     port = 25025
   }
 }
-auth_mechanisms = plain login
+
 ssl_client_ca_dir = /etc/ssl/certs
 ssl_dh = </usr/share/dovecot/dh.pem
 
@@ -94,19 +103,6 @@ local_name {{ domain.imap_domain }} {
   ssl_key = </etc/letsencrypt/live/{{ domain.cert_name }}/privkey.pem
 }
 {% endfor %}
-
-userdb {
-  driver = prefetch
-}
-userdb {
-  driver = static
-  args = uid=dovenull gid=dovenull home=/var/mail/sieve/%d/%2n/%n
-}
-
-# userdb {
-#   args = /etc/dovecot/dovecot-sql.conf.ext
-#   driver = sql
-# }
 
 # Implicite pour tous les services
 default_process_limit = 100
