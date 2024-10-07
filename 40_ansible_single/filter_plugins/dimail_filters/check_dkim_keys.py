@@ -5,7 +5,7 @@ import re
 
 
 class FilterModule(object):
-    dkim_root = "../assets/dkim_keys"
+    dkim_root = ""
     domain = ""
     dkim_selector = ""
     dimail_env = ""
@@ -21,7 +21,8 @@ class FilterModule(object):
     def txtfilename(self):
         return f"{self.dkim_root}/{self.domain}_{self.dkim_selector}.txt"
 
-    def check_dkim_key(self, client_domain):
+    def check_dkim_key(self, client_domain, dkim_root):
+        self.dkim_root = dkim_root
         dimail_env = client_domain['platform']
         if 'dkim_selector' in client_domain:
             self.domain = client_domain["name"]
