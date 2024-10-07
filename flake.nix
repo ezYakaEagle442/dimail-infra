@@ -15,7 +15,7 @@
     devShell.x86_64-linux = pkgs.mkShell {
       nativeBuildInputs = with pkgs-2405.buildPackages; [
         git git-lfs
-        pkgs.jetbrains.idea-ultimate  
+        pkgs.jetbrains.idea-ultimate
         pkgs.jetbrains.pycharm-professional
         tflint
         pkgs-terraform.terraform
@@ -35,7 +35,7 @@
       ];
       shellHook = ''
         export ANSIBLE_DISPLAY_OK_HOSTS=yes
-        export PS1="\[\033[1;33m\][\[\e]0;\u@\h: \w\a\]\u@dimail-infra:\w]\$\[\033[0m\] "
+        export PS1="\n\[\033[1;32m\][\[\e]0;\u@\h: \w\a\]\u@\033[1;34m\]dimail-infra\033[1;32m]:\w]\$\[\033[0m\] "
       '';
     };
   };
