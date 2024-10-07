@@ -1,0 +1,41 @@
+---
+
+plugin: openstack.cloud.openstack
+
+all_projects: false
+expand_hostvars: true
+fail_on_errors: true
+strict: true
+show_all: false
+inventory_hostname: name
+
+compose:
+  hosting: "'ovh'"
+  private_ip: openstack.addresses["backend-network"][0].addr
+  priv_fqdn: openstack.addresses["backend-network"][0].addr
+  ansible_ssh_host: ('ssh' in openstack.metadata) | ternary(openstack.metadata.ssh,'null')
+  tech_fqdn: ('ssh' in openstack.metadata) | ternary(openstack.metadata.ssh,'null')
+  hostname: ('hostname' in openstack.metadata) | ternary(openstack.metadata.hostname,'null')
+  ox_name: ('role-smtp' in (openstack.tags|list)) | ternary('single-server','null')
+groups:
+  ovh: "'archi-mecol' in (openstack.tags|list)"
+  mecol: "'archi-mecol' in (openstack.tags|list)"
+  ovhdev: "'env-dev'  in (openstack.tags|list)"
+  ovhprod: "'env-prod' in (openstack.tags|list)"
+  cert_manager: "'role-certs' in (openstack.tags|list)"
+  cert_user: "'role-certs' not in (openstack.tags|list)"
+  sql_master: "'role-sqlmaster' in (openstack.tags|list)"
+  sql_slave: "'role-sqlslave'  in (openstack.tags|list)"
+  main: "'role-main' in (openstack.tags|list)"
+  backup: "'role-backup' in (openstack.tags|list)"
+  monitor: "'role-monitor' in (openstack.tags|list)"
+  imap_master: "'role-main' in (openstack.tags|list)"
+  imap_slave: "'role-backup' in (openstack.tags|list)"
+  smtp: "'role-smtp' in (openstack.tags|list)"
+  api_server: "'role-api' in (openstack.tags|list)"
+  imap_server: "'role-imap' in (openstack.tags|list)"
+  ldap_server: "'role-ldap' in (openstack.tags|list)"
+  mysql_server: "'role-sqlmaster' in (openstack.tags|list) or 'role-sqlslave'  in (openstack.tags|list)"
+  ox: "'role-smtp' in (openstack.tags|list)"
+  ox_imap: "'role-smtp' in (openstack.tags|list)"
+  ox_ldap: "'role-never' in (openstack.tags|list)"
