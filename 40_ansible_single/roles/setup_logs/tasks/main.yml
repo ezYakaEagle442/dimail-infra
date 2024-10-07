@@ -1,0 +1,37 @@
+---
+- name: Install rsyslog
+  ansible.builtin.apt:
+    package: rsyslog
+    state: latest
+  notify:
+    - Restart rsyslog
+  tags: [logs, system]
+
+- name: Install rsyslog.conf
+  ansible.builtin.copy:
+    src: rsyslog.conf
+    dest: /etc/rsyslog.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Restart rsyslog
+  tags: [logs, system]
+
+- name: Rotate the mail log files
+  ansible.builtin.copy:
+    src: logrotate-mail
+    dest: /etc/logrotate.d/mail-logs
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  tags: [logs, system]
+
+- name: Rotate the rsyslog files
+  ansible.builtin.copy:
+    src: logrotate-rsyslog
+    dest: /etc/logrotate.d/rsyslog
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  tags: [logs, system]

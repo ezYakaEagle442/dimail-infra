@@ -1,0 +1,301 @@
+global:
+  mysql:
+    host: "{{ hostvars[groups['sql_master'].0].priv_fqdn }}"
+  as:
+    # Syntax: list of single-item dictionary name: <name>
+    imagePullSecrets: &as-image-pull-secrets []
+
+################ MIDDLEWARE #################
+core-mw:
+  enabled: true
+  replicas: 1
+  imagePullSecrets: *as-image-pull-secrets
+  shareHostname: "" # optional
+
+  mysql:
+    writeDatabase: &config_database "{{ k8s_ox8_configdb_name }}"
+    readDatabase: *config_database
+
+  resources:
+    requests:
+      cpu: 100m
+
+  features:
+    status:
+      documents: disabled
+      guard: disabled
+
+  packages:
+    status:
+      open-xchange-gdpr-dataexport: disabled
+      open-xchange-imageconverter-client: disabled
+      open-xchange-drive-client-windows: disabled
+      open-xchange-authentication-imap: enabled
+      open-xchange-authentication-database: disabled
+
+  # using this will cause an initjob invoke initconfigdb
+  enableInitialization: False
+
+  properties:
+    com.openexchange.mail.loginSource: "mail"
+    com.openexchange.mail.passwordSource: "session"
+    com.openexchange.mail.mailServerSource: "global"
+    com.openexchange.mail.transportServerSource: "global"
+    com.openexchange.mail.masterPassword: "secret"
+    com.openexchange.mail.mailServer: "imap://imap.{{ tech_domain.name }}:143"
+    com.openexchange.mail.mailStartTls: "true"
+    com.openexchange.mail.transportServer: "smtp://smtp.{{ tech_domain.name }}:25"
+    com.openexchange.mail.transportStartTls: "true"
+    com.openexchange.mail.defaultMailProvider: "imap"
+    mail.mime.charset: "UTF-8"
+    com.openexchange.mail.mailFetchLimit: "1000"
+    com.openexchange.mail.bodyDisplaySizeLimit: "15485760"
+    com.openexchange.mail.mailAccessCacheShrinkerSeconds: "3"
+    com.openexchange.mail.mailAccessCacheIdleSeconds: "4"
+    com.openexchange.mail.quoteLineColors: "#a14044,#917722,#599351,#516193,#666666"
+    com.openexchange.mail.forwardUnquoted: "false"
+    com.openexchange.mail.userFlagsEnabled: "true"
+    com.openexchange.mail.allowNestedDefaultFolderOnAltNamespace: "false"
+    com.openexchange.mail.ignoreSubscription: "true"
+    com.openexchange.mail.supportSubscription: "true"
+    com.openexchange.mail.defaultSeparator: "/"
+    com.openexchange.mail.watcherEnabled: "true"
+    com.openexchange.mail.watcherFrequency: "10000"
+    com.openexchange.mail.watcherTime: "60000"
+    com.openexchange.mail.watcherShallClose: "false"
+    com.openexchange.mail.JavaMailProperties: "javamail.properties"
+    com.openexchange.mail.phishingHeader: ""
+    com.openexchange.mail.adminMailLoginEnabled: "false"
+    com.openexchange.mail.addClientIPAddress: "false"
+    com.openexchange.mail.rateLimitPrimaryOnly: "true"
+    com.openexchange.mail.rateLimit: "0"
+    com.openexchange.mail.rateLimitDisabledRange: ""
+    com.openexchange.mail.maxToCcBcc: "0"
+    com.openexchange.mail.hidePOP3StorageFolders: "false"
+    com.openexchange.mail.deleteDraftOnTransport: "false"
+    com.openexchange.mail.supportMsisdnAddresses: "false"
+    com.openexchange.mail.translateDefaultFolders: "true"
+    com.openexchange.mail.maxMailSize: "-1"
+    com.openexchange.mail.hideDetailsForDefaultAccount: "false"
+    com.openexchange.mail.maxForwardCount: "8"
+    com.openexchange.mail.account.blacklist: "127.0.0.1-127.255.255.255,localhost"
+    com.openexchange.mail.account.whitelist.ports: "143,993, 25,465,587, 110,995"
+    com.openexchange.mail.imageHost: ""
+    com.openexchange.mail.signature.maxImageSize: "1"
+    com.openexchange.mail.signature.maxImageLimit: "3"
+
+    #com.openexchange.hostname: "{{ hostvars[groups['k8s'].0].tech_fqdn }}"
+    #com.openexchange.sessiond.redis.enabled: "true"
+    #com.openexchange.sessionstorage.hazelcast.enabled: "false"
+    ## S3 Filestore
+    #com.openexchange.filestore.s3client.s3.endpoint: "https://minio.as8.svc.cluster.local:443"
+    #com.openexchange.filestore.s3client.s3.buckets: "ox-lab-bucket-*"
+    ## MAIL
+    #com.openexchange.mail.loginSource: mail
+    #com.openexchange.mail.mailServerSource: "global"
+    #com.openexchange.mail.mailServer: "imap://imap.{{ tech_domain.name }}:143"
+    #com.openexchange.mail.transportServerSource: "global"
+    #com.openexchange.mail.transportServer: &transportServer "smtp://smtp.{{ tech_domain.name }}:587"
+    ## MAILFILTER
+    #com.openexchange.mail.filter.passwordSource: global
+    #com.openexchange.mail.filter.credentialSource: session
+    #com.openexchange.mail.filter.server: "{{ hostvars[groups['imap_master'].0].priv_fqdn }}"
+    #com.openexchange.mail.filter.port: "4190"
+    ## Disable TLS for connections to our lab Dovecot
+    #com.openexchange.imap.requireTls: "true"
+    #com.openexchange.imap.primary.requireTls: "false"
+    #com.openexchange.pop3.requireTls: "false"
+    #com.openexchange.smtp.requireTls: "false"
+    #com.openexchange.smtp.primary.requireTls: "false"
+    #com.openexchange.mail.filter.requireTls: "false"
+    ## Mail Push
+    ## Don't enable credStore by default
+    #com.openexchange.push.credstorage.enabled: "false"
+  propertiesFiles:
+    /opt/open-xchange/etc/imapauth.properties:
+      IMAP_SERVER: "imap.{{ tech_domain.name }}"
+      IMAP_PORT: "993"
+      IMAP_USE_SECURE: "true"
+      IMAP_TIMEOUT: "5000"
+      IMAP_CONNECTIONTIMEOUT: "5000"
+      USE_FULL_LOGIN_INFO: "true"
+      USE_FULL_LOGIN_INFO_FOR_USER_LOOKUP: "false"
+      USE_FULL_LOGIN_INFO_FOR_CONTEXT_LOOKUP: "false"
+      LOWERCASE_FOR_CONTEXT_USER_LOOKUP: "false"
+      USE_MULTIPLE: "false"
+    /opt/open-xchange/etc/system.properties:
+      SERVER_NAME: {{ k8s_ox8_server_name }}
+    /opt/open-xchange/etc/AdminDaemon.properties:
+      MASTER_ACCOUNT_OVERRIDE: "true"
+    /opt/open-xchange/etc/plugin/hosting.properties:
+      AVERAGE_CONTEXT_SIZE: "0"
+
+  asConfig:
+    {{ hostvars[groups['k8s'].0].tech_fqdn }}:
+      host: k8s.{{ tech_domain.name }}
+      pageHeaderPrefix: "{{ hostvars[groups['k8s'].0].tech_fqdn }} App Suite Lab"
+
+  redis:
+    enabled: true
+    hosts: ["rfs-redis-failover:26379"]
+    mode: sentinel
+    sentinelMasterId: "{{ k8s_ox8_redis_sentinel_master_id }}"
+
+  configuration:
+    sessiond:
+      redis:
+        enabled: true
+
+################ WEB #################
+core-ui:
+  enabled: true
+  imagePullSecrets: *as-image-pull-secrets
+  probe:
+    liveness:
+      enabled: true
+    readiness:
+      enabled: true
+
+core-ui-middleware:
+  enabled: true
+  ingress:
+    enabled: false
+  imagePullSecrets: *as-image-pull-secrets
+
+  # as per default of the chart, we don't need to give these:
+  # resources:
+  #   # We recommend to always specify resources after actually measuring the values under
+  #   # production-like circumstances.
+  #   limits:
+  #     cpu: 1
+  #     memory: 768Mi
+  #   requests:
+  #     cpu: 500m
+  #     memory: 196Mi
+
+  # as per default of the chart, we don't have a cpu limit for the update
+  updater:
+    resources:
+      # We recommend to not define a cpu limit for this pod. This pod runs compression of many files in a short time frame.
+      limits:
+        cpu: 1
+        memory: 768Mi
+      requests:
+        cpu: 100m
+        memory: 196Mi
+
+  redis:
+    db: 1
+    hosts:
+      - "rfs-redis-failover:26379"
+    mode: 'sentinel'
+    sentinelMasterId: "{{ k8s_ox8_redis_sentinel_master_id }}"
+
+core-guidedtours:
+  enabled: true
+  imagePullSecrets: *as-image-pull-secrets
+  ingress:
+    enabled: false
+
+core-user-guide:
+  enabled: true
+  imagePullSecrets: *as-image-pull-secrets
+
+office-web:
+  enabled: False
+  imagePullSecrets: *as-image-pull-secrets
+
+office-user-guide:
+  enabled: False
+  imagePullSecrets: *as-image-pull-secrets
+
+plugins-ui:
+  enabled: false
+  imagePullSecrets: *as-image-pull-secrets
+
+guard-ui:
+  enabled: False
+  imagePullSecrets: *as-image-pull-secrets
+
+################ DCS #################
+core-documents-collaboration:
+  enabled: False
+  imagePullSecrets: *as-image-pull-secrets
+
+################ Image Converter #################
+core-imageconverter:
+  enabled: False
+  imagePullSecrets: *as-image-pull-secrets
+
+
+  # resources:
+  #   requests:
+  #     cpu: 250m
+  #     memory: 128Mi
+
+  imageconverter:
+    imageUserComment: OX_IC
+
+  objectCache:
+    mysql:
+      # will be created automatically
+      database: objectcachedb
+
+################ Spellcheck #################
+core-spellcheck:
+  enabled: False
+  imagePullSecrets: *as-image-pull-secrets
+
+################ CacheService ################
+core-cacheservice:
+  enabled: false
+  imagePullSecrets: *as-image-pull-secrets
+
+################ Document Converter #################
+core-documentconverter:
+  enabled: False
+  imagePullSecrets: *as-image-pull-secrets
+
+core-drive-help:
+  enabled: False
+  imagePullSecrets: *as-image-pull-secrets
+
+drive-client-windows-ox:
+  enabled: False
+  imagePullSecrets: *as-image-pull-secrets
+
+switchboard:
+  enabled: True
+  imagePullSecrets: *as-image-pull-secrets
+  redis:
+    database: 2
+    hosts: ["rfs-redis-failover:26379"]
+    mode: sentinel
+    sentinelMasterId: "{{ k8s_ox8_redis_sentinel_master_id }}"
+
+# appsuite-toolkit enabled by default
+
+istio:
+  enabled: false
+
+ingress:
+  enabled: true
+  tls:
+    enabled: true
+    existingSecret: {{ k8s_tls_secret_name }}
+  annotations:
+    cert-manager.io/issuer: {{ k8s_issuer }}
+  appsuite:
+    hosts:
+      - {{ hostvars[groups['k8s'].0].tech_fqdn }}
+  routes:
+    trailslash:
+      enabled: false
+    caldav-well-known-redirect:
+      enabled: false
+    carddav-well-known-redirect:
+      enabled: false
+    dav-infostore-route:
+      enabled: false
+    dav-root-route:
+      enabled: false

@@ -1,0 +1,12 @@
+---
+- name: Launch tasks for certificates management
+  ansible.builtin.include_tasks: "{{ cert_task }}"
+  loop:
+    - rsync.yml
+    - certbot.yml
+    - get_cert_info.yml
+    - make_certs.yml
+    - renew.yml
+  loop_control:
+    loop_var: cert_task
+  tags: [cert, certvars]

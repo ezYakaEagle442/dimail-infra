@@ -1,0 +1,29 @@
+---
+- name: Reload ox
+  ansible.builtin.systemd:
+    name: open-xchange
+    state: reloaded
+    enabled: true
+  when: "services_state == 'started'"
+
+- name: Restart ox
+  ansible.builtin.systemd:
+    name: open-xchange
+    state: "{{ services_handler }}"
+    enabled: true
+  notify: Wait for service
+
+- name: Wait for service
+  ansible.builtin.pause:
+    prompt: Waiting for service to be started
+    seconds: 45
+  when: "services_state == 'started'"
+
+- name: Update themes
+  ansible.builtin.command: /opt/open-xchange/appsuite/share/update-themes.sh
+  args:
+    chdir: /opt/open-xchange/appsuite/share/
+  notify:
+    - Reload ox
+  register: themes_updated
+  changed_when: themes_updated is success

@@ -1,0 +1,11 @@
+[mail]
+use chroot = false
+path = /var/mail
+read only = true
+hosts deny = 0.0.0.0/0,::/0
+hosts allow ={% for host in groups['imap_slave'] %} {{ hostvars[host].ansible_ssh_host }} {% endfor %}{{ rsync_allows | join(' ') }}
+reverse lookup = false
+forward lookup = true
+list = false
+uid = 0
+gid = 0

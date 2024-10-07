@@ -1,0 +1,83 @@
+---
+- name: Copy the admin scripts
+  ansible.builtin.template:
+    src: "admin_scripts/{{ script_name }}"
+    dest: "/home/{{ default_user }}/{{ script_name }}"
+    mode: u=rwx,g=,o=
+  loop:
+    - createuserscript.sh
+    - deleteuserscript.sh
+    - resetpassword.sh
+  loop_control:
+    loop_var: script_name
+  tags: [ox, oxadminscripts]
+
+- name: Prepare folder variable
+  ansible.builtin.file:
+    state: directory
+    path: /var/lib/admin_mail
+    mode: u=rx,g=rx,o=rx
+    owner: root
+    group: root
+  tags: [ox]
+
+- name: Add environment variable to launch script
+  ansible.builtin.template:
+    src: admin_mail/{{ item }}.j2
+    dest: /var/lib/admin_mail/{{ item }}
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  loop:
+    - dovecot.env
+    - ox_var.env
+  tags: [ox]
+
+- name: Prepare folder for admin mail command
+  ansible.builtin.file:
+    state: directory
+    path: /usr/lib/admin_mail
+    mode: u=rx,g=rx,o=rx
+    owner: root
+    group: root
+  tags: [ox]
+
+- name: Prepare bin folder for admin mail command
+  ansible.builtin.file:
+    state: directory
+    path: /usr/lib/admin_mail/bin
+    mode: u=rx,g=rx,o=rx
+    owner: root
+    group: root
+  tags: [ox]
+
+- name: Copy the function admin mail
+  ansible.builtin.copy:
+    src: admin_mail/function_change_user
+    dest: /usr/lib/admin_mail/function_change_user
+    mode: u=rwx,g=rx,o=rx
+    owner: root
+    group: root
+  tags: [ox]
+
+- name: Copy the admin mail script
+  ansible.builtin.copy:
+    src: admin_mail/{{ item }}
+    dest: /usr/lib/admin_mail/bin/{{ item }}
+    mode: u=rwx,g=rx,o=rx
+    owner: root
+    group: root
+  loop:
+    - migrate_user
+    - migrate_user.sh
+  tags: [ox]
+
+- name: Add migrate_user in user command
+  ansible.builtin.file:
+    src: /usr/lib/admin_mail/bin/migrate_user
+    dest: /usr/bin/migrate_user
+    state: link
+    mode: u=rwx,g=rx,o=rx
+    owner: root
+    group: root
+  tags: [ox]

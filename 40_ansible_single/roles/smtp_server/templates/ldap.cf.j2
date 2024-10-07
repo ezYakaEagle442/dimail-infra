@@ -1,0 +1,15 @@
+server_host=ldap://{{ hostvars[groups['ldap_server'].0].ansible_ssh_host }}
+bind=yes
+bind_dn=cn=admin,dc={{ hostvars[groups['ldap_server'].0].ansible_ssh_host | split('.') | join(',dc=') }}
+bind_pw={{ ldap_root_password }}
+search_base=ou=@{{ domain }},dc=priv,dc={{ tech_domain.name | split('.') | join(',dc=') }}
+domain = {{ domain }}
+query_filter = (mail=%s)
+scope = sub
+debuglevel=0
+
+result_attribute =
+special_result_attribute =
+terminal_result_attribute = mail
+leaf_result_attribute = mail
+

@@ -1,0 +1,14 @@
+---
+- name: Ensure the replication user exists
+  community.mysql.mysql_user:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    name: replication
+    password: "{{ mysql_replication_pwd }}"
+    priv: "*.*:REPLICATION SLAVE"
+    host: "%"
+    column_case_sensitive: true
+    state: present
+  register: replication_user_result
+  changed_when: replication_user_result.changed
+  tags: [mariadb, replica]

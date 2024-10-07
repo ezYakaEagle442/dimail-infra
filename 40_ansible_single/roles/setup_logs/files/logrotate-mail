@@ -1,0 +1,17 @@
+/var/log/mail/mail.info
+/var/log/mail/mail.warn
+/var/log/mail/mail.err
+/var/log/mail/mail.log
+{
+        rotate 30
+        daily
+        missingok
+        notifempty
+        compress
+        delaycompress
+        sharedscripts
+        postrotate
+                /usr/lib/rsyslog/rsyslog-rotate
+        endscript
+}
+

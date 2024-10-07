@@ -1,0 +1,29 @@
+driver = mysql
+connect = host=localhost dbname=dovecot user=dovecot password={{ mysql_dovecot_pwd }}
+default_pass_scheme = MD5-CRYPT
+
+password_query = \
+  SELECT \
+    u.username AS username, \
+    u.domain AS domain, \
+    CASE WHEN u.proxy!='W' THEN u.password END AS password, \
+    u.proxy AS proxy_maybe, \
+    CASE WHEN u.proxy='Y' THEN 'any-cert' END AS starttls, \
+    CASE WHEN u.proxy='Y' AND d.host IS NOT NULL THEN d.host ELSE '{{ tech_fqdn }}' END AS host, \
+    CASE WHEN u.proxy='Y' THEN 'smtp' END AS `protocol`, \
+    CASE WHEN u.proxy='Y' THEN d.master END AS master, \
+    CASE WHEN u.proxy='Y' THEN d.pass END AS pass \
+  FROM users u \
+  LEFT JOIN domain_proxy d on d.domain = u.domain \
+  WHERE u.username = '%n' \
+    AND u.domain = '%d' \
+    AND u.active = 'Y'
+
+user_query = \
+  SELECT \
+    '' AS home \
+  FROM users \
+  WHERE username = '%n' \
+    AND domain = '%d' \
+    AND active = 'Y'
+

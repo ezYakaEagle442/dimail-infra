@@ -1,0 +1,160 @@
+#!/bin/bash
+
+DOVECOT_MAIL_FOLDER=/var/mail/imap_mailboxes
+for file in /var/lib/admin_mail/*.env; do
+	source $file
+done
+
+function dovecot_disable_user {
+	local DOMAIN="$1"
+	local USERNAME="$2"
+	mysql -u "${DB_USER}" "-p${DB_PASSWORD}" -BN \
+		-e "UPDATE users SET active = 'N' WHERE domain='$DOMAIN' and username = '$USERNAME';" \
+		dovecot
+}
+
+function dovecot_enable_user {
+	local DOMAIN="$1"
+	local USERNAME="$2"
+	mysql -u "${DB_USER}" "-p${DB_PASSWORD}" -BN \
+		-e "UPDATE users SET active = 'Y' WHERE domain='$DOMAIN' and username = '$USERNAME';" \
+		dovecot
+}
+
+function dovecot_change_user_domain {
+	local DOMAIN="$1"
+	local USERNAME="$2"
+	local NEW_DOMAIN="$3"
+	mysql -u "${DB_USER}" "-p${DB_PASSWORD}" -BN \
+		-e "UPDATE users SET domain = '$NEW_DOMAIN' WHERE domain='$DOMAIN' and username = '$USERNAME';" \
+		dovecot
+}
+
+function dovecot_username_exists_in_domain {
+	local DOMAIN="$1"
+	local USERNAME="$2"
+	local username=$(mysql -u $DB_USER -p$DB_PASSWORD -BNe "SELECT username FROM users WHERE domain='$DOMAIN' and username = '$USERNAME';" dovecot)
+	if [ x"$username" = x"$USERNAME" ]; then
+		true
+	else
+		false
+	fi
+}
+
+function ox_username_exists_in_context {
+	local CONTEXT_ID="$1"
+	local USERNAME="$2"
+   	local nb_usr=$(listuser -A ${OX_USER} -P ${OX_PASSWORD} -c ${CONTEXT_ID} | awk '{print $2}' | grep -w "$USERNAME" | wc -l);
+	if [ $nb_usr -eq 0 ]; then
+		false
+	else
+		true
+	fi
+}
+
+function is_new_username_exits_in_domain {
+    field=$(mysql -u $DB_USER -p$DB_PASSWORD -BNe "SELECT * FROM dovecot.users WHERE domain='$DOMAIN' and username = '$USERNAME';" | awk '{print $1}');
+    echo $field;
+}
+
+function move_the_maildir_to_a_new_domain {
+	local DOMAIN="$1"
+	local USERNAME="$2"
+	local NEW_DOMAIN="$3"
+	local old_maildir="$DOVECOT_MAIL_FOLDER/$DOMAIN/${USERNAME:0:2}/$USERNAME"
+	local new_maildir="$DOVECOT_MAIL_FOLDER/$NEW_DOMAIN/${USERNAME:0:2}/$USERNAME"
+	local new_maildir_pos="$DOVECOT_MAIL_FOLDER/$NEW_DOMAIN/${USERNAME:0:2}"
+
+	if [ ! -d "$old_maildir" ]; then
+		echo "There is no maildir for user '$USERNAME' in domain '$DOMAIN'"
+		exit 21
+	fi
+	if [ -d "$new_maildir" ]; then
+		echo "There is already a maildir for user '$USERNAME' in domain '$DOMAIN'"
+		exit 22
+	fi
+
+	if [ ! -d "$new_maildir_pos" ]; then
+		sudo mkdir -p $new_maildir_pos
+		sudo chown dovenull:dovenull $new_maildir_pos
+	fi
+	sudo mv "$old_maildir" "$new_maildir_pos"
+}
+
+
+function ox_change_user {
+	local DOMAIN="$1"
+	local USERNAME="$2"
+	local CONTEXT_ID="$3"
+	local mail="$USERNAME@$DOMAIN";
+
+	changeuser --adminuser "$OX_USER" \
+		--adminpass "$OX_PASSWORD" \
+		--contextid "$CONTEXT_ID" \
+		--username "$USERNAME" \
+		--email "$mail" \
+		--aliases "$mail" \
+		--email1 "$mail" \
+		--defaultsenderaddress "$mail";
+}
+
+function ox_enable_change_username {
+  if [ -e "$ADMIN_USER_FILEPATH" ]; then
+      if grep -q "USERNAME_CHANGEABLE=false" "$ADMIN_USER_FILEPATH"; then
+          sed -i 's/USERNAME_CHANGEABLE=false/USERNAME_CHANGEABLE=true/' "$ADMIN_USER_FILEPATH"
+          echo "The value of USERNAME_CHANGEABLE has been changed to true."
+      else
+          echo "The value of USERNAME_CHANGEABLE has not been changed to true."
+      fi
+  else
+      echo "The $ADMIN_USER_FILEPATH file does not exist"
+  fi
+}
+
+function ox_disable_change_username {
+  if [ -e "$ADMIN_USER_FILEPATH" ]; then
+      if grep -q "USERNAME_CHANGEABLE=false" "$ADMIN_USER_FILEPATH"; then
+          sed -i 's/USERNAME_CHANGEABLE=true/USERNAME_CHANGEABLE=false/' "$ADMIN_USER_FILEPATH"
+          echo "The value of USERNAME_CHANGEABLE has been changed to false."
+      else
+          echo "The value of USERNAME_CHANGEABLE has not been changed to false."
+      fi
+  else
+      echo "The $ADMIN_USER_FILEPATH file does not exist"
+  fi
+}
+
+function ox_reload_service {
+  sudo systemctl reload open-xchange.service
+}
+
+function ox_get_user_id {
+  local user_id=$(listuser --contextid $CONTEXT_ID --adminuser $OX_USER --adminpass $OX_PASSWORD | grep $OLD_USERNAME | awk '{print $1}');
+  echo $user_id;
+}
+
+function ox_update_username {
+  changeuser --adminuser $OX_USER \
+    --adminpass $OX_PASSWORD \
+    --contextid $CONTEXT_ID \
+    --userid $(ox_get_user_id) \
+    --username $USERNAME
+
+  changeuser --adminuser $OX_USER \
+    --adminpass $OX_PASSWORD \
+    --contextid $CONTEXT_ID \
+    --username $USERNAME \
+    --email $USERNAME@$DOMAIN \
+    --aliases $USERNAME@$DOMAIN \
+    --email1 $USERNAME@$DOMAIN \
+    --defaultsenderaddress $USERNAME@$DOMAIN
+}
+
+function dovecot_update_username {
+  mysql \
+    -u support \
+    -prK458oWS \
+    -BNe "UPDATE dovecot.users SET username = '$USERNAME' WHERE username = '$OLD_USERNAME';"
+}
+
+

@@ -1,0 +1,15 @@
+---
+- name: Grant root access from remote hosts
+  community.mysql.mysql_user:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    name: root
+    host: "{{ private_ip }}"
+    password: "{{ mysql_root_pwd }}"
+    priv: "*.*:ALL,GRANT"
+    state: present
+  delegate_to: "{{ db_server }}"
+  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
+  loop_control:
+    loop_var: db_server
+  tags: [mariadb, ox]

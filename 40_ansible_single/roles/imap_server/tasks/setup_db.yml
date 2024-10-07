@@ -1,0 +1,152 @@
+---
+- name: Create Dovecot database
+  run_once: true
+  community.mysql.mysql_db:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    name: dovecot
+    state: present
+  notify:
+    - Restart dovecot
+  delegate_to: "{{ groups['sql_master'].0 }}"
+  tags: [imap, imapdb]
+
+- name: Grant privileges on the dovecot database to dovecot user, on all sql servers
+  run_once: true
+  community.mysql.mysql_user:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    name: dovecot
+    password: "{{ mysql_dovecot_pwd }}"
+    host: localhost
+    priv: "dovecot.*:ALL"
+    column_case_sensitive: true
+    state: present
+  delegate_to: "{{ db_server }}"
+  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
+  loop_control:
+    loop_var: db_server
+  tags: [imap, imapdb]
+
+- name: Grant privileges on the dovecot database to dovecot user, on all sql servers, from ox servers
+  run_once: true
+  community.mysql.mysql_user:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    name: dovecot
+    password: "{{ mysql_dovecot_pwd }}"
+    host: "{{ hostvars[server[1]].private_ip }}"
+    priv: "dovecot.*:ALL"
+    column_case_sensitive: true
+    state: present
+  with_nested:
+    - "{{ groups['sql_master'] + groups['sql_slave'] }}"
+    - "{{ groups['ox'] }}"
+  delegate_to: "{{ server[0] }}"
+  loop_control:
+    loop_var: server
+  tags: [imap, imapdb]
+
+- name: Create table 'users' in 'dovecot' database
+  ansible.builtin.include_role:
+    name: setup_db_table
+    apply:
+      tags: [imap, imapdb]
+  run_once: true
+  vars:
+    db_name: dovecot
+    table_name: users
+    create_table_query: |
+      CREATE TABLE users (
+        username VARCHAR(128) NOT NULL,
+        domain VARCHAR(128) NOT NULL,
+        password VARCHAR(150) NOT NULL,
+        home VARCHAR(255) NOT NULL,
+        uid INTEGER NOT NULL,
+        gid INTEGER NOT NULL,
+        active CHAR(1) DEFAULT 'Y' NOT NULL,
+        PRIMARY KEY (username, domain)
+      )
+    updates:
+      - name: "Drop 'home' column from table 'users'"
+        need_query: "SELECT count(*) = 1 as update_needed FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'home'"
+        update_query: "ALTER TABLE users DROP COLUMN home"
+      - name: "Drop 'uid' column from table 'users'"
+        need_query: "SELECT count(*) = 1 as update_needed FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'uid'"
+        update_query: "ALTER TABLE users DROP COLUMN uid"
+      - name: "Drop 'gid' column from table 'users'"
+        need_query: "SELECT count(*) = 1 as update_needed FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'gid'"
+        update_query: "ALTER TABLE users DROP COLUMN gid"
+      - name: "Add 'proxy' column to table 'users'"
+        need_query: "SELECT count(*) = 0 as update_needed FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'proxy'"
+        update_query: "ALTER TABLE users ADD COLUMN proxy CHAR(1) NOT NULL DEFAULT 'N'"
+  tags: [imap, imapdb]
+
+- name: Compute the proxy domains informations # noqa fqcn[action-core]
+  set_fact:
+    proxies:
+      domain: "{{ mail_domains | selectattr('proxy', 'defined') | map(attribute='name') | map('regex_replace', '(.*)', \"'\\1\") }}"
+      host: "{{ mail_domains | selectattr('proxy', 'defined') | map(attribute='proxy') | map(attribute='host') | map('regex_replace', '(.*)', \"'\\1\") }}"
+      master: "{{ mail_domains | selectattr('proxy', 'defined') | map(attribute='proxy') | map(attribute='master') | map('regex_replace', '(.*)', \"'\\1\") }}"
+      pass: "{{ mail_domains | selectattr('proxy', 'defined') | map(attribute='proxy') | map(attribute='pass') | map('regex_replace', '(.*)', \"'\\1\") }}"
+      count: "{{ mail_domains | selectattr('proxy', 'defined') | map(attribute='name') | length }}"
+  tags: [imap, imapdb]
+
+- name: Compute the proxy domains query for cleaning # noqa fqcn[action-core]
+  set_fact:
+    proxy_sql_clean:
+      - name: delete domain proxies we don't need anymore
+        need_query: "select count(*) > 0 as update_needed from domain_proxy where domain not in ({{ proxies.domain | join(',') }})"
+        update_query: "delete from domain_proxy where domain not in ({{ proxies.domain | join(',') }})"
+  when: proxies.count|int > 0
+  tags: [imap, imapdb]
+
+- name: Compute the proxy domains query for cleaning # noqa fqcn[action-core]
+  set_fact:
+    proxy_sql_clean:
+      - name: delete all domain proxies as we don't need anyone
+        need_query: "select count(*) > 0 as update_needed from domain_proxy"
+        update_query: "delete from domain_proxy"
+  when: proxies.count|int == 0
+  tags: [imap, imapdb]
+
+- name: Empty the proxy_domain_queries # noqa fqcn[action-core]
+  set_fact:
+    proxy_sql_insert_or_update: []
+  tags: [imap, imapdb]
+
+- name: Build the proxy domains queries # noqa fqcn[action-core]
+  set_fact:
+    proxy_sql_insert_or_update: "{{ proxy_sql_insert_or_update + [{
+      'name': 'ensure domain ' + proxies.domain[idx] + ' proxy configuration',
+      'need_query': 'SELECT count(*)=0 as update_needed FROM domain_proxy WHERE domain=' +
+         proxies.domain[idx] + ' AND host=' + proxies.host[idx] + ' AND master=' +
+         proxies.master[idx] + ' AND pass=' + proxies.pass[idx],
+      'update_query': 'INSERT INTO domain_proxy (domain, host, master, pass) VALUES (' +
+         proxies.domain[idx] + ',' + proxies.host[idx] + ',' + proxies.master[idx] + ',' +
+         proxies.pass[idx] + ') ON DUPLICATE KEY UPDATE host=' + proxies.host[idx] + ', master=' +
+         proxies.master[idx] + ', pass=' + proxies.pass[idx]
+    }] }}"
+  loop: "{{ proxies.domain }}"
+  loop_control:
+    loop_var: better_than_empty
+    index_var: idx
+  tags: [imap, imapdb]
+
+- name: Create table 'domain_proxy' in 'dovecot' database
+  ansible.builtin.include_role:
+    name: setup_db_table
+  run_once: true
+  vars:
+    db_name: dovecot
+    table_name: domain_proxy
+    create_table_query: |
+      CREATE TABLE domain_proxy (
+        domain VARCHAR(128) NOT NULL,
+        host VARCHAR(128) NOT NULL,
+        master VARCHAR(128) NOT NULL,
+        pass VARCHAR(128) NOT NULL,
+        PRIMARY KEY (domain)
+      )
+    updates: "{{ (proxy_sql_clean + proxy_sql_insert_or_update) }}"
+  tags: [imap, imapdb]

@@ -1,0 +1,6 @@
+---
+sql_server_id: "{{ openstack.metadata.sql_server_id }}"
+
+# override the mysql host to localhost because we are already on the mysql primary !
+mysql_write_host: localhost
+mysql_read_host: localhost

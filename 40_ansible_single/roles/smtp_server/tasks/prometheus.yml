@@ -1,0 +1,28 @@
+---
+- name: Install the prometheus postfix exporter
+  ansible.builtin.apt:
+    package:
+      - prometheus-postfix-exporter
+    state: latest
+    cache_valid_time: 600
+  tags: [monitor]
+
+- name: Install the config file for prometheus postfix exporter
+  ansible.builtin.copy:
+    src: prometheus-postfix-exporter
+    dest: /etc/default/prometheus-postfix-exporter
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify: Restart prometheus-postfix-exporter
+  tags: [monitor]
+
+- name: Install the nginx snippet for prometheus
+  ansible.builtin.copy:
+    src: nginx_prometheus.conf
+    dest: /etc/nginx/prometheus/postfix.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify: Restart nginx
+  tags: [monitor]

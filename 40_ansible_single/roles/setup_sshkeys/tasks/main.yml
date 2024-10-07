@@ -1,0 +1,7 @@
+- name: Push ssh_key
+  ansible.posix.authorized_key:
+    user: "{{ default_user }}"
+    key: "{{ lookup('file', item) }}"
+    state: present
+  with_fileglob: "{{ assets_path }}/ssh_keys/*"
+  tags: [ssh_keys]

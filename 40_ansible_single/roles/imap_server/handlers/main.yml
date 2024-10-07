@@ -1,0 +1,12 @@
+---
+- name: Restart dovecot
+  ansible.builtin.systemd:
+    name: dovecot
+    state: "{{ services_handler }}"
+    enabled: true
+
+- name: Reload fail2ban
+  ansible.builtin.service:
+    name: fail2ban
+    state: reloaded
+  when: "services_state == 'started'"

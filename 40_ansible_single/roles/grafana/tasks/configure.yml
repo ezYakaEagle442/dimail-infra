@@ -1,0 +1,26 @@
+---
+- name: Generate the main config file
+  ansible.builtin.template:
+    src: grafana.ini.j2
+    dest: /etc/grafana/grafana.ini
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Restart grafana
+
+- name: Start grafana
+  ansible.builtin.systemd:
+    name: grafana-server
+    state: started
+    enabled: true
+
+- name: Check existence of the grafana.db
+  ansible.builtin.stat:
+    path: /var/lib/grafana/grafana.db
+  register: grafana_db
+
+- name: First connexion to grafana to initiate the system # noqa: risky-file-permissions args[module]
+  ansible.builtin.get_url:
+    url: http://localhost:3000/login?login=admin&passwd={{ grafana_admin_password }}
+  when: not grafana_db.stat.exists

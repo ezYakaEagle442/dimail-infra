@@ -1,0 +1,22 @@
+---
+- name: Launch all tasks to configure API server
+  ansible.builtin.include_tasks: "{{ item }}"
+  loop:
+    - setup_db.yml
+    - nginx.yml
+    - podman.yml
+    - monitor.yml
+  tags: [api, apidb, monitor]
+
+# - name: Copy the nagios service config file
+#   run_once: true
+#   ansible.builtin.template:
+#     src: nagios_imap.cfg.j2
+#     dest: /etc/nagios4/conf.d/services/imap.cfg
+#     mode: u=rw,g=r,o=r
+#     owner: nagios
+#     group: nagios
+#   delegate_to: "{{ hostvars[groups['monitor'].0].ansible_ssh_host }}"
+#   tags: [monitor, monitorimap]
+#   notify:
+#     - Reload nagios

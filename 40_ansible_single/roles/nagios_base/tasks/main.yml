@@ -1,0 +1,87 @@
+---
+- name: Install packages for nagios4
+  ansible.builtin.apt:
+    package:
+      - nagios4
+      - monitoring-plugins
+      - monitoring-plugins-contrib
+      - fcgiwrap
+      - php-fpm
+    state: latest
+    cache_valid_time: 600
+  notify:
+    - Restart nagios
+  tags: [monitor, nagios]
+
+- name: Ensure config folders are present
+  ansible.builtin.file:
+    path: "{{ dirname }}"
+    state: directory
+    mode: u=rwx,g=rx,o=rx
+    owner: nagios
+    group: nagios
+  loop:
+    - /etc/nagios4/conf.d
+    - /etc/nagios4/conf.d/hosts
+    - /etc/nagios4/conf.d/services
+    - /etc/nagios4/objects
+  loop_control:
+    loop_var: dirname
+  tags: [monitor, nagios]
+
+- name: Remove useless config files
+  ansible.builtin.file:
+    path: "{{ filename }}"
+    state: absent
+  loop:
+    - "dummy"
+  loop_control:
+    loop_var: filename
+  when:
+    filename != "dummy"
+  tags: [monitor, nagios]
+
+- name: Install the global config files for nagios
+  ansible.builtin.copy:
+    src: "{{ config_file.file }}"
+    dest: "{{ config_file.destination }}"
+    mode: u=rw,g=r,o=r
+    owner: nagios
+    group: nagios
+  loop:
+    - { file: cgi.cfg, destination: /etc/nagios4/cgi.cfg }
+    - { file: localhost.cfg, destination: /etc/nagios4/objects }
+  loop_control:
+    loop_var: config_file
+  notify:
+    - Reload nagios
+  tags: [monitor, nagios]
+
+- name: Install matrix tools
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/usr/local/bin/{{ item }}"
+    mode: u=rwx,g=rx,o=rx
+    owner: root
+    group: root
+  with_items:
+    - matrix.sh
+    - send-matrix.sh
+  tags: [monitor, nagios]
+
+- name: Install nagios config to use matrix
+  ansible.builtin.template:
+    src: matrix.cfg.j2
+    dest: /etc/nagios4/conf.d/matrix.cfg
+    owner: nagios
+    group: nagios
+    mode: u=rw,g=r,o=r
+  notify:
+    - Reload nagios
+  tags: [monitor, nagios]
+
+- name: Ensure nagios service is started at boot
+  ansible.builtin.systemd:
+    name: nagios4
+    enabled: true
+  tags: [monitor, nagios]

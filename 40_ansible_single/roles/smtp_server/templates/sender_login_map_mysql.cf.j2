@@ -1,0 +1,9 @@
+hosts = 127.0.0.1
+user = postfix
+password = {{ mysql_postfix_pwd }}
+dbname = postfix
+# On liste tous les logins qui ont le droit d'envoyer un mail FROM '%s'
+# il faut penser à inclure '%s' pour qu'on ait le droit d'envoyer du
+# mail FROM la boîte du user qui est connecté.
+query = SELECT login FROM sender_login_map WHERE sender = '%s'
+        UNION SELECT '%s'

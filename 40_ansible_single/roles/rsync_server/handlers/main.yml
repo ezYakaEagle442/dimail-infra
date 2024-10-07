@@ -1,0 +1,6 @@
+---
+- name: Restart rsync
+  ansible.builtin.systemd:
+    name: rsync
+    state: restarted
+    enabled: true

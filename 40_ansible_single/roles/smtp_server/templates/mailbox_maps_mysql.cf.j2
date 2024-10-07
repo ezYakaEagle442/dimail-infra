@@ -1,0 +1,5 @@
+hosts = 127.0.0.1
+user = dovecot
+password = {{ mysql_dovecot_pwd }}
+dbname = dovecot
+query = SELECT '1' FROM users WHERE username = '%u' AND domain = '%d' AND active = 'Y'

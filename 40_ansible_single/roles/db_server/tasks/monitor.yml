@@ -1,0 +1,38 @@
+---
+- name: Ensure the monitoring user exists
+  community.mysql.mysql_user:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    name: monitor
+    password: "{{ mysql_monitor_pwd }}"
+    priv: "*.*:ALL"
+    host: "{{ hostvars[groups['monitor'].0].private_ip }}"
+    column_case_sensitive: true
+    state: present
+  tags: [mariadb, monitordb, monitor]
+
+- name: Copy the nagios service config file
+  run_once: true
+  ansible.builtin.template:
+    src: nagios_mysql.cfg.j2
+    dest: /etc/nagios4/conf.d/services/mysql.cfg
+    mode: u=rw,g=r,o=r
+    owner: nagios
+    group: nagios
+  delegate_to: "{{ hostvars[groups['monitor'].0].ansible_ssh_host }}"
+  tags: [monitor, monitordb]
+  notify:
+    - Reload nagios
+
+- name: Copy the nagios service config file for slaves
+  run_once: true
+  ansible.builtin.template:
+    src: nagios_mysql_slave.cfg.j2
+    dest: /etc/nagios4/conf.d/services/mysql_slave.cfg
+    mode: u=rw,g=r,o=r
+    owner: nagios
+    group: nagios
+  delegate_to: "{{ hostvars[groups['monitor'].0].ansible_ssh_host }}"
+  tags: [monitor, monitordb]
+  notify:
+    - Reload nagios

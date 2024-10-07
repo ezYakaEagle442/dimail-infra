@@ -1,0 +1,16 @@
+---
+- name: Install the rsync config for [certs]
+  ansible.builtin.template:
+    dest: /etc/rsyncd.conf.d/certs.conf
+    src: rsyncd.conf.j2
+    trim_blocks: false
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Restart rsync
+  tags: [cert]
+
+- name: Ensure Rsync is reloaded now
+  ansible.builtin.meta: flush_handlers
+  tags: [cert]

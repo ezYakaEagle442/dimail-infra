@@ -1,0 +1,13 @@
+---
+- name: Install rclone
+  ansible.builtin.apt:
+    package:
+      - rclone
+    state: latest
+    cache_valid_time: 600
+
+- name: Copy rclone conf
+  ansible.builtin.template:
+    src: rclone.conf.j2
+    dest: /etc/rclone.conf
+    mode: u=rwx,g=rx,o=rx

@@ -1,0 +1,153 @@
+---
+- name: Install podman
+  ansible.builtin.apt:
+    name: podman
+    update_cache: true
+    state: latest
+  tags: [api]
+
+- name: Create the group api
+  ansible.builtin.group:
+    name: api
+  tags: [api]
+
+- name: Create the user api
+  ansible.builtin.user:
+    name: api
+    group: api
+    shell: /bin/bash
+  register: api_user
+  tags: [api]
+
+- name: Show the user
+  ansible.builtin.debug:
+    msg: "{{ api_user }}"
+  tags: [api]
+
+- name: Verify api user lingering
+  ansible.builtin.stat:
+    path: /var/lib/systemd/linger/api
+  register: linger
+  tags: [api]
+
+- name: Enable api user lingering
+  ansible.builtin.command: loginctl enable-linger api
+  when: not linger.stat.exists
+  changed_when: true
+  tags: [api]
+
+- name: Add the XDG_RUNTIME_DIR for user api
+  ansible.builtin.lineinfile:
+    path: "~/.bashrc"
+    line: "export XDG_RUNTIME_DIR=/run/user/$(id -u)"
+  become: true
+  become_user: "api"
+  tags: [api]
+
+- name: Remove the podman container for API
+  containers.podman.podman_container:
+    name: dimail-api
+    state: absent
+  become: true
+  become_user: "api"
+  tags: [never, api]
+
+- name: Setup the podman container for API
+  containers.podman.podman_container:
+    name: dimail-api
+    image: registry.mim-libre.fr/dimail/dimail-api:{{ api_server_container_tag }}
+    state: stopped
+    pull: newer
+    conmon_pidfile: "/home/api/container-dimail-api.pid" # doc will blow your mind
+    restart_policy: "no" # mandatory "no" string, other values conflicts with generate_systemd.restart_policy
+    env:
+      DIMAIL_JWT_SECRET: "{{ api_jwt_secret }}"
+      DIMAIL_API_DB_URL: "mysql+pymysql://api:{{mysql_api_pwd}}@{{ hostvars[groups['sql_master'].0].private_ip }}:3306/api"
+      DIMAIL_IMAP_DB_URL: "mysql+pymysql://dovecot:{{mysql_dovecot_pwd}}@{{ hostvars[groups['sql_master'].0].private_ip }}:3306/dovecot"
+      DIMAIL_POSTFIX_DB_URL: "mysql+pymysql://postfix:{{mysql_postfix_pwd}}@{{ hostvars[groups['sql_master'].0].private_ip }}:3306/postfix"
+      DIMAIL_OX_SSH_URL: "ssh://api@{{ private_ip }}:22"
+      DIMAIL_OX_SSH_ARGS: "['-o', 'StrictHostKeyChecking=no']"
+      DIMAIL_OX_MASTER_USERNAME: "{{ ox_master_username }}"
+      DIMAIL_OX_MASTER_PASSWORD: "{{ ox_master_password }}"
+      DIMAIL_OX_ADMIN_USERNAME: "{{ ox_admin_username }}"
+      DIMAIL_OX_ADMIN_PASSWORD: "{{ ox_admin_password }}"
+      DIMAIL_TECH_DOMAIN: "{{ tech_domain.name }}"
+    publish:
+      - "8000:8000"
+    stop_signal: 9 # SIGKILL
+    hostname: api
+    generate_systemd:
+      no_header: true
+      path: ~/.config/systemd/user
+      restart_policy: "on-failure"
+      # restart_sec: 60 # not working despite documentation
+  become: true
+  become_user: "api"
+  tags: [never, api]
+
+- name: Start the api server
+  ansible.builtin.systemd:
+    name: container-dimail-api
+    scope: user
+    daemon_reload: true
+    state: started
+    enabled: true
+  register: result
+  retries: 4
+  delay: 2
+  until: "result is not failed"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ api_user.uid }}"
+  become: true
+  become_user: "api"
+  tags: [api]
+
+- name: Fetch dimail-api container info
+  containers.podman.podman_container_info:
+    name: "dimail-api"
+  register: container_infos
+  become: true
+  become_user: "api"
+  tags: [api]
+
+- name: Assert dimail-api container is running
+  ansible.builtin.assert:
+    that:
+      - container_infos.containers[0].State.Status == "running"
+    fail_msg: "'dimail-api' container must be unique and running"
+    quiet: true
+  become: true
+  become_user: "api"
+  tags: [api]
+
+- name: Create the ssh key in podman API container, if needed
+  containers.podman.podman_container_exec:
+    name: dimail-api
+    command: "/bin/bash -c 'test -f .ssh/id_rsa.pub || (mkdir -p .ssh; ssh-keygen -t rsa -b 4096 -f .ssh/id_rsa -N \"\")'"
+    workdir: /root
+  become: true
+  become_user: "api"
+  tags: [api]
+
+- name: Get the public ssh key from podman
+  containers.podman.podman_container_exec:
+    name: dimail-api
+    command: "cat .ssh/id_rsa.pub"
+    workdir: /root
+  become: true
+  become_user: "api"
+  register: podman_api_ssh_key
+  tags: [api]
+
+- name: Show the public ssh key from podman
+  ansible.builtin.debug:
+    msg: "{{ podman_api_ssh_key.stdout }}"
+  tags: [api]
+
+- name: Add the public ssh key to the authorized ones
+  ansible.posix.authorized_key:
+    user: api
+    exclusive: true
+    state: present
+    key: "{{ podman_api_ssh_key.stdout }}"
+  tags: [api]

@@ -1,0 +1,5 @@
+# use "htpasswd -B /etc/monitor/users" <username> to create or modify a user
+
+bayartb:dtrCClgBal2mI
+josephpage:$2y$05$eCoV5VrscvGqV/QuQCqhzet/Gxcgvy/cup0TjgYqCO3xnx9x0UuPG
+raphael.squelbut:$2y$05$N1Fe/JMQU7PSquDqpI8fdubpS.Wh0D1zeCiquEFhovc3Dav3qBCei

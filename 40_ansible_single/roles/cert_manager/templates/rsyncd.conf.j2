@@ -1,0 +1,11 @@
+[certs]
+use chroot = false
+path = /opt/certs
+read only = true
+hosts deny = 0.0.0.0/0,::/0
+hosts allow = {% for host in groups['cert_user'] | sort %} {{ hostvars[host].ansible_ssh_host }} {% endfor %}
+reverse lookup = false
+forward lookup = true
+list = false
+uid = 0
+gid = 0

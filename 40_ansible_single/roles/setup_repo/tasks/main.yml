@@ -1,0 +1,43 @@
+---
+- name: Allow release info change
+  ansible.builtin.blockinfile:
+    path: /etc/apt/apt.conf.d/99releaseinfochange
+    state: present
+    create: true
+    mode: u=rw,g=r,o=r
+    block: |
+      Acquire::AllowReleaseInfoChange::Origin "true";
+      Acquire::AllowReleaseInfoChange::Label "true";
+
+# FIXME: Tres dangereux sur les machines 'en vrai', ca upgrade tous les paquets Debian installés sur
+# le system. Mais, sur une machine neuve, l'installation échoue si on ne fait pas ça. Il faut
+# investiguer pour trouver la bonne approche.
+- name: Upgrade apt packages (maybe dangerous ?)
+  when: false
+  ansible.builtin.apt:
+    upgrade: safe
+    update_cache: true
+    autoremove: true
+    autoclean: true
+
+- name: Install dependencies
+  ansible.builtin.apt:
+    package:
+      - cron
+      - gnupg2
+      - apt-transport-https
+      - curl
+      - software-properties-common
+      - python3-pip
+      - python3-pymysql
+    state: latest
+    cache_valid_time: 600 # = 10 minutes
+
+## Could be usefull some day
+# - name: Install Debian Bullseye backports repo
+#   ansible.builtin.apt_repository:
+#     repo: deb http://deb.debian.org/debian bullseye-backports main
+#     state: present
+#     filename: bullseye-backports
+#     update_cache: true
+#   when: ansible_distribution_major_version == "11"

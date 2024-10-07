@@ -1,0 +1,40 @@
+---
+- name: Install packages for prometheus
+  ansible.builtin.apt:
+    package:
+      - prometheus
+    state: latest
+    cache_valid_time: 600
+  notify:
+    - Restart prometheus
+  tags: [monitor, prometheus]
+
+- name: Install the config file for prometheus
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: /etc/prometheus/prometheus.yml
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify: Reload prometheus
+  tags: [monitor, prometheus]
+
+- name: Install the default configuration for prometheus service on systemd
+  ansible.builtin.template:
+    src: default_prometheus.j2
+    dest: /etc/default/prometheus
+    mode: o=rw,g=r,o=r
+    owner: root
+    group: root
+  notify: Reload prometheus
+  tags: [monitor, prometheus]
+
+- name: Install the nginx config file for prometheus
+  ansible.builtin.copy:
+    src: prometheus.conf
+    dest: /etc/nginx/prometheus/prometheus-web.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify: Reload nginx
+  tags: [monitor, prometheus]

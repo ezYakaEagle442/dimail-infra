@@ -1,0 +1,13 @@
+define hostgroup {
+	hostgroup_name	mysql-slaves
+	alias		MySql slave servers
+	members		{{ groups['sql_slave'] | map('extract', hostvars, ['hostname']) | product(['_priv']) | map('join') | list | join(', ') }}
+}
+
+define service {
+	use			dimail-service
+	service_description	MySql server slave
+	hostgroup_name		mysql-slaves
+	check_command		check_mysql!'-u monitor -p {{ mysql_monitor_pwd }} -S'
+}
+

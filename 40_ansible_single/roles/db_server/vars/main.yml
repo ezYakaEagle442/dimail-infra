@@ -1,0 +1,12 @@
+---
+db_server_mariadb_backup_host: localhost
+db_server_mariadb_backup_port: 3306
+db_server_mariadb_backup_user: root
+db_server_mariadb_backup_password: "{{ mysql_root_pwd }}"
+
+db_server_mariadb_backup_databases:
+  - dovecot
+  - configdb
+  - oxdatabase_5
+
+db_server_mariadb_backup_tmp_dir: /opt/backup/mariadb

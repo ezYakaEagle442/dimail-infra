@@ -1,0 +1,26 @@
+define hostgroup {
+	hostgroup_name	ldap-servers
+	alias		LDAP servers
+	members		{{ groups['ldap_server'] | map('extract', hostvars, ['hostname']) | join(', ') }}
+}
+
+define service {
+	use			dimail-service
+	service_description	LDAP service
+	hostgroup_name		ldap-servers
+	check_command		check_ldap!'"" -3'
+}
+
+define hostgroup {
+	hostgroup_name	ldapssl-servers
+	alias		LDAP SSL servers
+	members		{{ groups['ldap_server'] | map('extract', hostvars, ['hostname']) | product(['_public']) | map('join') | join(', ') }}
+}
+
+define service {
+	use			dimail-service
+	service_description	LDAPS service
+	hostgroup_name		ldapssl-servers
+	check_command		check_ldap!'"" -3 -S'
+}
+

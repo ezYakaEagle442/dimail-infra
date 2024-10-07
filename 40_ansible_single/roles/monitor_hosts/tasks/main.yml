@@ -1,0 +1,58 @@
+---
+- name: Install NRPE server on all hosts
+  ansible.builtin.apt:
+    package:
+      - nagios-nrpe-server
+    state: latest
+    cache_valid_time: 600
+  notify:
+    - Restart nrpe
+
+- name: Install nrpe_local.cfg file on all hosts
+  ansible.builtin.template:
+    src: nrpe_local.cfg.j2
+    dest: /etc/nagios/nrpe_local.cfg
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Reload nrpe
+
+- name: Install NRPE client on monitor host
+  ansible.builtin.apt:
+    package:
+      - nagios-nrpe-plugin
+    state: present
+  notify:
+    - Restart nagios
+  when: "'monitor' in group_names"
+
+- name: Install nagios systemd plugins
+  ansible.builtin.apt:
+    package:
+      - monitoring-plugins-systemd
+    state: present
+
+- name: Install (nagios) hosts file for each hosts
+  ansible.builtin.template:
+    src: nagios_host.cfg.j2
+    dest: /etc/nagios4/conf.d/hosts/{{ ansible_hostname }}.cfg
+    mode: u=rw,g=r,o=r
+    owner: nagios
+    group: nagios
+  delegate_to: "{{ hostvars[groups['monitor'].0].ansible_ssh_host }}"
+  notify:
+    - Reload nagios
+
+- name: Copy the nagios service config file for NRPE
+  run_once: true
+  ansible.builtin.template:
+    src: nagios_nrpe.cfg.j2
+    dest: /etc/nagios4/conf.d/services/nrpe.cfg
+    mode: u=rw,g=r,o=r
+    owner: nagios
+    group: nagios
+  delegate_to: "{{ hostvars[groups['monitor'].0].ansible_ssh_host }}"
+  tags: [monitor, monitorimap]
+  notify:
+    - Reload nagios

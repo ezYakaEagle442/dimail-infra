@@ -1,0 +1,7 @@
+{% for domain in mail_domains | selectattr('features','contains','mailbox') %}
+{{ domain.smtp_domain }} /etc/letsencrypt/live/{{ domain.cert_name }}/privkey.pem /etc/letsencrypt/live/{{ domain.cert_name }}/fullchain.pem
+{% endfor %}
+{% for subdomain in [ 'imap', 'mail', 'smtp', 'mx' ] %}
+{{ subdomain }}.{{ tech_domain.name }} /etc/letsencrypt/live/{{ tech_domain.cert_name }}/privkey.pem /etc/letsencrypt/live/{{ tech_domain.cert_name }}/fullchain.pem
+{% endfor %}
+{{ tech_fqdn }} /etc/letsencrypt/live/tech_{{ hostname }}/privkey.pem /etc/letsencrypt/live/tech_{{ hostname }}/fullchain.pem

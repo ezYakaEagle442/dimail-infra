@@ -1,0 +1,17 @@
+---
+
+collections:
+  - name: community.general
+    version: 9.1.0
+  - name: community.mysql
+    version: 3.9.0
+  - name: ansible.posix
+    version: 1.5.4
+  - name: community.crypto
+    version: 2.20.0
+  - name: community.grafana
+    version: 2.0.0
+  - name: kubernetes.core
+    version: 3.2.0
+  - name: containers.podman
+    version: 1.15.4

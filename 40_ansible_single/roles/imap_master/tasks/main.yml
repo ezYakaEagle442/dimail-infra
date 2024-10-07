@@ -1,0 +1,27 @@
+---
+- name: Install the rsync config for [mail]
+  ansible.builtin.template:
+    dest: /etc/rsyncd.conf.d/mail.conf
+    src: rsyncd.conf.j2
+    trim_blocks: false
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Restart rsync
+  tags: [imap, imap_master]
+
+- name: Configure cron job for debian user to launch backup sync to s3 bucket
+  ansible.builtin.cron:
+    cron_file: backup-mail
+    user: root
+    name: backup mails
+    minute: 0
+    hour: 0
+    job: /usr/bin/rclone --config /etc/rclone.conf sync /var/mail/ {{ rclone_profile }}:{{ bucket_name }}
+  tags: [imap, imap_master]
+
+# C'est le user ROOT qui fait lance la commande RCLONE - J'ai essayé avec le user Dovenull
+# (qui possède les droits sur les fichiers de mail), mais il n'a pas l'air d'avoir accès à Rclone
+# J'ai essayé en rajoutant le user debian au groupe Dovenull mais il y a des fichiers auxquels il ne peut accéder
+# Et qui ne sont accessibles que par Dovenull.

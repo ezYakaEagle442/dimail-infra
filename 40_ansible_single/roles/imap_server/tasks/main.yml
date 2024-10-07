@@ -1,0 +1,23 @@
+---
+- name: Launch all tasks to configure IMAP server
+  ansible.builtin.include_tasks: "{{ item }}"
+  loop:
+    - setup_db.yml
+    - support_user.yml
+    - dovecot.yml
+    - dirs.yml
+    - prometheus.yml
+  tags: [imap, imapdb]
+
+- name: Copy the nagios service config file
+  run_once: true
+  ansible.builtin.template:
+    src: nagios_imap.cfg.j2
+    dest: /etc/nagios4/conf.d/services/imap.cfg
+    mode: u=rw,g=r,o=r
+    owner: nagios
+    group: nagios
+  delegate_to: "{{ hostvars[groups['monitor'].0].ansible_ssh_host }}"
+  tags: [monitor, monitorimap]
+  notify:
+    - Reload nagios

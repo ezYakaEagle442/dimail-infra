@@ -1,0 +1,3 @@
+---
+
+secure_vms_sshd_config: /etc/ssh/sshd_config

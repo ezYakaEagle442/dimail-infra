@@ -1,0 +1,1 @@
+test_data_context_domains: "{{ domains_for_current_role | map(attribute='name') | list }}"

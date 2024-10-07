@@ -1,0 +1,41 @@
+---
+- name: Ensure mariadb backup directory exists
+  ansible.builtin.file:
+    path: "{{ db_server_mariadb_backup_tmp_dir }}"
+    state: directory
+    owner: "{{ default_user }}"
+    group: "{{ default_user }}"
+    mode: u=rwx,g=rx,o=rx
+  tags: [mariadb]
+
+- name: Configure cron that backup MariaDB databases
+  ansible.builtin.cron:
+    cron_file: backup-mariadb
+    user: debian
+    name: backup mariadb databases
+    minute: 0
+    hour: 0
+    job: >-
+      /usr/bin/mysqldump
+      --single-transaction
+      --host={{ db_server_mariadb_backup_host }}
+      --port={{ db_server_mariadb_backup_port }}
+      --user={{ db_server_mariadb_backup_user }}
+      --password={{ db_server_mariadb_backup_password }}
+      --databases {{ db_server_mariadb_backup_databases | join(' ') }}
+      > {{ db_server_mariadb_backup_tmp_dir }}/backup-mariadb-`date +\%Y\%m\%dT\%H\%M\%S`.sql
+  tags: [mariadb]
+
+- name: Configure cron that store MariaDB backup to bucket
+  ansible.builtin.cron:
+    cron_file: store-mariadb-backup-in-bucket
+    user: debian
+    name: store mariadb databases backup in bucket
+    minute: 15
+    hour: 0
+    job: >-
+      /usr/bin/rclone --config /etc/rclone.conf copy
+      {{ db_server_mariadb_backup_tmp_dir }}
+      {{ rclone_profile }}:{{ bucket_name }}/mariadb-backup
+      --ignore-existing
+  tags: [mariadb]

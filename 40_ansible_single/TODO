@@ -1,0 +1,2 @@
+Détecter 'Sep  4 08:47:55 main dovecot: master: Warning: service(imap-login): process_limit (100) reached, client connections are being dropped'
+dans /var/log/mail/mail.warn

@@ -1,0 +1,7 @@
+ansible
+passlib
+openstacksdk==3.3.0
+ansible-lint
+boto3
+pyhcl
+pytest

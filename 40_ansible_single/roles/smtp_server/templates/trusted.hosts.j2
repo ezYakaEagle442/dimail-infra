@@ -1,0 +1,10 @@
+127.0.0.1
+localhost
+
+# Subnet
+# 192.168.0.1/24
+
+# Trusted Domains
+{% for domain in signing_domains -%}
+*.{{ domain.name }}
+{% endfor %}

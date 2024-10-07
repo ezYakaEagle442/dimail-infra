@@ -1,0 +1,45 @@
+---
+- name: Install packages
+  ansible.builtin.apt:
+    package:
+      - cron
+      - rsync
+    state: latest
+    cache_valid_time: 600 # = 10 minutes
+
+- name: Ensure /opt/certs is a directory
+  ansible.builtin.file:
+    state: directory
+    name: /opt/certs
+    owner: root
+    group: root
+    mode: u=rwx,g=rx,o=rx
+
+- name: Symlink certbot config to our config directory
+  ansible.builtin.file:
+    state: link
+    src: /opt/certs
+    name: /etc/letsencrypt
+
+- name: Periodicaly update the certificates using rsync
+  ansible.builtin.cron:
+    name: rsync certs
+    month: "*"
+    day: "*"
+    hour: "*"
+    minute: 12,42
+    job: /usr/bin/rsync -av {{ hostvars[groups['cert_manager'].0].ansible_ssh_host }}::certs /opt/certs/
+    cron_file: rsync-certs
+    user: root
+
+- name: Update the certificates using rsync, now
+  # ansible.builtin.command: rsync -av {{ hostvars[groups['cert_manager'].0].ansible_ssh_host }}::certs /opt/certs/
+  ansible.posix.synchronize:
+    src: rsync://{{ hostvars[groups['cert_manager'].0].ansible_ssh_host }}/certs
+    dest: /opt/certs
+    archive: true
+    delete: true
+    checksum: true
+    delay_updates: false
+  delegate_to: "{{ inventory_hostname }}" # run on the host where the certs are needed
+  notify: Reload nginx

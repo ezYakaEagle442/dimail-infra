@@ -1,0 +1,150 @@
+- name: Ensure ldap apt package is installed
+  ansible.builtin.apt:
+    package:
+      - slapd
+      - ldap-utils
+      - libldap-common
+      - phpldapadmin
+      - python3-ldap
+      - php-fpm # check why it is not installed with nagios dependencies.
+    state: latest
+    cache_valid_time: 600
+  notify:
+    - Restart slapd
+  tags: [ldap]
+
+# Required to ensure libldap is able to do SSL correctly (needed for ldap.conf)
+- name: Ensure libldap-common is installed on the monitoring host
+  ansible.builtin.apt:
+    package:
+      - libldap-common
+    state: latest
+  delegate_to: "{{ groups['monitor'].0 }}"
+  tags: [ldap, monitorldap]
+
+- name: Ensure slapd service is started and enabled
+  ansible.builtin.systemd_service:
+    name: slapd.service
+    state: started
+    enabled: true
+  tags: [ldap]
+
+- name: Create the /etc/ldap/certs directory
+  ansible.builtin.file:
+    state: directory
+    path: /etc/ldap/certs
+    owner: openldap
+    group: openldap
+    mode: u=rwx,g=rwx,o=rx
+  tags: [ldap, ldapssl]
+
+# FIXME Il faut transformer le nom du certificat "tech_ldap" en une variable
+- name: Copy the SSL certs to the openLDAP config directory
+  ansible.builtin.copy:
+    src: "/etc/letsencrypt/live/tech_ldap/{{ item.filename }}"
+    dest: "/etc/ldap/certs/{{ item.filename }}"
+    remote_src: true
+    owner: openldap
+    group: openldap
+    mode: "{{ item.mode }}"
+  with_items:
+    - { filename: "cert.pem", mode: "u=rw,g=r,o=r" }
+    - { filename: "chain.pem", mode: "u=rw,g=r,o=r" }
+    - { filename: "fullchain.pem", mode: "u=rw,g=r,o=r" }
+    - { filename: "privkey.pem", mode: "u=rw" }
+  tags: [ldap, ldapssl]
+
+# FIXME Il faut transformer le nom du certificat "tech_ldap" en une variable
+- name: Copy the SSL certs to the openLDAP config directory every day
+  ansible.builtin.cron:
+    name: copy certs
+    month: "*"
+    day: "*"
+    hour: "5"
+    minute: "48"
+    job: >
+      /usr/bin/cp /etc/letsencrypt/live/tech_ldap/*.pem /etc/ldap/certs;
+      /usr/bin/chown openldap:openldap /etc/ldap/certs/*.pem;
+      /usr/sbin/service slapd restart
+    cron_file: copy-ldap-ssl-certs
+    user: root
+  tags: [ldap, ldapssl]
+
+- name: Reset LDAP log level to default
+  community.general.ldap_attrs:
+    dn: "cn=config"
+    attributes:
+      olcLogLevel: "None"
+  tags: [ldap, ldapssl]
+
+- name: Add SSL cert
+  community.general.ldap_attrs:
+    dn: "cn=config"
+    attributes:
+      olcTLSCACertificateFile: "/etc/ldap/certs/chain.pem"
+      olcTLSCertificateKeyFile: "/etc/ldap/certs/privkey.pem"
+      olcTLSCertificateFile: "/etc/ldap/certs/cert.pem"
+    ordered: true
+    state: exact
+  tags: [ldap, ldapssl]
+
+- name: Install /etc/default/slapd to enable ldaps
+  ansible.builtin.copy:
+    src: default_slapd
+    dest: /etc/default/slapd
+    owner: root
+    group: root
+    mode: u=rw,g=r,o=r
+  notify:
+    - Restart slapd
+  tags: [ldap]
+
+- name: Configure ldap module for argon2
+  community.general.ldap_attrs:
+    dn: "cn=module{0},cn=config"
+    attributes:
+      olcModuleLoad: "argon2 m=65536"
+    state: present
+  tags: [ldap]
+
+- name: Set up a root user, which we can use later to bootstrap the directory
+  community.general.ldap_attrs:
+    dn: olcDatabase={1}mdb,cn=config
+    attributes:
+      olcRootDN: "cn=admin,dc={{ ansible_ssh_host | split('.') | join(',dc=') }}"
+      olcRootPW: "{{ ldap_root_pwd }}"
+    state: exact
+  tags: [ldap]
+
+- name: Install phpldapadmin configuration file
+  ansible.builtin.copy:
+    src: config.php
+    dest: /etc/phpldapadmin/config.php
+    owner: root
+    group: www-data
+    mode: u=rw,g=r
+  tags: [ldap]
+
+- name: Install ldapadmin configuration file in nginx
+  ansible.builtin.copy:
+    src: ldapadmin.conf
+    dest: /etc/nginx/ldapadmin/ldapadmin.conf
+    owner: www-data
+    group: www-data
+    mode: u=rw,g=r,o=r
+  notify:
+    - Reload nginx
+  tags: [ldap]
+
+- name: Copy the nagios service config file
+  run_once: true
+  ansible.builtin.template:
+    src: nagios_ldap.cfg.j2
+    dest: /etc/nagios4/conf.d/services/ldap.cfg
+    mode: u=rw,g=r,o=r
+    owner: nagios
+    group: nagios
+  delegate_to: "{{ groups['monitor'].0 }}"
+  tags: [monitor, monitorldap]
+  notify:
+    - Reload nagios

@@ -1,0 +1,29 @@
+---
+- name: Install rsync
+  ansible.builtin.apt:
+    package:
+      - rsync
+    state: latest
+    cache_valid_time: 600 # = 10 minutes
+
+- name: Create rsyncd.conf.d directory
+  ansible.builtin.file:
+    state: directory
+    name: /etc/rsyncd.conf.d
+    mode: u=rwx,g=rx,o=rx
+    owner: root
+    group: root
+
+- name: Create rsync.conf file
+  ansible.builtin.copy:
+    src: rsyncd.conf
+    dest: /etc/rsyncd.conf
+    mode: u=rw,g=r,o=r
+  notify:
+    - Restart rsync
+
+- name: Enable the rsync service
+  ansible.builtin.service:
+    name: rsync
+    enabled: true
+    state: started

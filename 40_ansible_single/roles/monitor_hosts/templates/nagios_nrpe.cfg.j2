@@ -1,0 +1,14 @@
+
+define hostgroup {
+	hostgroup_name	nrpe-servers
+	alias		NRPE servers
+	members		{{ groups['mecol'] | map('extract', hostvars, ['hostname']) | sort | join(', ') }}
+}
+
+define service {
+	use			dimail-service
+	service_description	NRPE
+	hostgroup_name		nrpe-servers
+	check_command		check_nrpe!check_systemd_nrpe
+}
+

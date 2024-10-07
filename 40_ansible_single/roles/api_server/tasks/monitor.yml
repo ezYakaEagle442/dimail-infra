@@ -1,0 +1,12 @@
+---
+- name: Install nagios config for http://api
+  ansible.builtin.template:
+    src: http_nagios.cfg.j2
+    dest: /etc/nagios4/conf.d/services/http_api.cfg
+    owner: nagios
+    group: nagios
+    mode: u=rw,g=r,o=r
+  delegate_to: "{{ hostvars[groups['monitor'].0].ansible_ssh_host }}"
+  notify:
+    - Reload nagios
+  tags: [api, monitor]

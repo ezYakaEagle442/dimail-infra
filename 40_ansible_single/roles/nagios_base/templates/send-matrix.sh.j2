@@ -1,0 +1,10 @@
+#!/bin/bash
+MATRIX_TOKEN="{{ matrix_token }}"
+MATRIX_ROOM="{{ matrix_room }}"
+MATRIX_SERVER="{{ matrix_server }}"
+
+/usr/local/bin/matrix.sh \
+  --homeserver="${MATRIX_SERVER}" \
+  --token="${MATRIX_TOKEN}" \
+  --room="${MATRIX_ROOM}" \
+  --send "$(</dev/stdin)"

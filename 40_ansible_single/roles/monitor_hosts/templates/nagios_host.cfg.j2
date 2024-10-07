@@ -1,0 +1,52 @@
+define host {
+	use		dimail-server
+	host_name	{{ hostname }}
+	address		{{ hostvars[inventory_hostname].ansible_ssh_host }}
+	alias		{{ inventory_hostname }}
+	check_command	check_ssh
+}
+
+define host {
+	use		dimail-server
+	host_name	{{ hostname }}_priv
+	address		{{ priv_fqdn }}
+	check_command	check-host-alive
+}
+
+define host {
+	use		dimail-server
+	host_name	{{ hostname }}_public
+	address		{{ tech_fqdn }}
+	check_command	check-host-alive
+}
+
+define service {
+	use			dimail-service
+	host_name		{{ hostname }}
+	service_description	Disk / on {{ hostname }}
+	check_command		check_nrpe!check_disk_/
+}
+
+{% if in_ovh %}
+{% for vol in openstack.volumes %}
+define service {
+	use			dimail-service
+	host_name		{{ hostname }}
+	service_description	Disk {{ vol.metadata.mount_dir }} on {{ hostname }}
+	check_command		check_nrpe!check_disk_{{ vol.metadata.mount_dir }}
+}
+
+{% endfor %}
+{% endif %}
+
+{% if in_outscale %}
+{% for vol in block %}
+define service {
+	use			dimail-service
+	host_name		{{ hostname }}
+	service_description	Disk {{ vol.mount }} on {{ hostname }}
+	check_command		check_nrpe!check_disk_{{ vol.mount }}
+}
+
+{% endfor %}
+{% endif %}

@@ -1,0 +1,7 @@
+---
+- name: Make all the certificates
+  ansible.builtin.include_tasks: make_cert.yml
+  with_items: "{{ cert_info }}"
+  loop_control:
+    loop_var: domain_cert_info
+  tags: [cert, certvars]

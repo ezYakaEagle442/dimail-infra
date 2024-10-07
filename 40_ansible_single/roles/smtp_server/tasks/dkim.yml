@@ -1,0 +1,102 @@
+---
+- name: Install OpenDKIM packages
+  ansible.builtin.apt:
+    package:
+      - opendkim
+      - opendkim-tools
+    state: latest
+    cache_valid_time: 600
+  notify:
+    - Restart OpenDKIM
+  tags: [dkim]
+
+- name: Add user OpenDKIM to group ssl-cert
+  ansible.builtin.user:
+    name: opendkim
+    groups: ssl-cert
+    append: true
+  tags: [dkim]
+
+- name: Copy OpenDKIM configuration to /etc/opendkim.conf
+  ansible.builtin.copy:
+    src: opendkim.conf
+    dest: /etc/opendkim.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  tags: [dkim]
+
+- name: Ensure /etc/opendkim directory exists
+  ansible.builtin.file:
+    path: /etc/opendkim
+    state: directory
+    mode: u=rwx,g=rx,o=rx
+    owner: root
+    group: root
+  tags: [dkim]
+
+# - name: We are signing for the tech domain
+#   ansible.builtin.set_fact:
+#     signing_domains: "{{ [ {
+#       'name': tech_domain.name,
+#       'key_file': '/etc/opendkim/private/' + tech_domain.name + '_' + tech_domain.dkim_selector + '.key',
+#       'selector': tech_domain.dkim_selector,
+#     } ] }}"
+#   tags: [dkim]
+
+- name: We start with an empty signing_domains list
+  ansible.builtin.set_fact:
+    signing_domains: "{{ [] }}"
+  tags: [dkim]
+
+- name: List client domains for which we are signing (mailbox)
+  ansible.builtin.set_fact:
+    signing_domains: "{{ signing_domains + [ {
+      'name': dkim_domain.name,
+      'key_file': dkim_domain.name + '_' + dkim_domain.dkim_selector + '.key',
+      'selector': dkim_domain.dkim_selector,
+    } ] }}" # noqa jinja[spacing]
+  with_items: "{{ mail_domains | selectattr('features','contains','mailbox') }}"
+  loop_control:
+    loop_var: dkim_domain
+  tags: [dkim]
+
+- name: Template signing.table, key.table, trusted.hosts
+  ansible.builtin.template:
+    src: "{{ configfile }}.j2"
+    dest: /etc/opendkim/{{ configfile }}
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  with_items:
+    - signing.table
+    - key.table
+    - trusted.hosts
+  loop_control:
+    loop_var: configfile
+  notify:
+    - Restart OpenDKIM
+  tags: [dkim]
+
+- name: Ensure that directory in which to store private keys exists
+  ansible.builtin.file:
+    path: /etc/opendkim/private
+    state: directory
+    mode: u=rwx,g=rx,o=rx
+    owner: opendkim
+    group: root
+  tags: [dkim]
+
+- name: Copy the private keys
+  ansible.builtin.copy:
+    src: "{{ assets_path }}/dkim_keys/{{ dkim_domain.key_file }}"
+    dest: "/etc/opendkim/private/{{ dkim_domain.key_file }}"
+    mode: u=rw,g=,o=
+    owner: opendkim
+    group: root
+  with_items: "{{ signing_domains }}"
+  loop_control:
+    loop_var: dkim_domain
+  notify:
+    - Restart OpenDKIM
+  tags: [dkim]

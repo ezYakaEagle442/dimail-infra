@@ -1,0 +1,19 @@
+---
+- name: Install packages
+  ansible.builtin.apt:
+    package:
+      - cron
+      - rsync
+    state: latest
+    cache_valid_time: 600 # = 10 minutes
+
+- name: Periodicaly update the mail storage using rsync
+  ansible.builtin.cron:
+    name: rsync mail
+    month: "*"
+    day: "*"
+    hour: "*"
+    minute: 5,35
+    job: /usr/bin/rsync -av --delete {{ hostvars[groups['imap_master'].0].ansible_ssh_host }}::mail /var/mail/
+    cron_file: rsync-mail
+    user: root

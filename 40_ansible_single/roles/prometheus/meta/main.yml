@@ -1,0 +1,3 @@
+---
+dependencies:
+  - role: monitor_users

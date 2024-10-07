@@ -1,0 +1,20 @@
+- name: Ensure the dovecot service state is '{{ services_state }}'
+  ansible.builtin.service:
+    name: dovecot
+    state: "{{ services_state }}"
+  when: "'imap_slave' in group_names or 'imap_master' in group_names"
+  tags: [always]
+
+- name: Ensure the postfix service state is '{{ services_state }}'
+  ansible.builtin.service:
+    name: postfix
+    state: "{{ services_state }}"
+  when: "'smtp' in group_names"
+  tags: [always]
+
+- name: Ensure the open-exchange service state is '{{ services_state }}'
+  ansible.builtin.service:
+    name: open-xchange
+    state: "{{ services_state }}"
+  when: "'ox' in group_names"
+  tags: [always]

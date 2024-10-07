@@ -1,0 +1,14 @@
+---
+# We can't uninstall Apache2 on OX servers because it's a dependency of open-xchange
+- name: Uninstall apache2
+  ansible.builtin.apt:
+    package: apache2
+    state: absent
+    autoremove: true
+  when: "'ox' not in group_names"
+
+# We delete the Apache2 config directory in all servers to ensure Apache2 cannot be started
+- name: Ensure apache2 config is removed
+  ansible.builtin.file:
+    path: /etc/apache2
+    state: absent

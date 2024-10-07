@@ -1,0 +1,214 @@
+---
+- name: Install postfix packages
+  ansible.builtin.apt:
+    package:
+      - postfix
+      - postfix-doc
+      - postfix-mysql
+      - postsrsd
+      - spamassassin
+    state: latest
+  notify:
+    - Restart postfix
+  tags: [smtp]
+
+- name: Generate the main.cf file
+  ansible.builtin.template:
+    src: main.cf.j2
+    dest: /etc/postfix/main.cf
+    backup: true
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Reload postfix
+  tags: [smtp]
+
+- name: Generate the certs file
+  ansible.builtin.template:
+    src: certs.j2
+    dest: /etc/postfix/certs
+    backup: true
+    mode: u=rw,g=r,o=r
+    owner: postfix
+    group: postfix
+  notify:
+    - Postmap certs
+  tags: [smtp]
+
+- name: Install the postfix-ldap package
+  when: "'ldap_server' in groups and groups['ldap_server'] | length > 0"
+  ansible.builtin.apt:
+    package: postfix-ldap
+    state: latest
+  notify:
+    - Restart postfix
+  tags: [smtp]
+
+- name: Generate the ldap.cf file
+  when: "'ldap_server' in groups and groups['ldap_server'] | length > 0"
+  ansible.builtin.template:
+    src: ldap.cf.j2
+    dest: /etc/postfix/ldap.{{ domain }}.cf
+    mode: u=rw,g=r,o=r
+    owner: postfix
+    group: postfix
+  with_items: "{{ ldap_domains }}"
+  loop_control:
+    loop_var: domain
+  notify:
+    - Reload postfix
+  tags: [smtp]
+
+- name: Copy the spamassassin local.cf file
+  ansible.builtin.copy:
+    src: spamassassin-local.cf
+    dest: /etc/spamassassin/local.cf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Restart spamd
+  tags: [smtp]
+
+- name: Copy the master.cf file
+  ansible.builtin.copy:
+    src: master.cf
+    dest: /etc/postfix/master.cf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Restart postfix
+    - Restart spamd
+  tags: [smtp]
+
+- name: Check if virtual_aliases file exists
+  ansible.builtin.stat:
+    path: /etc/postfix/virtual_aliases
+  register: va
+  tags: [smtp]
+
+- name: Create empty file virtual_aliases if missing
+  ansible.builtin.file:
+    path: /etc/postfix/virtual_aliases
+    mode: u=rw,g=r,o=r
+    force: false
+    state: touch
+  when: not va.stat.exists
+  tags: [smtp]
+
+- name: Postmap to create virtual_aliases.db
+  ansible.builtin.command: postmap hash:/etc/postfix/virtual_aliases
+  when: not va.stat.exists
+  changed_when: true
+  notify:
+    - Restart postfix
+  tags: [smtp]
+
+- name: Copy the sender_login_map_mysql.cf file
+  ansible.builtin.template:
+    src: sender_login_map_mysql.cf.j2
+    dest: /etc/postfix/sender_login_map_mysql.cf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  tags: [smtp]
+
+- name: Copy the virtual_aliases_mysql.cf.j2 file
+  ansible.builtin.template:
+    src: virtual_aliases_mysql.cf.j2
+    dest: /etc/postfix/virtual_aliases_mysql.cf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Postmap virtual_aliases
+  tags: [smtp]
+
+- name: Copy the mailbox_maps_mysql.cf file
+  ansible.builtin.template:
+    src: mailbox_maps_mysql.cf.j2
+    dest: /etc/postfix/mailbox_maps_mysql.cf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Reload postfix
+  tags: [smtp]
+
+- name: Copy the mailbox_domains_mysql.cf file
+  ansible.builtin.template:
+    src: mailbox_domains_mysql.cf.j2
+    dest: /etc/postfix/mailbox_domains_mysql.cf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Reload postfix
+  tags: [smtp]
+
+- name: Copy the alias_domains_mysql.cf file
+  ansible.builtin.template:
+    src: alias_domains_mysql.cf.j2
+    dest: /etc/postfix/alias_domains_mysql.cf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Reload postfix
+  tags: [smtp]
+
+- name: Copy the transport_mysql.cf file
+  ansible.builtin.template:
+    src: transport_mysql.cf.j2
+    dest: /etc/postfix/transport_mysql.cf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Reload postfix
+  tags: [smtp]
+
+- name: Copy the transport file
+  ansible.builtin.template:
+    src: transport.j2
+    dest: /etc/postfix/transport
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Postmap transport
+  tags: [smtp]
+
+- name: Re-hash the SSL certs map for postfix, every monday at 8am
+  ansible.builtin.cron:
+    name: hash the postfix certs map
+    weekday: 1
+    hour: 8
+    minute: 0
+    job: /usr/sbin/postmap -o -F /etc/postfix/certs; /usr/sbin/service postfix reload
+    cron_file: postmap-certs
+    user: root
+  tags: [smtp]
+
+- name: Ensure fail2ban jail for Postfix is configured
+  ansible.builtin.copy:
+    src: jail-postfix-smtp.conf
+    dest: /etc/fail2ban/jail.d/postfix.local
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Reload fail2ban
+  tags: [smtp]
+
+- name: Configure SRS (/etc/default/postsrsd)
+  ansible.builtin.template:
+    src: postsrsd_default.j2
+    dest: /etc/default/postsrsd
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  tags: [smtp]
+  notify: Restart postsrsd

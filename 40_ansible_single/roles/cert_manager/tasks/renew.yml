@@ -1,0 +1,10 @@
+---
+- name: Ensure automated renewal is enabled, every monday at 7am
+  ansible.builtin.cron:
+    name: letsencrypt renewal
+    weekday: "1"
+    hour: "7"
+    job: "/usr/bin/certbot renew --quiet > /dev/null"
+    cron_file: letsencrypt-renewal
+    user: root
+  tags: [cert]

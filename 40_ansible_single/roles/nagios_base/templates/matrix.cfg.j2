@@ -1,0 +1,37 @@
+define command {
+    command_name    notify-host-by-matrix
+    command_line    /usr/bin/printf "%b" "Plateforme {{ env_name }}\n$NOTIFICATIONTYPE$ - $HOSTNAME$ - $HOSTSTATE$\n$SHORTDATETIME$\n$HOSTOUTPUT$\n" | /usr/local/bin/send-matrix.sh
+}
+
+define command {
+    command_name    notify-service-by-matrix
+    command_line    /usr/bin/printf "%b" "Plateforme {{ env_name }}\n$NOTIFICATIONTYPE$ - $SERVICEDESC$ - $HOSTALIAS$ - $SERVICESTATE$\n$SHORTDATETIME$\n$SERVICEOUTPUT$\n" | /usr/local/bin/send-matrix.sh
+}
+
+define contact {
+    use                           generic-contact
+    contact_name                  matrix
+    service_notification_commands notify-service-by-matrix
+    host_notification_commands    notify-host-by-matrix
+    email                         nagios@localhost
+}
+
+define contactgroup {
+    contactgroup_name dimail-matrix
+    members           matrix
+}
+
+define host {
+    name           dimail-server
+    use            linux-server
+    contact_groups dimail-matrix
+    register       0
+}
+
+define service {
+    name           dimail-service
+    use            local-service
+    contact_groups dimail-matrix
+    register       0
+}
+

@@ -1,0 +1,9 @@
+force_replication: false
+mysql_ignore_db:
+ - mysql
+ - sys
+ - information_schema
+ - performance_schema
+
+mysql_write_host: "{{ hostvars[groups['sql_master'].0].ansible_ssh_host }}"
+mysql_read_host: "{{ hostvars[groups['sql_master'].0].ansible_ssh_host }}"

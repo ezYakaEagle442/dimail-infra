@@ -1,0 +1,119 @@
+# See /usr/share/postfix/main.cf.dist for a commented, more complete version
+
+
+# Debian specific:  Specifying a file name will cause the first
+# line of that file to be used as the name.  The Debian default
+# is /etc/mailname.
+mydomain = {{ tech_domain.name }}
+myorigin = system.{{ host_domain.name }}
+# Used in the Message-IDs
+myhostname = smtp.{{ tech_domain.name }}
+# Used as helo in LMTP (default for lmtp_lhlo_name)
+# Used as helo in SMTP (default for smtp_helo_name)
+# Used as default transport (local_transport default to local:$myhostname)
+# Used as default for milter_macro_daemon_name
+# 
+mydestination = devnull
+mynetworks = 127.0.0.0/8 [::ffff:127.0.0.0]/104 [::1]/128
+
+smtpd_banner = $myhostname ESMTP Postfix
+biff = no
+
+# appending .domain is the MUA's job.
+append_dot_mydomain = no
+append_at_myorigin = yes
+
+# Uncomment the next line to generate "delayed mail" warnings
+#delay_warning_time = 4h
+
+readme_directory = /usr/share/doc/postfix
+
+# See http://www.postfix.org/COMPATIBILITY_README.html -- default to 2 on
+# fresh installs.
+compatibility_level = 2
+
+# TLS parameters
+smtpd_use_tls=yes
+smtpd_tls_security_level = may
+smtpd_tls_protocols = >=TLSv1.2
+smtpd_tls_ciphers = high
+smtpd_tls_session_cache_database = btree:${data_directory}/smtpd_scache
+
+smtpd_tls_cert_file=/etc/letsencrypt/live/{{ tech_domain.cert_name }}/fullchain.pem
+smtpd_tls_key_file=/etc/letsencrypt/live/{{ tech_domain.cert_name }}/privkey.pem
+
+tls_server_sni_maps = hash:/etc/postfix/certs
+
+# Enforce TLS encryption for clients connections
+smtpd_tls_auth_only = yes
+
+# Activate TLS encryption for outgoing emails
+smtp_tls_security_level = may
+smtp_tls_protocols = >=TLSv1.2
+smtp_tls_ciphers = high
+smtp_tls_session_cache_database = btree:${data_directory}/smtp_scache
+
+# See /usr/share/doc/postfix/TLS_README.gz in the postfix-doc package for
+# information on enabling SSL in the smtp client.
+
+smtpd_relay_restrictions = permit_mynetworks permit_sasl_authenticated defer_unauth_destination
+alias_maps = hash:/etc/aliases
+alias_database = hash:/etc/aliases
+relayhost =
+mailbox_size_limit = 0
+recipient_delimiter = +
+inet_interfaces = all
+inet_protocols = all
+html_directory = /usr/share/doc/postfix/html
+
+{% set virtual_domains = mail_domains | selectattr('delivery', 'equalto', 'virtual') %}
+{% set alias_domains   = mail_domains | selectattr('delivery', 'equalto', 'alias')   %}
+{% set relay_domains   = mail_domains | selectattr('delivery', 'equalto', 'relay')   %}
+
+{% if virtual_domains | length > 0 %}
+virtual_mailbox_domains = {{ virtual_domains | map(attribute='name') | join(', ') }}, mysql:/etc/postfix/mailbox_domains_mysql.cf
+{% else %}
+virtual_mailbox_domains = mysql:/etc/postfix/mailbox_domains_mysql.cf
+{% endif %}
+virtual_mailbox_maps = mysql:/etc/postfix/mailbox_maps_mysql.cf
+virtual_transport = lmtp:inet:127.0.0.1:25025
+
+{% if alias_domains | length > 0 %}
+virtual_alias_domains = {{ alias_domains | map(attribute='name') | join(', ') }}, mysql:/etc/postfix/alias_domains_mysql.cf
+{% else %}
+virtual_alias_domains = mysql:/etc/postfix/alias_domains_mysql.cf
+{% endif %}
+
+{% if relay_domains | length > 0 %}
+relay_domains = {{ relay_domains | map(attribute='name') | join(', ') }}
+transport_maps = mysql:/etc/postfix/transport_mysql.cf, hash:/etc/postfix/transport
+{% endif %}
+
+smtpd_sender_restrictions = reject_authenticated_sender_login_mismatch
+smtpd_sender_login_maps = mysql:/etc/postfix/sender_login_map_mysql.cf
+
+virtual_alias_maps = hash:/etc/postfix/virtual_aliases, mysql:/etc/postfix/virtual_aliases_mysql.cf
+
+broken_sasl_auth_clients = yes
+smtpd_sasl_type = dovecot
+smtpd_sasl_path = private/auth
+smtpd_sasl_auth_enable = yes
+
+# Configuration for Milters
+milter_protocol = 2
+milter_default_action = accept
+
+# List of Milters
+# "inet:localhost:12301" is for OpenDKIM
+smtpd_milters = inet:localhost:12301
+non_smtpd_milters = inet:localhost:12301
+message_size_limit = 20000000
+
+# Apply Sender Rewriting Scheme
+# Required to avoid conflicts between alias and SPF
+# cf. https://github.com/roehling/postsrsd#configuration
+
+sender_canonical_maps = tcp:localhost:10001
+sender_canonical_classes = envelope_sender
+recipient_canonical_maps = tcp:localhost:10002
+recipient_canonical_classes= envelope_recipient,header_recipient

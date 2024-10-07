@@ -1,0 +1,153 @@
+# 2.3.4.1 (f79e8e7e4): /etc/dovecot/dovecot.conf
+# Pigeonhole version 0.5.4 ()
+# OS: Linux 4.19.0-23-cloud-amd64 x86_64 Debian 10.13 ext4
+# Hostname: ox-app-single-dev
+first_valid_uid = 100
+mail_gid = dovenull
+mail_location = maildir:/var/mail/imap_mailboxes/%d/%2n/%n
+mail_privileged_group = mail
+mail_uid = dovenull
+mail_home = /var/mail/sieve/%d/%2n/%n
+default_process_limit = 100
+namespace inbox {
+  inbox = yes
+  location =
+  mailbox Drafts {
+    special_use = \Drafts
+  }
+  mailbox Junk {
+    special_use = \Junk
+  }
+  mailbox Sent {
+    special_use = \Sent
+  }
+  mailbox "Sent Messages" {
+    special_use = \Sent
+  }
+  mailbox Trash {
+    special_use = \Trash
+  }
+  prefix =
+}
+auth_master_user_separator = *
+auth_proxy_self = {{ tech_fqdn }}
+
+passdb {
+  driver = passwd-file
+  args = /etc/dovecot/masters
+  master = yes
+  pass = yes
+}
+
+passdb {
+  args = /etc/dovecot/dovecot-sql.conf.ext
+  driver = sql
+}
+{% if 'ldap_server' in groups and groups['ldap_server'] | length > 0 %}
+{% for domain in ldap_domains %}
+passdb {
+  args = /etc/dovecot/dovecot-ldap.{{ domain }}.conf.ext
+  driver = ldap
+  username_filter = *@{{ domain }}
+}
+{% endfor %}
+{% endif %}
+
+
+protocols = "pop3 imap lmtp sieve"
+service auth {
+  unix_listener /var/spool/postfix/private/auth {
+    group = postfix
+    mode = 0660
+    user = postfix
+  }
+  process_limit = 1
+  # imap-login.process_limit == 2000
+  # + pop3-login.process_limit == 100
+  # + managesieve-login.process_limit == 100
+  # + imap-urlauth-login.process_limit == 100
+  # + de la marge (un peu)
+  client_limit = 2600
+}
+service anvil {
+  # Meme calcul que pour le service auth
+  client_limit = 2600
+}
+service lmtp {
+  inet_listener lmtp {
+    address = 127.0.0.1
+    port = 25025
+  }
+}
+auth_mechanisms = plain login
+ssl_client_ca_dir = /etc/ssl/certs
+ssl_dh = </usr/share/dovecot/dh.pem
+
+# Certificate for the technical domain
+ssl_cert = </etc/letsencrypt/live/{{ tech_domain.cert_name }}/fullchain.pem
+ssl_key = </etc/letsencrypt/live/{{ tech_domain.cert_name }}/privkey.pem
+
+# Certificate for the clients domains
+{% for domain in mail_domains | selectattr('features','contains','mailbox') %}
+local_name {{ domain.imap_domain }} {
+  ssl_cert = </etc/letsencrypt/live/{{ domain.cert_name }}/fullchain.pem
+  ssl_key = </etc/letsencrypt/live/{{ domain.cert_name }}/privkey.pem
+}
+{% endfor %}
+
+userdb {
+  driver = prefetch
+}
+userdb {
+  driver = static
+  args = uid=dovenull gid=dovenull home=/var/mail/sieve/%d/%2n/%n
+}
+
+# userdb {
+#   args = /etc/dovecot/dovecot-sql.conf.ext
+#   driver = sql
+# }
+
+# Implicite pour tous les services
+default_process_limit = 100
+
+service imap-login {
+  process_limit = 2000
+}
+
+protocol imap {
+  mail_max_userip_connections = 50
+}
+
+service imap-login {
+  process_limit = 2000
+}
+
+service imap {
+  vsz_limit = 1024M
+}
+
+protocol lmtp {
+  mail_plugins = $mail_plugins sieve
+}
+
+service managesieve-login {
+  inet_listener sieve {
+    port = 4190
+  }
+  service_count = 1
+  process_min_avail = 0
+}
+
+service managesieve {
+  process_limit = 1024
+}
+
+protocol sieve {
+}
+
+plugin {
+  sieve = file:/var/mail/sieve/%d/%2n/%n;active=/var/mail/sieve/%d/%2n/%n/active
+}
+
+!include /etc/dovecot/dovecot-metrics.conf

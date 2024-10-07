@@ -1,0 +1,34 @@
+---
+- name: Show the mail domains
+  run_once: true
+  ansible.builtin.debug:
+    msg: "{{ mail_domains }}"
+  tags: [vars, always]
+
+- name: Check and show the platforms
+  run_once: true
+  ansible.builtin.debug:
+    msg: "{{ platforms | dimail_check_platforms(client_contexts, env_name) }}"
+  tags: [vars, always]
+
+- name: Get all the ldap domains
+  ansible.builtin.set_fact:
+    ldap_domains: "{{ mail_domains
+                      | selectattr('features', 'contains', 'webmail')
+                      | selectattr('ox_cluster', 'equalto', 'oxldap')
+                      | map(attribute='name') }}"
+  tags: [vars, always]
+
+- name: Show the ldap domains
+  run_once: true
+  ansible.builtin.debug:
+    msg: "{{ ldap_domains }}"
+  tags: [vars, always]
+
+- name: Checks running domains
+  ansible.builtin.include_tasks: "{{ domain_check_task }}"
+  loop:
+    - check_nginx_cert_proxy.yml
+  loop_control:
+    loop_var: domain_check_task
+  tags: [vars, cert, always]

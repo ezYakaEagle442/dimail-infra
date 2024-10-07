@@ -1,0 +1,39 @@
+define hostgroup {
+	hostgroup_name	imap-servers
+	alias		Imap servers
+	# IMAP is disabled on the slave servers
+	# members		{{ groups['imap_master'] | map('extract', hostvars, ['ansible_ssh_host']) | join(', ') }}
+	members		{{ groups['imap_master'] | map('extract', hostvars, ['hostname']) | join(', ') }}
+}
+
+define service {
+	use			dimail-service
+	service_description	IMAP service
+	hostgroup_name		imap-servers
+	check_command		check_imap
+}
+
+define service {
+	use			dimail-service
+	service_description	IMAP service over SSL
+	hostgroup_name		imap-servers
+	check_command		check_simap
+}
+
+define service {
+	use			dimail-service
+	service_description	IMAP cert - Tech - imap.{{ tech_domain.name }}
+	hostgroup_name		imap-servers
+	check_command		check_ssl_cert!'-P imap -m imap.{{ tech_domain.name }} --ignore-host-cn'
+}
+
+{% for domain in mail_domains | selectattr('features','contains','mailbox') %}
+
+define service {
+	use			dimail-service
+	service_description	IMAP cert - Client {{ domain.cert_name }} - {{ domain.imap_domain }}
+	hostgroup_name		imap-servers
+	check_command		check_ssl_cert!'-P imap -m {{ domain.imap_domain }} --sni {{ domain.imap_domain }} --ignore-host-cn'
+}
+{% endfor %}
+

@@ -1,0 +1,198 @@
+---
+
+- name: Common basic things
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Show the proxy info
+      ansible.builtin.debug:
+        msg: "{{ proxy }}"
+      when: inventory_hostname == ansible_play_hosts_all[0]
+      tags: [never]
+    - name: Compute the mail domains
+      ansible.builtin.include_role:
+        name: mail_domains
+      tags: [vars, cert, always]
+    - name: Push ssh keys
+      ansible.builtin.include_role:
+        name: setup_sshkeys
+      tags: [ssh_keys]
+
+- name: Install base system everywhere
+  hosts: mecol
+  become: true
+  tasks:
+    - name: Setup the block devices
+      ansible.builtin.include_role:
+        name: setup_disk
+      tags: [disk, system]
+    - name: Configure syslog
+      ansible.builtin.include_role:
+        name: setup_logs
+      tags: [logs, system]
+    - name: Setup the Debian repo
+      ansible.builtin.include_role:
+        name: setup_repo
+      tags: [repo, system]
+    - name: Setup the system
+      ansible.builtin.include_role:
+        name: setup_system
+      tags: [system]
+    - name: Setup security
+      ansible.builtin.include_role:
+        name: secure_vms
+      tags: [security, system]
+
+- name: Install monitoring basic tools
+  hosts: monitor
+  become: true
+  tasks:
+    - name: Setup nagios core system
+      ansible.builtin.include_role:
+        name: nagios_base
+      tags: [monitor, nagios]
+    - name: Setup the web part of nagios
+      ansible.builtin.include_role:
+        name: nagios_web
+      tags: [monitor, nagios]
+    - name: Setup prometheus
+      ansible.builtin.include_role:
+        name: prometheus
+      tags: [monitor, prometheus]
+#    - role: grafana
+#      tags: [monitor]
+
+- name: Monitor the hosts
+  hosts: mecol
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: monitor_hosts
+      tags: [monitor, monitorhost]
+
+- name: Install web servers and generate certificates
+  hosts: cert_manager, cert_user
+  become: true
+  tasks:
+    - name: Setup nginx for certificates
+      ansible.builtin.include_role:
+        name: cert_http
+      tags: [cert]
+    - name: Setup cert_manager and makes the certificates
+      ansible.builtin.include_role:
+        name: cert_manager
+      tags: [cert, certvars]
+      when: "'cert_manager' in group_names"
+    - name: Setup cert_user rsync
+      ansible.builtin.include_role:
+        name: cert_user
+      tags: [cert]
+      when: "'cert_user' in group_names"
+
+- name: Install MariaDB on the sql servers
+  hosts: sql_master, sql_slave
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: db_server
+      tags: [mariadb, imap, monitor, monitordb, replica]
+
+- name: Allow power users to root db from remote
+  hosts: ox
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: db_user
+      tags: [mariadb, ox]
+
+- name: Install Open-Xchange on the main and backup servers
+  hosts: ox
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: ox_server
+      tags: [ox, oxplugins, oxadminscripts, monitor, monitorox]
+
+- name: Install KinD and DK8S
+  hosts: k8s
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: setup_kind
+      tags: [kind, never]
+
+- name: Install postfix on the smtp servers
+  hosts: smtp
+  become: true
+  force_handlers: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: smtp_server
+      tags: [smtpdb, smtp, dkim, monitor, monitorsmtp]
+
+- name: Install dovecot on imap master and imap slave
+  hosts: imap_master, imap_slave
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: imap_server
+      tags: [imap, imapdb, monitor, monitorimap]
+
+- name: Setup the main server as imap master
+  hosts: imap_master
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: imap_master
+      tags: [imap, imap_master]
+
+- name: Setup the backup server as imap slave
+  hosts: imap_slave
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: imap_slave
+      tags: [imap]
+
+- name: Setup the API server
+  hosts: api_server
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: api_server
+      tags: [api, apidb, monitor]
+
+- name: Create test contexts and users
+  hosts: ox
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: test_data
+      tags: [never, test_data]
+
+- name: Install LDAP server
+  hosts: ldap_server
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: ldap_server
+      tags: [ldap, ldapssl, monitor, monitorldap]
+
+- name: Apply services status (tag=services)
+  hosts: imap_master, imap_slave, smtp, ox
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: services_status
+      tags: [always, services]
+
+# - name: Display the address to go to
+#   hosts: all
+#   run_once: true
+#   gather_facts: false
+#   tags: [always]
+#   tasks:
+#     - name: Print out address to go to
+#       ansible.builtin.debug:
+#         msg: Go to https://webmail.{{ item.name }}/appsuite
+#       loop: "{{ mail_domains }}"

@@ -1,0 +1,63 @@
+---
+- name: Restart postfix
+  ansible.builtin.systemd:
+    name: postfix
+    state: "{{ service_handler }}"
+    enabled: true
+
+- name: Reload postfix
+  ansible.builtin.systemd:
+    name: postfix
+    state: reloaded
+    enabled: true
+  when: "services_state == 'started'"
+
+- name: Postmap certs
+  ansible.builtin.command: postmap -o -F /etc/postfix/certs
+  register: postmap_certs
+  changed_when: postmap_certs.rc == 0
+  notify:
+    - Reload postfix
+
+- name: Postmap transport
+  ansible.builtin.command: postmap hash:/etc/postfix/transport
+  register: postmap_transport
+  changed_when: postmap_transport.rc == 0
+  notify:
+    - Reload postfix
+
+- name: Postmap virtual_aliases
+  ansible.builtin.command: postmap hash:/etc/postfix/virtual_aliases
+  register: postmap_aliases
+  changed_when: postmap_aliases.rc == 0
+  notify:
+    - Reload postfix
+
+- name: Restart OpenDKIM
+  ansible.builtin.systemd:
+    name: opendkim
+    state: restarted
+    enabled: true
+
+- name: Reload fail2ban
+  ansible.builtin.service:
+    name: fail2ban
+    state: reloaded
+
+- name: Restart prometheus-postfix-exporter
+  ansible.builtin.service:
+    name: prometheus-postfix-exporter
+    state: restarted
+    enabled: true
+
+- name: Restart spamd
+  ansible.builtin.service:
+    name: spamd
+    state: restarted
+    enabled: true
+
+- name: Restart postsrsd
+  ansible.builtin.service:
+    name: postsrsd
+    state: restarted
+    enabled: true

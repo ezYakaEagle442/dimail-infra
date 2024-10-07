@@ -1,0 +1,3 @@
+{% for domain in signing_domains -%}
+{{ domain.selector }}._domainkey.{{ domain.name }} {{ domain.name }}:{{ domain.selector }}:/etc/opendkim/private/{{ domain.key_file }}
+{% endfor -%}

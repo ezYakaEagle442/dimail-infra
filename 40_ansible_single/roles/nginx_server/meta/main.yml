@@ -1,0 +1,3 @@
+dependencies:
+  - role: remove_apache
+  - role: nagios_services

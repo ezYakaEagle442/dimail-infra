@@ -1,0 +1,15 @@
+define service {
+	use			dimail-service
+	service_description	Nginx {{ hostname }}
+	host_name		{{ hostname }}
+	check_command		check_nrpe!check_systemd_nginx
+}
+
+define service {
+	use			dimail-service
+	service_description	HTTP cert - Tech - {{ tech_fqdn }}
+	host_name		{{ hostname }}_public
+	check_command		check_ssl_cert!'-P https -m {{ tech_fqdn }} --ignore-host-cn'
+}
+
+

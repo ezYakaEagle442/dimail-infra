@@ -1,0 +1,20 @@
+---
+- name: Install nginx config file for nagios
+  ansible.builtin.copy:
+    src: nagios.conf
+    dest: /etc/nginx/nagios4/nagios.conf
+    mode: u=rw,g=r,o=r
+    owner: www-data
+    group: www-data
+  notify: Reload nginx
+  tags: [monitor, nagios]
+
+- name: Install nginx config file for fcgiwrap
+  ansible.builtin.copy:
+    src: fastcgi.conf
+    dest: /etc/nginx/fastcgi.conf
+    mode: u=rw,g=r,o=r
+    owner: www-data
+    group: www-data
+  notify: Reload nginx
+  tags: [monitor, nagios]

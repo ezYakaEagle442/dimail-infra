@@ -1,0 +1,140 @@
+---
+# We need some improvement here :
+# - detect if the replication is configured and needs configuration update
+# - detect if the replication is broken and needs to be re-created from a dump
+# FIXME : if we have several sql_master host, nothing says which master is replicated
+# to which slave. This is a problem.
+
+# Those tasks will run on *every* sql_slave. They will delegate data extraction to *the* sql_master.
+# Hypothesis :
+# - there can be several sql slaves
+# - there can only be one sql master
+- name: Is the replica running ?
+  # Better to have the real replication status in check mode.
+  check_mode: false
+  community.mysql.mysql_replication:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    mode: getreplica
+    login_host: localhost
+  register: replica_status
+  tags: [mariadb, replica]
+
+- name: Print status
+  ansible.builtin.debug:
+    msg: "{{ replica_status }}"
+  tags: [mariadb, replica]
+
+- name: List the databases to be replicated
+  run_once: true
+  when: force_replication or replica_status.Is_Replica is defined and
+    (not replica_status.Is_Replica or replica_status.Master_Host != hostvars[groups['sql_master'].0].ansible_ssh_host)
+  tags: [mariadb, replica]
+  delegate_to: "{{ groups['sql_master'].0 }}"
+  block:
+    - name: List all the databases
+      community.mysql.mysql_info:
+        login_user: root
+        login_password: "{{ mysql_root_pwd }}"
+        filter:
+          - databases
+      register: db_list_full
+      tags: [mariadb, replica]
+
+    - name: Only keep the useful db names
+      ansible.builtin.set_fact:
+        db_list: "{{ db_list_full.databases.keys() | difference(mysql_ignore_db) }}"
+      tags: [mariadb, replica]
+
+    - name: Show the databases names after filtering
+      ansible.builtin.debug:
+        msg: "{{ db_list }}"
+      tags: [mariadb, replica]
+
+
+- name: Configure replication
+  when: force_replication or replica_status.Is_Replica is defined and
+    (not replica_status.Is_Replica or replica_status.Master_Host != hostvars[groups['sql_master'].0].ansible_ssh_host)
+  tags: [mariadb, replica]
+  block:
+    - name: Create a dummy database on the master, if there is no databases already
+      when: db_list | length == 0
+      community.mysql.mysql_db:
+        login_host: localhost
+        login_user: root
+        login_password: "{{ mysql_root_pwd }}"
+        name:
+          - dummy
+        state: present
+      delegate_to: "{{ groups['sql_master'].0 }}"
+
+    - name: If there is no db already, now there is dummy
+      when: db_list | length == 0
+      ansible.builtin.set_fact:
+        db_list: ['dummy']
+
+    - name: The database list is now...
+      ansible.builtin.debug:
+        msg: "{{ db_list }}"
+
+    - name: Extract master data (with binlog position)
+      community.mysql.mysql_db:
+        login_host: localhost
+        login_user: root
+        login_password: "{{ mysql_root_pwd }}"
+        name: "{{ db_list }}"
+        state: dump
+        target: /tmp/dump.sql
+        master_data: 1
+        force: true
+      delegate_to: "{{ groups['sql_master'].0 }}"
+
+    - name: Push the dump to S3 from master
+      ansible.builtin.command: >
+        rclone --config /etc/rclone.conf copy
+          /tmp/dump.sql
+          {{ rclone_profile }}:{{ bucket_name }}/replica
+      delegate_to: "{{ groups['sql_master'].0 }}"
+      changed_when: true
+
+    - name: Pull the dump to replica from S3
+      ansible.builtin.command: >
+        rclone --config /etc/rclone.conf copy
+          {{ rclone_profile }}:{{ bucket_name }}/replica/dump.sql
+          /tmp
+      changed_when: true
+
+    - name: Stop slave
+      when: replica_status.Is_Replica is defined and replica_status.Is_Replica
+      community.mysql.mysql_replication:
+        login_host: localhost
+        login_user: root
+        login_password: '{{ mysql_root_pwd }}'
+        mode: stopreplica
+
+    - name: Configure replication
+      community.mysql.mysql_replication:
+        login_host: localhost
+        login_user: root
+        login_password: "{{ mysql_root_pwd }}"
+        mode: changeprimary
+        master_host: "{{ hostvars[groups['sql_master'].0].private_ip }}"
+        master_user: replication
+        master_password: "{{ mysql_replication_pwd }}"
+        master_port: 3306
+
+    - name: Import dump
+      community.mysql.mysql_db:
+        login_host: localhost
+        login_user: root
+        login_password: "{{ mysql_root_pwd }}"
+        name: all
+        state: import
+        target: /tmp/dump.sql
+
+    - name: Start slave
+      community.mysql.mysql_replication:
+        login_host: localhost
+        login_user: root
+        login_password: "{{ mysql_root_pwd }}"
+        mode: startreplica

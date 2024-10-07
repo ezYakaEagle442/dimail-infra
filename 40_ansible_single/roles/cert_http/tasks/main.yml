@@ -1,0 +1,28 @@
+---
+- name: Install the nginx config file for .well-known/acme-challenge
+  ansible.builtin.template:
+    src: nginx-cert-webroot.conf.j2
+    dest: /etc/nginx/letsencrypt/cert-webroot.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify: Reload nginx
+  when: "'cert_manager' in group_names"
+  tags: [cert]
+  # when: the server is the cert-manager
+
+- name: Install the cert-proxy.conf config file (nginx)
+  ansible.builtin.template:
+    src: nginx-cert-proxy.conf.j2
+    dest: /etc/nginx/letsencrypt/cert-proxy.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify: Reload nginx
+  when: "'cert_user' in group_names"
+  tags: [cert]
+#  when: the server is not the cert-manager
+
+- name: Ensure nginx is reloaded if necessary
+  ansible.builtin.meta: flush_handlers
+  tags: [cert]

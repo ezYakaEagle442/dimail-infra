@@ -1,0 +1,68 @@
+#!/bin/bash
+
+function display_help(){
+	echo "This script is used to migrate an user both in openxchange database and in Dovecot database";
+	echo
+	echo "Syntax: scriptTemplate [-p|d|u|c|h]";
+	echo "options:";
+	echo "p     Current user domain";
+	echo "c     The id of the context in which the user will be created";
+	echo "u     The username";
+	echo "d     New user domain";
+	echo "h     Prints this help";
+
+	echo "Example command:";
+	echo "migrate_user -c 2 -u hugues.dumont -d data.gouv.fr -p mail.numerique.gouv.fr";
+}
+
+Help()
+{
+	# Display Help
+	display_help
+	exit 0;
+}
+
+while getopts "c:u:d:p:h:" option; do
+	case $option in
+		c)
+			context=$OPTARG;;
+
+		u)
+			username=$OPTARG;;
+
+		d)
+			new_domain=$OPTARG;;
+
+		p)
+			previous_domain=$OPTARG;;
+
+		h)
+			Help;;
+
+		\?)
+			echo 'Invalid option';
+			echo '';
+			display_help;
+			exit 1;;
+
+	esac
+
+done
+
+if [ "$context" == "" ]; then
+	read -p 'context id: ' context;
+fi
+
+if [ "$username" == "" ]; then
+	read -p 'username : ' username;
+fi
+
+if [ "$new_domain" == "" ]; then
+	read -p 'Nouveau domaine: ' new_domain;
+fi
+
+if [ "$previous_domain" == "" ]; then
+	read -p 'Domaine actuel: ' previous_domain;
+fi
+
+/usr/lib/admin_mail/bin/migrate_user.sh $username $previous_domain $new_domain $context;

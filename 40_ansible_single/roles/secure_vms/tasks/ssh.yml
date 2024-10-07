@@ -1,0 +1,10 @@
+---
+- name: Copy sshd_config file (ovh)
+  ansible.builtin.template:
+    src: sshd_config.j2
+    dest: "{{ secure_vms_sshd_config }}"
+    owner: root
+    group: root
+    mode: u=rw,g=r,o=r
+  notify: Restart sshd service
+  register: sshd_config_file

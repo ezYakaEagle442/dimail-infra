@@ -1,93 +1,293 @@
-# dimail-infra
+# README pour le Projet Open-Xchange Infra as Code
 
+Les fichiers de configurations et les secrets pour la DiNum sont [ici](https://gitlab.mim-libre.fr/dimail/dimail-infra-config)
 
+## SOMMAIRE
 
-## Getting started
+1. [Introduction](#introduction)
+2. [Arborescence du Projet](#arborescence-du-projet)
+3. [Accès et Configuration](#accès-et-configuration)
+4. [Déploiement et Configuration](#déploiement-et-configuration)
+   1. [Déploiement Terraform](#déploiement-terraform)
+   2. [Installation et Configuration Ansible](#installation-et-configuration-ansible)
+5. [Environnements](#environnements)
+6. [Liens Utiles](#liens-utiles)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Introduction
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Open-Xchange est une suite logicielle libre dédiée à la messagerie collaborative sous Linux, incluant des fonctionnalités telles que la gestion des e-mails, des calendriers et des disques virtuels. Ce projet utilise Terraform et Ansible pour déployer et configurer l'infrastructure nécessaire à Open-Xchange.
 
-## Add your files
+## Arborescence du Projet
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+- **10_backend_ovh**: Déploiement du backend Terraform (S3 bucket).
+- **20_network**: Éléments réseau "durables" (IPS, A record DNS).
+- **30_vms**: Infrastructure réseau et machines.
+- **40_ansible_single**: Installation et configuration du serveur mail Open-Xchange (infrastructure single server).
+- **Makefile**: Commandes Terraform selon l'environnement sourcé.
+- **.editorconfig**: Configuration pour l'édition des fichiers du repo.
 
+## Accès et Configuration
+
+> La documentation sur les accès est [ici](./docs/admin/docs/access)
+
+## Déploiement et Configuration
+
+### Déploiement Terraform
+
+- **Init**: `make init`
+- **Plan**: `make plan`
+- **Apply**:
+  - `make apply_backend`
+  - `make apply_network`
+  - `make apply_vms`
+- **Autres Commandes**: `make check` vérifie l'environnement avant toute opération.
+
+### Installation et Configuration Ansible
+
+Utilisez le dossier `40_ansible_single` pour lancer les playbooks Ansible :
+
+```bash
+# Il est important de noter que, pour lancer le playbook Ansible, il faut un plan Terraform à jour.
+ansible-playbook playbook.yml
 ```
-cd existing_repo
-git remote add origin https://gitlab.mim-libre.fr/dimail/dimail-infra.git
-git branch -M main
-git push -uf origin main
-```
 
-## Integrate with your tools
+## Environnements
 
-- [ ] [Set up project integrations](https://gitlab.mim-libre.fr/dimail/dimail-infra/-/settings/integrations)
+Pour se positionner dans l'environnement de développement :
+- Lancer `. ./$FICHIER_ENV_DEV` puis `make init`
 
-## Collaborate with your team
+Pour se positionner dans l'environnement de production :
+- Lancer `. ./$FICHIER_ENV_PROD` puis `make init`
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
 
-## Test and Deploy
+## Rôles ansible
 
-Use the built-in continuous integration in GitLab.
+### cert_http
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+#### Description
 
-***
+Ce rôle manipule les configurations du proxy http (Nginx en règle général) afin que les challenges HTTP Let's Encrypt puissent fonctionner avec des sous-domaines qui pointent sur les machines cibles, en coordination avec le cert_manager.
 
-# Editing this README
+#### Dépendance
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Ce rôle fait appel au rôle :
+  * `nginx_server`
 
-## Suggestions for a good README
+### cert_manager
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+#### Description
 
-## Name
-Choose a self-explaining name for your project.
+Ce rôle permet de centraliser les certificats dans un serveur et d'ouvrir une configuration `rsync` en mode serveur pour que ces derniers se synchronisent dans les machines clientes. 
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+#### Dépendance
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Ce rôle fait appel au rôle :
+* `rsync_server`
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+### cert_user
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+#### Description
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+Ce rôle permet de configurer un cron qui récupère régulièrement les certificats produits par `cert_manager`.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+#### Dépendance
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+Ce rôle fait appel à aucun autre rôle ni collection.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### db_server
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+#### Description
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+Ce rôle permet de créer et de configurer le serveur de bases de données MariaDB sur la cible (primary + replica).
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+#### Dépendance
 
-## License
-For open source projects, say how it is licensed.
+Ce rôle fait appel au rôle :
+* `rclone_access`
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### icinga
+
+#### Description
+
+Ce rôle permet l'installation et la configuration de l'outil `icinga` afin de superviser le système.
+#### Dépendance
+
+Ce rôle fait appel au rôle :
+* `nginx_server`
+
+### imap_master
+
+#### Description
+
+Ce rôle permet de centraliser les configurations `imap` dans un serveur et d'ouvrir une configuration `rsync` en mode serveur pour que ces derniers se synchronisent dans les machines clientes.
+
+
+#### Dépendance
+
+Ce rôle fait appel au rôle :
+* `rsync_server`
+
+### imap_server
+
+#### Description
+
+Ce rôle permet l'installation et la configuration de dovecot.
+
+#### Dépendance
+
+Ce rôle fait appel au rôle :
+* `nginx_server`
+* `rclone_access`
+
+### imap_slave
+
+#### Description
+
+Ce rôle permet de configurer la réplication par rsync+cron des données des mails sur le serveur de backup. 
+
+#### Dépendance
+
+Ce rôle fait appel à aucun autre rôle ni collection.
+
+### nginx_server
+
+#### Description
+
+Ce rôle installe et configure `nginx` proxy http.
+
+#### Dépendance
+
+Ce rôle fait appel à aucun autre rôle ni collection.
+
+### ox_server
+
+#### Description
+
+Ce rôle permet l'installation et la configuration d'OpenXchange.
+
+#### Dépendance
+
+Ce rôle fait appel au rôle :
+* `nginx_server`
+
+### prometheus
+
+#### Description
+
+Ce rôle installe et configure `Prometheus` pour monitorer le système. 
+  * Si le serveur a un rôle de monitoring, il installera la partie serveur
+  * Sinon, il installera les exporters.
+
+#### Dépendance
+
+Ce rôle fait appel à aucun autre rôle ni collection.
+
+### rclone_access
+
+#### Description
+
+Ce rôle installe et configure `rclone` pour avoir accès au bucket S3.
+
+#### Dépendance
+
+Ce rôle fait appel à aucun autre rôle ni collection.
+
+### rsync_server
+
+#### Description
+
+Ce rôle installe `rsync` et configure ce dernier en attente d'autres configurations.
+
+#### Dépendance
+
+Ce rôle fait appel à aucun autre rôle ni collection.
+
+### secure_vms
+
+#### Description
+
+Ce rôle renforce la sécurité des serveurs avec différents réglages, sur le système et OpenSSH notamment.
+
+#### Dépendance
+
+Ce rôle fait appel à aucun autre rôle ni collection.
+
+### setup_disk
+
+#### Description
+
+Ce rôle s'assure que les volumes (raw disk) sont montés sur les bons chemins.
+
+#### Dépendance
+
+Ce rôle fait appel à aucun autre rôle ni collection.
+
+### setup_logs
+
+#### Description
+
+Ce rôle configure les dossiers de `logs` des systèmes.
+
+#### Dépendance
+
+Ce rôle fait appel à aucun autre rôle ni collection.
+
+### setup_repo
+
+#### Description
+
+Ce rôle configure les repositories Debian nécessaires aux installations de dépendances.
+
+#### Dépendance
+
+Ce rôle fait appel à aucun autre rôle ni collection.
+
+### setup_systeme
+
+#### Description
+
+Ce rôle permet d'installer et de configurer les logiciels requis pour le bon fonctionnement du système.
+
+#### Dépendance
+
+Ce rôle fait appel à aucun autre rôle ni collection.
+
+### smtp_server
+
+#### Description
+
+Ce rôle installe et configure postfix.
+
+#### Dépendance
+
+Ce rôle fait appel au rôle :
+* `nginx_server`
+
+### test_data
+
+#### Description
+
+Ce rôle teste les données présentes sur le serveur. 
+
+#### Dépendance
+
+Ce rôle fait appel à aucun autre rôle ni collection.
+
+
+## Liens Utiles
+
+### Liens pratiques pour l'infra :
+- [OVH Cloud](https://www.ovh.com/manager/#/hub)
+- [OVH Horizon (Openstack)](https://horizon.cloud.ovh.net/auth/login/)
+- [Doc Terraform OVH](https://registry.terraform.io/providers/ovh/ovh/latest/docs)
+- [Doc Terraform Openstack](https://registry.terraform.io/providers/terraform-provider-openstack/openstack/latest/docs?ref=breadnet.co.uk)
+
+### Documentation Open-Xchange :
+
+- [Documentation technique des process OX](https://documentation.open-xchange.com/)
+- [Tutoriel pour construire une architecture OX single server sur Debian 10](https://oxpedia.org/wiki/index.php?title=AppSuite:Open-Xchange_Installation_Guide_for_Debian_10.0)
+- [Tutoriel pour construire une architecture OX pour 10K users](https://oxpedia.org/wiki/index.php?title=OX_HE_Tutorial_10K)
+- [Tutoriel pour construire une architecture pour 100K users](https://oxpedia.org/wiki/index.php?title=AppSuite:OX_Tutorial_100K#Tutorial:_High_Available_OX_AppSuite_Setup_for_up_to_100.000_users)
+
+### Autres liens utiles :
+- [Mail tester (pour tester la note attribuée aux mails envoyés)](https://www.mail-tester.com/)

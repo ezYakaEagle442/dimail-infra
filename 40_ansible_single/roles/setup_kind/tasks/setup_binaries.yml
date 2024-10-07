@@ -1,0 +1,38 @@
+---
+- name: Add Docker GPG apt Key
+  ansible.builtin.apt_key:
+    url: https://download.docker.com/linux/debian/gpg
+    state: present
+  tags: [kind]
+
+- name: Add Docker repository
+  ansible.builtin.apt_repository:
+    repo: deb [arch=amd64] https://download.docker.com/linux/debian   bookworm stable
+    state: present
+  tags: [kind]
+
+- name: Install Docker
+  ansible.builtin.apt:
+    name: docker-ce
+    state: latest
+    update_cache: true
+  tags: [kind]
+
+- name: Check for existing kind binary
+  ansible.builtin.stat:
+    path: /usr/local/bin/kind
+  register: setup_kind_binary
+  tags: [kind]
+
+- name: Download dk8s
+  ansible.builtin.unarchive:
+    src: https://github.com/numerique-gouv/dk8s/archive/refs/heads/main.tar.gz
+    dest: "/tmp"
+    remote_src: true
+  tags: [kind]
+
+- name: Install dk8s prerequisites
+  ansible.builtin.command: "/tmp/dk8s-main/scripts/install-prereq.sh"
+  when: not setup_kind_binary.stat.exists
+  changed_when: true
+  tags: [kind]

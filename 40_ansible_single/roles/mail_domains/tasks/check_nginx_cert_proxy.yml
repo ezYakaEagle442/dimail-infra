@@ -1,0 +1,17 @@
+- name: Check that cert_proxy points to {{ hostvars[groups['cert_manager'].0].tech_fqdn }} # noqa risky-shell-pipe
+  ansible.builtin.shell: |
+    cat /etc/nginx/letsencrypt/cert-proxy.conf | grep -E 'proxy_pass http://{{ hostvars[groups['cert_manager'].0].tech_fqdn }}/.well-known/acme-challenge'
+  register: cert_proxy_upstream
+  failed_when: false
+  changed_when: false
+  check_mode: false
+  when: "'cert_user' in group_names"
+  tags: [cert]
+
+- name: Delete erroneous files
+  ansible.builtin.file:
+    dest: /etc/nginx/letsencrypt/cert-proxy.conf
+    state: absent
+  become: true
+  when: "'cert_user' in group_names and cert_proxy_upstream.stdout == ''"
+  tags: [cert]

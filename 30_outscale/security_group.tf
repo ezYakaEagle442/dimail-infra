@@ -1,0 +1,148 @@
+locals {
+  security_groups = {
+    "all" = [
+      { name = "ssh", proto = "tcp", from = "bastion", port = "22" },
+      { name = "ssh", proto = "tcp", from = "monitor", port = "22" },
+      { name = "nrpe", proto = "tcp", from = "monitor", port = "5666" },
+      { name = "ping", proto = "icmp", from = "monitor", port = "-1" },
+    ],
+    "cert_manager" = [
+      # Rsync pour copier les certificats, http(s) pour letsenscrypt
+      { name = "rsync", proto = "tcp", from = "cert_user", port = "873" },
+      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
+      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" }
+    ],
+    "cert_user" = [
+      # Pour les challenges letsenscrypt
+      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
+      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" }
+    ],
+    "sql_master" = [
+      { name = "mysql_oxi", proto = "tcp", from = "ox_imap", port = "3306" },
+      { name = "mysql_oxl", proto = "tcp", from = "ox_ldap", port = "3306" },
+      { name = "mysql_k8s", proto = "tcp", from = "k8s", port = "3306" },
+      { name = "mysql_replica", proto = "tcp", from = "sql_slave", port = "3306" },
+      { name = "mysql_monitor", proto = "tcp", from = "monitor", port = "3306" },
+    ],
+    "sql_slave" = [
+      { name = "mysql_monitor", proto = "tcp", from = "monitor", port = "3306" },
+    ],
+    "ldap_server" = [
+      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
+      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
+      { name = "ldap", proto = "tcp", from = "0.0.0.0/0", port = "389" },
+      { name = "ldaps", proto = "tcp", from = "0.0.0.0/0", port = "636" },
+    ],
+    "imap_master" = [
+      { name = "imap", proto = "tcp", from = "0.0.0.0/0", port = "143" },
+      { name = "imaps", proto = "tcp", from = "0.0.0.0/0", port = "993" },
+      { name = "pop", proto = "tcp", from = "0.0.0.0/0", port = "110" },
+      { name = "pops", proto = "tcp", from = "0.0.0.0/0", port = "995" },
+      { name = "sieve", proto = "tcp", from = "0.0.0.0/0", port = "4190" },
+      { name = "rsync", proto = "tcp", from = "imap_slave", port = "873" },
+    ],
+    "imap_slave" = [
+      { name = "imap", proto = "tcp", from = "0.0.0.0/0", port = "143" },
+      { name = "imaps", proto = "tcp", from = "0.0.0.0/0", port = "993" },
+      { name = "pop", proto = "tcp", from = "0.0.0.0/0", port = "110" },
+      { name = "pops", proto = "tcp", from = "0.0.0.0/0", port = "995" },
+      { name = "sieve", proto = "tcp", from = "0.0.0.0/0", port = "4190" },
+    ],
+    "smtp" = [
+      { name = "smtp", proto = "tcp", from = "0.0.0.0/0", port = "25" },
+      { name = "submission", proto = "tcp", from = "0.0.0.0/0", port = "465" },
+      { name = "starttls", proto = "tcp", from = "0.0.0.0/0", port = "587" }
+    ],
+    "ox_imap" = [
+      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
+      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
+    ],
+    "ox_ldap" = [
+      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
+      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
+    ],
+    "monitor" = [
+      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
+      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
+    ],
+    "bastion" = [
+      { name = "ssh", proto = "tcp", from = "0.0.0.0/0", port = 22 },
+    ],
+    "k8s" = [
+      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = 443 },
+      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = 80 },
+    ],
+    "api_server" = [],
+  }
+  # Map un role vers la liste des rules, comme au dessus, on a remplace 'from = "role"' en from = [ ips ]
+  rules_with_ip = {
+    for role, rules in local.security_groups :
+    role => [
+      for rule in rules : {
+        port  = rule.port
+        proto = rule.proto
+        ip_ranges = can(regex("\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}/\\d{1,2}", rule.from)) ? [rule.from] : flatten([
+          for name, server in var.servers :
+          contains(server.roles, rule.from) ?
+          ["${outscale_vm.hosts[name].private_ip}/32", "${outscale_vm.hosts[name].public_ip}/32"] : []
+        ])
+      }
+    ]
+  }
+  # Map un nom de serveur vers la liste de toutes les rules applicables
+  server_rules_1 = {
+    for name, server in var.servers :
+    name => flatten([
+      local.rules_with_ip["all"], [
+        for role in server.roles :
+        [
+          local.rules_with_ip[role]
+        ]
+      ]
+    ])
+  }
+  # Map un nom de serveur vers une liste des rules, pour chaque rule on reprend toutes les IP sources admises. Et on deduplique partout.
+  server_rules = {
+    for name, rules in local.server_rules_1 :
+    name => distinct([
+      for rule in rules : {
+        port = rule.port
+        ip_ranges = distinct(flatten([
+          for y in rules :
+          y.proto == rule.proto && y.port == rule.port ? [y.ip_ranges] : []
+        ]))
+        proto = rule.proto
+      }
+    ])
+  }
+}
+
+resource "outscale_security_group" "sg_server" {
+  for_each    = { for name, server in var.servers : name => server }
+  description = "security group for virtual machine ${each.key}"
+  net_id      = outscale_net.network[each.value.network].id
+  dynamic "tags" {
+    for_each = var.global_tags
+    content {
+      key   = tags.key
+      value = tags.value
+    }
+  }
+}
+
+resource "outscale_security_group_rule" "server_rules" {
+  for_each          = tomap(local.server_rules)
+  flow              = "Inbound"
+  security_group_id = outscale_security_group.sg_server[each.key].security_group_id
+  dynamic "rules" {
+    for_each = { for idx, rule in each.value : tostring(idx) => rule }
+    content {
+      from_port_range = rules.value.port
+      to_port_range   = rules.value.port
+      ip_protocol     = rules.value.proto
+      ip_ranges       = rules.value.ip_ranges
+    }
+  }
+}
+
+

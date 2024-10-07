@@ -1,0 +1,71 @@
+variable "env" {
+  type = string
+}
+
+variable "env_type" {
+  type = string
+}
+
+variable "global_tags" {
+  type = map(string)
+}
+variable "image_ids" {
+  description = "Nom de l'omi utilisée pour les VM"
+  type        = map(string)
+  default = {
+    "bookworm" = "ami-d9937936"
+  }
+}
+variable "networks" {
+  type = map(object({
+    ip_range = string
+    region   = string
+  }))
+}
+
+variable "peerings" {
+  type = list(tuple([string, string]))
+}
+
+variable "root_region" {
+  type = string
+}
+
+variable "servers" {
+  type = map(object({
+    image         = string
+    network       = string
+    ox_name       = optional(string)
+    roles         = list(string)
+    size          = string
+    sql_server_id = optional(string)
+    local_volumes = list(object({
+      device_name = string,
+      size        = number,
+      type        = string
+    }))
+    volumes = map(object({
+      device = string
+      mount  = string
+      size   = number
+      type   = string # n'est pas utilisé dans outscale
+    }))
+  }))
+}
+
+variable "host_domain" {
+  type = string
+}
+
+variable "tech_domain" {
+  type = string
+}
+
+variable "ttl" {
+  type = string
+}
+
+
+
+
+

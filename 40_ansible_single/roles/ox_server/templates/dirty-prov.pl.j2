@@ -1,0 +1,186 @@
+#!/usr/bin/perl
+
+use strict;
+use Data::Dumper;
+use Text::CSV qw(csv);
+use IPC::Open3;
+
+my $ox_user     = '{{ ox_admin_username }}';
+my $ox_password = '{{ ox_admin_password }}';
+my $context_id  = 1;
+
+sub slurp_file($) {
+	my ( $fh ) = @_;
+	local $/;
+	my $text = <$fh>;
+	return $text;
+}
+
+open my $fh, "-|", "/usr/bin/ldapsearch", 
+	"-H", "ldap://ldap.priv.dev.dimail1.numerique.gouv.fr",
+	"-D", "cn=admin,dc=ldap,dc=priv,dc=dev,dc=dimail1,dc=numerique,dc=gouv,dc=fr",
+	"-w", "toto",
+	"-b", "dc=priv,dc=dev,dc=dimail1,dc=numerique,dc=gouv,dc=fr",
+	'(objectClass=inetOrgPerson)'
+		or die "Failed LDAP";
+my $file = slurp_file($fh);
+close $fh;
+
+my $orig_file = $file;
+
+# Join the splitted lines
+$file =~ s/\n //gms;
+
+# Remove comments
+$file =~ s/^#.*$//gm;
+
+# Remove empty lines
+$file =~ s/^\s*?\n//gms;
+
+# Split in lines
+my @lines = split(/\n/, $file);
+my $all = {};
+my $id;
+my ( $key, $value );
+foreach  my $line ( @lines ) {
+	if ( $line =~ /^(\w+): (.*)$/ ) {
+		$key = $1;
+		$value = $2;
+	} elsif ( $line =~ /^\w+::/ ) {
+		# Not interesting
+		next;
+	} else {
+		print "WEIRD LINE: $line\n";
+		print "Global orig file: $orig_file";
+		die "Horribly";
+	}
+	if ( $key eq 'dn' ) {
+		$id = $value;
+		$all->{$id} = {};
+		next;
+	}
+	$all->{$id}->{$key} = $value;
+}
+
+if ( ! keys %$all ) {
+	die "Found no users in LDAP";
+}
+
+# print Dumper($all);
+my $bycn = {};
+for my $id ( keys %$all ) {
+	my $real_cn = $all->{$id}->{'cn'};
+	my $cn = $real_cn;
+	my $i = 1;
+	while ( exists $bycn->{$cn} ) {
+		$cn = $real_cn.$i;
+		$i++;
+	}
+	$all->{$id}->{'cn'} = $cn;
+	$bycn->{$cn} = $all->{$id};
+}
+
+foreach my $id ( keys %$all ) {
+	print "Searching $id:\n";
+	my $item = $all->{$id};
+	if ( ! exists $item->{'mail'} ) {
+		print "USER WITHOUT 'mail': $id";
+		next;
+	}
+	open my $ox, "-|", "/opt/open-xchange/sbin/existsuser",
+		"--adminuser", $ox_user,
+		"--adminpass", $ox_password,
+		"--contextid", $context_id,
+		"--username", $item->{'mail'} or die 'FAILED OX existsuser';
+	my $res = slurp_file($ox);
+	close $ox;
+
+	if ( $res =~ /does not exist/ ) {
+		print "We need to create user\n";
+		my $failed = 1;
+		my $i = 1;
+		my $cn = $item->{'cn'};
+		while ( $failed ) {
+			open3(undef, $ox, $ox, "/opt/open-xchange/sbin/createuser",
+				"--adminuser", $ox_user,
+			        "--adminpass", $ox_password,
+				"--contextid", $context_id,
+				"--username", $item->{'mail'},
+			        "--password", "plouf plouf",
+			        "--displayname", $item->{'cn'},
+			        "--givenname", $item->{'givenName'},
+			        "--surname", $item->{'sn'},
+				"--email", $item->{'mail'}) or die "FAILED OX createuser";
+			$res = slurp_file($ox);
+			close $ox;
+			if ( $res =~ /user (\d*) in context $context_id created/ ) {
+				my $uid = $1;
+				print "User $uid created\n";
+				$failed = 0;
+			} elsif ( $res =~ /displayname is already used/ms ) {
+				$item->{'cn'} = $cn.$i;
+				print "Try again with cn=$item->{'cn'}\n";
+				$i++;
+			} else {
+				print "FAILED TO CREATE USER: $res\n";
+				print Dumper($item);
+				print $orig_file;
+				die "Horribly";
+			}
+		}
+	} else {
+		print "We need to check user\n";
+		open $ox, "-|", "/opt/open-xchange/sbin/listuser",
+	       		"--adminuser", $ox_user,
+		        "--adminpass", $ox_password,
+			"--contextid", $context_id,
+			"--csv",
+		        "--searchpattern", $item->{'mail'};
+		my $res = csv ({ in => $ox, headers => "auto" });
+		close $ox;
+		if ( @$res > 1 ) {
+			print "WE FOUND SEVERAL USERS MATCHING\n";
+			print Dumper($item);
+			print $orig_file;
+			die "Horribly";
+		}
+		my $user = shift @$res;
+		if ( $user->{'Display_name'} !~ /^$item->{'cn'}\d*/ or
+		     $item->{'givenName'} ne $user->{'Given_name'} or
+		     $item->{'sn'} ne $user->{'Sur_name'} ) {
+			print "We need to update the user\n";
+			my $failed = 1;
+			my $i = 1;
+			my $cn = $item->{'cn'};
+			while ( $failed ) {
+				open3 (undef, $ox, $ox, "/opt/open-xchange/sbin/changeuser",
+				"--adminuser", $ox_user,
+				"--adminpass", $ox_password,
+				"--contextid", $context_id,
+				"--username", $item->{'mail'},
+				"--displayname", $item->{'cn'},
+				"--givenname", $item->{'givenName'},
+				"--surname", $item->{'sn'}) or die "Failed OX changeuser";
+				my $res = slurp_file($ox);
+				close $ox;
+				if ( $res =~ /user $item->{'mail'} in context $context_id changed/ ) {
+					print "User modified\n";
+					$failed = 0;
+				} elsif ( $res =~ /displayname is already used/ms ) { 
+					$item->{'cn'} = $cn.$i;
+					print "Try again with cn=$item->{'cn'}\n";
+					$i++;
+					next;
+				} else {
+					print "FAILED TO UPDATE USER: $res\n";
+					print Dumper($item);
+					print $orig_file;
+					die "Horribly";
+				}
+			}
+		} else {
+			print "User is OK\n";
+		}
+	}
+}
+

@@ -1,0 +1,135 @@
+data "ovh_domain_zone" "host" {
+  name = var.host_domain
+}
+
+data "ovh_domain_zone" "technical" {
+  name = var.tech_domain
+}
+
+resource "ovh_domain_zone_record" "tech_record" {
+  for_each  = toset(["api", "smtp", "imap", "mx"])
+  zone      = data.ovh_domain_zone.technical.name
+  subdomain = each.value
+  fieldtype = "A"
+  ttl       = var.ttl
+  target    = local.public_ips["main"].public_ip
+}
+
+resource "ovh_domain_zone_record" "webmail_record" {
+  for_each  = toset(["webmail-imap"]) # FIXME, webmail-ldap no longer required, maybe webmail-openid will be ? or not…
+  zone      = data.ovh_domain_zone.technical.name
+  subdomain = each.value
+  fieldtype = "A"
+  ttl       = var.ttl
+  target    = local.public_ips[each.value].public_ip
+}
+
+resource "ovh_domain_zone_record" "webmail_cname_record" {
+  for_each  = toset(["webmail"])
+  zone      = data.ovh_domain_zone.technical.name
+  subdomain = each.value
+  fieldtype = "CNAME"
+  ttl       = var.ttl
+  target    = "webmail-imap"
+}
+
+
+# FIXME : Quand on migre/proxy, il faut ajouter dans les SPF records des deux plateformes concernees l'adresse de l'autre.
+resource "ovh_domain_zone_record" "spf_record" {
+  zone      = data.ovh_domain_zone.technical.name
+  subdomain = "_spf"
+  fieldtype = "TXT"
+  ttl       = var.ttl
+  target    = "\"v=spf1 ip4:${local.public_ips["main"].public_ip} ip4:${local.public_ips["backup"].public_ip} -all\""
+}
+
+resource "ovh_domain_zone_record" "host_record" {
+  for_each  = toset(keys(var.servers))
+  zone      = data.ovh_domain_zone.host.name
+  subdomain = each.value
+  fieldtype = "A"
+  ttl       = var.ttl
+  target    = local.public_ips[each.value].public_ip
+}
+
+resource "ovh_domain_zone_record" "private_record" {
+  for_each  = toset(keys(var.servers))
+  zone      = data.ovh_domain_zone.host.name
+  subdomain = "${each.value}.priv"
+  fieldtype = "A"
+  ttl       = var.ttl
+  target    = outscale_vm.hosts[each.value].private_ip
+}
+
+
+# Me make "testing.<host_domain>" a valid client domain
+
+resource "ovh_domain_zone_record" "as_a_client_CNAME" {
+  for_each  = toset(["webmail", "imap", "smtp"])
+  zone      = data.ovh_domain_zone.host.name
+  subdomain = "${each.value}.testing"
+  fieldtype = "CNAME"
+  ttl       = var.ttl
+  target    = "${each.value}.${data.ovh_domain_zone.technical.name}."
+}
+
+resource "ovh_domain_zone_record" "as_a_client_MX" {
+  zone      = data.ovh_domain_zone.host.name
+  subdomain = "testing"
+  fieldtype = "MX"
+  ttl       = var.ttl
+  target    = "10 mx.${data.ovh_domain_zone.technical.name}."
+}
+
+resource "ovh_domain_zone_record" "as_a_client_SPF" {
+  zone      = data.ovh_domain_zone.host.name
+  subdomain = "testing"
+  fieldtype = "TXT"
+  ttl       = var.ttl
+  target    = "\"v=spf1 include:_spf.${data.ovh_domain_zone.technical.name} -all\""
+}
+
+resource "ovh_domain_zone_record" "as_a_client_DKIM" {
+  zone      = data.ovh_domain_zone.host.name
+  subdomain = "ox2024._domainkey.testing"
+  fieldtype = "TXT"
+  ttl       = var.ttl
+  target    = local.dkim_testing
+}
+
+
+# Me make "system.<host_domain>" a valid client domain
+
+resource "ovh_domain_zone_record" "system_CNAME" {
+  for_each  = toset(["imap", "smtp"])
+  zone      = data.ovh_domain_zone.host.name
+  subdomain = "${each.value}.system"
+  fieldtype = "CNAME"
+  ttl       = var.ttl
+  target    = "${each.value}.${data.ovh_domain_zone.technical.name}."
+}
+
+resource "ovh_domain_zone_record" "system_MX" {
+  zone      = data.ovh_domain_zone.host.name
+  subdomain = "system"
+  fieldtype = "MX"
+  ttl       = var.ttl
+  target    = "10 mx.${data.ovh_domain_zone.technical.name}."
+}
+
+resource "ovh_domain_zone_record" "system_SPF" {
+  zone      = data.ovh_domain_zone.host.name
+  subdomain = "system"
+  fieldtype = "TXT"
+  ttl       = var.ttl
+  target    = "\"v=spf1 include:_spf.${data.ovh_domain_zone.technical.name} -all\""
+}
+
+resource "ovh_domain_zone_record" "system_DKIM" {
+  zone      = data.ovh_domain_zone.host.name
+  subdomain = "ox2024._domainkey.system"
+  fieldtype = "TXT"
+  ttl       = var.ttl
+  target    = local.dkim_system
+}
+

@@ -1,0 +1,21 @@
+---
+- name: Grant privileges on the dovecot database to support user, on all sql servers, from ox_imap servers
+  run_once: true
+  community.mysql.mysql_user:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    name: support
+    password: "{{ mysql_support_pwd }}"
+    host: "{{ hostvars[server[1]].private_ip }}"
+    priv:
+      "*.*": SELECT
+      dovecot.users: INSERT,UPDATE,DELETE
+    column_case_sensitive: true
+    state: present
+  with_nested:
+    - "{{ groups['sql_master'] + groups['sql_slave'] }}"
+    - "{{ groups['ox_imap'] }}"
+  delegate_to: "{{ server[0] }}"
+  loop_control:
+    loop_var: server
+  tags: [imap, imapdb]

@@ -1,0 +1,3 @@
+{% for domain in signing_domains -%}
+*@{{ domain.name }} {{ domain.selector }}._domainkey.{{ domain.name }}
+{% endfor -%}

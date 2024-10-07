@@ -1,0 +1,11 @@
+# Override certain settings
+default:
+    host: all
+    logoutLocation: '/customLogin'
+    loginLocation: '/customLogin'
+
+
+# Override certain settings for certain hosts
+# myhost:
+#     host: myexchange.myhost.mytld
+#     someConfig: some overriding value

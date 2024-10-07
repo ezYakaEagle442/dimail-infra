@@ -1,0 +1,39 @@
+define hostgroup {
+	hostgroup_name	smtp-servers
+	alias		SMTP servers
+	members		{{ groups['smtp'] | map('extract', hostvars, ['hostname']) | sort | join(', ') }}
+}
+
+define service {
+	use			dimail-service
+	service_description	SMTP service
+	hostgroup_name		smtp-servers
+	check_command		check_smtp
+}
+
+define service {
+	use			dimail-service
+	service_description	SMTP service over SSL
+	hostgroup_name		smtp-servers
+	check_command		check_ssmtp
+}
+
+{% for subdomain in [ 'smtp', 'mx' ] %}
+
+define service {
+	use			dimail-service
+	service_description	SMTP cert - Tech - {{ subdomain }}.{{ tech_domain.name }}
+	hostgroup_name		smtp-servers
+	check_command		check_ssl_cert!'-P smtp -m {{ subdomain }}.{{ tech_domain.name }} --sni {{ subdomain }}.{{ tech_domain.name }} --ignore-host-cn'
+}
+{% endfor %}
+
+{% for domain in mail_domains | selectattr('features','contains','mailbox') %}
+define service {
+	use			dimail-service
+	service_description	SMTP cert - Client {{ domain.cert_name }} - {{ domain.smtp_domain }}
+	hostgroup_name		smtp-servers
+	check_command		check_ssl_cert!'-P smtp -m {{ domain.smtp_domain }} --sni {{ domain.smtp_domain }} --ignore-host-cn'
+}
+{% endfor %}
+

@@ -1,0 +1,5 @@
+hosts = 127.0.0.1
+user = postfix
+password = {{ mysql_postfix_pwd }}
+dbname = postfix
+query = SELECT 'yes' FROM domains WHERE domain = '%s' AND delivery = 'virtual'

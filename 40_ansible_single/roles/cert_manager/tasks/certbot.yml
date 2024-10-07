@@ -1,0 +1,50 @@
+---
+- name: Ensure config directories exist
+  ansible.builtin.file:
+    path: "/opt/certs/{{ item }}"
+    state: directory
+    mode: u=rwx,g=rx,o=rx
+    owner: root
+    group: root
+  with_items:
+    - renewal
+    - live
+    - webroot
+    - renewal-hooks/pre
+    - renewal-hooks/post
+    - renewal-hooks/deploy
+  tags: [cert]
+
+- name: Symlink certbot config to our config directory
+  ansible.builtin.file:
+    state: link
+    src: /opt/certs
+    name: /etc/letsencrypt
+    mode: u=rwx,g=rx,o=rx
+    force: true
+    owner: root
+    group: root
+  tags: [cert]
+
+- name: Install dependencies (certbot & nginx)
+  ansible.builtin.apt:
+    package:
+      - certbot
+      - nginx
+      - python3-acme
+      - python3-certbot
+      - python3-certbot-dns-ovh
+      - python3-certbot-dns-gandi
+      - python3-certbot-nginx
+    state: latest
+    cache_valid_time: 600 # = 10 minutes
+  tags: [cert]
+
+- name: Install certbot configuration
+  ansible.builtin.template:
+    src: cli.ini
+    dest: /opt/certs/cli.ini
+    owner: root
+    mode: u=rw,g=r,o=r
+    group: root
+  tags: [cert]

@@ -1,0 +1,12 @@
+---
+- name: Reload nagios
+  ansible.builtin.service:
+    name: nagios4
+    state: reloaded
+    enabled: true
+
+- name: Restart nagios
+  ansible.builtin.service:
+    name: nagios4
+    state: restarted
+    enabled: true

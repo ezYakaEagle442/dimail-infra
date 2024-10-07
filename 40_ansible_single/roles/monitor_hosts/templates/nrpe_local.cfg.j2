@@ -1,0 +1,25 @@
+log_file=/var/log/nrpe/nrpe.log
+debug=0
+allowed_hosts=127.0.0.1,::1,{{ hostvars[groups['monitor'].0].ansible_ssh_host }}
+
+command[check_systemd_nginx]=/usr/lib/nagios/plugins/check_systemd -u nginx
+command[check_systemd_nrpe]=/usr/lib/nagios/plugins/check_systemd -u nagios-nrpe-server
+command[check_systemd_postfix]=/usr/lib/nagios/plugins/check_systemd -u postfix
+command[check_systemd_opendkim]=/usr/lib/nagios/plugins/check_systemd -u opendkim
+command[check_systemd_dovecot]=/usr/lib/nagios/plugins/check_systemd -u dovecot
+command[check_systemd_ox]=/usr/lib/nagios/plugins/check_systemd -u open-xchange
+command[check_disk_/]=/usr/lib/nagios/plugins/check_disk -w 20% -c 10% -p /
+{% if in_ovh %}
+{% for vol in openstack.volumes %}
+command[check_disk_{{ vol.metadata.mount_dir }}]=/usr/lib/nagios/plugins/check_disk -w 20% -c 10% -u GB -p {{ vol.metadata.mount_dir }}
+{% endfor %}
+{% endif %}
+{% if in_outscale %}
+{% for vol in block %}
+command[check_disk_{{ vol.mount }}]=/usr/lib/nagios/plugins/check_disk -w 20% -c 10% -u GB -p {{ vol.mount }}
+{% endfor %}
+{% endif %}
+
+ssl_logging=0xff
+ssl_version=SSLv3+
+

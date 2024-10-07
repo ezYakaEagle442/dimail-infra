@@ -1,0 +1,16 @@
+---
+- name: Ensure contexts are registered
+  ansible.builtin.include_tasks: context.yml
+  loop: "{{ client_contexts }}"
+  loop_control:
+    loop_var: context
+  when: ox_name == context.cluster
+  tags: [test_data]
+
+- name: "Ensure users are ok"
+  ansible.builtin.include_tasks: user.yml
+  loop: "{{ users }}"
+  loop_control:
+    loop_var: user
+  when: ox_name == mail_domains | selectattr('name','equalto',user.domain) | map(attribute='ox_cluster') | first
+  tags: [test_data]

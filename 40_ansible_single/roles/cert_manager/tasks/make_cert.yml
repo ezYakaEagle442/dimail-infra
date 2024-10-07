@@ -1,0 +1,75 @@
+---
+- name: MAKING CERT
+  ansible.builtin.debug:
+    msg: We make the certificate {{ domain_cert_info.cert_name }} for domain {{ domain_cert_info.domain }} with domains {{ domain_cert_info.domains }}
+  tags: [cert, certvars]
+
+- name: Check if a certificate has already been generated
+  ansible.builtin.stat:
+    path: "/opt/certs/live/{{ domain_cert_info.cert_name }}/cert.pem"
+  register: cert_manager__existing_certificate
+  tags: [cert]
+
+- name: Retrieve certificate information
+  community.crypto.x509_certificate_info:
+    path: "/opt/certs/live/{{ domain_cert_info.cert_name }}/cert.pem"
+    valid_at:
+      recommended_renew_delay: +4w
+  register: cert_manager__cert_info
+  when: cert_manager__existing_certificate.stat.exists
+  tags: [cert]
+
+- name: Collect all domain subdomains into one variable
+  ansible.builtin.set_fact:
+    cert_manager_all_subdomains: "{{ domain_cert_info.domains }}"
+  tags: [cert, certvars]
+
+- name: Prepare sub-domains in certificate format for comparison
+  ansible.builtin.set_fact:
+    cert_manager_dns_all_hostname: "{{ ['DNS:'] | product(cert_manager_all_subdomains) | map('join', '') }}"
+  tags: [cert, certvars]
+
+- name: Show subdomains
+  ansible.builtin.debug:
+    msg: "Difference in domains : {{ cert_manager__cert_info.subject_alt_name | symmetric_difference(cert_manager_dns_all_hostname) }}"
+  when: cert_manager__existing_certificate.stat.exists
+  tags: [cert]
+
+- name: Configure certificate as expired (if wrong subdomains)
+  ansible.builtin.set_fact:
+    cert_manager__cert_info:
+      expired: true
+  when:
+    - cert_manager__existing_certificate.stat.exists
+    - cert_manager__cert_info.subject_alt_name | symmetric_difference(cert_manager_dns_all_hostname) | length>0
+  tags: [cert]
+
+- name: Configure certificate as expired (if no existing certificate)
+  ansible.builtin.set_fact:
+    cert_manager__cert_info:
+      expired: true
+  when: not cert_manager__existing_certificate.stat.exists
+  tags: [cert]
+
+- name: Configure certificate as expired (if will be expired in less than 4 weeks)
+  ansible.builtin.set_fact:
+    cert_manager__cert_info:
+      expired: true
+  when: not cert_manager__cert_info.expired and not cert_manager__cert_info.valid_at.recommended_renew_delay
+  tags: [cert]
+
+- name: Get certificate with HTTP challenge with Nginx
+  ansible.builtin.command: >
+    /usr/bin/certbot -n
+    --cert-name {{ domain_cert_info.cert_name }}
+    -d {{ cert_manager_all_subdomains | join(' -d ') }}
+    certonly
+    --webroot
+  args:
+    # Don't include args.creates, file presence does not imply certificate validity
+    creates: "{{ omit }}"
+  when: cert_manager__cert_info.expired
+  any_errors_fatal: true
+  notify:
+    - Reload nginx
+  tags: [cert]

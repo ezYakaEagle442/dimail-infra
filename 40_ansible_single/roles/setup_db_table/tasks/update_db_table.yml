@@ -1,0 +1,20 @@
+- name: "Check if we need to run the update {{ update_name }} on table {{ table_name }} in db {{ db }}"
+  community.mysql.mysql_query:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    login_db: "{{ db }}"
+    query: "{{ need_query }}"
+  register: result_of_need
+  delegate_to: "{{ groups['sql_master'].0}}"
+  tags: [always]
+
+- name: "Run the update {{ update_name }} on table {{ table_name }} in db {{ db }}"
+  when: not ansible_check_mode and not result_of_need.failed and result_of_need.rowcount[0] == 1 and result_of_need.query_result[0][0]["update_needed"]
+  run_once: true
+  community.mysql.mysql_query:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    login_db: "{{ db }}"
+    query: "{{ update_query }}"
+  delegate_to: "{{ groups['sql_master'].0}}"
+  tags: [always]

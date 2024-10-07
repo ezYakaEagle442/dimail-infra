@@ -1,0 +1,46 @@
+- name: "Check if table {{ table_name }} exists in {{ db_name }} database"
+  run_once: true
+  community.mysql.mysql_query:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    login_db: "{{ db_name }}"
+    query: SHOW TABLES LIKE '{{ table_name }}'
+  register: table_check_result
+  delegate_to: "{{ groups['sql_master'].0}}"
+  tags: [always]
+
+- name: "Debug show the the tables in {{ db_name }} db"
+  ansible.builtin.debug:
+    msg: "{{ table_check_result }}"
+  tags: [always]
+
+- name: "Create table {{ table_name }} in {{ db_name }} database"
+  when: not ansible_check_mode and table_check_result.rowcount == [0] and create_table_query != ""
+  run_once: true
+  community.mysql.mysql_query:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    login_db: "{{ db_name }}"
+    query: "{{ create_table_query }}"
+  delegate_to: "{{ groups['sql_master'].0}}"
+  tags: [always]
+
+- name: "Show the possible updates for table {{ table_name }}"
+  ansible.builtin.debug:
+    var: updates
+  tags: [always]
+
+- name: "Check if we need to do some updates on table {{ table_name }} in {{ db_name }} database"
+  ansible.builtin.include_tasks: update_db_table.yml
+  when: not ansible_check_mode and ((table_check_result.rowcount == [1] and create_table_query == "") or (create_table_query != ""))
+  vars:
+    db: "{{ db_name }}"
+    update_name: "{{ update_item.name }}"
+    table: "{{ table_name }}"
+    need_query: "{{ update_item.need_query }}"
+    update_query: "{{ update_item.update_query }}"
+    update_when: "{{ update_item.update_when }}"
+  with_items: "{{ updates or [] }}"
+  loop_control:
+    loop_var: update_item
+  tags: [always]

@@ -1,0 +1,16 @@
+---
+- name: Create the /etc/monitor directory
+  ansible.builtin.file:
+    path: /etc/monitor
+    state: directory
+    mode: u=rwx,g=rw,o=rx
+    owner: www-data
+    group: www-data
+
+- name: Install the users file for monitoring services
+  ansible.builtin.copy:
+    src: users
+    dest: /etc/monitor/users
+    mode: u=rw,g=r,o=r
+    owner: www-data
+    group: www-data
