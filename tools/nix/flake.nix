@@ -35,7 +35,7 @@
       ];
       shellHook = ''
         export ANSIBLE_DISPLAY_OK_HOSTS=yes
-        export PS1="\n\[\033[1;32m\][\[\e]0;\u@\h: \w\a\]\u@\033[1;34m\]dimail-infra\033[1;32m]:\w]\$\[\033[0m\] "
+        export PS1="\n\[\033[1;36m\][\[\e]0;\u@\h: \w\a\]\u@\h:\w]\$\[\033[0m\] "
       '';
     };
   };
