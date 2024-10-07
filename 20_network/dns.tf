@@ -136,7 +136,7 @@ resource "ovh_domain_zone_record" "client_testing_SPF_record" {
 }
 
 data "local_file" "dkim_testing" {
-  filename = "../assets/dkim_keys/testing.${var.host_domain}_ox2024.txt"
+  filename = "${var.config_path}/assets/dkim_keys/testing.${var.host_domain}_ox2024.txt"
 }
 
 locals {
@@ -201,7 +201,7 @@ resource "ovh_domain_zone_record" "client_system_SPF_record" {
 }
 
 data "local_file" "dkim_system" {
-  filename = "../assets/dkim_keys/system.${var.host_domain}_ox2024.txt" 
+  filename = "${var.config_path}/assets/dkim_keys/system.${var.host_domain}_ox2024.txt" 
 }
 
 locals {

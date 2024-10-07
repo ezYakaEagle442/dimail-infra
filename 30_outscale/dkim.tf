@@ -1,9 +1,9 @@
 data "local_file" "dkim_system" {
-  filename = "../assets/dkim_keys/system.${var.host_domain}_ox2024.txt"
+  filename = "${var.config_path}/assets/dkim_keys/system.${var.host_domain}_ox2024.txt"
 }
 
 data "local_file" "dkim_testing" {
-  filename = "../assets/dkim_keys/testing.${var.host_domain}_ox2024.txt" 
+  filename = "${var.config_path}/assets/dkim_keys/testing.${var.host_domain}_ox2024.txt" 
 }
 
 locals {

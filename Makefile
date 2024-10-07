@@ -80,7 +80,7 @@ beauty_vms: check_beauty
 
 check:
 #	@if [ "$$DIMAIL_ENV" != "ovhprod" -a "$$DIMAIL_ENV" != "ovhdev" -a "$$DIMAIL_ENV" != "osdev" -a "$$DIMAIL_ENV" != "osdev2" -a "$$DIMAIL_ENV" != "osprod" ]; then echo Tu te moques DIMAIL_ENV=$$DIMAIL_ENV n a aucun sens.; exit 1; fi
-	@if [ ! -d $(WD)/env-$(DIMAIL_ENV) ]; then echo Il manque le repertoire env-$$DIMAIL_ENV pour ton environnement...; exit 1; fi
+	@if [ ! -d $(CONFIG_PATH)/env-$(DIMAIL_ENV) ]; then echo Il manque le repertoire env-$$DIMAIL_ENV pour ton environnement...; exit 1; fi
 	@echo Environnement : $$DIMAIL_ENV.
 	@echo Env. type: $$DIMAIL_ENVTYPE.
 	@echo Hoster: $$DIMAIL_HOSTING.

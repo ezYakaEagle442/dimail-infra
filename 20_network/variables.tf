@@ -77,3 +77,8 @@ variable "private_networks" {
   }))
   default = {}
 }
+
+variable "config_path" {
+  description = "Secrets/config repository base path"
+  type = string
+}
