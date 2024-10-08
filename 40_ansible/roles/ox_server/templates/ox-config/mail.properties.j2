@@ -35,7 +35,7 @@ com.openexchange.mail.masterPassword=secret
 # Only takes effect when property "com.openexchange.mail.mailServerSource" is set to "global"
 # DIMAIL
 # Possible values : voir imapauth.properties
-com.openexchange.mail.mailServer=imap://imap.{{ tech_domain.name }}:143
+com.openexchange.mail.mailServer=imaps://imap.{{ tech_domain.name }}:993
 
 # Set if STARTTLS should be used when connecting to the primary mail server
 # Only takes effect when property "com.openexchange.mail.mailServerSource" is set to "global"
@@ -45,7 +45,7 @@ com.openexchange.mail.mailStartTls=true
 # Only takes effect when property "com.openexchange.mail.transportServerSource" is set to "global"
 # DIMAIL
 # Possible values : voir imapauth.properties
-com.openexchange.mail.transportServer=smtp://smtp.{{ tech_domain.name }}:25
+com.openexchange.mail.transportServer=smtps://smtp.{{ tech_domain.name }}:465
 
 # Set if STARTTLS should be used when connecting to the primary transport server
 # Only takes effect when property "com.openexchange.mail.transportServerSource" is set to "global"

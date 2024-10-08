@@ -101,6 +101,8 @@
     - passwordchange.properties
     - carddav.properties
     - caldav.properties
+    - settings/open-xchange-dynamic-theme.properties
+    - as-config.yml
   loop_control:
     loop_var: file
   notify: Reload ox
@@ -114,7 +116,6 @@
     owner: root
     group: root
   tags: [ox]
-
 
 - name: Copy OX static configuration files
   ansible.builtin.copy:
@@ -143,21 +144,6 @@
   loop_control:
     loop_var: file
   notify: Reload ox
-  tags: [ox]
-
-- name: Ensure OX customized config files are present (LDAP)
-  when: "'ox_ldap' in group_names"
-  ansible.builtin.template:
-    src: "ox-config/{{ file }}.j2"
-    dest: /opt/open-xchange/etc/{{ file }}
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  loop:
-    - ldapauth.properties
-  loop_control:
-    loop_var: file
-  notify: Restart ox
   tags: [ox]
 
 - name: Ensure logs folder is present
@@ -305,35 +291,3 @@
   changed_when: registerdatabase_output.rc == 0
   tags: [ox]
   # --master : Set this if the registered database is the master -- pour du singleserver (me semble-t-il)
-
-- name: Install the packages for LDAP provisioning
-  when: "'ox_ldap' in group_names"
-  ansible.builtin.apt:
-    package:
-      - ldap-utils
-    state: latest
-    cache_valid_time: 600
-  tags: [ox]
-
-- name: Install the perl provisioning script
-  when: "'ox_ldap' in group_names"
-  ansible.builtin.template:
-    src: dirty-prov.pl.j2
-    dest: /usr/local/bin/dirty-prov.pl
-    mode: u=rwx,g=rx,o=rx
-    owner: root
-    group: root
-  tags: [ox]
-
-- name: Run the perl prov every... minute ?
-  when: "'ox_ldap' in group_names"
-  ansible.builtin.cron:
-    name: dirty prov
-    month: "*"
-    day: "*"
-    hour: "*"
-    minute: "*"
-    job: /usr/local/bin/dirty-prov.pl > /dev/null 2>&1
-    cron_file: dirty-prov
-    user: root
-  tags: [ox]

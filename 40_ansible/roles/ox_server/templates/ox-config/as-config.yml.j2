@@ -1,11 +1,14 @@
 # Override certain settings
 default:
-    host: all
-    logoutLocation: '/customLogin?version={{ dimail_login_version }}'
-    loginLocation: '/customLogin?version={{ dimail_login_version }}'
+  host: all
+  logoutLocation: '/customLogin'
+  loginLocation: '/customLogin'
+  com.openexchange.mail.filter.preferredSaslMech: PLAIN
 
 
-# Override certain settings for certain hosts
-# myhost:
-#     host: myexchange.myhost.mytld
-#     someConfig: some overriding value
+oidc-gate:
+  host: {{ oidc_webmail_domain }}
+  oidcLogin: true
+  com.openexchange.mail.filter.preferredSaslMech: 'OAUTHBEARER'
+  com.openexchange.mail.authType: 'oauthbearer'
+  com.openexchange.mail.transport.authType: 'oauthbearer'
