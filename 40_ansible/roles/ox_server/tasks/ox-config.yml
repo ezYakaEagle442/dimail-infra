@@ -103,6 +103,7 @@
     - caldav.properties
     - settings/open-xchange-dynamic-theme.properties
     - as-config.yml
+    - oidc.properties
   loop_control:
     loop_var: file
   notify: Reload ox
