@@ -53,3 +53,8 @@ variable "dns_nameservers" {
 
 variable "servers" {
 }
+
+variable "config_path" {
+  type        = string
+  description = "absolute path of dimail-infra-config"
+}
