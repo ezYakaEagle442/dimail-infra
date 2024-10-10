@@ -23,9 +23,8 @@ access_keys.json
 *.tfvars.json
 
 # Exclude files with sensitive information that should not be shared (excepts for the example file)
-*.env
-*.env-*
-*.env.*
+*.env*
+!.env.common
 !.env.example.*
 
 # Ignore override files as they are usually used to override resources locally and so
