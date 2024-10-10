@@ -1,6 +1,6 @@
 ---
 in_ovh: "{{ hosting == 'ovh' }}"
 in_outscale: "{{ hosting == 'outscale' }}"
-assets_path: "{{ lookup('env', 'CONFIG_PATH') }}/assets/"
+assets_path: "{{ lookup('env', 'DIMAIL_CONFIG_PATH') }}/assets/"
 env_name: "{{ lookup('env', 'DIMAIL_ENV') }}"
 env_type: "{{ lookup('env', 'DIMAIL_ENVTYPE') }}"
