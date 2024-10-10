@@ -28,7 +28,7 @@
 - name: List the databases to be replicated
   run_once: true
   when: force_replication or replica_status.Is_Replica is defined and
-    (not replica_status.Is_Replica or replica_status.Master_Host != hostvars[groups['sql_master'].0].ansible_ssh_host)
+    (not replica_status.Is_Replica or replica_status.Master_Host != hostvars[groups['sql_master'].0].private_ip)
   tags: [mariadb, replica]
   delegate_to: "{{ groups['sql_master'].0 }}"
   block:
@@ -54,7 +54,7 @@
 
 - name: Configure replication
   when: force_replication or replica_status.Is_Replica is defined and
-    (not replica_status.Is_Replica or replica_status.Master_Host != hostvars[groups['sql_master'].0].ansible_ssh_host)
+    (not replica_status.Is_Replica or replica_status.Master_Host != hostvars[groups['sql_master'].0].private_ip)
   tags: [mariadb, replica]
   block:
     - name: Create a dummy database on the master, if there is no databases already
