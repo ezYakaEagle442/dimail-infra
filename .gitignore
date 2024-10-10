@@ -23,7 +23,7 @@ access_keys.json
 *.tfvars.json
 
 # Exclude files with sensitive information that should not be shared (excepts for the example file)
-*.env*
+.env*
 !.env.common
 !.env.example.*
 
