@@ -20,12 +20,9 @@ Bienvenue dans notre projet ! Ce guide vous aidera à configurer votre environne
 
 2. **Configurer les fichiers d'environnement**
 
-    Copiez les fichiers d'exemple `.env` et modifiez-les selon vos besoins :
+Pour configurer votre environnment il vous faut concevoir un dossier sur votre machine nommé `dimail-infra-config`.
 
-    ```sh
-    cp .env.example.os .env
-    cp outscale.env-dev .env
-    ```
+Ce dernier contiendra vos dossier pour chaque plateforme que vous souhaitez initialiser grâce à `dimail-infra`.
 
 3. **Installer les dépendances avec Nix (optionnel)**
 
@@ -63,11 +60,9 @@ Pour pouvoir vous connecter aux serveurs générés par Terraform, vous devez aj
 
 ## Structure du Projet
 
-- [.config](./.config) : Contient les configurations pour divers outils.
 - [.github](./.github) : Contient les workflows GitHub Actions.
 - [10_backend_ovh](./10_backend_ovh/), [20_network](./20_network/), [30_outscale](./30_outscale/), [30_vms](./30_vms/) : Contiennent le code lié à Terraform.
 - [40_ansible_single](./40_ansible_single/) : Contient le code pour Ansible.
-- [assets](./assets) : Contient les ressources statiques, y compris les clés SSH dans [ssh_keys](./assets/ssh_keys/).
 - [docs](./docs/) : Documentation du projet.
 - `env-*` : Fichiers d'environnement pour différentes configurations.
 - [tools](./tools/) : Scripts et outils utiles pour le projet.
