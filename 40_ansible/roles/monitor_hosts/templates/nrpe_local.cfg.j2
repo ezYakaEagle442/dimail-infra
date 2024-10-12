@@ -2,6 +2,7 @@ log_file=/var/log/nrpe/nrpe.log
 debug=0
 allowed_hosts=127.0.0.1,::1,{{ hostvars[groups['monitor'].0].ansible_ssh_host }}
 
+command[check_apt]=/usr/lib/nagios/plugins/check_apt -u
 command[check_systemd_nginx]=/usr/lib/nagios/plugins/check_systemd -u nginx
 command[check_systemd_nrpe]=/usr/lib/nagios/plugins/check_systemd -u nagios-nrpe-server
 command[check_systemd_postfix]=/usr/lib/nagios/plugins/check_systemd -u postfix
