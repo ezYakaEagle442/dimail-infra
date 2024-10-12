@@ -143,7 +143,7 @@ def build_inventory(instances, volumes):
 
 
 if __name__ == '__main__':
-  CONFIG_PATH = os.environ['CONFIG_PATH']
+  CONFIG_PATH = os.environ['DIMAIL_CONFIG_PATH']
   DIMAIL_ENV = os.environ['DIMAIL_ENV']
   TFVARS_PATH = f'{CONFIG_PATH}/env-{DIMAIL_ENV}/outscale.tfvars'
   with (open(TFVARS_PATH, 'r') as fp):
