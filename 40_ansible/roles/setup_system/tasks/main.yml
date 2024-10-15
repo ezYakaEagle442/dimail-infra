@@ -20,7 +20,7 @@
     mode: u=rw,g=r,o=r
     owner: "{{ default_user }}"
     group: "{{ default_user }}"
-  tags: [system]
+  tags: [system, home]
 
 - name: Install /etc/bash.bashrc for the prompt of the root user
   ansible.builtin.template:
@@ -29,7 +29,25 @@
     mode: u=rw,g=r,o=r
     owner: root
     group: root
-  tags: [system]
+  tags: [system, home]
+
+- name: Install /root/.vimrc
+  ansible.builtin.copy:
+    src: vimrc
+    dest: /root/.vimrc
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  tags: [system, home]
+
+- name: "Install /home/{{ default_user }}/.vimrc"
+  ansible.builtin.copy:
+    src: vimrc
+    dest: "/home/{{ default_user }}/.vimrc"
+    mode: u=rw,g=r,o=r
+    owner: "{{ default_user }}"
+    group: "{{ default_user }}"
+  tags: [system, home]
 
 - name: Disable automatic apt upgrades
   ansible.builtin.copy:
@@ -45,4 +63,3 @@
     name: unattended-upgrades
     state: stopped
   tags: [system]
-
