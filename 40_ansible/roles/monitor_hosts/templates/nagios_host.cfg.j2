@@ -27,6 +27,13 @@ define service {
 	check_command		check_nrpe!check_disk_/
 }
 
+define service {
+	use			dimail-service
+	host_name		{{ hostname }}
+	service_description	Debian updates on {{ hostname }}
+	check_command		check_nrpe!check_apt
+}
+
 {% if in_ovh %}
 {% for vol in openstack.volumes %}
 define service {
@@ -38,7 +45,6 @@ define service {
 
 {% endfor %}
 {% endif %}
-
 {% if in_outscale %}
 {% for vol in block %}
 define service {
