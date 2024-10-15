@@ -15,8 +15,9 @@
     devShell.x86_64-linux = pkgs.mkShell {
       nativeBuildInputs = with pkgs-2405.buildPackages; [
         git git-lfs
-        pkgs.jetbrains.idea-ultimate
-        pkgs.jetbrains.pycharm-professional
+        # pkgs.jetbrains.idea-ultimate
+        # pkgs.jetbrains.pycharm-professional
+        pkgs.vscode
         tflint
         pkgs-terraform.terraform
         pkgs.nodejs
