@@ -62,9 +62,8 @@ Pour pouvoir vous connecter aux serveurs générés par Terraform, vous devez aj
 
 - [.github](./.github) : Contient les workflows GitHub Actions.
 - [10_backend_ovh](./10_backend_ovh/), [20_network](./20_network/), [30_outscale](./30_outscale/), [30_vms](./30_vms/) : Contiennent le code lié à Terraform.
-- [40_ansible_single](./40_ansible_single/) : Contient le code pour Ansible.
+- [40_ansible](./40_ansible/) : Contient le code pour Ansible.
 - [docs](./docs/) : Documentation du projet.
-- `env-*` : Fichiers d'environnement pour différentes configurations.
 - [tools](./tools/) : Scripts et outils utiles pour le projet.
 
 ## Commandes Utiles
