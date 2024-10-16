@@ -33,4 +33,4 @@ test: python_test
 python_test:
 	cd 40_ansible_single/filter_plugins/ && ./run_tests.sh
 
--include $(DIMAIL_CONFIG_PATH)/makefiles/$(DIMAIL_HOSTING).mk
+-include ./makefiles/$(DIMAIL_HOSTING).mk
