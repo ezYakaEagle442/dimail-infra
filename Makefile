@@ -10,23 +10,17 @@
 default: 
 	@echo "Usage: make <init|plan|apply|destroy|beauty|test>"
 
-init: 
-	@$(MAKE) init_$(DIMAIL_HOSTING)
+init: init_$(DIMAIL_HOSTING)
 
-init-upgrade: 
-	@$(MAKE) init_$(DIMAIL_HOSTING)
+init-upgrade: init_$(DIMAIL_HOSTING)
 
-plan: 
-	@$(MAKE) plan_$(DIMAIL_HOSTING)
+plan: plan_$(DIMAIL_HOSTING)
 
-apply: 
-	@$(MAKE) apply_$(DIMAIL_HOSTING)
+apply: apply_$(DIMAIL_HOSTING)
 
-destroy: 
-	@$(MAKE) destroy_$(DIMAIL_HOSTING)
+destroy: destroy_$(DIMAIL_HOSTING)
 
-beauty: 
-	@$(MAKE) beauty_$(DIMAIL_HOSTING)
+beauty: beauty_$(DIMAIL_HOSTING)
 
 test: python_test
 
