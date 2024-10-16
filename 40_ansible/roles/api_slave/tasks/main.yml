@@ -1,0 +1,36 @@
+---
+- name: Create the group api
+  ansible.builtin.group:
+    name: api
+  tags: [apislave]
+
+- name: Create the user api
+  ansible.builtin.user:
+    name: api
+    group: api
+    shell: /bin/bash
+  register: api_user
+  tags: [apislave]
+
+- name: Show the user
+  ansible.builtin.debug:
+    msg: "{{ api_user }}"
+  tags: [apislave]
+
+- name: Add the public ssh key to the authorized ones
+  ansible.posix.authorized_key:
+    user: api
+    exclusive: true
+    state: present
+    key: "{{ hostvars[groups['api_server'].0].podman_api_ssh_key.stdout }}"
+    path: /home/api/.ssh/authorized_keys
+  tags: [apislave]
+
+- name: Add sudoers config file for api
+  ansible.builtin.copy:
+    src: sudoers
+    dest: /etc/sudoers.d/api-user
+    owner: root
+    group: root
+    mode: u=rf,g=r,o=r
+  tags: [apislave]

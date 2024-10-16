@@ -160,7 +160,15 @@
   tasks:
     - ansible.builtin.include_role:
         name: api_server
-      tags: [api, apidb, monitor]
+      tags: [api, apidb, monitor, apislave, apivars]
+
+- name: Setup API user on servers
+  hosts: imap_master, imap_slave, smtp, ox, !api_server
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: api_slave
+      tags: [api, apislave]
 
 - name: Create test contexts and users
   hosts: ox

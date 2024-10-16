@@ -71,6 +71,7 @@
       DIMAIL_OX_MASTER_PASSWORD: "{{ ox_master_password }}"
       DIMAIL_OX_ADMIN_USERNAME: "{{ ox_admin_username }}"
       DIMAIL_OX_ADMIN_PASSWORD: "{{ ox_admin_password }}"
+      DIMAIL_CB_CONFIG: "{{ [ 'something' ] | map('compute_api_hosts', hostvars) }}"
       DIMAIL_TECH_DOMAIN: "{{ tech_domain.name }}"
     publish:
       - "8000:8000"
@@ -137,7 +138,7 @@
   become: true
   become_user: "api"
   register: podman_api_ssh_key
-  tags: [api]
+  tags: [api, apislave]
 
 - name: Show the public ssh key from podman
   ansible.builtin.debug:
