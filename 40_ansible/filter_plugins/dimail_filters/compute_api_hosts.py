@@ -12,7 +12,7 @@ class FilterModule(object):
         for name in hosts:
             host = hosts[name]
             hostname = host["hostname"]
-            ssh_name = host["ansible_ssh_host"]
+            ssh_name = host["private_ip"]
             if "imap_server" in host["group_names"]:
                 self.add_role(result, hostname, ssh_name, "imap")
             if "smtp" in host["group_names"]:

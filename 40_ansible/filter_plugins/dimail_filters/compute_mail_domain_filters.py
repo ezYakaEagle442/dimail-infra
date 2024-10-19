@@ -88,6 +88,8 @@ class FilterModule(object):
 
         if 'mailbox' in features:
             mail_domain['dkim_selector'] = client_domain['dkim_selector']
+            mail_domain['dkim_private_key_file'] = client_domain['dkim_private_key_file']
+            mail_domain['dkim_public_key_file'] = client_domain['dkim_public_key_file']
             if 'imap_domain' in client_domain:
                 mail_domain['imap_domain'] = client_domain['imap_domain']
             else:

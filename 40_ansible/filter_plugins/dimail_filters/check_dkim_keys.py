@@ -30,6 +30,8 @@ class FilterModule(object):
             self.dimail_env = dimail_env
 
             self.check_dkim_key_is_present(client_domain, dimail_env)
+            client_domain["dkim_private_key_file"] = self.keyfilename()
+            client_domain["dkim_public_key_file"] = self.txtfilename()
             self.check_dkim_key_is_encrypted(client_domain, dimail_env)
             # TODO: self.check_dkim_key_is_valid(client_domain, dimail_env)
         return client_domain

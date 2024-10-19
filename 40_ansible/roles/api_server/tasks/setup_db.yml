@@ -76,3 +76,20 @@
   loop_control:
     loop_var: db_server
   tags: [api, apidb]
+
+- name: Grant privileges on the opendkim database to opendkim user, on all sql servers, from podman containers
+  run_once: true
+  community.mysql.mysql_user:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    name: opendkim
+    password: "{{ mysql_opendkim_pwd }}"
+    host: "{{ hostvars[groups['api_server'].0].private_ip }}"
+    priv: "opendkim.*:ALL"
+    column_case_sensitive: true
+    state: present
+  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
+  delegate_to: "{{ db_server }}"
+  loop_control:
+    loop_var: db_server
+  tags: [api, apidb]

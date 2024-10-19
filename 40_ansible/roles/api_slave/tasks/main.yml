@@ -2,7 +2,7 @@
 - name: Create the group api
   ansible.builtin.group:
     name: api
-  tags: [apislave]
+  tags: [api, apislave]
 
 - name: Create the user api
   ansible.builtin.user:
@@ -10,12 +10,12 @@
     group: api
     shell: /bin/bash
   register: api_user
-  tags: [apislave]
+  tags: [api, apislave]
 
 - name: Show the user
   ansible.builtin.debug:
     msg: "{{ api_user }}"
-  tags: [apislave]
+  tags: [api, apislave]
 
 - name: Add the public ssh key to the authorized ones
   ansible.posix.authorized_key:
@@ -24,7 +24,7 @@
     state: present
     key: "{{ hostvars[groups['api_server'].0].podman_api_ssh_key.stdout }}"
     path: /home/api/.ssh/authorized_keys
-  tags: [apislave]
+  tags: [api, apislave]
 
 - name: Add sudoers config file for api
   ansible.builtin.copy:
@@ -32,5 +32,32 @@
     dest: /etc/sudoers.d/api-user
     owner: root
     group: root
-    mode: u=rf,g=r,o=r
-  tags: [apislave]
+    mode: u=rw,g=r,o=r
+  tags: [api, apislave]
+
+- name: Install the api update script on server
+  ansible.builtin.template:
+    src: api_update_stuff.sh.j2
+    dest: /usr/bin/api_update_stuff.sh
+    owner: root
+    group: root
+    mode: u=rx,g=x,o=x
+  tags: [api, apislave]
+
+- name: Install the api read_cert script on server
+  ansible.builtin.template:
+    src: api_read_cert.sh.j2
+    dest: /usr/bin/api_read_cert.sh
+    owner: root
+    group: root
+    mode: u=rx,g=x,o=x
+  tags: [api, apislave]
+
+- name: Install the api list_cert script on server
+  ansible.builtin.template:
+    src: api_list_cert.sh.j2
+    dest: /usr/bin/api_list_cert.sh
+    owner: root
+    group: root
+    mode: u=rx,g=x,o=x
+  tags: [api, apislave]

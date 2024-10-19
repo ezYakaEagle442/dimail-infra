@@ -1,0 +1,12 @@
+#!/bin/bash
+
+{% if 'cert_manager' not in group_names %}
+/usr/bin/rsync -av {{ hostvars[groups['cert_manager'].0].ansible_ssh_host }}::certs /opt/certs/
+{% endif %}
+
+service nginx reload
+
+{% if 'imap_server' in group_names %}
+service dovecot reload
+{% endif %}
+

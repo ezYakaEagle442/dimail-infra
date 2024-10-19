@@ -163,7 +163,7 @@
       tags: [api, apidb, monitor, apislave, apivars]
 
 - name: Setup API user on servers
-  hosts: imap_master, imap_slave, smtp, ox, !api_server
+  hosts: imap_master, imap_slave, smtp, ox
   become: true
   tasks:
     - ansible.builtin.include_role:
