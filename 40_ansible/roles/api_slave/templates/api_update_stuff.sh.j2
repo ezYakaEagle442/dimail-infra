@@ -1,5 +1,14 @@
 #!/bin/bash
 
+if [ "$1" = "check" ]; then
+	if [ -x /usr/bin/rsync ]; then
+		echo OK
+		exit 0
+	fi
+	echo KO: Je ne trouve pas rsync.
+	exit 1
+fi
+
 {% if 'cert_manager' not in group_names %}
 /usr/bin/rsync -av {{ hostvars[groups['cert_manager'].0].ansible_ssh_host }}::certs /opt/certs/
 {% endif %}
