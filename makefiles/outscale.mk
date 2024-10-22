@@ -1,3 +1,6 @@
+help_outscale:
+	@echo ""
+
 init_outscale:
 	terraform -chdir=./30_outscale init -backend-config=$(DIMAIL_CONFIG_PATH)/env-$(DIMAIL_ENV)/backend.tfbackend -reconfigure
 
