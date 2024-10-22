@@ -6,7 +6,28 @@
 	@echo Env. type: $$DIMAIL_ENVTYPE.
 	@echo Hoster: $$DIMAIL_HOSTING.
 	@if [ "$$DIMAIL_ENVTYPE" = "prod" ]; then echo "Prod, waiting 5 seconds, please think about what you're doing..."; sleep 5; echo "Go."; fi
-	
+
+help:
+	@echo "Makefile Usage:"
+	@echo ""
+	@echo "Variables:"
+	@echo "  DIMAIL_ENV         - The environment (e.g., ovhprod, ovhdev, osdev, osdev2, osprod)."
+	@echo "  DIMAIL_CONFIG_PATH - The configuration path for the environment."
+	@echo "  DIMAIL_ENVTYPE     - The type of environment (e.g., prod)."
+	@echo "  DIMAIL_HOSTING     - The hosting type."
+	@echo ""
+	@echo "Targets:"
+	@echo "  help          - Display this help message."
+	@echo "  init          - Initialize the environment based on the hosting type."
+	@echo "  init-upgrade  - Initialize and upgrade the environment based on the hosting type."
+	@echo "  plan          - Plan the changes for the environment based on the hosting type."
+	@echo "  apply         - Apply the changes to the environment based on the hosting type."
+	@echo "  destroy       - Destroy the environment based on the hosting type."
+	@echo "  beauty        - Beautify the environment based on the hosting type."
+	@echo "  test          - Run tests for the environment."
+	@$(MAKE) --no-print-directory help_$(DIMAIL_HOSTING)
+
+
 default: 
 	@echo "Usage: make <init|plan|apply|destroy|beauty|test>"
 
