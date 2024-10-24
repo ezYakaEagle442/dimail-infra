@@ -19,3 +19,11 @@ service nginx reload
 service dovecot reload
 {% endif %}
 
+{% if 'smtp_server' in group_names %}
+if [ /opt/certs/config/postfix/certs-api -nt /opt/certs/config/postfix/certs-api.db ]; then
+	# -o : do not drop root privileges, required to be able to read the private keys.
+	postmap -o -F /opt/certs/config/postfix/certs-api
+	service postfix reload
+fi
+{% endif %}
+
