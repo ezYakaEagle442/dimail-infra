@@ -83,6 +83,8 @@
       DIMAIL_POSTFIX_DB_URL: "mysql+pymysql://postfix:{{mysql_postfix_pwd}}@{{ hostvars[groups['sql_master'].0].private_ip }}:3306/postfix"
       DIMAIL_OX_SSH_URL: "ssh://api@{{ private_ip }}:22"
       DIMAIL_OX_SSH_ARGS: "['-o', 'StrictHostKeyChecking=no']"
+      DIMAIL_DK_SSH_URL: "ssh://api@{{ private_ip }}:22"
+      DIMAIL_DK_SSH_ARGS: "['-o', 'StrictHostKeyChecking=no']"
       DIMAIL_OX_MASTER_USERNAME: "{{ ox_master_username }}"
       DIMAIL_OX_MASTER_PASSWORD: "{{ ox_master_password }}"
       DIMAIL_OX_ADMIN_USERNAME: "{{ ox_admin_username }}"
