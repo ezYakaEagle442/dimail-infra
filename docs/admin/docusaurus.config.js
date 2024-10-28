@@ -157,4 +157,10 @@ export default {
         darkTheme: themes.dracula,
       },
     }),
+
+  markdown: {
+    mermaid: true,
+  },
+
+  themes: ['@docusaurus/theme-mermaid'],
 };
