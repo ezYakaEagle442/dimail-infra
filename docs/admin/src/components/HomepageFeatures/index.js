@@ -9,7 +9,7 @@ const FeatureList = [
     description: (
       <>
         Docusaurus vous permet de mettre à jour facilement cette documentation.
-        Retrouvez le code Docusaurus du projet <a href="https://github.com/etalab/infra-mail-dgf/tree/main/docs">ici-même.</a>
+        Retrouvez le code Docusaurus du projet <a href="https://github.com/numerique-gouv/dimail-infra/tree/main/docs">ici-même.</a>
       </>
     ),
   },

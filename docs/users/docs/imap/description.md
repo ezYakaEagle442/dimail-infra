@@ -57,7 +57,6 @@ Exemple de réponse IMAP :
 1 OK Login successful.
 ```
 
-
 ## 5. Actions de base avec le protocole IMAP
 
 ### 5.1. Récupération des messages
@@ -92,4 +91,3 @@ IMAP peut être configuré pour utiliser des connexions sécurisées (SSL/TLS) p
 ## 8. Conclusion
 
 En conclusion, le protocole IMAP offre une solution robuste pour l'accès et la gestion des e-mails à distance. Sa flexibilité, sa synchronisation multi-appareils et sa sécurité en font un choix populaire pour les utilisateurs modernes de messagerie électronique.
-

@@ -44,7 +44,7 @@ export default {
           // Please change this to your repo.
           // Remove this to remove the "edit this page" links.
           editUrl:
-            'https://github.com/etalab/infra-mail-dgf',
+            'https://github.com/numerique-gouv/dimail-infra',
         },
       }),
     ],

@@ -27,7 +27,7 @@ Pas de convention n'a été établi pour le moment.
 
 ## Kanban
 
-[Lien du Kanban](https://github.com/orgs/etalab/projects/23/views/1)
+[Lien du Kanban](https://github.com/orgs/numerique-gouv/projects/3)
 
 Il y a actuellement 5 colonnes :
 - Backlog (on y note les demandes qui nous remontent des utilisateurs / du support / du client)
@@ -36,7 +36,7 @@ Il y a actuellement 5 colonnes :
 - En revue
 - Réalisé et Déployé en prod
 
-Lorsque vous créez un ticket, pensez-bien à le passer en *issue*, en sélectionnant le projet **Infra-mail-dgf**.
+Lorsque vous créez un ticket, pensez-bien à le passer en *issue*, en sélectionnant le projet **dimail-infra**.
 Sélectionnez ensuite des tags correspondant à la nature de la tâche ainsi que les personnes qui à priori se chargeront de l'effectuer.
 
 ![test](../../static/img/task_tags.png)

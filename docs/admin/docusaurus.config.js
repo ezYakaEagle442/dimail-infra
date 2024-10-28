@@ -44,14 +44,14 @@ export default {
           // Please change this to your repo.
           // Remove this to remove the "edit this page" links.
           editUrl:
-            'https://github.com/etalab/infra-mail-dgf',
+            'https://github.com/numerique-gouv/dimail-infra',
         },
         blog: {
           showReadingTime: true,
           // Please change this to your repo.
           // Remove this to remove the "edit this page" links.
           editUrl:
-            'https://github.com/etalab/infra-mail-dgf',
+            'https://github.com/numerique-gouv/dimail-infra',
         },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
@@ -110,7 +110,7 @@ export default {
           },
           {to: '/blog', label: 'Patch notes', position: 'left'},
           {
-            href: 'https://github.com/etalab/infra-mail-dgf',
+            href: 'https://github.com/numerique-gouv/dimail-infra',
             label: 'GitHub',
             position: 'right',
           },
