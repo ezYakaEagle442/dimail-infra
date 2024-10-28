@@ -103,7 +103,7 @@
     - caldav.properties
   loop_control:
     loop_var: file
-  notify: Restart ox
+  notify: Reload ox
   tags: [ox]
 
 - name: Copy DIMAIL logo
@@ -125,7 +125,6 @@
     group: root
   loop:
     - settings/open-xchange-dynamic-theme.properties
-    - as-config.yml
   loop_control:
     loop_var: file
   tags: [ox]
@@ -140,9 +139,10 @@
     group: root
   loop:
     - imapauth.properties
+    - as-config.yml
   loop_control:
     loop_var: file
-  notify: Restart ox
+  notify: Reload ox
   tags: [ox]
 
 - name: Ensure OX customized config files are present (LDAP)
