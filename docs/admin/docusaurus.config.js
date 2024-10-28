@@ -98,7 +98,7 @@ export default {
           },
           {
             type: 'docSidebar',
-            sidebarId: 'tutorialSidebar',
+            sidebarId: 'architectureSidebar',
             position: 'left',
             label: 'Architecture',
           },
