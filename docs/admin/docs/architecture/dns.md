@@ -68,7 +68,7 @@ Utile pour Ansible, l'API, les accès administrateurs, et les communications tec
 
 ## Domaines hosting privés
 
-Uniquement côté Outscale, pour se connecter en passant par le bastion.
+Uniquement côté Outscale, pour se connecter aux instances en SSH en passant par le bastion.
 
 ### Format
 
