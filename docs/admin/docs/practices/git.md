@@ -25,6 +25,22 @@ Lorsque vous développez une nouvelle fonctionnalité / touchez au code, l'usage
 
 Pas de convention n'a été établi pour le moment.
 
+### Documentation et diagrammes
+
+Nous utilisons 2 outils pour créer, éditer et versionner nos diagrammes et autres dessins libres sur git :
+
+* [Mermaid](http://mermaid.js.org/) pour les diagrammes dans un format supporté, en particulier les diagrammes séquence;
+* [Excalidraw](https://excalidraw.com/) et son option de sauvegarde en `.png` avec sources intégrées (`Embed Source`) pour les diagrammes plus complexes et dessins libres.
+
+Cette combinaison d'outils nous permet :
+
+* De stocker les diagrammes dans notre dépôt de code, garantissant leur cohérence avec le reste de la documentation;
+* D'éviter la dualité code source/image exportée grace à un fichier unique par diagramme, garantissant la cohérence et facilitant les modifications ultérieures;
+* De couvrir la plupart des cas d'usage avec deux outils flexibles : un orienté diagram as code et l'autre dessin libre;
+* De minimiser le temps de montée en compétence de l'équipe en utilisant des outils légers, intuitifs, et bien documentés;
+* D'afficher les diagrammes dans GitLab (nativement) et dans Docusaurus (avec un plugin);
+* De créer et d'éditer des diagrammes hors-ligne (en installant Excalidraw comme PWA) ou bien directement dans un éditeur au moyen de plugins, par exemple [markdown-mermaid](https://marketplace.visualstudio.com/items?itemName=bierner.markdown-mermaid) et [excalidraw-editor](https://marketplace.visualstudio.com/items?itemName=pomdtr.excalidraw-editor) pour VSCode;
+
 ## Kanban
 
 [Lien du Kanban](https://github.com/orgs/numerique-gouv/projects/3)
