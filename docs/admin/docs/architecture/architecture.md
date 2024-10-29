@@ -29,6 +29,14 @@ Les services sans état ne sont pas représentés.
 | IMAP server (Dovecot)          | Filesystem         | emails, dossiers, …                                             | `rclone` vers un bucket S3                |
 | IMAP server (Dovecot)          | MySQL (2 réplicas) | comptes                                                         | `mysqldump` et `rclone` vers un bucket S3 |
 
+## Architecture migration de domaine
+
+![Schéma d'architecture de migration de domaine](../../static/img/architecture-migration-domaine.excalidraw.png)
+
+1. Accès aux mails d'un domaine en cours de migration;
+2. Récupération des informations du compte (`username`, `domaine`, `password`, `imap_proxy`, etc.) ainsi que du status de migration. Se base sur ces information pour décider où récupérer les emails;
+3. Si le compte n'est pas local, connection au Dovecot autoritaire avec des identifiants admin et le nom du compte en question (username: `<compte>*master`, password: `<master_password>`).
+
 ## Architecture API
 
 Responsabilité et flux fonctionnels de l'API.
