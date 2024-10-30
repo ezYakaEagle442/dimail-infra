@@ -8,6 +8,7 @@
     group: root
   tags: [ox]
 
+# pour OVH
 - name: Naming the objects (backward compat)
   ansible.builtin.set_fact:
     dbconfig_name: configdb
@@ -16,6 +17,7 @@
   when: "ox_name == 'single-server'"
   tags: [ox]
 
+# pour le reste du monde
 - name: Naming the objects (multi cluster)
   ansible.builtin.set_fact:
     dbconfig_name: "{{ ox_name }}_config"
@@ -95,7 +97,7 @@
     owner: root
     group: root
   loop:
-    - mail.properties
+    - mail.roperties
     - mailfilter.properties
     - notification.properties
     - passwordchange.properties
@@ -103,6 +105,20 @@
     - caldav.properties
     - settings/open-xchange-dynamic-theme.properties
     - as-config.yml
+  loop_control:
+    loop_var: file
+  notify: Restart ox
+  tags: [ox]
+
+- name: Ensure specific OIDC config files are present (common)
+  ansible.builtin.template:
+    src: "ox-config/{{ file }}.j2"
+    dest: /opt/open-xchange/etc/{{ file }}
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  when: "'ox_oidc' in group_names"
+  loop:
     - oidc.properties
   loop_control:
     loop_var: file
@@ -131,8 +147,8 @@
     loop_var: file
   tags: [ox]
 
-- name: Ensure OX customized config files are present (IMAP)
-  when: "'ox_imap' in group_names"
+- name: Ensure OX customized config files are present (IMAP and OIDC)
+  when: "'ox' in group_names"
   ansible.builtin.template:
     src: "ox-config/{{ file }}.j2"
     dest: /opt/open-xchange/etc/{{ file }}

@@ -136,8 +136,8 @@ def build_inventory(instances, volumes):
   inventory.inventory["ox"] = { "hosts" : [] }
   if "ox_imap" in inventory.inventory:
     inventory.inventory["ox"]["hosts"].extend(inventory.inventory["ox_imap"]["hosts"])
-  if "ox_ldap" in inventory.inventory:
-    inventory.inventory["ox"]["hosts"].extend(inventory.inventory["ox_ldap"]["hosts"])
+  if "ox_oidc" in inventory.inventory:
+    inventory.inventory["ox"]["hosts"].extend(inventory.inventory["ox_oidc"]["hosts"])
 
   return inventory
 

@@ -24,7 +24,6 @@
       - open-xchange-passwordchange-script={{ ox_server_version }}*
       - open-xchange-subscribe={{ ox_server_version }}*
       - open-xchange-dynamic-theme={{ ox_server_version }}*
-      - open-xchange-oidc={{ ox_server_version }}*
       - open-xchange-appsuite-help-common={{ ox_server_version }}*
       - open-xchange-appsuite-help-zh-tw={{ ox_server_version }}*
       - open-xchange-appsuite-help-zh-cn={{ ox_server_version }}*
@@ -82,6 +81,17 @@
   ansible.builtin.apt:
     package:
       - open-xchange-authentication-imap={{ ox_server_version }}*
+    state: latest
+    cache_valid_time: 600
+  notify:
+    - Restart ox
+  tags: [ox]
+
+- name: Install Open-Xchange Packages (imap auth)
+  when: "'ox_oidc' in group_names"
+  ansible.builtin.apt:
+    package:
+      - open-xchange-oidc={{ ox_server_version }}*
     state: latest
     cache_valid_time: 600
   notify:

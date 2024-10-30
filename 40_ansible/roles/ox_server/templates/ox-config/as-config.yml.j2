@@ -1,14 +1,10 @@
 # Override certain settings
 default:
   host: all
+{% if env_type == 'prod' %}
   logoutLocation: '/customLogin'
   loginLocation: '/customLogin'
-  com.openexchange.mail.filter.preferredSaslMech: PLAIN
-
-
-oidc-gate:
-  host: {{ oidc_webmail_domain }}
+{% endif %}
+{% if 'ox_oidc' in group_names %}
   oidcLogin: true
-  com.openexchange.mail.filter.preferredSaslMech: 'OAUTHBEARER'
-  com.openexchange.mail.authType: 'oauthbearer'
-  com.openexchange.mail.transport.authType: 'oauthbearer'
+{% endif %}
