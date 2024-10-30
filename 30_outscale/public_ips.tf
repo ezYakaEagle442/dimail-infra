@@ -6,11 +6,6 @@ resource "outscale_public_ip" "main" {
     prevent_destroy = true
   }
 }
-resource "outscale_public_ip" "ldap" {
-  lifecycle {
-    prevent_destroy = true
-  }
-}
 resource "outscale_public_ip" "backup" {
   lifecycle {
     prevent_destroy = true
@@ -36,8 +31,7 @@ resource "outscale_public_ip" "webmail_imap" {
     prevent_destroy = true
   }
 }
-
-resource "outscale_public_ip" "k8s" {
+resource "outscale_public_ip" "webmail_oidc" {
   lifecycle {
     prevent_destroy = true
   }
@@ -48,11 +42,10 @@ locals {
     "bastion1" : outscale_public_ip.bastion_main
     "bastion2" : outscale_public_ip.bastion_backup
     "main" : outscale_public_ip.main
-    "ldap" : outscale_public_ip.ldap
     "backup" : outscale_public_ip.backup
     "monitor" : outscale_public_ip.monitor
     "webmail-imap" : outscale_public_ip.webmail_imap
-    "k8s" : outscale_public_ip.k8s
+    "webmail-oidc" : outscale_public_ip.webmail_oidc
   }
 }
 

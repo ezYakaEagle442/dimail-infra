@@ -58,20 +58,13 @@ locals {
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
     ],
-    "ox_ldap" = [
-      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
-      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
-    ],
+    "ox_oidc" = [],
     "monitor" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
     ],
     "bastion" = [
       { name = "ssh", proto = "tcp", from = "0.0.0.0/0", port = 22 },
-    ],
-    "k8s" = [
-      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = 443 },
-      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = 80 },
     ],
     "api_server" = [],
   }
