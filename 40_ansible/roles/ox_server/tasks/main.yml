@@ -87,7 +87,7 @@
     - Restart ox
   tags: [ox]
 
-- name: Install Open-Xchange Packages (imap auth)
+- name: Install OIDC Open-Xchange Packages
   when: "'ox_oidc' in group_names"
   ansible.builtin.apt:
     package:

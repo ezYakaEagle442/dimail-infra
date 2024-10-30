@@ -53,6 +53,7 @@
     --mysql-root-passwd={{ mysql_root_pwd }}
   register: initconfigdb_output
   changed_when: initconfigdb_output.rc == 0
+  notify: Restart ox
   tags: [ox]
 
 # use "-a" to create SQL admin user using GRANT command
@@ -87,6 +88,7 @@
     --servermemory 2048
   register: oxinstaller_output
   changed_when: oxinstaller_output.rc == 0
+  notify: Restart ox
   tags: [ox]
 
 - name: Ensure OX customized config files are present (common)
@@ -97,7 +99,7 @@
     owner: root
     group: root
   loop:
-    - mail.roperties
+    - mail.properties
     - mailfilter.properties
     - notification.properties
     - passwordchange.properties
@@ -149,7 +151,6 @@
   tags: [ox]
 
 - name: Ensure OX customized config files are present (IMAP and OIDC)
-  when: "'ox' in group_names"
   ansible.builtin.template:
     src: "ox-config/{{ file }}.j2"
     dest: /opt/open-xchange/etc/{{ file }}
@@ -180,6 +181,7 @@
     mode: u=rw,g=r,o=r
     owner: root
     group: root
+  notify: Restart ox
   tags: [ox]
 
 - name: Copy the pwchange.pl file
@@ -191,9 +193,9 @@
     group: root
   tags: [ox]
 
-- name: Check if server registration has ran
+- name: Check if server registration has ran for {{ hostname }}
   ansible.builtin.shell: >
-    mysql -u root -p{{ mysql_root_pwd }} -B -N -e "SELECT COUNT(*) FROM {{ dbconfig_name }}.server;"
+    mysql -u root -p{{ mysql_root_pwd }} -B -N -e "SELECT COUNT(*) FROM {{ dbconfig_name }}.server where name = '{{ hostname }}';"
   register: check_srv_registration
   delegate_to: "{{ groups['sql_master'].0 }}"
   changed_when: false
@@ -215,18 +217,9 @@
   changed_when: false
   tags: [ox]
 
-- name: Restart openxchange service
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
   when: (check_srv_registration.stdout == "0") or (check_filestore_registration.stdout == "0") or (check_db_registration.stdout == "0")
-  ansible.builtin.systemd:
-    name: open-xchange
-    state: restarted
-  tags: [ox]
-
-- name: Sleep for a minute and continue with play
-  when: (check_srv_registration.stdout == "0") or (check_filestore_registration.stdout == "0") or (check_db_registration.stdout == "0")
-  ansible.builtin.wait_for:
-    timeout: 60
-  tags: [ox]
 
 - name: Register the local server at the OpenXchange configdb database
   when: "check_srv_registration.stdout == '0'"

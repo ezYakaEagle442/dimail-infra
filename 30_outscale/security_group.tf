@@ -21,7 +21,7 @@ locals {
     "sql_master" = [
       { name = "mysql_oxi", proto = "tcp", from = "ox_imap", port = "3306" },
       { name = "mysql_oxl", proto = "tcp", from = "ox_ldap", port = "3306" },
-      { name = "mysql_k8s", proto = "tcp", from = "k8s", port = "3306" },
+      { name = "mysql_oxo", proto = "tcp", from = "ox_oidc", port = "3306" },
       { name = "mysql_replica", proto = "tcp", from = "sql_slave", port = "3306" },
       { name = "mysql_monitor", proto = "tcp", from = "monitor", port = "3306" },
     ],
@@ -57,8 +57,15 @@ locals {
     "ox_imap" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
+      { name = "hz_oxo", proto = "tcp", from = "ox_oidc", port = "5701" },
+      { name = "hz_oxi", proto = "tcp", from = "ox_imap", port = "5701" },
     ],
-    "ox_oidc" = [],
+    "ox_oidc" = [
+      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
+      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
+      { name = "hz_oxo", proto = "tcp", from = "ox_oidc", port = "5701" },
+      { name = "hz_oxi", proto = "tcp", from = "ox_imap", port = "5701" },
+    ],
     "monitor" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
