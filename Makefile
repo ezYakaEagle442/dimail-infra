@@ -1,11 +1,11 @@
 default: 
 	@echo "Usage: make <init|plan|apply|destroy|beauty|test>"
 
-init: init_$(DIMAIL_HOSTING)
+init: check init_$(DIMAIL_HOSTING)
 
-init-upgrade: init_$(DIMAIL_HOSTING)
+init-upgrade: check init_$(DIMAIL_HOSTING)
 
-plan: plan_$(DIMAIL_HOSTING)
+plan: check plan_$(DIMAIL_HOSTING)
 
 apply: check apply_$(DIMAIL_HOSTING)
 
