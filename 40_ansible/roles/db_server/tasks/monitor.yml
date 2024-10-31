@@ -1,5 +1,6 @@
 ---
-- name: Ensure the monitoring user exists
+- name: Ensure the monitoring user exists, on all sql servers
+  run_once: true
   community.mysql.mysql_user:
     login_user: root
     login_password: "{{ mysql_root_pwd }}"
@@ -9,6 +10,10 @@
     host: "{{ hostvars[groups['monitor'].0].private_ip }}"
     column_case_sensitive: true
     state: present
+  delegate_to: "{{ db_server }}"
+  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
+  loop_control:
+    loop_var: db_server
   tags: [mariadb, monitordb, monitor]
 
 - name: Copy the nagios service config file
