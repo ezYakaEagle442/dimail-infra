@@ -5,3 +5,4 @@ ansible-lint
 boto3
 pyhcl
 pytest
+yamale==5.2.1

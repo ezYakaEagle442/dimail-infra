@@ -1,0 +1,4 @@
+---
+domains: list(regex("[a-z.]+", name="list of domain hostnames"))
+domain: regex("[a-z.]+", name="domain hostname")
+cert_name: str()

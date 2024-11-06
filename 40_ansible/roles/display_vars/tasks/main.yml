@@ -1,11 +1,10 @@
 ---
-#- name: Debug all variables of type list
-#  ansible.builtin.debug:
-##    msg: "la liste de nom '{{ item.key }}' a pour longueur {{ item.key }}"
-#    msg: "la variable de nom '{{ item.key }}' a par exemple la valeur {{ item.value[0] }}"
-#  loop: "{{ vars | dict2items }}"
-#  when: (item.value | type_debug) == 'list' and ( item.value | length ) > 0
-##  changed_when: true
+- name: Validate vars
+  validate_vars:
+    data_path: /Users/raphaelsquelbut/devhome/workspace/dimail/dimail-infra-config/ansible/group_vars/all/domains.yml
+    schema_path:
+      - /Users/raphaelsquelbut/devhome/workspace/dimail/dimail-infra/40_ansible/data_type/example.yml
+
 - name: Create var file
   ansible.builtin.file:
     path: "{{ display_vars_filename }}"
