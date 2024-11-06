@@ -5,14 +5,19 @@ user_client_domain: #
   name: include('hostname') # hostname
   delivery: str()
   features: list(str())
-  ox_cluster: str()
-  context_id: include('context_id')
-  cert_name: include('hostname') # hostname
+  ox_cluster: str(required=False)
+  context_id: include('context_id',required=False)
+  cert_name: include('hostname',required=False) # hostname
   dkim_selector: str()
+  imap_domain: include('hostname',required=False)
   platform: str()
-  proxy_to: str()
-  proxy_context_id: include('context_id')
-  proxy_ox_cluster: str()
+  proxy_to: str(required=False)
+  proxy_context_id: include('context_id',required=False)
+  proxy_ox_cluster: str(required=False)
+  smtp_domain: include('hostname',required=False)
+  transport: include('transport',required=False)
+  webmail_domain: include('hostname',required=False)
 
-hostname: regex('^[a-z.]+$', name='hostname')
+hostname: regex('^[a-z._-]+$', name='hostname')
 context_id: regex('^[1-9]$', name='Open-Xchange context ID')
+transport: str(starts_with='smtp:[', ends_with=']' )
