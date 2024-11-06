@@ -14,4 +14,4 @@ collections:
   - name: kubernetes.core
     version: 3.2.0
   - name: containers.podman
-    version: 1.15.4
+    version: 1.16.2
