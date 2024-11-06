@@ -36,7 +36,12 @@ options:
     data_path:
         description:
           - path to the YAML file you want to validate
-        required: true
+        required: false
+        type: str
+    data_content:
+        description:
+          - var described in YAML
+        required: false
         type: str
     strict:
         description:
@@ -70,6 +75,7 @@ from ansible.module_utils.basic import AnsibleModule
 
 try:
     import yamale
+
     yamale_found = True
 except ImportError:
     yamale = None
@@ -78,6 +84,10 @@ except ImportError:
 
 def load_data(data_path):
     return yamale.make_data(data_path)
+
+
+def load_var(data_content):
+    return yamale.make_data(content=data_content)
 
 
 def load_schema(schema_path):
@@ -114,7 +124,8 @@ def validate_yaml(data, schema, strict):
 
 def main():
     module_args = dict(
-        data_path=dict(type='str', required=True),
+        data_path=dict(type='str', required=False),
+        data_content=dict(type='str', required=False),
         schema_path=dict(type='list', required=True),
         strict=dict(type='bool', required=False, default=True)
     )
@@ -127,12 +138,21 @@ def main():
         module.fail_json(msg='the python yamale module is required')
 
     data = None
-    try:
-        data = load_data(module.params['data_path'])
-    except FileNotFoundError:
-        module.fail_json(msg='Data file {} not found'.format(module.params['data_path']))
-    except Exception as e:
-        module.fail_json(msg=f"An unexpected {type(e).__name__} occurred: {e}")
+    if module.params['data_path'] is not None:
+        try:
+            data = load_data(module.params['data_path'])
+        except FileNotFoundError:
+            module.fail_json(msg='Data file {} not found'.format(module.params['data_path']))
+        except Exception as e:
+            module.fail_json(msg=f"An unexpected {type(e).__name__} occurred: {e}")
+
+    if module.params['data_content'] is not None:
+        try:
+            data = load_var(module.params['data_content'])
+        except FileNotFoundError:
+            module.fail_json(msg='Data content {} not found'.format(module.params['data_content']))
+        except Exception as e:
+            module.fail_json(msg=f"An unexpected {type(e).__name__} occurred: {e}")
 
     schema = None
     try:
