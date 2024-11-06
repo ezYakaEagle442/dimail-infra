@@ -7,6 +7,7 @@
 # script copié depuis https://github.com/sipgate/ansible-module-yamale
 
 from __future__ import absolute_import, division, print_function
+from pathlib import Path
 
 __metaclass__ = type
 
@@ -29,7 +30,7 @@ requirements:
 options:
     schema_path:
         description:
-          - path to a YAML schema definition
+          - path to a YAML schema definition folders
         required: true
         type: list
     data_path:
@@ -50,8 +51,8 @@ EXAMPLES = r'''
 - name: validate sample YAML file
   yamale_validate:
       schema_path:
-        - /path/to/schema.yaml
-        - /path/to/schema2.yaml
+        - /path/to/schemas/
+        - /path/to/others
       data_path: /path/to/data.yaml
 '''
 
@@ -85,9 +86,21 @@ def load_schema(schema_path):
 
 def merge_schemas(schema_path):
     content = ""
-    for file in schema_path:
-        with open(file, 'r') as fs:
-            content += "{}\n".format(fs.read())
+
+    if isinstance(schema_path, str):
+        schema_path = [schema_path]
+
+    for path in schema_path:
+        p = Path(path)
+        if p.is_file():
+            content += "{}\n".format(p.read_text())
+        elif p.is_dir():
+            for file in p.rglob('*'):  # Use rglob to search all files recursively
+                if file.is_file():
+                    content += "{}\n".format(file.read_text())
+    # Afficher le contenu dans la console
+    print(content)
+
     return content
 
 

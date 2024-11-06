@@ -3,7 +3,7 @@
   validate_vars:
     data_path: /Users/raphaelsquelbut/devhome/workspace/dimail/dimail-infra-config/ansible/group_vars/all/domains.yml
     schema_path:
-      - /Users/raphaelsquelbut/devhome/workspace/dimail/dimail-infra/40_ansible/data_type/example.yml
+      - /Users/raphaelsquelbut/devhome/workspace/dimail/dimail-infra/40_ansible/data_types/
 
 - name: Create var file
   ansible.builtin.file:

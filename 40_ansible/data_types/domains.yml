@@ -1,5 +1,8 @@
 user_client_domains: list(include('user_client_domain'))
-
+platform: include('hostname')
+services_state: str()
+services_handler: str()
+tech_domain: include('hostname')
 ---
 user_client_domain: #
   name: include('hostname') # hostname
