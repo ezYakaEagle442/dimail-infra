@@ -7,7 +7,7 @@ terraform {
 
     ovh = {
       source  = "ovh/ovh"
-      version = "~> 0.48.0"
+      version = "~> 0.51.0"
     }
   }
 
