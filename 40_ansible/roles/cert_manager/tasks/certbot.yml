@@ -48,3 +48,28 @@
     mode: u=rw,g=r,o=r
     group: root
   tags: [cert]
+
+- name: Check current account's email address
+  ansible.builtin.shell: >
+    certbot show_account|grep contact|cut -b 18-
+  register: certbot_account_email
+  changed_when: false
+  check_mode: false
+  tags: [cert]
+
+- name: Display certbot email address status
+  ansible.builtin.debug:
+    msg: >
+      {%- if certbot_account_email.stdout == certbot_register_email %}
+      Certbot is registered with {{ certbot_register_email }} and it's fine.
+      {%- else %}
+      Certbot should be registered with {{ certbot_register_email }}, currently it's {{ certbot_account_email.stdout }} therefore we have to update it.
+      {%- endif %}
+  tags: [cert]
+
+- name: If email was not up-to-date, send letsencrypt the good one
+  ansible.builtin.command:
+    cmd: "certbot update_account --email {{ certbot_register_email }}"
+  when: certbot_register_email != certbot_account_email.stdout
+  changed_when: true
+  tags: [cert]
