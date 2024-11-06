@@ -1,0 +1,7 @@
+---
+- name: Validate vars from `{{ yml_file.path }}`
+  validate_vars:
+    data_path: "{{ yml_file.path }}"
+    schema_path:
+      - "{{ playbook_dir }}/data_types/"
+    strict: False
