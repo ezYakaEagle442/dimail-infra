@@ -7,9 +7,18 @@
       - postfix-mysql
       - postsrsd
       - spamassassin
+      - amavisd-new
+      - clamav-daemon
     state: latest
   notify:
     - Restart postfix
+  tags: [smtp]
+
+- name: Add clamav to amavis group
+  user:
+    name: clamav
+    groups: amavis
+    append: yes
   tags: [smtp]
 
 - name: Generate the main.cf file
