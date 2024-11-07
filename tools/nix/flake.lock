@@ -3,8 +3,8 @@
     "nixpkgs": {
       "locked": {
         "lastModified": 0,
-        "narHash": "sha256-4HQI+6LsO3kpWTYuVGIzhJs1cetFcwT7quWCk/6rqeo=",
-        "path": "/nix/store/69bhrhj8imx84l6zvdz0zmh3qc8ykwvd-source",
+        "narHash": "sha256-B5WRZYsRlJgwVHIV6DvidFN7VX7Fg9uuwkRW9Ha8z+w=",
+        "path": "/nix/store/0z5aw6jjbjq9sqcd03gfa7zkk25nzwgc-source",
         "type": "path"
       },
       "original": {
@@ -14,8 +14,8 @@
     },
     "nixpkgs-2405": {
       "locked": {
-        "lastModified": 1729295130,
-        "narHash": "sha256-5HHeoRt5D59hUW1enrDDjRj+RRJB0Ym1NXoMd/OcHQo=",
+        "lastModified": 1730783945,
+        "narHash": "sha256-Q2NPC/tGYvIabG5P8XuFSYRpFDzxMSdrWf2/bRyuRHQ=",
         "type": "tarball",
         "url": "https://nixos.org/channels/nixos-24.05/nixexprs.tar.xz"
       },
