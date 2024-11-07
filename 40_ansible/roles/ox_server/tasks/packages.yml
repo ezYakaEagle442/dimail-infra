@@ -17,6 +17,7 @@
       - open-xchange-dynamic-theme={{ ox_server_version }}*
       - open-xchange-oidc={{ ox_server_version }}*
       - open-xchange-filestore-s3={{ ox_server_version }}*
+      - open-xchange-manage-group-resource={{ ox_server_version }}*
       - open-xchange-appsuite-help-common={{ ox_server_version }}*
       - open-xchange-appsuite-help-zh-tw={{ ox_server_version }}*
       - open-xchange-appsuite-help-zh-cn={{ ox_server_version }}*
