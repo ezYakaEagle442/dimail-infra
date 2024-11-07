@@ -265,6 +265,7 @@
     --storesize 5000
   register: registerfilestore_output
   changed_when: registerfilestore_output.rc == 0
+  failed_when: "'filestore could not be registered' not in registerfilestore_output.stderr and registerfilestore_output.stderr != ''"
   tags: [ox]
 
 - name: Registration of groupwaredb

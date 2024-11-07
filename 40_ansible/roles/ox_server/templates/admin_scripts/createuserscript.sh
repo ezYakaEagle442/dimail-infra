@@ -164,7 +164,7 @@ fi
 hash_algorithm="ARGON2ID"
 encryptedpwd=$(doveadm pw -s "$hash_algorithm" -p "$password" 2>/dev/null)
 
-mysql -u support -h {{ hostvars[groups['sql_master'].0]['ansible_ssh_host'] }} -p"$dbpassword" -e "INSERT INTO dovecot.users VALUES ('$username', '$domain', '$encryptedpwd', '', 0, 0, 'Y');"
+mysql -u support -h {{ hostvars[groups['sql_master'].0]['ansible_ssh_host'] }} -p"$dbpassword" -e "INSERT INTO dovecot.users VALUES ('$username', '$domain', '$encryptedpwd', 'Y', 'N');"
 
 echo "L'utilisateur $username@$domain a bien été créé avec le mot de passe $password"
 
