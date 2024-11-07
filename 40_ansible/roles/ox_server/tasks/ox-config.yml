@@ -8,22 +8,11 @@
     group: root
   tags: [ox]
 
-# pour OVH
 - name: Naming the objects (backward compat)
   ansible.builtin.set_fact:
     dbconfig_name: configdb
     oxdb_name: oxdatabase
     ox_server_name: oxserver
-  when: "ox_name == 'single-server'"
-  tags: [ox]
-
-# pour le reste du monde
-- name: Naming the objects (multi cluster)
-  ansible.builtin.set_fact:
-    dbconfig_name: "{{ ox_name }}_config"
-    oxdb_name: "{{ ox_name }}_database"
-    ox_server_name: "{{ hostname }}"
-  when: "ox_name != 'single-server'"
   tags: [ox]
 
 - name: Check if database {{ dbconfig_name + " already exists for OX cluster " + ox_name }}
@@ -42,6 +31,7 @@
   tags: [ox]
 
 - name: Launch the initconfigdb script
+  run_once: true
   when: "database_check_result.stdout != dbconfig_name"
   ansible.builtin.shell: >
     /opt/open-xchange/sbin/initconfigdb
@@ -137,19 +127,6 @@
     group: root
   tags: [ox]
 
-- name: Copy OX static configuration files
-  ansible.builtin.copy:
-    src: "{{ file }}"
-    dest: /opt/open-xchange/etc/{{ file }}
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  loop:
-    - settings/open-xchange-dynamic-theme.properties
-  loop_control:
-    loop_var: file
-  tags: [ox]
-
 - name: Ensure OX customized config files are present (IMAP and OIDC)
   ansible.builtin.template:
     src: "ox-config/{{ file }}.j2"
@@ -193,9 +170,9 @@
     group: root
   tags: [ox]
 
-- name: Check if server registration has ran for {{ hostname }}
+- name: Check if server registration has ran
   ansible.builtin.shell: >
-    mysql -u root -p{{ mysql_root_pwd }} -B -N -e "SELECT COUNT(*) FROM {{ dbconfig_name }}.server where name = '{{ hostname }}';"
+    mysql -u root -p{{ mysql_root_pwd }} -B -N -e "SELECT COUNT(*) FROM {{ dbconfig_name }}.server where name = '{{ ox_server_name }}';"
   register: check_srv_registration
   delegate_to: "{{ groups['sql_master'].0 }}"
   changed_when: false
@@ -220,8 +197,10 @@
 - name: Flush handlers
   ansible.builtin.meta: flush_handlers
   when: (check_srv_registration.stdout == "0") or (check_filestore_registration.stdout == "0") or (check_db_registration.stdout == "0")
+  tags: [ox]
 
 - name: Register the local server at the OpenXchange configdb database
+  run_once: true
   when: "check_srv_registration.stdout == '0'"
   ansible.builtin.shell: >
     /opt/open-xchange/sbin/registerserver

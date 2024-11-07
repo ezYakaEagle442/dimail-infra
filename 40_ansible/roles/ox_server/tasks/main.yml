@@ -103,6 +103,7 @@
     deb: "{{ item }}"
     allow_downgrade: true
     state: present
+  ignore_errors: true
   notify:
     - Update themes
   with_items:
