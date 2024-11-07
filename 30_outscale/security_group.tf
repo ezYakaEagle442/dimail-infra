@@ -57,14 +57,14 @@ locals {
     "ox_imap" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
-      { name = "hz_oxo", proto = "tcp", from = "ox_oidc", port = "5701" },
-      { name = "hz_oxi", proto = "tcp", from = "ox_imap", port = "5701" },
+      { name = "hazelcast", proto = "tcp", from = "ox_oidc", port = "5705" },
+      { name = "hazelcast", proto = "tcp", from = "ox_imap", port = "5705" },
     ],
     "ox_oidc" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
-      { name = "hz_oxo", proto = "tcp", from = "ox_oidc", port = "5701" },
-      { name = "hz_oxi", proto = "tcp", from = "ox_imap", port = "5701" },
+      { name = "hazelcast", proto = "tcp", from = "ox_oidc", port = "5705" },
+      { name = "hazelcast", proto = "tcp", from = "ox_imap", port = "5705" },
     ],
     "monitor" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
