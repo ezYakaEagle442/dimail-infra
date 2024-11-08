@@ -70,6 +70,7 @@
       - libtext-csv-perl # needed for pwchange.pl
       - libcrypt-argon2-perl # needed for pwchange.pl, only available since Debian 12 (Bookworm)
       - libstring-random-perl # needed for pwchange.pl
+      - dovecot-adm # needed for createuserscript.sh
     state: latest
     cache_valid_time: 600 # = 10 minutes
   notify:

@@ -3,7 +3,7 @@
   ansible.builtin.stat:
     path: /etc/letsencrypt/live/{{ domain.cert_name }}/privkey.pem
   register: ssl_certificate
-  when: "'ox_imap' in group_names"
+  # when: "'ox_imap' in group_names"
   tags: [ox]
 
 - name: Generate nginx config file for server and TLS for {{ domain.name }}

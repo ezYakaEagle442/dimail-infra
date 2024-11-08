@@ -33,7 +33,7 @@
   loop: "{{ mail_domains | selectattr('features', 'contains', 'webmail') }}"
   loop_control:
     loop_var: domain
-  when: "'ox_imap' in group_names"
+  # when: "'ox_imap' in group_names or 'ox_oidc' in group_names"
   tags: [ox]
 
 # For prometheus
