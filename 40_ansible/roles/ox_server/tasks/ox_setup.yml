@@ -1,0 +1,91 @@
+---
+- name: Give new path to system
+  ansible.builtin.copy:
+    src: ox_path.sh
+    dest: /etc/profile.d/ox_path.sh
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  tags: [ox]
+
+- name: Ensure logs folder is present
+  ansible.builtin.file:
+    path: /var/log/mail/open-xchange
+    state: directory
+    mode: u=rwx,g=rx,o=rx
+    owner: open-xchange
+    group: open-xchange
+  tags: [ox]
+
+- name: Naming the objects (backward compat)
+  ansible.builtin.set_fact:
+    dbconfig_name: configdb
+    oxdb_name: oxdatabase
+  tags: [ox]
+
+- name: Check if database {{ dbconfig_name + " already exists for OX cluster " + ox_name }}
+  ansible.builtin.shell: >
+    mysql -u root -p{{ mysql_root_pwd }} -B -N -e "SHOW DATABASES LIKE '{{ dbconfig_name }}';"
+  register: database_check_result
+  changed_when: false
+  check_mode: false
+  delegate_to: "{{ groups['sql_master'].0 }}"
+  tags: [ox]
+
+- name: Do we need initconfigdb ?
+  when: "database_check_result.stdout != dbconfig_name"
+  ansible.builtin.debug:
+    msg: "We need to run initconfigdb, stdout is '{{ database_check_result.stdout }}'"
+  tags: [ox]
+
+- name: Launch the initconfigdb script
+  run_once: true
+  when: "database_check_result.stdout != dbconfig_name"
+  ansible.builtin.shell: >
+    /opt/open-xchange/sbin/initconfigdb
+    --configdb-host={{ hostvars[groups['sql_master'].0].private_ip }}
+    --configdb-dbname={{ dbconfig_name }}
+    --configdb-pass={{ configdb_pwd }}
+    --configdb-user={{ configdb_user }}
+    -a
+    --mysql-root-passwd={{ mysql_root_pwd }}
+  register: initconfigdb_output
+  changed_when: initconfigdb_output.rc == 0
+  notify: Restart ox
+  tags: [ox]
+# use "-a" to create SQL admin user using GRANT command
+
+- name: Check if the installer has already ran
+  ansible.builtin.shell: >
+    grep "SERVER_NAME={{ ox_name }}" /opt/open-xchange/etc/system.properties
+  register: check_installer
+  check_mode: false
+  failed_when: false
+  changed_when: false
+  tags: [ox]
+
+- name: Do we need to run oxinstaller ?
+  when: check_installer.stdout == ""
+  ansible.builtin.debug:
+    msg: "We need to run oxinstaller, the name of the server is not the right one"
+  tags: [ox]
+
+- name: Launch the OX Installer
+  when: check_installer.stdout == ""
+  ansible.builtin.shell: >
+    /opt/open-xchange/sbin/oxinstaller --no-license
+    --servername={{ ox_name }}
+    --configdb-user={{ configdb_user }}
+    --configdb-readhost={{ hostvars[groups['sql_master'].0].private_ip }}
+    --configdb-writehost={{ hostvars[groups['sql_master'].0].private_ip }}
+    --configdb-pass={{ configdb_pwd }}
+    --configdb-dbname={{ dbconfig_name }}
+    --master-pass={{ ox_master_password }}
+    --network-listener-host=localhost
+    --servermemory 2048
+  register: oxinstaller_output
+  changed_when: oxinstaller_output.rc == 0
+  notify: Restart ox
+  tags: [ox]
+
+

@@ -73,6 +73,7 @@
   tags: [ox]
 
 - name: Add migrate_user in user command
+  when: not ansible_check_mode
   ansible.builtin.file:
     src: /usr/lib/admin_mail/bin/migrate_user
     dest: /usr/bin/migrate_user
