@@ -1,19 +1,24 @@
 ---
-- name: Find all yml files in the directory
-  ansible.builtin.find:
-    paths: "{{ lookup('env', 'DIMAIL_CONFIG_PATH') }}/ansible/group_vars"
-    patterns: "masters.yml"
-    recurse: true
-  register: yml_files
+#- name: Find all yml files in the directory
+#  ansible.builtin.find:
+#    paths: "{{ lookup('env', 'DIMAIL_CONFIG_PATH') }}/ansible/group_vars"
+#    patterns: "domains.yml"
+#    recurse: true
+#  register: yml_files
+#
+#- name: Include validate task for each yml file
+#  include_tasks: verify_vars_file.yml
+#  loop: "{{ yml_files.files }}"
+#  loop_control:
+#    loop_var: yml_file
 
-- name: Include validate task for each yml file
+
+- name: Validate variables types
   include_tasks: verify_vars_file.yml
-  loop: "{{ yml_files.files }}"
-  loop_control:
-    loop_var: yml_file
-
-
-
+#  loop:
+#    - domains
+#  loop_control:
+#    loop_var: type
 
 
 #- name: Create var file

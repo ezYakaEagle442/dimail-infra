@@ -1,10 +1,10 @@
 ---
-- name: List all variables
+- name: Check variables type
   hosts: localhost
   gather_facts: no
   roles:
-    - display_vars
-  tags: [list_vars]
+    - check_vars
+  tags: [check_vars]
 
 - name: Common basic things
   hosts: all

@@ -2,7 +2,7 @@ user_client_domains: list(include('user_client_domain'))
 platform: include('hostname')
 services_state: str()
 services_handler: str()
-tech_domain: include('hostname')
+tech_domain: include('tech_domain')
 ---
 user_client_domain: #
   name: include('hostname') # hostname
@@ -21,6 +21,11 @@ user_client_domain: #
   transport: include('transport',required=False)
   webmail_domain: include('hostname',required=False)
 
-hostname: regex('^[a-z._-]+$', name='hostname')
+tech_domain:
+  name: include('hostname')
+  cert_name: str()
+  dkim_selector: str()
+
+hostname: regex('^[a-z0-9._-]+$', name='hostname')
 context_id: regex('^[1-9]$', name='Open-Xchange context ID')
 transport: str(starts_with='smtp:[', ends_with=']' )

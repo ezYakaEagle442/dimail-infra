@@ -1,0 +1,26 @@
+---
+#- name: Include vars from `{{ type }}`
+#  ansible.builtin.include_vars:
+#    dir: "{{ lookup('env', 'DIMAIL_CONFIG_PATH') }}/ansible/group_vars"
+#    extensions:
+#      - yml
+#      - yaml
+#    files_matching: "{{ type }}"
+#    name: "gabuzomeu"
+
+- name: Debug all included variables
+  debug:
+    var: item
+  changed_when: True
+  loop:
+    - "{{ mysql_read_host }}"
+    - "{{ hostvars[groups['sql_master'].0].ansible_ssh_host }}"
+    - "{{ hostvars[inventory_hostname].mysql_read_host }}"
+
+- name: Validate types
+  validate_vars:
+    data_content: "{{ hostvars[inventory_hostname] }}"
+    schema_path:
+      - "{{ playbook_dir }}/data_types/"
+    strict: False
+  changed_when: True

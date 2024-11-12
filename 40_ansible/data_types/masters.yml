@@ -1,5 +1,5 @@
 masters: list(include('master_type'))
-master: str()
+master: include('master_type')
 ---
 master_type:
   platform: include('no_blank')
