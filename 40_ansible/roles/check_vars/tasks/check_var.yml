@@ -1,0 +1,16 @@
+---
+
+- name: Récupère le chemin de définition de schema de la variable `{{ var_name }}`
+  ansible.builtin.set_fact:
+    criteria_file_path: "{{ playbook_dir }}/json_types/{{ var_name }}.schema.json"
+
+- name: Vérifie la définition de la variable `{{ var_name }}`
+  ansible.builtin.assert:
+    that:
+      - lookup('ansible.builtin.vars', var_name) is defined
+      - lookup('ansible.builtin.file', criteria_file_path)
+
+- name: Valide la variable de nom `{{ var_name }}`
+  ansible.utils.validate:
+    data: "{{ lookup('ansible.builtin.vars', var_name) }}"
+    criteria: "{{ lookup('ansible.builtin.file', criteria_file_path) }}"

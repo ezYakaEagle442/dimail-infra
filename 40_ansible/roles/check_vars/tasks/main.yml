@@ -1,20 +1,16 @@
 ---
 
-- name: debug
-  debug:
-    var: platform
-  changed_when: true
+#- name: debug
+#  debug:
+#    var: platform
+#  changed_when: true
 
-- name: coucou
-  ansible.utils.validate:
-    data: "{{ lookup('ansible.builtin.vars', item.data) }}"
-    criteria: "{{ lookup('ansible.builtin.file', item.criteria) }}"
+- name: Vérifie les variables
+  ansible.builtin.include_tasks: ./check_var.yml
   loop:
-    - data: user_client_domains
-      criteria: '{{ playbook_dir }}/json_types/user_client_domains.schema.json'
-    - data: tech_domain
-      criteria: '{{ playbook_dir }}/json_types/tech_domain.schema.json'
-    - data: service_client_domains
-      criteria: '{{ playbook_dir }}/json_types/service_client_domains.schema.json'
-    - data: platform
-      criteria: '{{ playbook_dir }}/json_types/platform.schema.json'
+    - user_client_domains
+    - tech_domain
+    - service_client_domains
+    - platform
+  loop_control:
+    loop_var: var_name
