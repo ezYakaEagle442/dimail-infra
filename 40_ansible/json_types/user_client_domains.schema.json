@@ -1,0 +1,83 @@
+{
+  "$id": "./user_client_domains.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "description des variables de domain",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "format": "uri"
+      },
+      "delivery": {
+        "enum": [
+          "relay",
+          "virtual",
+          "alias"
+        ]
+      },
+      "features": {
+        "type": "array",
+        "items": {
+          "enum": [
+            "mailbox",
+            "webmail",
+            "mx",
+            "alias"
+          ]
+        }
+      },
+      "ox_cluster": {
+        "type": "string"
+      },
+      "context_id": {
+        "$comment": "Open-Xchange context ID",
+        "type": "string",
+        "pattern": "^[1-9]$"
+      },
+      "cert_name": {
+        "type": "string",
+        "format": "uri"
+      },
+      "dkim_selector": {
+        "type": "string"
+      },
+      "imap_domain": {
+        "type": "string",
+        "format": "uri"
+      },
+      "platform": {
+        "type": "string"
+      },
+      "proxy_to": {
+        "type": "string"
+      },
+      "proxy_context_id": {
+        "type": "string"
+      },
+      "proxy_ox_cluster": {
+        "type": "string"
+      },
+      "smtp_domain": {
+        "type": "string",
+        "format": "uri"
+      },
+      "transport": {
+        "type": "string",
+        "pattern": "^smtp:\\[\\S+\\]$"
+      },
+      "webmail_domain": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
+    "required": [
+      "name",
+      "delivery",
+      "features",
+      "dkim_selector",
+      "platform"
+    ]
+  }
+}

@@ -1,70 +1,20 @@
 ---
-#- name: Find all yml files in the directory
-#  ansible.builtin.find:
-#    paths: "{{ lookup('env', 'DIMAIL_CONFIG_PATH') }}/ansible/group_vars"
-#    patterns: "domains.yml"
-#    recurse: true
-#  register: yml_files
-#
-#- name: Include validate task for each yml file
-#  include_tasks: verify_vars_file.yml
-#  loop: "{{ yml_files.files }}"
-#  loop_control:
-#    loop_var: yml_file
 
+- name: debug
+  debug:
+    var: platform
+  changed_when: true
 
-- name: Validate variables types
-  include_tasks: verify_vars_file.yml
-#  loop:
-#    - domains
-#  loop_control:
-#    loop_var: type
-
-
-#- name: Create var file
-#  ansible.builtin.file:
-#    path: "{{ display_vars_filename }}"
-#    state: touch
-#
-#- name: Create dict anchor
-#  ansible.builtin.lineinfile:
-#    path: "{{ display_vars_filename }}"
-#    line: "## Dict vars"
-#
-#- name: Create list anchor
-#  ansible.builtin.lineinfile:
-#    path: "{{ display_vars_filename }}"
-#    line: "## List vars"
-#
-#- name: Debug all variables of type dict
-#  ansible.builtin.blockinfile:
-#    path: "{{ display_vars_filename }}"
-#    append_newline: true
-#    prepend_newline: true
-#    insertafter: "## Dict vars"
-#    marker: " {mark} - {{ item.key }}"
-#    block: |
-#      Nom de la variable : '{{ item.key }}'
-#      Type de la variable : {{ (item.value[0] | type_debug) }}
-#      Exemple de valeur :
-#      {{ item.value[0] | to_json(indent=2) }}
-#  loop: "{{ vars | dict2items }}"
-#  when: (item.value | type_debug) == 'list' and ( item.value | length ) > 0 and (item.value[0] | type_debug) == 'dict'
-#  no_log: true
-##  changed_when: true
-#
-#- name: Debug all variables of type list
-#  ansible.builtin.blockinfile:
-#    path: "{{ display_vars_filename }}"
-#    append_newline: true
-#    prepend_newline: true
-#    insertafter: "## List vars"
-#    marker: "# {mark} - {{ item.key }}"
-#    block: |
-#      Nom de la variable : '{{ item.key }}'
-#      Type de la variable : {{ (item.value[0] | type_debug) }}
-#      Exemple de valeur :
-#      {{ item.value[0] | to_json(indent=2) }}
-#  loop: "{{ vars | dict2items }}"
-#  when: (item.value | type_debug) == 'list' and ( item.value | length ) > 0 and (item.value[0] | type_debug) == 'list'
-#  no_log: true
+- name: coucou
+  ansible.utils.validate:
+    data: "{{ lookup('ansible.builtin.vars', item.data) }}"
+    criteria: "{{ lookup('ansible.builtin.file', item.criteria) }}"
+  loop:
+    - data: user_client_domains
+      criteria: '{{ playbook_dir }}/json_types/user_client_domains.schema.json'
+    - data: tech_domain
+      criteria: '{{ playbook_dir }}/json_types/tech_domain.schema.json'
+    - data: service_client_domains
+      criteria: '{{ playbook_dir }}/json_types/service_client_domains.schema.json'
+    - data: platform
+      criteria: '{{ playbook_dir }}/json_types/platform.schema.json'
