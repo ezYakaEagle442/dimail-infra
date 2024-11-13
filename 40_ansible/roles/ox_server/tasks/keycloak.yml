@@ -1,0 +1,13 @@
+- name: Run keycloak container
+  ansible.builtin.include_role:
+    name: setup_container
+  vars:
+    username: keycloak
+    container: # see ansible.podman doc for options
+      name: keycloak
+      image: quay.io/keycloak/keycloak:latest
+      env:
+        FOO: "bar"
+      publish:
+        - "3534:2556"
+  tags: [keycloak]

@@ -1,0 +1,79 @@
+---
+# - name: Run container
+#   ansible.builtin.include_role:
+#     name: setup_container
+#   run_once: true
+#   vars:
+#      username: toto
+#      container: # see ansible.podman doc for options
+#        name: your-container-name
+#        image: registry.somewhere/org/image:tag
+#        env:
+#          FOO: "bar"
+#        publish:
+#          - "3534:2556"
+#  restart_sec: 60 # not working despite documentation
+    
+- name: Prepare the system
+  ansible.builtin.include_tasks: "system.yml"
+  tags: [always]
+
+- name: Pull the container image
+  containers.podman.podman_container:
+    name: "{{ container.name }}"
+    state: stopped
+    pull: newer
+  become: true
+  become_user: "{{ username }}"
+  register: pull
+  tags: [always]
+
+- name: Remove the container only if a new container image has been pulled
+  containers.podman.podman_container:
+    name: "{{ container.name }}"
+    state: absent
+  become: true
+  become_user: "{{ username }}"
+  when: pull.result != 0 # ? pretty sure this doesn't work
+  tags: [always]
+
+- name: Setup the podman container for {{ container.name }}
+  containers.podman.podman_container: "{{ container | combine(mandatory_podman_config) }}"
+  become: true
+  become_user: "{{ username }}"
+  tags: [always]
+
+- name: Start the container
+  ansible.builtin.systemd:
+    name: "container-{{ container.name }}"
+    scope: user
+    daemon_reload: true
+    state: started
+    enabled: true
+  register: result
+  retries: 4
+  delay: 2
+  until: "result is not failed"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ container_user.uid }}"
+  become: true
+  become_user: "{{ username }}"
+  tags: [always]
+
+- name: Fetch `{{ container.name }}` container info
+  containers.podman.podman_container_info:
+    name: "{{ container.name }}"
+  register: container_infos
+  become: true
+  become_user: "{{ username }}"
+  tags: [always]
+
+- name: Assert `{{ container.name }}` container is running
+  ansible.builtin.assert:
+    that:
+      - container_infos.containers[0].State.Status == "running"
+    fail_msg: "`{{ container.name }}` container must be unique and running"
+    quiet: true
+  become: true
+  become_user: "{{ username }}"
+  tags: [always]
