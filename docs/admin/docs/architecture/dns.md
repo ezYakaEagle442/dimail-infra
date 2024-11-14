@@ -7,7 +7,7 @@ Notes :
 
 ## Domaines clients
 
-Il s'agit de `CNAME`s vers le domaine technique pour les service, d'un include pour l'enregistrement SPF, d'un enregistrement `MX` pour le serveur de réception SMTP.
+Il s'agit de `CNAME`s vers le _domaine technique_ pour les services, d'un include pour l'enregistrement SPF, d'un enregistrement `MX` pour le serveur de réception SMTP.
 
 ### Format
 
@@ -38,7 +38,8 @@ Sur chaque plateforme, un domaine client `testing.<domaine_hosting>` est créé 
 
 ## Domaines techniques
 
-Utile pour faciliter les migrations.
+Domaines stables référencés par les _domaines clients_.
+Aussi utiles pour faciliter les migrations.
 
 ### Format
 

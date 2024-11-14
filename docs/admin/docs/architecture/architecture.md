@@ -20,7 +20,8 @@ Les services sans état ne sont pas représentés.
 
 | Composant                      | Stockage           | Données                                                         | Backup                                                                 |
 | ------------------------------ | ------------------ | --------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Webmail backend (Open-Xchange) | Filesystem         | cache, upload PJ, drive                                         | ❌                                                                      |
+| Webmail backend (Open-Xchange) | Filesystem         | cache                                                           | ❌                                                                      |
+| Webmail backend (Open-Xchange) | Filesystem         | Filestore : pièces jointes, documents Drive                     | ❌                                                                      |
 | Webmail backend (Open-Xchange) | MySQL (2 réplicas) | Comptes locaux, autres service (agenda, carnet d'adresse, …), … | `mysqldump` et `rclone` 1/j vers un bucket S3                          |
 | API                            | MySQL (1 réplica)  | Domaines                                                        | ❌                                                                      |
 | cert-manager                   | Filesystem         | certificats, fragments de conf NGINX, postfix, dovecot          | ❌                                                                      |
