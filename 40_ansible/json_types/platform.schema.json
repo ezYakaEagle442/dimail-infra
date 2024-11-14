@@ -1,5 +1,5 @@
 {
-  "$id": "file:///platform.schema.json",
+  "$id": "file:///json_types/platform.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "description des variables de domain",
   "type": "object",
@@ -14,7 +14,7 @@
       }
     },
     "tech_domain": {
-      "$ref": "tech_domain.schema.json"
+      "$ref": "/json_types/platform.schema.json"
     }
   }
 }

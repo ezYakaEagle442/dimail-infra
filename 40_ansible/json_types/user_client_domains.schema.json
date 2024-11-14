@@ -1,5 +1,5 @@
 {
-  "$id": "./user_client_domains.schema.json",
+  "$id": "file:///json_types/user_client_domains.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "description des variables de domain",
   "type": "array",
