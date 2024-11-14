@@ -40,6 +40,8 @@ def checked_client_domain():
         "context_id": "1",
         "cert_name": "client_example_com",
         "dkim_selector": "example_selector",
+        "dkim_private_key_file": "example_file_name",
+        "dkim_public_key_file": "example_file_name",
         "platform": "pf1"
     }
 
@@ -100,7 +102,8 @@ def test_cert_info_tech_domain(checked_tech_domain):
         'domains': ['api.tech.example.com',
                     'imap.tech.example.com',
                     'smtp.tech.example.com',
-                    'mx.tech.example.com']
+                    'mx.tech.example.com',
+                    'auth.tech.example.com']
     }
 
 def test_cert_info_host(cert_user_group, hostvars, host_domain):

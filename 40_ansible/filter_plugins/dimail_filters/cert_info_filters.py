@@ -14,7 +14,7 @@ class FilterModule(object):
             raise AnsibleFilterError("error: tech_domain has not been filtered with dimail_check_tech_domain")
         return {
             'domains': [subdomain + '.' + tech_domain['name']
-                        for subdomain in ['api', 'imap', 'smtp', 'mx']],
+                        for subdomain in ['api', 'imap', 'smtp', 'mx', 'auth']],
             'domain': tech_domain['name'],
             'cert_name': tech_domain['cert_name'],
         }
