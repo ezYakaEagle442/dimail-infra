@@ -1,5 +1,5 @@
 {
-  "$id": "./platform.schema.json",
+  "$id": "file:///platform.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "description des variables de domain",
   "type": "object",
@@ -14,20 +14,7 @@
       }
     },
     "tech_domain": {
-      "type": "object",
-      "properties": {
-        "cert_name": {
-          "type": "string",
-          "format": "uri"
-        },
-        "dkim_selector": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string",
-          "format": "uri"
-        }
-      }
+      "$ref": "tech_domain.schema.json"
     }
   }
 }

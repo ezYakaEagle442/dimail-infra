@@ -1,4 +1,5 @@
 {
+  "$id": "",
   "$schema": "http://json-schema.org/draft-07/schema#",
   "description": "description des variables de domain",
   "client_domains": {
@@ -25,8 +26,16 @@
         "features": {
           "type": "array",
           "items": {
-            "type": "string",
-            "enum": ["mailbox", "webmail", "mx", "alias"]
+            "type": "object",
+            "enum": ["mailbox", "webmail", "mx", "alias"],
+            "properties": {
+              "name": {"type":"string"},
+              "dkim_selector": {"type": "string"}
+            },
+            "required": ["name"],
+            "dependentRequired": {
+              
+            }
           }
         },
         "imap_domain": {

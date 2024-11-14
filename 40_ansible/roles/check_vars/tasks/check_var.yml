@@ -1,5 +1,21 @@
 ---
 
+#- name: Find /var/log files equal or greater than 10 megabytes ending with .old or .log.gz
+#  ansible.builtin.find:
+#    paths: "{{ playbook_dir }}/json_types/"
+#    patterns: '*.schema.json'
+#  register: json_schemas
+#
+#- name: Lire le contenu de chaque fichier de schéma JSON
+#  ansible.builtin.slurp:
+#    path: "{{ item.path }}"
+#  loop: "{{ json_schemas.files }}"
+#  register: slurped_schemas
+
+#- name: Convertir les contenus de fichiers JSON en dict
+#  set_fact:
+#    json_schema_contents: "{{ slurped_schemas.results | map(attribute='content') | map('b64decode') | map('from_json') | list }}"
+
 - name: Récupère le chemin de définition de schema de la variable `{{ var_name }}`
   ansible.builtin.set_fact:
     criteria_file_path: "{{ playbook_dir }}/json_types/{{ var_name }}.schema.json"

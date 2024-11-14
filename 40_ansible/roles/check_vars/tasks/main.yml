@@ -1,8 +1,12 @@
 ---
+- name:
+  ansible.builtin.shell: pwd
+  register: chemin
+
 
 - name: debug
   debug:
-    var: client_domains
+    var: chemin
 #    var: mail_domains
   changed_when: true
 
