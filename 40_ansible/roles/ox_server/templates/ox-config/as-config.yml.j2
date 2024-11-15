@@ -1,10 +1,16 @@
 # Override certain settings
 default:
-  host: all
+    host: all
 {% if env_type == 'prod' %}
-  logoutLocation: '/customLogin'
-  loginLocation: '/customLogin'
+    logoutLocation: '/customLogin?version={{ dimail_login_version }}'
+    loginLocation: '/customLogin?version={{ dimail_login_version }}'
 {% endif %}
 {% if 'ox_oidc' in group_names %}
-  oidcLogin: true
+    oidcLogin: true
 {% endif %}
+
+# Override certain settings for certain hosts
+# myhost:
+#     host: myexchange.myhost.mytld
+#     someConfig: some overriding value
+
