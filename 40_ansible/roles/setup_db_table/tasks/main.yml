@@ -9,11 +9,6 @@
   delegate_to: "{{ groups['sql_master'].0}}"
   tags: [always]
 
-- name: "Debug show the the tables in {{ db_name }} db"
-  ansible.builtin.debug:
-    msg: "{{ table_check_result }}"
-  tags: [always]
-
 - name: "Create table {{ table_name }} in {{ db_name }} database"
   when: not ansible_check_mode and table_check_result.rowcount == [0] and create_table_query != ""
   run_once: true
@@ -23,11 +18,6 @@
     login_db: "{{ db_name }}"
     query: "{{ create_table_query }}"
   delegate_to: "{{ groups['sql_master'].0}}"
-  tags: [always]
-
-- name: "Show the possible updates for table {{ table_name }}"
-  ansible.builtin.debug:
-    var: updates
   tags: [always]
 
 - name: "Check if we need to do some updates on table {{ table_name }} in {{ db_name }} database"
@@ -43,4 +33,5 @@
   with_items: "{{ updates or [] }}"
   loop_control:
     loop_var: update_item
+    label: "{{ update_item.name }}"
   tags: [always]

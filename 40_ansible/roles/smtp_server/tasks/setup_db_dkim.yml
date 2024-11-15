@@ -72,16 +72,12 @@
   with_items: "{{ mail_domains | selectattr('features','contains','mailbox') }}"
   loop_control:
     loop_var: dkim_domain
+    label: "{{ dkim_domain.name }}"
   tags: [dkim]
 
 - name: Flatten the list of updates
   ansible.builtin.set_fact:
     dkim_updates: "{{ dkim_updates | flatten }}"
-  tags: [dkim]
-
-- name: Show the dkim updates
-  ansible.builtin.debug:
-    msg: "{{ dkim_updates }}"
   tags: [dkim]
 
 - name: Create table 'domains' in database 'opendkim'

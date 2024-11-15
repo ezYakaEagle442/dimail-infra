@@ -1,5 +1,5 @@
 ---
-- name: MAKING CERT
+- name: "MAKING CERT {{ domain_cert_info.cert_name }}"
   ansible.builtin.debug:
     msg: We make the certificate {{ domain_cert_info.cert_name }} for domain {{ domain_cert_info.domain }} with domains {{ domain_cert_info.domains }}
   tags: [cert, certvars]
