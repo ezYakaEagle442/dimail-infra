@@ -58,18 +58,30 @@
     dkim_updates:
       - "{{ dkim_updates | flatten }}"
       - name: "Add line for domain {{ dkim_domain.name }}"
-        need_query: "SELECT count(*) = 0 AS update_needed FROM opendkim.domains WHERE name = '{{ dkim_domain.name }}'"
-        update_query: "INSERT INTO domains VALUES ('{{ dkim_domain.name }}', '{{ dkim_domain.dkim_selector }}', '{{ lookup('ansible.builtin.unvault', dkim_domain.dkim_private_key_file) }}', '{{ lookup('ansible.builtin.file', dkim_domain.dkim_public_key_file) }}') "
+        need_query: >
+          SELECT count(*) = 0 AS update_needed FROM opendkim.domains WHERE name = '{{ dkim_domain.name }}'
+        update_query: >
+          INSERT INTO domains VALUES ( '{{ dkim_domain.name }}', '{{ dkim_domain.dkim_selector }}',
+          '{{ lookup("ansible.builtin.unvault", dkim_domain.dkim_private_key_file) }}',
+          '{{ lookup("ansible.builtin.file", dkim_domain.dkim_public_key_file) }}')
       - name: "Update selector for domain {{ dkim_domain.name }}"
-        need_query: "SELECT count(*) = 0 AS update_needed FROM domains WHERE name = '{{ dkim_domain.name }}' AND selector = '{{ dkim_domain.dkim_selector }}'"
-        update_query: "UPDATE domains SET selector = '{{ dkim_domain.dkim_selector }}' WHERE name = '{{ dkim_domain.name }}'"
+        need_query: >
+          SELECT count(*) = 0 AS update_needed FROM domains WHERE name = '{{ dkim_domain.name }}' AND selector = '{{ dkim_domain.dkim_selector }}'
+        update_query: >
+          UPDATE domains SET selector = '{{ dkim_domain.dkim_selector }}' WHERE name = '{{ dkim_domain.name }}'
       - name: "Update private key for domain {{ dkim_domain.name }}"
-        need_query: "SELECT count(*) = 0 AS update_needed FROM domains WHERE name = '{{ dkim_domain.name }}' AND private = '{{ lookup('ansible.builtin.unvault', dkim_domain.dkim_private_key_file) }}'"
-        update_query: "UPDATE domains SET private = '{{ lookup('ansible.builtin.unvault', dkim_domain.dkim_private_key_file) }}' WHERE name = '{{ dkim_domain.name }}'"
+        need_query: >
+          SELECT count(*) = 0 AS update_needed FROM domains
+          WHERE name = '{{ dkim_domain.name }}' AND private = '{{ lookup("ansible.builtin.unvault", dkim_domain.dkim_private_key_file) }}'
+        update_query: >
+          UPDATE domains SET private = '{{ lookup("ansible.builtin.unvault", dkim_domain.dkim_private_key_file) }}' WHERE name = '{{ dkim_domain.name }}'
       - name: "Update public key for domain {{ dkim_domain.name }}"
-        need_query: "SELECT count(*) = 0 AS update_needed FROM domains WHERE name = '{{ dkim_domain.name }}' AND public = '{{ lookup('ansible.builtin.file', dkim_domain.dkim_public_key_file) }}'"
-        update_query: "UPDATE domains SET public = '{{ lookup('ansible.builtin.file', dkim_domain.dkim_public_key_file) }}' WHERE name = '{{ dkim_domain.name }}'"
-  with_items: "{{ mail_domains | selectattr('features','contains','mailbox') }}"
+        need_query: >
+          SELECT count(*) = 0 AS update_needed FROM domains
+          WHERE name = '{{ dkim_domain.name }}' AND public = '{{ lookup("ansible.builtin.file", dkim_domain.dkim_public_key_file) }}'
+        update_query: >
+          UPDATE domains SET public = '{{ lookup("ansible.builtin.file", dkim_domain.dkim_public_key_file) }}' WHERE name = '{{ dkim_domain.name }}'
+  with_items: "{{ mail_domains | selectattr('features', 'contains', 'mailbox') }}"
   loop_control:
     loop_var: dkim_domain
     label: "{{ dkim_domain.name }}"
@@ -99,4 +111,3 @@
       )
     updates: "{{ dkim_updates }}"
   tags: [dkim]
-

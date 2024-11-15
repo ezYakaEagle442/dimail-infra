@@ -13,6 +13,10 @@ variable "host_domain" {
   type        = string
 }
 
+variable "ttl" {
+  type = number
+}
+
 variable "regions" {
 }
 variable "sizes" {

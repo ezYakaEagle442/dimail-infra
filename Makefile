@@ -1,11 +1,11 @@
 default: 
 	@echo "Usage: make <init|plan|apply|destroy|beauty|test>"
 
-init: init_$(DIMAIL_HOSTING)
+init: check init_$(DIMAIL_HOSTING)
 
-init-upgrade: init_$(DIMAIL_HOSTING)
+init-upgrade: check init_$(DIMAIL_HOSTING)
 
-plan: plan_$(DIMAIL_HOSTING)
+plan: check plan_$(DIMAIL_HOSTING)
 
 apply: check apply_$(DIMAIL_HOSTING)
 
@@ -16,7 +16,7 @@ beauty: beauty_$(DIMAIL_HOSTING)
 test: python_test
 
 python_test:
-	cd 40_ansible_single/filter_plugins/ && ./run_tests.sh
+	cd 40_ansible/filter_plugins/ && ./run_tests.sh
 
 check: 
 #	@if [ "$$DIMAIL_ENV" != "ovhprod" -a "$$DIMAIL_ENV" != "ovhdev" -a "$$DIMAIL_ENV" != "osdev" -a "$$DIMAIL_ENV" != "osdev2" -a "$$DIMAIL_ENV" != "osprod" ]; then echo Tu te moques DIMAIL_ENV=$$DIMAIL_ENV n a aucun sens.; exit 1; fi

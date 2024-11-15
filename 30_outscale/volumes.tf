@@ -21,7 +21,7 @@ resource "outscale_volume" "volumes" {
   for_each       = { for volume in local.volumes : volume.name => volume }
   subregion_name = each.value.region
   size           = each.value.size
-  volume_type    = "gp2"
+  volume_type    = each.value.type
   dynamic "tags" {
     for_each = each.value.tags
     content {

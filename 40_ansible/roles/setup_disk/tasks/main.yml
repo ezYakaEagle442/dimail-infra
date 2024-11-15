@@ -5,6 +5,9 @@
     dev: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_{{ item.attachments[0].id }}
     resizefs: true
   with_items: "{{ openstack.volumes }}"
+  loop_control:
+    loop_var: item
+    label: "{{ item.metadata.mount_dir }} on id {{ item.attachments[0].id }}"
   when: in_ovh
   tags: [system, disk]
 
@@ -17,6 +20,9 @@
     state: mounted
     passno: "2"
   with_items: "{{ openstack.volumes }}"
+  loop_control:
+    loop_var: item
+    label: "{{ item.metadata.mount_dir }}"
   when: in_ovh
   tags: [system, disk]
 

@@ -1,0 +1,43 @@
+---
+- name: Ensure OX customized config files are present (common)
+  ansible.builtin.template:
+    src: "ox-config/{{ file }}.j2"
+    dest: /opt/open-xchange/etc/{{ file }}
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  loop:
+    - mail.properties
+    - mailfilter.properties
+    - notification.properties
+    - passwordchange.properties
+    - carddav.properties
+    - caldav.properties
+    - filestore-s3.properties
+    - settings/open-xchange-dynamic-theme.properties
+    - as-config.yml
+    - oidc.properties
+    - logback.xml
+  loop_control:
+    loop_var: file
+  notify: Restart ox
+  tags: [ox]
+
+- name: Ensure OX customized config files are present (IMAP auth)
+  when: "'imap' in ox_params"
+  ansible.builtin.template:
+    src: "ox-config/{{ file }}.j2"
+    dest: /opt/open-xchange/etc/{{ file }}
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  loop:
+    - imapauth.properties
+  loop_control:
+    loop_var: file
+  notify: Reload ox
+  tags: [ox]
+
+- name: Flush handlers (restart OX if needed)
+  ansible.builtin.meta: flush_handlers
+  tags: [ox]

@@ -13,6 +13,9 @@ resource "openstack_compute_instance_v2" "vm" {
     "ovh-monthly-instance" = "${var.env_name}" == "prod" ? 1 : 0
     "sql_server_id"        = can(each.value.sql_server_id) ? each.value.sql_server_id : null
     "sql_master"           = can(each.value.sql_master) ? each.value.sql_master : null
+    "ox_name"              = can(each.value.ox_name) ? each.value.ox_name : null
+    "ox_store"             = can(each.value.ox_store) ? each.value.ox_store : null
+    "ox_params"            = can(each.value.ox_params) ? join(",",each.value.ox_params) : null
   }
   user_data = <<EOF
 #cloud-config

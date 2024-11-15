@@ -23,6 +23,9 @@ locals {
       dimensionnement = server.dimensionnement
       public_ip = local.public_ips[name]
       sql_server_id = can(server.sql_server_id) ? server.sql_server_id : ""
+      ox_name = can(server.ox_name) ? server.ox_name : ""
+      ox_store = can(server.ox_store) ? server.ox_store : ""
+      ox_params = can(server.ox_params) ? server.ox_params : []
       hostname = server.hostname
       region = var.regions[server.region]
       roles = server.roles

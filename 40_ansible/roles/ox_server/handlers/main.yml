@@ -9,15 +9,14 @@
 - name: Restart ox
   ansible.builtin.systemd:
     name: open-xchange
-    state: "{{ services_handler }}"
+    state: restarted
     enabled: true
-  notify: Wait for service
+  notify: Wait for service OX
 
-- name: Wait for service
-  ansible.builtin.pause:
-    prompt: Waiting for service to be started
-    seconds: 45
-  when: "services_state == 'started'"
+- name: Wait for service OX
+  ansible.builtin.wait_for:
+    search_regex: "The server should be up and running..."
+    path: /var/log/mail/open-xchange/open-xchange.log.0
 
 - name: Update themes
   ansible.builtin.command: /opt/open-xchange/appsuite/share/update-themes.sh

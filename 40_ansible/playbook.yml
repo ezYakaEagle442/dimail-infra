@@ -33,7 +33,7 @@
     - name: Setup the Debian repo
       ansible.builtin.include_role:
         name: setup_repo
-      tags: [repo, system]
+      tags: [repo, system, force_upgrade]
     - name: Setup the system
       ansible.builtin.include_role:
         name: setup_system
@@ -105,13 +105,21 @@
         name: db_user
       tags: [mariadb, ox]
 
-- name: Install Open-Xchange on the main and backup servers
+- name: Install Keycloak
+  hosts: keycloak
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: keycloak_server
+      tags: [keycloak, keycloak_config]
+
+- name: Install Open-Xchange on the OX servers
   hosts: ox
   become: true
   tasks:
     - ansible.builtin.include_role:
         name: ox_server
-      tags: [ox, oxplugins, oxadminscripts, monitor, monitorox]
+      tags: [ox, oxplugins, oxadminscripts, monitor, monitorox, keycloak]
 
 - name: Install KinD and DK8S
   hosts: k8s

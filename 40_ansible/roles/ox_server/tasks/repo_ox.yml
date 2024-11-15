@@ -8,20 +8,16 @@
     state: present
   tags: [ox]
 
-- name: Add OX Backend source list, backend (bullseye)
+- name: Add OX to source list (bullseye)
   ansible.builtin.apt_repository:
-    repo: deb https://software.open-xchange.com/products/appsuite/stable/backend/DebianBullseye /
+    repo: deb https://software.open-xchange.com/products/appsuite/stable/{{ ox_distrib }}/DebianBullseye /
     state: present
     filename: open-xchange
     update_cache: true
   when: ansible_distribution_major_version >= "11"
-  tags: [ox]
-
-- name: Add OX Backend source list, appsuite (bullseye)
-  ansible.builtin.apt_repository:
-    repo: deb https://software.open-xchange.com/products/appsuite/stable/appsuiteui/DebianBullseye /
-    state: present
-    filename: open-xchange
-    update_cache: true
-  when: ansible_distribution_major_version >= "11"
+  loop:
+    - backend
+    - appsuiteui
+  loop_control:
+    loop_var: ox_distrib
   tags: [ox]

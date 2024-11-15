@@ -15,10 +15,10 @@
   tags: [smtp]
 
 - name: Add clamav to amavis group
-  user:
+  ansible.builtin.user:
     name: clamav
     groups: amavis
-    append: yes
+    append: true
   tags: [smtp]
 
 - name: Generate the main.cf file

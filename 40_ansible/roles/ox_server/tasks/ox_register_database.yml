@@ -1,0 +1,56 @@
+---
+- name: Check if groupware database registration has ran
+  ansible.builtin.shell: >
+    mysql -u root -p{{ mysql_root_pwd }} -B -N -e "SELECT COUNT(*) FROM {{ dbconfig_name }}.db_pool WHERE name = '{{ oxdb_name }}';"
+  register: check_db_registration
+  delegate_to: "{{ groups['sql_master'].0 }}"
+  changed_when: false
+  tags: [ox]
+
+- name: Registration of groupwaredb
+  run_once: true
+  when: "check_db_registration.stdout == '0'"
+  ansible.builtin.shell: >
+    /opt/open-xchange/sbin/registerdatabase
+    --adminuser {{ ox_master_username }}
+    --adminpass {{ ox_master_password }}
+    --name {{ oxdb_name }}
+    --dbpasswd {{ configdb_pwd }}
+    --hostname {{ hostvars[groups['sql_master'].0].private_ip }}
+    --master true
+  register: registerdatabase_output
+  changed_when: registerdatabase_output.rc == 0
+  tags: [ox]
+  # --master : Set this if the registered database is the master -- pour du singleserver (me semble-t-il)
+
+- name: Check if ox needs restart because of outdated mysql url
+  ansible.builtin.shell: >
+     mysql -u root -p{{ mysql_root_pwd }} {{ dbconfig_name }} -B -N -e
+     "SELECT count(*) > 0 FROM db_pool where url != 'jdbc:mysql://{{ hostvars[groups['sql_master'].0].private_ip }}'"
+  register: configdb_check_result
+  changed_when: configdb_check_result.stdout == "1"
+  run_once: false # test will be executed twice, but we want to notify twice
+  check_mode: false
+  delegate_to: "{{ groups['sql_master'].0 }}"
+  notify: Restart ox
+  tags: [ox]
+
+- name: Update registered mysql url if needed # noqa yaml[line-length]
+  ansible.builtin.include_role:
+    name: setup_db_table
+    apply:
+      tags: [ox]
+  run_once: true
+  vars:
+    db_name: "{{ dbconfig_name }}"
+    table_name: db_pool
+    updates:
+      - name: "Update db_pool mysql url"
+        need_query: >
+          SELECT count(*) > 0 as update_needed
+          FROM db_pool
+          WHERE url != "jdbc:mysql://{{ hostvars[groups['sql_master'].0].private_ip }}"
+        update_query: >
+          UPDATE db_pool set url = "jdbc:mysql://{{ hostvars[groups['sql_master'].0].private_ip }}"
+          WHERE url != "jdbc:mysql://{{ hostvars[groups['sql_master'].0].private_ip }}"
+  tags: [ox]

@@ -1,0 +1,113 @@
+---
+- name: Install Open-Xchange Packages & Temurin (common OX packages)
+  ansible.builtin.apt:
+    package:
+      - temurin-8-jdk
+      - open-xchange={{ ox_server_version }}*
+      - open-xchange-grizzly={{ ox_server_version }}*
+      - open-xchange-admin={{ ox_server_version }}*
+      - open-xchange-appsuite={{ ox_server_version }}*
+      - open-xchange-dav={{ ox_server_version }}*
+      - open-xchange-mailfilter={{ ox_server_version }}*
+      - open-xchange-appsuite-backend={{ ox_server_version }}*
+      - open-xchange-appsuite-manifest={{ ox_server_version }}*
+      - open-xchange-authorization-standard={{ ox_server_version }}*
+      - open-xchange-passwordchange-script={{ ox_server_version }}*
+      - open-xchange-subscribe={{ ox_server_version }}*
+      - open-xchange-dynamic-theme={{ ox_server_version }}*
+      - open-xchange-oidc={{ ox_server_version }}*
+      - open-xchange-filestore-s3={{ ox_server_version }}*
+      - open-xchange-appsuite-help-common={{ ox_server_version }}*
+      - open-xchange-appsuite-help-zh-tw={{ ox_server_version }}*
+      - open-xchange-appsuite-help-zh-cn={{ ox_server_version }}*
+      - open-xchange-appsuite-help-tr-tr={{ ox_server_version }}*
+      - open-xchange-appsuite-help-pl-pl={{ ox_server_version }}*
+      - open-xchange-appsuite-help-nl-nl={{ ox_server_version }}*
+      - open-xchange-appsuite-help-ja-jp={{ ox_server_version }}*
+      - open-xchange-appsuite-help-it-it={{ ox_server_version }}*
+      - open-xchange-appsuite-help-fr-fr={{ ox_server_version }}*
+      - open-xchange-appsuite-help-es-mx={{ ox_server_version }}*
+      - open-xchange-appsuite-help-es-es={{ ox_server_version }}*
+      - open-xchange-appsuite-help-en-us={{ ox_server_version }}*
+      - open-xchange-appsuite-help-en-gb={{ ox_server_version }}*
+      - open-xchange-appsuite-help-de-de={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-zh-tw={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-zh-cn={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-tr-tr={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-sv-se={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-sk-sk={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-ru-ru={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-ro-ro={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-pt-br={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-pl-pl={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-nl-nl={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-nb-no={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-lv-lv={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-ja-jp={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-it-it={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-hu-hu={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-fr-fr={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-fr-ca={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-fi-fi={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-et-ee={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-es-mx={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-es-es={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-en-us={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-en-gb={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-el-gr={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-de-de={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-da-dk={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-cs-cz={{ ox_server_version }}*
+      - open-xchange-appsuite-l10n-ca-es={{ ox_server_version }}*
+      - libdbd-mysql-perl # needed for pwchange.pl
+      - libtext-csv-perl # needed for pwchange.pl
+      - libcrypt-argon2-perl # needed for pwchange.pl, only available since Debian 12 (Bookworm)
+      - libstring-random-perl # needed for pwchange.pl
+      - dovecot-core # needed for createuserscript.sh
+    state: latest
+    cache_valid_time: 600 # = 10 minutes
+  notify:
+    - Restart ox
+  tags: [ox]
+
+- name: Install Open-Xchange Packages (imap auth)
+  when: "'imap' in ox_params"
+  ansible.builtin.apt:
+    package:
+      - open-xchange-authentication-imap={{ ox_server_version }}*
+    state: latest
+    cache_valid_time: 600
+  notify:
+    - Restart ox
+  tags: [ox]
+
+- name: Install dimail packages
+  ansible.builtin.apt:
+    deb: "{{ item }}"
+    allow_downgrade: true
+    state: present
+  failed_when: false
+  notify:
+    - Update themes
+  with_items:
+    - "{{ dimail_ui_package_url }}"
+    - "{{ dimail_login_package_url }}"
+  tags: [ox, oxplugins]
+
+- name: Copy DIMAIL logo
+  ansible.builtin.copy:
+    src: "logo.svg"
+    dest: /var/www/html/logo.svg
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  tags: [ox]
+
+- name: Copy the pwchange.pl file
+  ansible.builtin.copy:
+    src: pwchange.pl
+    dest: /opt/open-xchange/sbin/pwchange.pl
+    mode: u=rwx,g=rx,o=rx
+    owner: root
+    group: root
+  tags: [ox]

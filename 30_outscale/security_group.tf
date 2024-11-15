@@ -1,4 +1,12 @@
 locals {
+  servers_roles = {
+    for name, server in var.servers:
+      name => {
+        "roles" = [
+	  for role in server.roles: split(":",role)[0]
+        ]
+      }
+  }
   security_groups = {
     "all" = [
       { name = "ssh", proto = "tcp", from = "bastion", port = "22" },
@@ -19,9 +27,7 @@ locals {
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" }
     ],
     "sql_master" = [
-      { name = "mysql_oxi", proto = "tcp", from = "ox_imap", port = "3306" },
-      { name = "mysql_oxl", proto = "tcp", from = "ox_ldap", port = "3306" },
-      { name = "mysql_k8s", proto = "tcp", from = "k8s", port = "3306" },
+      { name = "mysql_ox", proto = "tcp", from = "ox", port = "3306" },
       { name = "mysql_replica", proto = "tcp", from = "sql_slave", port = "3306" },
       { name = "mysql_monitor", proto = "tcp", from = "monitor", port = "3306" },
     ],
@@ -54,13 +60,10 @@ locals {
       { name = "submission", proto = "tcp", from = "0.0.0.0/0", port = "465" },
       { name = "starttls", proto = "tcp", from = "0.0.0.0/0", port = "587" }
     ],
-    "ox_imap" = [
+    "ox" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
-    ],
-    "ox_ldap" = [
-      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
-      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
+      { name = "hazelcast", proto = "tcp", from = "ox", port = "5705" },
     ],
     "monitor" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
@@ -70,9 +73,13 @@ locals {
       { name = "ssh", proto = "tcp", from = "0.0.0.0/0", port = 22 },
     ],
     "k8s" = [
-      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = 443 },
-      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = 80 },
+      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
+      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
     ],
+    "keycloak" = [
+      { name = "keycloak", proto = "tcp", from = "reverse_proxy", port = "8443"}
+    ],
+    "reverse_proxy" = [],
     "api_server" = [],
   }
   # Map un role vers la liste des rules, comme au dessus, on a remplace 'from = "role"' en from = [ ips ]
@@ -84,7 +91,7 @@ locals {
         proto = rule.proto
         ip_ranges = can(regex("\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}/\\d{1,2}", rule.from)) ? [rule.from] : flatten([
           for name, server in var.servers :
-          contains(server.roles, rule.from) ?
+          contains(local.servers_roles[name].roles, rule.from) ?
           ["${outscale_vm.hosts[name].private_ip}/32", "${outscale_vm.hosts[name].public_ip}/32"] : []
         ])
       }
@@ -95,7 +102,7 @@ locals {
     for name, server in var.servers :
     name => flatten([
       local.rules_with_ip["all"], [
-        for role in server.roles :
+        for role in local.servers_roles[name].roles :
         [
           local.rules_with_ip[role]
         ]
@@ -141,7 +148,7 @@ resource "outscale_security_group_rule" "server_rules" {
       from_port_range = rules.value.port
       to_port_range   = rules.value.port
       ip_protocol     = rules.value.proto
-      ip_ranges       = rules.value.ip_ranges
+      ip_ranges       = sort(rules.value.ip_ranges)
     }
   }
 }

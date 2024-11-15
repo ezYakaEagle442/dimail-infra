@@ -22,13 +22,15 @@ plan_network:
 plan_vms: 
 	terraform -chdir=./30_vms plan -var-file=$(DIMAIL_CONFIG_PATH)/env-$(DIMAIL_ENV)/30_vms.tfvars
 
-apply_backend: 
+apply_ovh: apply_backend apply_network apply_vms
+
+apply_backend: check
 	terraform -chdir=./10_backend_ovh apply -var-file=$(DIMAIL_CONFIG_PATH)/env-$(DIMAIL_ENV)/10_backend.tfvars
 
-apply_network: 
+apply_network: check
 	terraform -chdir=./20_network apply -var-file=$(DIMAIL_CONFIG_PATH)/env-$(DIMAIL_ENV)/20_network.tfvars
 
-apply_vms: 
+apply_vms: check
 	terraform -chdir=./30_vms apply -var-file=$(DIMAIL_CONFIG_PATH)/env-$(DIMAIL_ENV)/30_vms.tfvars
 
 beauty_ovh: beauty_backend beauty_network beauty_vms

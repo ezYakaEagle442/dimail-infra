@@ -12,13 +12,13 @@
 # FIXME: Tres dangereux sur les machines 'en vrai', ca upgrade tous les paquets Debian installés sur
 # le system. Mais, sur une machine neuve, l'installation échoue si on ne fait pas ça. Il faut
 # investiguer pour trouver la bonne approche.
-- name: Upgrade apt packages (maybe dangerous ?)
-  when: false
+- name: Upgrade apt packages (very dangerous)
   ansible.builtin.apt:
     upgrade: safe
     update_cache: true
     autoremove: true
     autoclean: true
+  tags: [never, force_upgrade]
 
 - name: Install dependencies
   ansible.builtin.apt:

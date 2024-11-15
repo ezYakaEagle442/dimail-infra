@@ -102,10 +102,6 @@ def build_inventory(instances, volumes):
       if sql_server_id != "" and sql_server_id != None:
         hostvars["sql_server_id"] = sql_server_id
 
-      ox_name = get_tag(instance, "ox_name")
-      if ox_name != "" and ox_name != None:
-        hostvars["ox_name"] = ox_name
-
       # populate env and hostname
       hostvars["env"] = get_tag(instance, "env")
       hostvars["hostname"] = name
@@ -113,8 +109,18 @@ def build_inventory(instances, volumes):
       # populate roles in inventory
       roles = get_tag(instance, "Roles").split(",")
       for role in roles:
+        params = []
+        if ":" in role:
+          role, txt = role.split(":",2)
+          params = txt.split("+")
+          for param in params:
+            if "=" in param:
+              key, value = param.split("=",2)
+              hostvars[f"{role}_{key}"] = value
         if role not in inventory.inventory:
           inventory.inventory[role] = {"hosts": []}
+        if len(params) > 0:
+          hostvars[f"{role}_params"] = params
         inventory.inventory[role]["hosts"].append(name)
 
       # populate blocks in inventory from tags
@@ -133,19 +139,13 @@ def build_inventory(instances, volumes):
         })
 
       inventory.inventory["_meta"]["hostvars"][name] = hostvars
-  inventory.inventory["ox"] = { "hosts" : [] }
-  if "ox_imap" in inventory.inventory:
-    inventory.inventory["ox"]["hosts"].extend(inventory.inventory["ox_imap"]["hosts"])
-  if "ox_ldap" in inventory.inventory:
-    inventory.inventory["ox"]["hosts"].extend(inventory.inventory["ox_ldap"]["hosts"])
-
   return inventory
 
 
 if __name__ == '__main__':
-  CONFIG_PATH = os.environ['DIMAIL_CONFIG_PATH']
+  DIMAIL_CONFIG_PATH = os.environ['DIMAIL_CONFIG_PATH']
   DIMAIL_ENV = os.environ['DIMAIL_ENV']
-  TFVARS_PATH = f'{CONFIG_PATH}/env-{DIMAIL_ENV}/outscale.tfvars'
+  TFVARS_PATH = f'{DIMAIL_CONFIG_PATH}/env-{DIMAIL_ENV}/outscale.tfvars'
   with (open(TFVARS_PATH, 'r') as fp):
     TFVARS = hcl.load(fp)
 

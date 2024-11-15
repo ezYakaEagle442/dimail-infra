@@ -4,7 +4,6 @@
   loop:
     - rsync.yml
     - certbot.yml
-    - get_cert_info.yml
     - make_certs.yml
     - renew.yml
   loop_control:

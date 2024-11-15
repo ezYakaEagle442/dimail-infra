@@ -12,7 +12,15 @@ resource "ovh_domain_zone_record" "tech_record" {
   subdomain = each.value
   fieldtype = "A"
   ttl       = var.ttl
-  target    = local.public_ips["main"].public_ip
+  target    = outscale_public_ip.public_ips["main"].public_ip
+}
+
+resource "ovh_domain_zone_record" "auth_record" {
+  zone      = data.ovh_domain_zone.technical.name
+  subdomain = "auth"
+  fieldtype = "A"
+  ttl       = var.ttl
+  target    = outscale_public_ip.public_ips["webmail-imap"].public_ip
 }
 
 resource "ovh_domain_zone_record" "webmail_record" {
@@ -21,7 +29,7 @@ resource "ovh_domain_zone_record" "webmail_record" {
   subdomain = each.value
   fieldtype = "A"
   ttl       = var.ttl
-  target    = local.public_ips[each.value].public_ip
+  target    = outscale_public_ip.public_ips[each.value].public_ip
 }
 
 resource "ovh_domain_zone_record" "webmail_cname_record" {
@@ -40,7 +48,7 @@ resource "ovh_domain_zone_record" "spf_record" {
   subdomain = "_spf"
   fieldtype = "TXT"
   ttl       = var.ttl
-  target    = "\"v=spf1 ip4:${local.public_ips["main"].public_ip} ip4:${local.public_ips["backup"].public_ip} -all\""
+  target    = "\"v=spf1 ip4:${outscale_public_ip.public_ips["main"].public_ip} ip4:${outscale_public_ip.public_ips["backup"].public_ip} -all\""
 }
 
 resource "ovh_domain_zone_record" "host_record" {
@@ -49,7 +57,7 @@ resource "ovh_domain_zone_record" "host_record" {
   subdomain = each.value
   fieldtype = "A"
   ttl       = var.ttl
-  target    = local.public_ips[each.value].public_ip
+  target    = outscale_public_ip.public_ips[each.value].public_ip
 }
 
 resource "ovh_domain_zone_record" "private_record" {

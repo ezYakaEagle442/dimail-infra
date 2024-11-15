@@ -46,6 +46,7 @@
     - letsencrypt
     - snippets
     - ldapadmin
+    - keycloak
   tags: [always]
 
 - name: Disable default nginx config file

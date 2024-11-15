@@ -16,7 +16,9 @@ compose:
   ansible_ssh_host: ('ssh' in openstack.metadata) | ternary(openstack.metadata.ssh,'null')
   tech_fqdn: ('ssh' in openstack.metadata) | ternary(openstack.metadata.ssh,'null')
   hostname: ('hostname' in openstack.metadata) | ternary(openstack.metadata.hostname,'null')
-  ox_name: ('role-smtp' in (openstack.tags|list)) | ternary('single-server','null')
+  ox_name: ('role-ox' in (openstack.tags|list)) | ternary(openstack.metadata.ox_name,'null')
+  ox_store: ('role-ox' in (openstack.tags|list)) | ternary(openstack.metadata.ox_store,'null')
+  ox_params: ('role-ox' in (openstack.tags|list)) | ternary(openstack.metadata.ox_params|split(","), 'null')
 groups:
   ovh: "'archi-mecol' in (openstack.tags|list)"
   mecol: "'archi-mecol' in (openstack.tags|list)"

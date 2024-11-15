@@ -29,10 +29,12 @@
   tags: [ox]
 
 - name: Configure each domain
-  ansible.builtin.include_tasks: ox-domain.yml
+  ansible.builtin.include_tasks: ox_domain.yml
   loop: "{{ mail_domains | selectattr('features', 'contains', 'webmail') }}"
   loop_control:
     loop_var: domain
+    label: "{{ domain.name }}"
+  # when: "'ox_imap' in group_names or 'ox_oidc' in group_names"
   tags: [ox]
 
 # For prometheus

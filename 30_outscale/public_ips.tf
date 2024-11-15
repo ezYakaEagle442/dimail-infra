@@ -1,63 +1,55 @@
 # Add public_ip by creating resource and entry in local.public_ips
 # note that a public ip is automagically linked to a server when it shares its name
 
-resource "outscale_public_ip" "main" {
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-resource "outscale_public_ip" "ldap" {
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-resource "outscale_public_ip" "backup" {
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-resource "outscale_public_ip" "monitor" {
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-resource "outscale_public_ip" "bastion_main" {
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-resource "outscale_public_ip" "bastion_backup" {
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-resource "outscale_public_ip" "webmail_imap" {
-  lifecycle {
-    prevent_destroy = true
-  }
-}
+#moved {
+#  from = outscale_public_ip.main
+#  to   = outscale_public_ip.public_ips["main"]
+#}
+#
+#moved {
+#  from = outscale_public_ip.backup
+#  to   = outscale_public_ip.public_ips["backup"]
+#}
+#
+#moved {
+#  from = outscale_public_ip.monitor
+#  to   = outscale_public_ip.public_ips["monitor"]
+#}
+#
+#moved {
+#  from = outscale_public_ip.bastion_main
+#  to   = outscale_public_ip.public_ips["bastion1"]
+#}
+#
+#moved {
+#  from = outscale_public_ip.bastion_backup
+#  to   = outscale_public_ip.public_ips["bastion2"]
+#}
+#
+#moved {
+#  from = outscale_public_ip.bastion_backup
+#  to   = outscale_public_ip.public_ips["bastion2"]
+#}
+#
+#moved {
+#  from = outscale_public_ip.webmail_imap
+#  to   = outscale_public_ip.public_ips["webmail-imap"]
+#}
+#
+##moved {
+##  from = outscale_public_ip.webmail_oidc
+##  to   = outscale_public_ip.public_ips["webmail-oidc"]
+##}
 
-resource "outscale_public_ip" "k8s" {
+resource "outscale_public_ip" "public_ips" {
+  for_each = { for name, server in var.servers : name => server if server.public_ip }
   lifecycle {
     prevent_destroy = true
-  }
-}
-
-locals {
-  public_ips = {
-    "bastion1" : outscale_public_ip.bastion_main
-    "bastion2" : outscale_public_ip.bastion_backup
-    "main" : outscale_public_ip.main
-    "ldap" : outscale_public_ip.ldap
-    "backup" : outscale_public_ip.backup
-    "monitor" : outscale_public_ip.monitor
-    "webmail-imap" : outscale_public_ip.webmail_imap
-    "k8s" : outscale_public_ip.k8s
   }
 }
 
 resource "outscale_public_ip_link" "public_ip_link" {
-  for_each  = toset(keys(var.servers))
+  for_each  = toset([ for name, server in var.servers : name if server.public_ip ])
   vm_id     = outscale_vm.hosts[each.value].id
-  public_ip = local.public_ips[each.value].public_ip
+  public_ip = outscale_public_ip.public_ips[each.value].public_ip
 }

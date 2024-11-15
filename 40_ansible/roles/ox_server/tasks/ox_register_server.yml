@@ -1,0 +1,24 @@
+---
+- name: Flush handlers (restart OX if needed)
+  ansible.builtin.meta: flush_handlers
+  tags: [ox]
+
+- name: Check if server registration has ran
+  ansible.builtin.shell: >
+    mysql -u root -p{{ mysql_root_pwd }} -B -N -e "SELECT COUNT(*) FROM {{ dbconfig_name }}.server WHERE name = '{{ ox_name }}';"
+  register: check_srv_registration
+  delegate_to: "{{ groups['sql_master'].0 }}"
+  changed_when: false
+  tags: [ox]
+
+- name: Register the local server at the OpenXchange configdb database
+  run_once: true
+  when: "check_srv_registration.stdout == '0'"
+  ansible.builtin.shell: >
+    /opt/open-xchange/sbin/registerserver
+    --name {{ ox_name }}
+    --adminuser {{ ox_master_username }}
+    --adminpass {{ ox_master_password }}
+  register: registerserver_output
+  changed_when: registerserver_output.rc == 0
+  tags: [ox]

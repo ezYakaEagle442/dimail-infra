@@ -86,4 +86,8 @@ com.openexchange.mail.filter.redirectWhitelist=
 # Known values: GSSAPI, XOAUTH2, OAUTHBEARER
 #
 # Default is empty (which results in "PLAIN" being used).
-com.openexchange.mail.filter.preferredSaslMech=
+{% if 'ox_oidc' in group_names %}
+com.openexchange.mail.filter.preferredSaslMech=OAUTHBEARER
+{% else %}
+# com.openexchange.mail.filter.preferredSaslMech=
+{% endif %}

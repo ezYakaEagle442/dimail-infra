@@ -1,0 +1,30 @@
+com.openexchange.oidc.enabled=true
+com.openexchange.oidc.startDefaultBackend=true
+
+com.openexchange.oidc.hosts={{ oidc_client_hosts }}
+
+com.openexchange.oidc.ssoLogout=true
+
+com.openexchange.oidc.clientId={{ oidc_client_id }}
+com.openexchange.oidc.clientSecret={{ oidc_client_secret }}
+
+com.openexchange.oidc.rpRedirectURILogout=true
+com.openexchange.oidc.rpRedirectURIInit=https://{{ oidc_webmail_domain }}/appsuite/api/oidc/init?flow=thirdParty
+com.openexchange.oidc.rpRedirectURIAuth=https://{{ oidc_webmail_domain }}/appsuite/api/oidc/auth
+com.openexchange.oidc.rpRedirectURIPostSSOLogout=https://{{ oidc_webmail_domain }}/appsuite/api/oidc/logout
+
+com.openexchange.oidc.opIssuer=https://{{ oidc_keycloak_domain }}/realms/applications
+com.openexchange.oidc.opAuthorizationEndpoint=https://{{ oidc_keycloak_domain }}/realms/applications/protocol/openid-connect/auth
+com.openexchange.oidc.opTokenEndpoint=https://{{ oidc_keycloak_domain }}/realms/applications/protocol/openid-connect/token
+com.openexchange.oidc.opJwkSetEndpoint=https://{{ oidc_keycloak_domain }}/realms/applications/protocol/openid-connect/certs
+com.openexchange.oidc.opLogoutEndpoint=https://{{ oidc_keycloak_domain }}/realms/applications/protocol/openid-connect/logout
+
+com.openexchange.oidc.uiWebPath=/
+
+com.openexchange.oidc.failureRedirect={{ oidc_failure_url }}
+
+com.openexchange.oidc.enablePasswordGrant=false
+com.openexchange.oidc.passwordGrantUserNamePart=local-part
+com.openexchange.oidc.tryRecoverStoredTokens=true
+com.openexchange.oidc.contextLookupClaim=email
+com.openexchange.oidc.userLookupClaim=email
