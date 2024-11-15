@@ -1,0 +1,65 @@
+---
+# - name: Create a keystore for the given certificate/private key pair (with files on target host)
+#   community.general.java_keystore:
+#     name: keycloak
+#     certificate_path: /home/keycloak/keycloak.crt
+#     private_key_path: /home/keycloak/private.key
+#     password: comment_est_votre_blanquette
+#     dest: /home/keycloak/keycloak.keystore
+#   tags: [keycloak]
+
+- name: Ensure /tmp/keystore is available
+  ansible.builtin.file:
+    path: /tmp/keystore
+    state: absent
+  tags: [keycloak]
+
+- name: Generate keystore for keycloak SSL support
+  ansible.builtin.command: >
+    keytool -genkeypair
+      -storepass comment_est_votre_blanquette
+      -storetype PKCS12
+      -keyalg RSA
+      -keysize 2048
+      -dname "CN=server"
+      -alias server
+      -ext "SAN:c=DNS:localhost,IP:127.0.0.1"
+      -keystore /tmp/keystore
+  changed_when: true
+  tags: [keycloak]
+
+- name: Run keycloak container
+  ansible.builtin.include_role:
+    name: setup_container
+  vars:
+    username: keycloak
+    container: # see ansible.community.podman doc for options
+      name: keycloak
+      image: quay.io/keycloak/keycloak:latest
+      command: >
+        start
+        --https-key-store-file=/opt/keycloak/conf/keycloak.keystore
+        --https-key-store-password=comment_est_votre_blanquette
+        --proxy-headers forwarded
+        --hostname https://auth.{{ tech_domain.name }}:443/
+        --hostname-strict false
+      env:
+        KC_BOOTSTRAP_ADMIN_USERNAME: admin
+        KC_BOOTSTRAP_ADMIN_PASSWORD: comment_est_votre_blanquette
+        KC_HOSTNAME: "auth.{{ tech_domain.name }}"
+      volumes:
+        - "/tmp/keystore:/opt/keycloak/conf/keycloak.keystore"
+      publish:
+        - "8443:8443"
+  tags: [keycloak]
+
+- name: Configure nginx
+  ansible.builtin.template:
+    src: nginx-keycloak.conf.j2
+    dest: "/etc/nginx/sites-enabled/keycloak.conf"
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify: Reload nginx
+  delegate_to: "{{ hostvars[groups['reverse_proxy'].0].ansible_ssh_host }}"
+  tags: [keycloak]

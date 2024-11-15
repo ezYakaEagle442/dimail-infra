@@ -19,13 +19,17 @@
   tags: [always]
 
 - name: Pull the container image
-  containers.podman.podman_container:
-    name: "{{ container.name }}"
-    state: stopped
-    pull: newer
+  containers.podman.podman_image:
+    name: "{{ container.image }}"
+    state: present
   become: true
   become_user: "{{ username }}"
   register: pull
+  tags: [always]
+
+- name: Show the pull result
+  ansible.builtin.debug:
+    var: pull
   tags: [always]
 
 - name: Remove the container only if a new container image has been pulled
@@ -34,7 +38,12 @@
     state: absent
   become: true
   become_user: "{{ username }}"
-  when: pull.result != 0 # ? pretty sure this doesn't work
+  # when: pull.changed
+  tags: [always]
+
+- name: Show the actual container configuration
+  ansible.builtin.debug:
+    msg: "{{ container | combine(mandatory_podman_config) }}"
   tags: [always]
 
 - name: Setup the podman container for {{ container.name }}

@@ -55,3 +55,7 @@
     group: root
   notify: Reload nginx
   tags: [ox]
+
+- name: Configure keycloak on auth.[tech_domain]
+  ansible.builtin.copy:
+    src: /etc/nginx/keycloak/

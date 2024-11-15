@@ -105,6 +105,14 @@
         name: db_user
       tags: [mariadb, ox]
 
+- name: Install Keycloak
+  hosts: keycloak
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: setup_keycloak
+      tags: [keycloak]
+
 - name: Install Open-Xchange on the OX servers
   hosts: ox
   become: true
