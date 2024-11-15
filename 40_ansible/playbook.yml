@@ -110,7 +110,7 @@
   become: true
   tasks:
     - ansible.builtin.include_role:
-        name: setup_keycloak
+        name: keycloak_server
       tags: [keycloak]
 
 - name: Install Open-Xchange on the OX servers
