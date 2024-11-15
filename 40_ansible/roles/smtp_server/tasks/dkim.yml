@@ -4,6 +4,7 @@
     package:
       - opendkim
       - opendkim-tools
+      - libopendbx1-mysql
     state: latest
     cache_valid_time: 600
   notify:
@@ -17,9 +18,9 @@
     append: true
   tags: [dkim]
 
-- name: Copy OpenDKIM configuration to /etc/opendkim.conf
-  ansible.builtin.copy:
-    src: opendkim.conf
+- name: Generate OpenDKIM configuration to /etc/opendkim.conf
+  ansible.builtin.template:
+    src: opendkim.conf.j2
     dest: /etc/opendkim.conf
     mode: u=rw,g=r,o=r
     owner: root

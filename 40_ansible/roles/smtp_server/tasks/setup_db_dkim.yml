@@ -1,0 +1,102 @@
+---
+- name: Create opendkim database
+  run_once: true
+  community.mysql.mysql_db:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    name: opendkim
+    state: present
+  notify:
+    - Restart OpenDKIM
+  delegate_to: "{{ groups['sql_master'].0 }}"
+  tags: [dkim]
+
+- name: Grant privileges on the opendkim database to opendkim user, on all sql servers
+  run_once: true
+  community.mysql.mysql_user:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    name: opendkim
+    password: "{{ mysql_opendkim_pwd }}"
+    host: localhost
+    priv: "opendkim.*:ALL"
+    column_case_sensitive: true
+    state: present
+  delegate_to: "{{ db_server }}"
+  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
+  loop_control:
+    loop_var: db_server
+  tags: [dkim]
+
+- name: Grant privileges on the opendkim database to opendkim user, on all sql servers, from remote
+  run_once: true
+  community.mysql.mysql_user:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    name: opendkim
+    password: "{{ mysql_opendkim_pwd }}"
+    host: "%"
+    priv: "opendkim.*:ALL"
+    column_case_sensitive: true
+    state: present
+  delegate_to: "{{ db_server }}"
+  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
+  loop_control:
+    loop_var: db_server
+  tags: [dkim]
+
+# The 'need_query' is a query that does return a single line with a single column named
+# 'update_needed' which must be a boolean.
+# Enjoy SQL :)
+- name: First, we have an empty request list
+  ansible.builtin.set_fact:
+    dkim_updates: '{{ [] }}'
+  tags: [dkim]
+
+- name: Write the sql to insert all dkim assets in database
+  ansible.builtin.set_fact:
+    dkim_updates:
+      - "{{ dkim_updates | flatten }}"
+      - name: "Add line for domain {{ dkim_domain.name }}"
+        need_query: "SELECT count(*) = 0 AS update_needed FROM opendkim.domains WHERE name = '{{ dkim_domain.name }}'"
+        update_query: "INSERT INTO domains VALUES ('{{ dkim_domain.name }}', '{{ dkim_domain.dkim_selector }}', '{{ lookup('ansible.builtin.unvault', dkim_domain.dkim_private_key_file) }}', '{{ lookup('ansible.builtin.file', dkim_domain.dkim_public_key_file) }}') "
+      - name: "Update selector for domain {{ dkim_domain.name }}"
+        need_query: "SELECT count(*) = 0 AS update_needed FROM domains WHERE name = '{{ dkim_domain.name }}' AND selector = '{{ dkim_domain.dkim_selector }}'"
+        update_query: "UPDATE domains SET selector = '{{ dkim_domain.dkim_selector }}' WHERE name = '{{ dkim_domain.name }}'"
+      - name: "Update private key for domain {{ dkim_domain.name }}"
+        need_query: "SELECT count(*) = 0 AS update_needed FROM domains WHERE name = '{{ dkim_domain.name }}' AND private = '{{ lookup('ansible.builtin.unvault', dkim_domain.dkim_private_key_file) }}'"
+        update_query: "UPDATE domains SET private = '{{ lookup('ansible.builtin.unvault', dkim_domain.dkim_private_key_file) }}' WHERE name = '{{ dkim_domain.name }}'"
+      - name: "Update public key for domain {{ dkim_domain.name }}"
+        need_query: "SELECT count(*) = 0 AS update_needed FROM domains WHERE name = '{{ dkim_domain.name }}' AND public = '{{ lookup('ansible.builtin.file', dkim_domain.dkim_public_key_file) }}'"
+        update_query: "UPDATE domains SET public = '{{ lookup('ansible.builtin.file', dkim_domain.dkim_public_key_file) }}' WHERE name = '{{ dkim_domain.name }}'"
+  with_items: "{{ mail_domains | selectattr('features','contains','mailbox') }}"
+  loop_control:
+    loop_var: dkim_domain
+    label: "{{ dkim_domain.name }}"
+  tags: [dkim]
+
+- name: Flatten the list of updates
+  ansible.builtin.set_fact:
+    dkim_updates: "{{ dkim_updates | flatten }}"
+  tags: [dkim]
+
+- name: Create table 'domains' in database 'opendkim'
+  ansible.builtin.include_role:
+    name: setup_db_table
+    apply:
+      tags: [dkim]
+  run_once: true
+  vars:
+    db_name: opendkim
+    table_name: domains
+    create_table_query: |
+      CREATE TABLE domains (
+        name VARCHAR(200) NOT NULL,
+        selector VARCHAR(50),
+        public TEXT,
+        private TEXT,
+        PRIMARY KEY(name)
+      )
+    updates: "{{ dkim_updates }}"
+  tags: [dkim]
+

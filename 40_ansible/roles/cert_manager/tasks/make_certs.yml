@@ -4,4 +4,5 @@
   with_items: "{{ cert_info }}"
   loop_control:
     loop_var: domain_cert_info
+    label: "{{ domain_cert_info.cert_name }}"
   tags: [cert, certvars]

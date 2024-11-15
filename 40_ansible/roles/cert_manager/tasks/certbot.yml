@@ -26,10 +26,11 @@
     group: root
   tags: [cert]
 
-- name: Install dependencies (certbot & nginx)
+- name: Install dependencies (certbot, jc & nginx)
   ansible.builtin.apt:
     package:
       - certbot
+      - jc
       - nginx
       - python3-acme
       - python3-certbot

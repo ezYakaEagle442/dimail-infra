@@ -3,6 +3,7 @@ locals {
     "all" = [
       { name = "ssh", proto = "tcp", from = "bastion", port = "22" },
       { name = "ssh", proto = "tcp", from = "monitor", port = "22" },
+      { name = "ssh", proto = "tcp", from = "api_server", port = "22" },
       { name = "nrpe", proto = "tcp", from = "monitor", port = "5666" },
       { name = "ping", proto = "icmp", from = "monitor", port = "-1" },
     ],

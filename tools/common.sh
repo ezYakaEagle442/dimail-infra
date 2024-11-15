@@ -17,7 +17,7 @@ ssh_target_for_pf() {
             echo ${host}.ovhdev.dimail1.numerique.gouv.fr
             ;;
         osdev2)
-            echo ${host}.priv.dev2.dimail1.numerique.gouv.fr
+            echo ${host}.priv.osdev2.dimail1.numerique.gouv.fr
             ;;
         osprod)
             echo ${host}.priv.osprod.dimail1.numerique.gouv.fr

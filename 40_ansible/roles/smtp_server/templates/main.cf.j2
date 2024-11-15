@@ -42,7 +42,7 @@ smtpd_tls_session_cache_database = btree:${data_directory}/smtpd_scache
 smtpd_tls_cert_file=/etc/letsencrypt/live/{{ tech_domain.cert_name }}/fullchain.pem
 smtpd_tls_key_file=/etc/letsencrypt/live/{{ tech_domain.cert_name }}/privkey.pem
 
-tls_server_sni_maps = hash:/etc/postfix/certs
+tls_server_sni_maps = hash:/etc/postfix/certs, hash:/opt/certs/config/postfix/certs-api
 
 # Enforce TLS encryption for clients connections
 smtpd_tls_auth_only = yes

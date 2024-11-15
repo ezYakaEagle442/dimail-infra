@@ -1,0 +1,29 @@
+#!/bin/bash
+
+if [ "$1" = "check" ]; then
+	if [ -x /usr/bin/rsync ]; then
+		echo OK
+		exit 0
+	fi
+	echo KO: Je ne trouve pas rsync.
+	exit 1
+fi
+
+{% if 'cert_manager' not in group_names %}
+/usr/bin/rsync -av {{ hostvars[groups['cert_manager'].0].ansible_ssh_host }}::certs /opt/certs/
+{% endif %}
+
+service nginx reload
+
+{% if 'imap_server' in group_names %}
+service dovecot reload
+{% endif %}
+
+{% if 'smtp' in group_names %}
+if [ /opt/certs/config/postfix/certs-api -nt /opt/certs/config/postfix/certs-api.db ]; then
+	# -o : do not drop root privileges, required to be able to read the private keys.
+	postmap -o -F /opt/certs/config/postfix/certs-api
+	service postfix reload
+fi
+{% endif %}
+

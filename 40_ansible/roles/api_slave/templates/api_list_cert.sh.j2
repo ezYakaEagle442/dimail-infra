@@ -1,0 +1,12 @@
+#!/bin/bash
+
+if [ "$1" = "check" ]; then
+	if [ -d "/opt/certs/live" ]; then
+		echo OK
+		exit 0
+	fi
+	echo KO: Je ne trouve pas les certificats dans /opt/certs
+	exit 1
+fi
+
+/bin/ls "/opt/certs/live/$1/cert.pem"

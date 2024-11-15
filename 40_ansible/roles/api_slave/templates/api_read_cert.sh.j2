@@ -1,0 +1,12 @@
+#!/bin/bash
+
+if [ "$1" = "check" ]; then
+	if [ -x /usr/bin/jc ]; then
+		echo OK
+		exit 0
+	fi
+	echo KO: Je ne trouve pas /usr/bin/jc
+	exit 1
+fi
+
+cat "/opt/certs/live/$1/cert.pem" | jc --x509-cert

@@ -44,12 +44,27 @@
   become_user: "api"
   tags: [api]
 
+- name: Add the /opt/certs/config directory, owned by user api
+  ansible.builtin.file:
+    path: /opt/certs/config
+    state: directory
+    owner: api
+    group: api
+    mode: u=rwx,g=rx,o=rx
+  become: true
+  tags: [api, apislave]
+
 - name: Remove the podman container for API
   containers.podman.podman_container:
     name: dimail-api
     state: absent
   become: true
   become_user: "api"
+  tags: [never, api]
+
+- name: Show certbot config for api
+  ansible.builtin.debug:
+    msg: "{{ [ 'something' ] | map('compute_api_hosts', hostvars) | first }}"
   tags: [never, api]
 
 - name: Setup the podman container for API
@@ -64,13 +79,17 @@
       DIMAIL_JWT_SECRET: "{{ api_jwt_secret }}"
       DIMAIL_API_DB_URL: "mysql+pymysql://api:{{mysql_api_pwd}}@{{ hostvars[groups['sql_master'].0].private_ip }}:3306/api"
       DIMAIL_IMAP_DB_URL: "mysql+pymysql://dovecot:{{mysql_dovecot_pwd}}@{{ hostvars[groups['sql_master'].0].private_ip }}:3306/dovecot"
+      DIMAIL_DKIM_DB_URL: "mysql+pymysql://opendkim:{{mysql_opendkim_pwd}}@{{ hostvars[groups['sql_master'].0].private_ip }}:3306/opendkim"
       DIMAIL_POSTFIX_DB_URL: "mysql+pymysql://postfix:{{mysql_postfix_pwd}}@{{ hostvars[groups['sql_master'].0].private_ip }}:3306/postfix"
-      DIMAIL_OX_SSH_URL: "ssh://api@{{ private_ip }}:22"
+      DIMAIL_OX_SSH_URL: "ssh://api@{{ hostvars[groups['ox'].0].private_ip }}:22"
       DIMAIL_OX_SSH_ARGS: "['-o', 'StrictHostKeyChecking=no']"
+      DIMAIL_DK_SSH_URL: "ssh://api@{{ hostvars[groups['smtp'].0].private_ip }}:22"
+      DIMAIL_DK_SSH_ARGS: "['-o', 'StrictHostKeyChecking=no']"
       DIMAIL_OX_MASTER_USERNAME: "{{ ox_master_username }}"
       DIMAIL_OX_MASTER_PASSWORD: "{{ ox_master_password }}"
       DIMAIL_OX_ADMIN_USERNAME: "{{ ox_admin_username }}"
       DIMAIL_OX_ADMIN_PASSWORD: "{{ ox_admin_password }}"
+      DIMAIL_CB_CONFIG: "{{ [ 'something' ] | map('compute_api_hosts', hostvars) | first }}"
       DIMAIL_TECH_DOMAIN: "{{ tech_domain.name }}"
     publish:
       - "8000:8000"
@@ -137,7 +156,7 @@
   become: true
   become_user: "api"
   register: podman_api_ssh_key
-  tags: [api]
+  tags: [api, apislave]
 
 - name: Show the public ssh key from podman
   ansible.builtin.debug:

@@ -6,7 +6,7 @@
     - nginx.yml
     - podman.yml
     - monitor.yml
-  tags: [api, apidb, monitor]
+  tags: [api, apidb, monitor, apislave]
 
 # - name: Copy the nagios service config file
 #   run_once: true

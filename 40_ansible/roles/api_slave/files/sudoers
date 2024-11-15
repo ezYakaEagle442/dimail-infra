@@ -1,0 +1,1 @@
+api ALL=(ALL) NOPASSWD: /usr/bin/api_update_stuff.sh,/usr/bin/api_read_cert.sh,/usr/bin/api_list_cert.sh,/usr/bin/certbot
