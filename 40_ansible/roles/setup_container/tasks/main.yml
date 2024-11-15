@@ -1,6 +1,16 @@
 ---
-- name: Prepare the system
-  ansible.builtin.include_tasks: "system.yml"
+- name: Install podman
+  ansible.builtin.apt:
+    name: podman
+    update_cache: true
+    state: latest
+  tags: [always]
+
+- name: Create system user
+  ansible.builtin.include_role:
+    name: setup_container_user
+  vars:
+    system_username: "{{ username }}"
   tags: [always]
 
 - name: Pull the container image
@@ -10,11 +20,6 @@
   become: true
   become_user: "{{ username }}"
   register: pull
-  tags: [always]
-
-- name: Show the pull result
-  ansible.builtin.debug:
-    var: pull
   tags: [always]
 
 - name: Remove the container only if a new container image has been pulled
@@ -28,7 +33,7 @@
 
 - name: Show the actual container configuration
   ansible.builtin.debug:
-    msg: "{{ container | combine(mandatory_podman_config) }}"
+    msg: "{{ container | combine(mandatory_podman_config) | to_yaml }}"
   tags: [always]
 
 - name: Setup the podman container for {{ container.name }}

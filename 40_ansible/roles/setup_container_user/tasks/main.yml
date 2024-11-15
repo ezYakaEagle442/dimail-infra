@@ -1,0 +1,33 @@
+---
+- name: Create the group {{ system_username }}
+  ansible.builtin.group:
+    name: "{{ system_username }}"
+  tags: [always]
+
+- name: Create the user {{ system_username }}
+  ansible.builtin.user:
+    name: "{{ system_username }}"
+    group: "{{ system_username }}"
+    shell: /bin/bash
+  register: container_user
+  tags: [always]
+
+- name: Verify {{ system_username }} user lingering
+  ansible.builtin.stat:
+    path: /var/lib/systemd/linger/{{ system_username }}
+  register: linger
+  tags: [always]
+
+- name: Enable {{ system_username }} user lingering
+  ansible.builtin.command: loginctl enable-linger {{ system_username }}
+  when: not linger.stat.exists
+  changed_when: true
+  tags: [always]
+
+- name: Add the XDG_RUNTIME_DIR for user {{ system_username }}
+  ansible.builtin.lineinfile:
+    path: "~/.bashrc"
+    line: "export XDG_RUNTIME_DIR=/run/user/$(id -u)"
+  become: true
+  become_user: "{{ system_username }}"
+  tags: [always]

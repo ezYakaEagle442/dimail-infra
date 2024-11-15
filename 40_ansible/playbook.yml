@@ -111,7 +111,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: keycloak_server
-      tags: [keycloak]
+      tags: [keycloak, keycloak_config]
 
 - name: Install Open-Xchange on the OX servers
   hosts: ox
