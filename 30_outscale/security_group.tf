@@ -76,6 +76,10 @@ locals {
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
     ],
+    "keycloak" = [
+      { name = "keycloak", proto = "tcp", from = "reverse_proxy", port = "8443"}
+    ],
+    "reverse_proxy" = [],
     "api_server" = [],
   }
   # Map un role vers la liste des rules, comme au dessus, on a remplace 'from = "role"' en from = [ ips ]

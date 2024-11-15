@@ -15,6 +15,14 @@ resource "ovh_domain_zone_record" "tech_record" {
   target    = outscale_public_ip.public_ips["main"].public_ip
 }
 
+resource "ovh_domain_zone_record" "auth_record" {
+  zone      = data.ovh_domain_zone.technical.name
+  subdomain = "auth"
+  fieldtype = "A"
+  ttl       = var.ttl
+  target    = outscale_public_ip.public_ips["webmail-imap"].public_ip
+}
+
 resource "ovh_domain_zone_record" "webmail_record" {
   for_each  = toset(["webmail-imap"]) # FIXME, webmail-ldap no longer required, maybe webmail-openid will be ? or not…
   zone      = data.ovh_domain_zone.technical.name
