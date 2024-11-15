@@ -42,5 +42,3 @@
   register: registerfilestore_output
   changed_when: registerfilestore_output.rc == 0
   tags: [ox]
-
-

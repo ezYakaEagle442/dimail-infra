@@ -86,7 +86,7 @@
     deb: "{{ item }}"
     allow_downgrade: true
     state: present
-  ignore_errors: true
+  failed_when: false
   notify:
     - Update themes
   with_items:
@@ -111,4 +111,3 @@
     owner: root
     group: root
   tags: [ox]
-

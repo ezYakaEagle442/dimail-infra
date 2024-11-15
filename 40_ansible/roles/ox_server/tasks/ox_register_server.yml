@@ -22,5 +22,3 @@
   register: registerserver_output
   changed_when: registerserver_output.rc == 0
   tags: [ox]
-
-

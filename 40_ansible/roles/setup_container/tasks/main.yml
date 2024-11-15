@@ -1,19 +1,4 @@
 ---
-# - name: Run container
-#   ansible.builtin.include_role:
-#     name: setup_container
-#   run_once: true
-#   vars:
-#      username: toto
-#      container: # see ansible.podman doc for options
-#        name: your-container-name
-#        image: registry.somewhere/org/image:tag
-#        env:
-#          FOO: "bar"
-#        publish:
-#          - "3534:2556"
-#  restart_sec: 60 # not working despite documentation
-    
 - name: Prepare the system
   ansible.builtin.include_tasks: "system.yml"
   tags: [always]

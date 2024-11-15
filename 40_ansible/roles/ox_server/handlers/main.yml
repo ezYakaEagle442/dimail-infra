@@ -13,12 +13,6 @@
     enabled: true
   notify: Wait for service OX
 
-#- name: Wait for service OX
-#  ansible.builtin.pause:
-#    prompt: Waiting for service to be started
-#    seconds: 45
-#  when: "services_state == 'started'"
-
 - name: Wait for service OX
   ansible.builtin.wait_for:
     search_regex: "The server should be up and running..."

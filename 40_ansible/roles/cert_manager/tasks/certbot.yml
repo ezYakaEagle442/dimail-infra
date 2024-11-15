@@ -61,12 +61,12 @@
 
 - name: Display certbot email address status
   ansible.builtin.debug:
-    msg: >
-      {%- if certbot_account_email.stdout == certbot_register_email %}
+    msg: |
+      {%- if certbot_account_email.stdout == certbot_register_email -%}
       Certbot is registered with {{ certbot_register_email }} and it's fine.
-      {%- else %}
+      {%- else -%}
       Certbot should be registered with {{ certbot_register_email }}, currently it's {{ certbot_account_email.stdout }} therefore we have to update it.
-      {%- endif %}
+      {%- endif -%}
   when: certbot_account_email.stdout != ''
   tags: [cert]
 

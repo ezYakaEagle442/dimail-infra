@@ -1,8 +1,8 @@
-mandatory_podman_config: 
+mandatory_podman_config:
   restart_policy: "no"
   generate_systemd:
     no_header: true
     path: ~/.config/systemd/user
     restart_policy: "on-failure"
   conmon_pidfile: "/home/{{ username }}/container-{{ container.name }}.pid"
-  state: stopped 
+  state: stopped

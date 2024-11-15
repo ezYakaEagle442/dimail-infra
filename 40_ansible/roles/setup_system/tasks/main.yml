@@ -80,5 +80,3 @@
     owner: root
     group: root
   tags: [system, dns]
-
-

@@ -87,5 +87,3 @@
   changed_when: oxinstaller_output.rc == 0
   notify: Restart ox
   tags: [ox]
-
-

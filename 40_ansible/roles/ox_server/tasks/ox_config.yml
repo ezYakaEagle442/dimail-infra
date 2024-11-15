@@ -41,4 +41,3 @@
 - name: Flush handlers (restart OX if needed)
   ansible.builtin.meta: flush_handlers
   tags: [ox]
-

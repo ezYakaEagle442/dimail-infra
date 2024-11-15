@@ -54,4 +54,3 @@
           UPDATE db_pool set url = "jdbc:mysql://{{ hostvars[groups['sql_master'].0].private_ip }}"
           WHERE url != "jdbc:mysql://{{ hostvars[groups['sql_master'].0].private_ip }}"
   tags: [ox]
-
