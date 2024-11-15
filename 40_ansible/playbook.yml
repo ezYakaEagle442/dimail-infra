@@ -33,7 +33,7 @@
     - name: Setup the Debian repo
       ansible.builtin.include_role:
         name: setup_repo
-      tags: [repo, system]
+      tags: [repo, system, force_upgrade]
     - name: Setup the system
       ansible.builtin.include_role:
         name: setup_system
