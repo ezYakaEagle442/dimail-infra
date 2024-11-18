@@ -1,4 +1,8 @@
 ---
+tech_domain: "{{ platform['tech_domain'] }}"
+host_domain: "{{ platform['host_domain'] }}"
+
+
 in_ovh: "{{ hosting == 'ovh' }}"
 in_outscale: "{{ hosting == 'outscale' }}"
 assets_path: "{{ lookup('env', 'DIMAIL_CONFIG_PATH') }}/assets/"
