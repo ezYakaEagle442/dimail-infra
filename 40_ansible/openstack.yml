@@ -41,3 +41,4 @@ groups:
   ox: "'role-smtp' in (openstack.tags|list)"
   ox_imap: "'role-smtp' in (openstack.tags|list)"
   ox_ldap: "'role-never' in (openstack.tags|list)"
+  webfront: "'role-webfront' in (openstack.tags|list)"

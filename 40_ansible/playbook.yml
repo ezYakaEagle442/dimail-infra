@@ -128,6 +128,14 @@
         name: ox_server
       tags: [ox, oxplugins, oxadminscripts, monitor, monitorox, keycloak]
 
+- name: Setup the webfront servers
+  hosts: webfront
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: webfront
+      tags: [webfront, monitor]
+
 - name: Install KinD and DK8S
   hosts: k8s
   become: true

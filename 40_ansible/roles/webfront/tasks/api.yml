@@ -3,7 +3,7 @@
   ansible.builtin.stat:
     path: /etc/letsencrypt/live/{{ tech_domain.cert_name }}/privkey.pem
   register: ssl_certificate
-  tags: [api]
+  tags: [api, webfront]
 
 - name: Generate nginx config file for server and TLS for api.{{ tech_domain.name }}
   ansible.builtin.template:
@@ -13,19 +13,19 @@
     owner: root
     group: root
   notify:
-    - Restart nginx
+    - Reload nginx
   when: ssl_certificate.stat.exists
-  tags: [api]
+  tags: [api, webfront]
 
 - name: Remove nginx config file (because no certificate) for api.{{ tech_domain.name }}
   ansible.builtin.file:
     path: /etc/nginx/sites-enabled/api.conf
     state: absent
   notify:
-    - Restart nginx
+    - Reload nginx
   when: not ssl_certificate.stat.exists
-  tags: [api]
+  tags: [api, webfront]
 
 - name: Ensure Nginx is reloaded now
   ansible.builtin.meta: flush_handlers
-  tags: [api]
+  tags: [api, webfront]

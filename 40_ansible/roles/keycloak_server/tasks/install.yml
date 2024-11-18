@@ -52,13 +52,3 @@
         - "8443:8443"
   tags: [keycloak]
 
-- name: Configure nginx
-  ansible.builtin.template:
-    src: nginx-keycloak.conf.j2
-    dest: "/etc/nginx/sites-enabled/keycloak.conf"
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  notify: Reload nginx
-  delegate_to: "{{ hostvars[groups['reverse_proxy'].0].ansible_ssh_host }}"
-  tags: [keycloak]

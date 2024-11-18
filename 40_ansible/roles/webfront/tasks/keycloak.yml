@@ -1,0 +1,23 @@
+---
+- name: Test if certificate exists for auth.{{ tech_domain.name }}
+  ansible.builtin.stat:
+    path: /etc/letsencrypt/live/{{ tech_domain.cert_name }}/privkey.pem
+  register: keycloak_ssl_certificate
+  tags: [webfront, keycloak]
+
+- name: Configure nginx for Keycloak
+  ansible.builtin.template:
+    src: keycloak.conf.j2
+    dest: /etc/nginx/sites-enabled/keycloak.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Reload nginx
+  tags: [webfront, keycloak]
+
+- name: Ensure Nginx is reloaded now
+  ansible.builtin.meta: flush_handlers
+  tags: [webfront, keycloak]
+
+

@@ -3,7 +3,6 @@
   ansible.builtin.include_tasks: "{{ item }}"
   loop:
     - setup_db.yml
-    - nginx.yml
     - podman.yml
     - monitor.yml
   tags: [api, apidb, monitor, apislave]
