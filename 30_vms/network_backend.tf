@@ -45,3 +45,4 @@ resource "openstack_compute_interface_attach_v2" "backnet" {
   instance_id = openstack_compute_instance_v2.vm[each.key].id
   port_id     = openstack_networking_port_v2.backnet[each.key].id
 }
+

@@ -57,7 +57,7 @@ locals {
     { # ICMP - allow for all instances on the backend network
       port        = -1
       ip_protocol = "icmp"
-      cidr        = "172.21.0.0/16"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
     },
     { # ICMP - Allow from monitor
       port        = -1
@@ -95,7 +95,12 @@ locals {
       port        = 443
       ip_protocol = "tcp"
       cidr        = "0.0.0.0/0"
-    }
+    },
+    { # OX appsuite
+      port        = 8009
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
   ]
   rules_imap = [
     { # imap
@@ -122,7 +127,12 @@ locals {
       port        = 4190
       ip_protocol = "tcp"
       cidr        = "0.0.0.0/0"
-    }
+    },
+    { # dovecot prom exporter
+      port        = 9900
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
   ]
   rules_smtp = [
     { # smtp
@@ -139,7 +149,12 @@ locals {
       port        = 587
       ip_protocol = "tcp"
       cidr        = "0.0.0.0/0"
-    }
+    },
+    { # postfix prom exporter
+      port        = 9154
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
   ]
   rules_sqlmaster = [
     {
@@ -151,15 +166,25 @@ locals {
     { # for monitoring
       port        = 3306
       ip_protocol = "tcp"
-      cidr        = "172.21.0.0/16"
-    }
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+    { # mysql prom exporter
+      port        = 9306
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
   ]
   rules_sqlslave = [
     { # for monitoring
       port        = 3306
       ip_protocol = "tcp"
-      cidr        = "172.21.0.0/16"
-    }
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+    { # mysql prom exporter
+      port        = 9306
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
   ]
   rules_monitor = [
     { # http
@@ -171,7 +196,12 @@ locals {
       port        = 443
       ip_protocol = "tcp"
       cidr        = "0.0.0.0/0"
-    }
+    },
+    { # nginx prom exporter
+      port        = 9080
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
   ]
   rules_ldap = [
     {
@@ -193,7 +223,29 @@ locals {
       port        = 636
       ip_protocol = "tcp"
       cidr        = "0.0.0.0/0"
-    }
+    },
+    { # nginx prom exporter
+      port        = 9080
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+  ]
+  rules_webfront = [
+    {
+      port        = 443
+      ip_protocol = "tcp"
+      cidr        = "0.0.0.0/0"
+    },
+    {
+      port        = 80
+      ip_protocol = "tcp"
+      cidr        = "0.0.0.0/0"
+    },
+    { # nginx prom exporter
+      port        = 9080
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
   ]
   vm_secgroup_rules = {
     icmp      = local.rules_icmp
@@ -207,6 +259,7 @@ locals {
     sql_slave  = local.rules_sqlslave
     monitor   = local.rules_monitor
     ldap      = local.rules_ldap
+    webfront  = local.rules_webfront
     ox        = local.rules_empty
     sqlmaster = []
     sqlslave  = []
