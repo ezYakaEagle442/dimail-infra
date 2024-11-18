@@ -6,40 +6,75 @@ data "ovh_domain_zone" "technical" {
   name = var.tech_domain
 }
 
+locals {
+  tech_names_per_role = {
+    "smtp"        = ["smtp","mx"]
+    "imap_master" = ["imap"]
+    "webfront"    = ["webmail"]
+  }
+  records_per_server_tech = flatten([
+    for name, server in var.servers:
+      [ for role in (server.network == "backup" ? [] : server.roles):
+        [ for a_name in can(local.tech_names_per_role[role]) ? local.tech_names_per_role[role] : []:
+          {
+            name      = "${name}-${a_name}"
+            public_ip = outscale_public_ip.public_ips[name].public_ip
+            subdomain = a_name
+          }
+        ]
+      ]
+  ])
+  host_names_per_role = {
+    "webfront" = ["api","auth"]
+  }
+  records_per_server_host = flatten([
+    for name, server in var.servers:
+      [ for role in (server.network == "backup" ? [] : server.roles):
+        [ for a_name in can(local.host_names_per_role[role]) ? local.host_names_per_role[role] : []:
+          {
+            name      = "${name}-${a_name}"
+            public_ip = outscale_public_ip.public_ips[name].public_ip
+            subdomain = a_name
+          }
+        ]
+      ]
+  ])
+}
+
 resource "ovh_domain_zone_record" "tech_record" {
-  for_each  = toset(["api", "smtp", "imap", "mx"])
+  for_each  = { for item in local.records_per_server_tech: item.name => item }
   zone      = data.ovh_domain_zone.technical.name
-  subdomain = each.value
+  subdomain = each.value.subdomain
   fieldtype = "A"
   ttl       = var.ttl
-  target    = outscale_public_ip.public_ips["main"].public_ip
+  target    = each.value.public_ip
 }
 
-resource "ovh_domain_zone_record" "auth_record" {
-  zone      = data.ovh_domain_zone.technical.name
-  subdomain = "auth"
-  fieldtype = "A"
-  ttl       = var.ttl
-  target    = outscale_public_ip.public_ips["webmail-imap"].public_ip
-}
+#resource "ovh_domain_zone_record" "auth_record" {
+#  zone      = data.ovh_domain_zone.technical.name
+#  subdomain = "auth"
+#  fieldtype = "A"
+#  ttl       = var.ttl
+#  target    = outscale_public_ip.public_ips["webmail-imap"].public_ip
+#}
 
-resource "ovh_domain_zone_record" "webmail_record" {
-  for_each  = toset(["webmail-imap"]) # FIXME, webmail-ldap no longer required, maybe webmail-openid will be ? or not…
-  zone      = data.ovh_domain_zone.technical.name
-  subdomain = each.value
-  fieldtype = "A"
-  ttl       = var.ttl
-  target    = outscale_public_ip.public_ips[each.value].public_ip
-}
+#resource "ovh_domain_zone_record" "webmail_record" {
+#  for_each  = toset(["webmail-imap"]) # FIXME, webmail-ldap no longer required, maybe webmail-openid will be ? or not…
+#  zone      = data.ovh_domain_zone.technical.name
+#  subdomain = each.value
+#  fieldtype = "A"
+#  ttl       = var.ttl
+#  target    = outscale_public_ip.public_ips[each.value].public_ip
+#}
 
-resource "ovh_domain_zone_record" "webmail_cname_record" {
-  for_each  = toset(["webmail"])
-  zone      = data.ovh_domain_zone.technical.name
-  subdomain = each.value
-  fieldtype = "CNAME"
-  ttl       = var.ttl
-  target    = "webmail-imap"
-}
+#resource "ovh_domain_zone_record" "webmail_cname_record" {
+#  for_each  = toset(["webmail"])
+#  zone      = data.ovh_domain_zone.technical.name
+#  subdomain = each.value
+#  fieldtype = "CNAME"
+#  ttl       = var.ttl
+#  target    = "webmail-imap"
+#}
 
 
 # FIXME : Quand on migre/proxy, il faut ajouter dans les SPF records des deux plateformes concernees l'adresse de l'autre.
@@ -58,6 +93,15 @@ resource "ovh_domain_zone_record" "host_record" {
   fieldtype = "A"
   ttl       = var.ttl
   target    = outscale_public_ip.public_ips[each.value].public_ip
+}
+
+resource "ovh_domain_zone_record" "host_record_service" {
+  for_each  = { for item in local.records_per_server_host: item.name => item }
+  zone      = data.ovh_domain_zone.host.name
+  subdomain = each.value.subdomain
+  fieldtype = "A"
+  ttl       = var.ttl
+  target    = each.value.public_ip
 }
 
 resource "ovh_domain_zone_record" "private_record" {
