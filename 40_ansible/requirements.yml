@@ -12,6 +12,6 @@ collections:
   - name: community.grafana
     version: 2.1.0
   - name: kubernetes.core
-    version: 3.2.0
+    version: 5.0.0
   - name: containers.podman
     version: 1.16.2
