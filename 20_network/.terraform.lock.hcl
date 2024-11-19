@@ -59,6 +59,7 @@ provider "registry.terraform.io/ovh/ovh" {
     "h1:oFnnUFkxcAx3MoJ7uumnudwzVaNP033bG2O9Lh0LbiY=",
     "h1:pzwHQ4/iiNeMbvqeT+Mo8N3C5yiLMobVAP9xAbSiI6g=",
     "h1:qKVyUEhgej/ccqQy1+z+SSjreAYAmFaIRx5ApKweLz0=",
+    "h1:C0nOtWL31Sab4DeO5zCfGaacBQVNp3t0WK0G6PBujDA=",
     "zh:13c2e4ea4a0f8348f7556862df5ff17733d06cf898c2a646f0c235e4fa87d210",
     "zh:52db2b0371ffaf52cfdacbf8fa6e931c35b5b2c8a65e8f3cb70155f33beda85f",
     "zh:5824a22dd83699f78a4d7689eb905f895999491debb730ba2d15e0f0082c66b0",

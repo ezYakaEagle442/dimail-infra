@@ -1,9 +1,0 @@
-masters: list(include('master_type'))
-master: include('master_type')
----
-master_type:
-  platform: include('no_blank')
-  master:  include('no_blank')
-  pass:  include('no_blank')
-
-no_blank: regex('^[\S]+$', name='no_blank')
