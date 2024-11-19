@@ -16,17 +16,21 @@
 #  set_fact:
 #    json_schema_contents: "{{ slurped_schemas.results | map(attribute='content') | map('b64decode') | map('from_json') | list }}"
 
-- name: Récupère le chemin de définition de schema de la variable `{{ var_name }}`
+- name: Récupère le chemin de définition de schema de la variable `{{ var.name }}`
   ansible.builtin.set_fact:
-    criteria_file_path: "{{ playbook_dir }}/json_types/{{ var_name }}.schema.json"
+    criteria_file_path: "{{ playbook_dir }}/json_types/{{ var.schema | default(var.name) }}.schema.json"
 
-- name: Vérifie la définition de la variable `{{ var_name }}`
+- name: Vérifie la définition de la variable `{{ var.name }}`
   ansible.builtin.assert:
     that:
-      - lookup('ansible.builtin.vars', var_name) is defined
+      - lookup('ansible.builtin.vars', var.name) is defined
       - lookup('ansible.builtin.file', criteria_file_path)
 
-- name: Valide la variable de nom `{{ var_name }}`
+- debug:
+    msg: "coucou la valeur est : {{ lookup('ansible.builtin.vars', var.name) }}"
+
+- name: Valide la variable de nom `{{ var.name }}`
   ansible.utils.validate:
-    data: "{{ lookup('ansible.builtin.vars', var_name) }}"
+    data: "{{ lookup('ansible.builtin.vars', var.name) | to_json }}"
     criteria: "{{ lookup('ansible.builtin.file', criteria_file_path) }}"
+  changed_when: true

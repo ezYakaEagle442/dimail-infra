@@ -3,20 +3,12 @@
   ansible.builtin.shell: pwd
   register: chemin
 
-
-- name: debug
-  debug:
-    #    var: chemin
-    var: client_domains
-  changed_when: true
-
 - name: Vérifie les variables
   ansible.builtin.include_tasks: ./check_var.yml
   loop:
-#    - user_client_domains
-    - client_domains
-    - platform
-    #    - service_client_domains
-    - tech_domain
+    - { name: client_domains }
+    - { name: platform }
+    - { name: tech_domain }
+    - { name: certbot_register_email, schema: email }
   loop_control:
-    loop_var: var_name
+    loop_var: var
