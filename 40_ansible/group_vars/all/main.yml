@@ -2,6 +2,7 @@
 tech_domain: "{{ platform['tech_domain'] }}"
 host_domain: "{{ platform['host_domain'] }}"
 
+master: "{{ masters | selectattr('platform', 'equalto', env_name) | first }}"
 
 in_ovh: "{{ hosting == 'ovh' }}"
 in_outscale: "{{ hosting == 'outscale' }}"

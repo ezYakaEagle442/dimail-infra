@@ -10,5 +10,6 @@
     - { name: platform }
     - { name: tech_domain }
     - { name: certbot_register_email, schema: email }
+    - { name: masters }
   loop_control:
     loop_var: var
