@@ -1,0 +1,8 @@
+{
+  "$id": "file:///json_types/open-xchange-context-id.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "un numéro de contexte Open-XChange",
+  "$comment": "Open-Xchange context ID",
+  "type": "string",
+  "pattern": "^[1-9]$"
+}
