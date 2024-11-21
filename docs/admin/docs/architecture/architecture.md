@@ -3,6 +3,7 @@
 ## Architecture technique
 
 Découpage technique des environnements, réseaux, et instances.
+Les environnements OVH sont voués à disparaître, une fois la migration vers Outscale terminée.
 
 ![Schéma d'architecture technique](../../static/img/architecture-technique.excalidraw.png)
 
@@ -39,6 +40,12 @@ Les services sans état ne sont pas représentés.
 
 ## Architecture API
 
-Responsabilité et flux fonctionnels de l'API.
+L'API Dimail centralise la gestion de la configuration de la plateforme et permet d’exécuter diverses actions (création, modification ou suppression de boîtes aux lettres, utilisateurs, groupes, domaines, etc.) via des appels HTTP, sans nécessiter de modifications du code Ansible.
+
+L’utilisation d’appels HTTP facilite l’intégration avec d'autres outils ou scripts, permettant d'automatiser les tâches d'administration courantes. Par ailleurs, les journaux d'activité assurent la traçabilité des actions réalisées.
+
+La spécification OpenAPI est disponible [ici](https://api.ox.numerique.gouv.fr/docs).
+
+Responsabilité et flux fonctionnels de l'API:
 
 ![Schéma d'architecture API](../../static/img/architecture-api.excalidraw.png)
