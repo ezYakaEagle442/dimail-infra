@@ -136,7 +136,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: smtp_server
-      tags: [smtpdb, smtp, dkim, monitor, monitorsmtp]
+      tags: [amavis, smtpdb, smtp, dkim, monitor, monitorsmtp]
 
 - name: Install dovecot on imap master and imap slave
   hosts: imap_master, imap_slave
