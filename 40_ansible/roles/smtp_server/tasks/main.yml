@@ -4,10 +4,11 @@
   loop:
     - setup_db_postfix.yml
     - postfix.yml
+    - amavis.yml
     - setup_db_dkim.yml
     - dkim.yml
     - prometheus.yml
-  tags: [smtp, smtpdb, dkim, monitor]
+  tags: [smtp, amavis, smtpdb, dkim, monitor]
 
 - name: Copy the nagios service config file
   run_once: true

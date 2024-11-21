@@ -1,0 +1,26 @@
+---
+- name: Install amavis/clamav packages
+  ansible.builtin.apt:
+    package:
+      - amavisd-new
+      - clamav-daemon
+    state: latest
+  notify:
+    - Restart postfix
+  tags: [smtp, amavis]
+
+- name: Add clamav to amavis group
+  ansible.builtin.user:
+    name: clamav
+    groups: amavis
+    append: true
+  tags: [smtp, amavis]
+
+- name: Configuration file for amavis to check mails with clamav
+  ansible.builtin.template:
+    src: amavis-15-content_filter_mode.j2
+    dest: /etc/amavis/conf.d/15-content_filter_mode
+    mode: u=rw, g=r, o=r
+    owner: root
+    group: root
+  tags: [smtp, amavis]
