@@ -1,5 +1,5 @@
 {
-  "$id": "file:///json_types/masters.schema.json",
+  "$id": "file://{{ playbook_dir }}/json_types/masters.schema.json",
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "array",
   "items": {

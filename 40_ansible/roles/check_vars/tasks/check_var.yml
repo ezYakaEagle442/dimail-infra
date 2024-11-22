@@ -17,5 +17,4 @@
 - name: Valide la variable de nom `{{ var.name }}`
   ansible.utils.validate:
     data: "{{ lookup('ansible.builtin.vars', var.name) | to_json }}"
-    criteria: "{{ lookup('ansible.builtin.file', criteria_file_path) }}"
-  changed_when: true
+    criteria: "{{ lookup('ansible.builtin.template', criteria_file_path) }}"

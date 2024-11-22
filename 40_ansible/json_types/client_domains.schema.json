@@ -1,5 +1,5 @@
 {
-  "$id": "file:///json_types/client_domains.schema.json",
+  "$id": "file://{{ playbook_dir }}/json_types/client_domains.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "description des variables de domain",
   "type": "array",
