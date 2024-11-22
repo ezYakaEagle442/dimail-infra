@@ -61,7 +61,7 @@ class FilterModule(object):
         name = client_domain['name']
         features = client_domain['features']
         delivery = client_domain["delivery"]
-        groupvars_platform = client_domain["platform"]
+        # groupvars_platform = client_domain["platform"]
 
         client_domain = self.compute_proxy(client_domain, platforms, env_name)
 
@@ -83,7 +83,7 @@ class FilterModule(object):
             "name": name,
             "delivery": delivery,
             "features": features,
-            "groupvars_platform": groupvars_platform,
+            # "groupvars_platform": groupvars_platform,
         }
 
         if 'mailbox' in features:

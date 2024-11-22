@@ -1,0 +1,26 @@
+{
+  "$id": "file:///json_types/masters.schema.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "platform": {
+        "type": "string"
+      },
+      "master": {
+        "type": "string",
+        "minLength": 12
+      },
+      "pass": {
+        "type": "string",
+        "minLength": 12
+      }
+    },
+    "required": [
+      "platform",
+      "master",
+      "pass"
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "$id": "file:///json_types/client_contexts.schema.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "client_contexts": {
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "open-xchange-context-id.schema.json",
+        },
+        "cluster": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "access_combination": {
+          "type": "string"
+        },
+        "admin_username": {
+          "type": "string"
+        },
+        "admin_password": {
+          "type": "string",
+          "min-length" : 24
+        }
+      },
+      "required": [
+        "id",
+        "cluster",
+        "name",
+        "tags",
+        "access_combination",
+        "admin_username",
+        "admin_password"
+      ]
+    }
+  }
+}

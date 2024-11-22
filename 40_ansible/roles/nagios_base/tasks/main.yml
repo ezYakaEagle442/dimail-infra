@@ -57,29 +57,6 @@
     - Reload nagios
   tags: [monitor, nagios]
 
-- name: Install matrix tools
-  ansible.builtin.template:
-    src: "{{ item }}.j2"
-    dest: "/usr/local/bin/{{ item }}"
-    mode: u=rwx,g=rx,o=rx
-    owner: root
-    group: root
-  with_items:
-    - matrix.sh
-    - send-matrix.sh
-  tags: [monitor, nagios]
-
-- name: Install nagios config to use matrix
-  ansible.builtin.template:
-    src: matrix.cfg.j2
-    dest: /etc/nagios4/conf.d/matrix.cfg
-    owner: nagios
-    group: nagios
-    mode: u=rw,g=r,o=r
-  notify:
-    - Reload nagios
-  tags: [monitor, nagios]
-
 - name: Ensure nagios service is started at boot
   ansible.builtin.systemd:
     name: nagios4

@@ -15,3 +15,8 @@ collections:
     version: 5.0.0
   - name: containers.podman
     version: 1.16.2
+  - name: ansible.utils
+    version: 4.1.0
+  - name: jsonschema
+    version: 4.17.3
+

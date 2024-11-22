@@ -1,4 +1,11 @@
 ---
+- name: Check variables type
+  hosts: "{{ lookup('env', 'DIMAIL_ENV') }}"
+  gather_facts: no
+  roles:
+    - check_vars
+  run_once: true
+  tags: [check_vars]
 
 - name: Common basic things
   hosts: all

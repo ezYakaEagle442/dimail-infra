@@ -1,0 +1,22 @@
+{
+  "$id": "file:///json_types/json_types/tech_domain.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "un autre truc",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "format": "uri"
+    },
+    "cert_name": {
+      "type": "string",
+      "format": "uri"
+    },
+    "dkim_selector": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name", "cert_name", "dkim_selector"
+  ]
+}

@@ -1,4 +1,10 @@
-
+help_ovh:
+	@echo "  plan_backend      - Plan the changes to the backend in the OVH environment."
+	@echo "  plan_network      - Plan the changes to the network in the OVH environment."
+	@echo "  plan_vms          - Plan the changes to the VMs in the OVH environment."
+	@echo "  apply_backend     - Apply the changes to the backend in the OVH environment."
+	@echo "  apply_network     - Apply the changes to the network in the OVH environment."
+	@echo "  apply_vms         - Apply the changes to the VMs in the OVH environment."
 
 init_ovh: 
 	terraform -chdir=./10_backend_ovh init -backend-config=$(DIMAIL_CONFIG_PATH)/env-$(DIMAIL_ENV)/backend.tfbackend -reconfigure
