@@ -20,7 +20,7 @@
   ansible.builtin.template:
     src: amavis-15-content_filter_mode.j2
     dest: /etc/amavis/conf.d/15-content_filter_mode
-    mode: u=rw, g=r, o=r
+    mode: u=rw,g=r,o=r
     owner: root
     group: root
   tags: [smtp, amavis]

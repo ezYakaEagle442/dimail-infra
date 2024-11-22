@@ -1,5 +1,4 @@
 ---
 dependencies:
-  - role: nginx_server
   - role: rclone_access
   - role: nagios_services

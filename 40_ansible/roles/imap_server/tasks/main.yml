@@ -6,7 +6,6 @@
     - support_user.yml
     - dovecot.yml
     - dirs.yml
-    - prometheus.yml
   tags: [imap, imapdb]
 
 - name: Copy the nagios service config file

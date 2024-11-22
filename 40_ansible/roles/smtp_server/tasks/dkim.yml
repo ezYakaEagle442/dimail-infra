@@ -45,22 +45,22 @@
 #     } ] }}"
 #   tags: [dkim]
 
-- name: We start with an empty signing_domains list
-  ansible.builtin.set_fact:
-    signing_domains: "{{ [] }}"
-  tags: [dkim]
-
-- name: List client domains for which we are signing (mailbox)
-  ansible.builtin.set_fact:
-    signing_domains: "{{ signing_domains + [ {
-      'name': dkim_domain.name,
-      'key_file': dkim_domain.name + '_' + dkim_domain.dkim_selector + '.key',
-      'selector': dkim_domain.dkim_selector,
-    } ] }}" # noqa jinja[spacing]
-  with_items: "{{ mail_domains | selectattr('features','contains','mailbox') }}"
-  loop_control:
-    loop_var: dkim_domain
-  tags: [dkim]
+#- name: We start with an empty signing_domains list
+#  ansible.builtin.set_fact:
+#    signing_domains: "{{ [] }}"
+#  tags: [dkim]
+#
+#- name: List client domains for which we are signing (mailbox)
+#  ansible.builtin.set_fact:
+#    signing_domains: "{{ signing_domains + [ {
+#      'name': dkim_domain.name,
+#      'key_file': dkim_domain.name + '_' + dkim_domain.dkim_selector + '.key',
+#      'selector': dkim_domain.dkim_selector,
+#    } ] }}" # noqa jinja[spacing]
+#  with_items: "{{ mail_domains | selectattr('features','contains','mailbox') }}"
+#  loop_control:
+#    loop_var: dkim_domain
+#  tags: [dkim]
 
 - name: Template signing.table, key.table, trusted.hosts
   ansible.builtin.template:
@@ -70,8 +70,8 @@
     owner: root
     group: root
   with_items:
-    - signing.table
-    - key.table
+#    - signing.table
+#    - key.table
     - trusted.hosts
   loop_control:
     loop_var: configfile
@@ -79,25 +79,26 @@
     - Restart OpenDKIM
   tags: [dkim]
 
-- name: Ensure that directory in which to store private keys exists
-  ansible.builtin.file:
-    path: /etc/opendkim/private
-    state: directory
-    mode: u=rwx,g=rx,o=rx
-    owner: opendkim
-    group: root
-  tags: [dkim]
-
-- name: Copy the private keys
-  ansible.builtin.copy:
-    src: "{{ assets_path }}/dkim_keys/{{ dkim_domain.key_file }}"
-    dest: "/etc/opendkim/private/{{ dkim_domain.key_file }}"
-    mode: u=rw,g=,o=
-    owner: opendkim
-    group: root
-  with_items: "{{ signing_domains }}"
-  loop_control:
-    loop_var: dkim_domain
-  notify:
-    - Restart OpenDKIM
-  tags: [dkim]
+#- name: Ensure that directory in which to store private keys exists
+#  ansible.builtin.file:
+#    path: /etc/opendkim/private
+#    state: directory
+#    mode: u=rwx,g=rx,o=rx
+#    owner: opendkim
+#    group: root
+#  tags: [dkim]
+#
+#- name: Copy the private keys
+#  ansible.builtin.copy:
+#    src: "{{ assets_path }}/dkim_keys/{{ dkim_domain.key_file }}"
+#    dest: "/etc/opendkim/private/{{ dkim_domain.key_file }}"
+#    mode: u=rw,g=,o=
+#    owner: opendkim
+#    group: root
+#  with_items: "{{ signing_domains }}"
+#  loop_control:
+#    loop_var: dkim_domain
+#    label: "Name {{ dkim_domain.name }}"
+#  notify:
+#    - Restart OpenDKIM
+#  tags: [dkim]

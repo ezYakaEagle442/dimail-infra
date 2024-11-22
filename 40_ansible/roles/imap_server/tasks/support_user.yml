@@ -14,7 +14,7 @@
     state: present
   with_nested:
     - "{{ groups['sql_master'] + groups['sql_slave'] }}"
-    - "{{ groups['ox_imap'] }}"
+    - "{{ groups['ox'] }}"
   delegate_to: "{{ server[0] }}"
   loop_control:
     loop_var: server
