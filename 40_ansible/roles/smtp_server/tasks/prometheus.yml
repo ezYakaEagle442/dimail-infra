@@ -17,12 +17,12 @@
   notify: Restart prometheus-postfix-exporter
   tags: [monitor]
 
-- name: Install the nginx snippet for prometheus
-  ansible.builtin.copy:
-    src: nginx_prometheus.conf
-    dest: /etc/nginx/prometheus/postfix.conf
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  notify: Restart nginx
-  tags: [monitor]
+#- name: Install the nginx snippet for prometheus
+#  ansible.builtin.copy:
+#    src: nginx_prometheus.conf
+#    dest: /etc/nginx/prometheus/postfix.conf
+#    mode: u=rw,g=r,o=r
+#    owner: root
+#    group: root
+#  notify: Restart nginx
+#  tags: [monitor]

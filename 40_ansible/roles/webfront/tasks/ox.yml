@@ -1,0 +1,34 @@
+---
+- name: Generate the ox-upstream.conf config file
+  ansible.builtin.template:
+    src: ox-upstream.conf.j2
+    dest: /etc/nginx/conf.d/ox-upstream.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify: Reload nginx
+  tags: [webfront, ox]
+
+- name: Generate the ox-server-generic.conf config file
+  ansible.builtin.template:
+    src: ox-server-generic.conf.j2
+    dest: /etc/nginx/snippets/ox-server-generic.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify: Reload nginx
+  tags: [webfront, ox]
+
+- name: Configure each domain for OX
+  ansible.builtin.include_tasks: ox_domain.yml
+  loop: "{{ mail_domains | selectattr('features', 'contains', 'webmail') }}"
+  loop_control:
+    loop_var: domain
+    label: "{{ domain.name }}"
+  # when: "'ox_imap' in group_names or 'ox_oidc' in group_names"
+  tags: [webfront, ox]
+
+- name: Ensure Nginx is reloaded now
+  ansible.builtin.meta: flush_handlers
+  tags: [webfront, ox]
+

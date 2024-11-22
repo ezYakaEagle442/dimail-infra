@@ -1,10 +1,10 @@
 ---
-- name: Install the nginx snippet for prometheus
-  ansible.builtin.copy:
-    src: nginx_prometheus.conf
-    dest: /etc/nginx/prometheus/dovecot.conf
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  notify: Restart nginx
-  tags: [imap]
+#- name: Install the nginx snippet for prometheus
+#  ansible.builtin.copy:
+#    src: nginx_prometheus.conf
+#    dest: /etc/nginx/prometheus/dovecot.conf
+#    mode: u=rw,g=r,o=r
+#    owner: root
+#    group: root
+#  notify: Restart nginx
+#  tags: [imap]

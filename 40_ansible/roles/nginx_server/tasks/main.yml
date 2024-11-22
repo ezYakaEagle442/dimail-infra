@@ -1,82 +1,29 @@
 ---
 # This role should run on all servers, so keep it universal
-
-- name: Ensure nginx apt package is installed
-  ansible.builtin.apt:
-    package:
-      - nginx
-    state: latest
-    cache_valid_time: 600
-  notify:
-    - Restart nginx
-  tags: [always]
-
-- name: Ensure nginx service is started at boot
-  ansible.builtin.systemd:
-    name: nginx
-    enabled: true
-  tags: [always]
-
-- name: Check if the tech certificate exists
-  ansible.builtin.stat:
-    path: /etc/letsencrypt/live/tech_{{ hostname }}/fullchain.pem
-  register: nginx_server_certificate
-  tags: [always]
-
-- name: Install the tech domain in nginx configuration
-  ansible.builtin.template:
-    src: tech.conf.j2
-    dest: /etc/nginx/sites-enabled/tech.conf
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  notify: Reload nginx
-  tags: [always]
-
-- name: Ensure directory for nginx conf are present
-  ansible.builtin.file:
-    path: "/etc/nginx/{{ item }}"
-    state: directory
-    mode: u=rwx,g=rx,o=rx
-    owner: root
-    group: root
+- name: Setup a vanilla nginx server
+  ansible.builtin.include_tasks: "{{ nginx_task }}"
   loop:
-    - prometheus
-    - nagios4
-    - letsencrypt
-    - snippets
-    - ldapadmin
-    - keycloak
+    - packages.yml
+    - nginx_config.yml
+    - tech_domain.yml
+    - nagios.yml
+  loop_control:
+    loop_var: nginx_task
   tags: [always]
 
-- name: Disable default nginx config file
-  ansible.builtin.file:
-    path: /etc/nginx/sites-enabled/default
-    state: absent
-  notify: Reload nginx
+- name: Clean entries in '/etc/nginx/sites-enabled'
+  ansible.builtin.include_role:
+    name: clean_dir
+    apply:
+      tags: [always]
+  vars:
+    dir_name: '/etc/nginx/sites-enabled/'
+    files_expected:
+     - 'default.conf'
+     - 'tech.conf'
+    notify:
+     - Reload nginx
   tags: [always]
-
-- name: Install nginx.conf file
-  ansible.builtin.template:
-    src: nginx.conf.j2
-    dest: /etc/nginx/nginx.conf
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  notify: Reload nginx
-  tags: [always]
-
-- name: Copy the nagios service config file
-  ansible.builtin.template:
-    src: nagios_nginx.cfg.j2
-    dest: /etc/nagios4/conf.d/services/nginx_{{ hostname }}.cfg
-    mode: u=rw,g=r,o=r
-    owner: nagios
-    group: nagios
-  delegate_to: "{{ groups['monitor'].0 }}"
-  tags: [always]
-  notify:
-    - Reload nagios
 
 - name: Reload nginx, every monday at 8.30am (cert renewal at 7am)
   ansible.builtin.cron:

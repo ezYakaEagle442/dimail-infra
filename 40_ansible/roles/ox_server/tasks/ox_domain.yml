@@ -1,28 +1,28 @@
 ---
-- name: Test if certificate exists for {{ domain.name }}
-  ansible.builtin.stat:
-    path: /etc/letsencrypt/live/{{ domain.cert_name }}/privkey.pem
-  register: ssl_certificate
-  # when: "'ox_imap' in group_names"
-  tags: [ox]
-
-- name: Generate nginx config file for server and TLS for {{ domain.name }}
-  ansible.builtin.template:
-    src: ox-domains/ox-domain.conf.j2
-    dest: /etc/nginx/sites-enabled/{{ domain.name }}.conf
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  notify:
-    - Restart nginx
-  when: ssl_certificate.stat.exists
-  tags: [ox]
-
-- name: Remove nginx config file (because no certificate) for {{ domain.name }}
-  ansible.builtin.file:
-    path: /etc/nginx/sites-enabled/{{ domain.name }}.conf
-    state: absent
-  notify:
-    - Restart nginx
-  when: not ssl_certificate.stat.exists
-  tags: [ox]
+#- name: Test if certificate exists for {{ domain.name }}
+#  ansible.builtin.stat:
+#    path: /etc/letsencrypt/live/{{ domain.cert_name }}/privkey.pem
+#  register: ssl_certificate
+#  # when: "'ox_imap' in group_names"
+#  tags: [ox]
+#
+#- name: Generate nginx config file for server and TLS for {{ domain.name }}
+#  ansible.builtin.template:
+#    src: ox-domains/ox-domain.conf.j2
+#    dest: /etc/nginx/sites-enabled/{{ domain.name }}.conf
+#    mode: u=rw,g=r,o=r
+#    owner: root
+#    group: root
+#  notify:
+#    - Restart nginx
+#  when: ssl_certificate.stat.exists
+#  tags: [ox]
+#
+#- name: Remove nginx config file (because no certificate) for {{ domain.name }}
+#  ansible.builtin.file:
+#    path: /etc/nginx/sites-enabled/{{ domain.name }}.conf
+#    state: absent
+#  notify:
+#    - Restart nginx
+#  when: not ssl_certificate.stat.exists
+#  tags: [ox]
