@@ -8,7 +8,7 @@
 - name: Configure nginx for Keycloak
   ansible.builtin.template:
     src: keycloak.conf.j2
-    dest: /etc/nginx/sites-enabled/keycloak.conf
+    dest: /etc/nginx/webfront/keycloak.conf
     mode: u=rw,g=r,o=r
     owner: root
     group: root
