@@ -62,43 +62,19 @@
 #    loop_var: dkim_domain
 #  tags: [dkim]
 
-- name: Template signing.table, key.table, trusted.hosts
-  ansible.builtin.template:
-    src: "{{ configfile }}.j2"
-    dest: /etc/opendkim/{{ configfile }}
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  with_items:
-#    - signing.table
-#    - key.table
-    - trusted.hosts
-  loop_control:
-    loop_var: configfile
-  notify:
-    - Restart OpenDKIM
-  tags: [dkim]
-
-#- name: Ensure that directory in which to store private keys exists
-#  ansible.builtin.file:
-#    path: /etc/opendkim/private
-#    state: directory
-#    mode: u=rwx,g=rx,o=rx
-#    owner: opendkim
+#- name: Template signing.table, key.table, trusted.hosts
+#  ansible.builtin.template:
+#    src: "{{ configfile }}.j2"
+#    dest: /etc/opendkim/{{ configfile }}
+#    mode: u=rw,g=r,o=r
+#    owner: root
 #    group: root
-#  tags: [dkim]
-#
-#- name: Copy the private keys
-#  ansible.builtin.copy:
-#    src: "{{ assets_path }}/dkim_keys/{{ dkim_domain.key_file }}"
-#    dest: "/etc/opendkim/private/{{ dkim_domain.key_file }}"
-#    mode: u=rw,g=,o=
-#    owner: opendkim
-#    group: root
-#  with_items: "{{ signing_domains }}"
+#  with_items:
+#    - trusted.hosts
 #  loop_control:
-#    loop_var: dkim_domain
-#    label: "Name {{ dkim_domain.name }}"
+#    loop_var: configfile
 #  notify:
 #    - Restart OpenDKIM
 #  tags: [dkim]
+
+
