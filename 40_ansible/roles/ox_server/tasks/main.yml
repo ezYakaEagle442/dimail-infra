@@ -30,4 +30,4 @@
     - monitor.yml
   loop_control:
     loop_var: ox_task
-  tags: [ox, keycloak, monitor, monitorox]
+  tags: [ox, keycloak, monitor, monitorox, oxplugins]
