@@ -1,6 +1,5 @@
 ---
 
-
 - name: Vérifie les variables
   ansible.builtin.include_tasks: ./check_var.yml
   loop:

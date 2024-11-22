@@ -8,6 +8,7 @@
     that:
       - lookup('ansible.builtin.vars', var.name) is defined
       - lookup('ansible.builtin.file', criteria_file_path)
+    quiet: false
 
 - name: Valide la variable de nom `{{ var.name }}`
   ansible.utils.validate:
