@@ -11,11 +11,6 @@
     - send-matrix.sh
   tags: [monitor, nagios]
 
-- name: Allow Nagios to send matrix notifications
-  ansible.builtin.include_tasks: ensure_matrix_notification.yml
-  tags: [monitor, nagios]
-  when: matrix_token is defined and matrix_room is defined and matrix_server is defined
-
 - name: Install nagios config to use matrix
   ansible.builtin.template:
     src: matrix.cfg.j2
