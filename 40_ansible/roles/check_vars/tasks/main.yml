@@ -10,5 +10,6 @@
     - { name: certbot_register_email, schema: email }
     - { name: masters }
     - { name: client_contexts }
+    - { name: ox_server_docs_url, schema: string }
   loop_control:
     loop_var: var
