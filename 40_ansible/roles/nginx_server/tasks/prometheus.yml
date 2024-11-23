@@ -1,5 +1,5 @@
 ---
-- name: install prometheus-nginx-exporter
+- name: Install prometheus-nginx-exporter
   ansible.builtin.apt:
     name: prometheus-nginx-exporter
     update_cache: true
@@ -15,7 +15,7 @@
     group: root
   tags: [always]
 
-- name: prometheus-nginx-export starts on boot
+- name: Enable prometheus-nginx-export service
   ansible.builtin.systemd:
     name: prometheus-nginx-exporter
     state: started
@@ -31,4 +31,3 @@
     group: root
   tags: [always]
   notify: Reload nginx
-

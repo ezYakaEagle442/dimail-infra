@@ -31,4 +31,3 @@
 - name: Ensure Nginx is reloaded now
   ansible.builtin.meta: flush_handlers
   tags: [webfront, ox]
-

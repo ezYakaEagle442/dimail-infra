@@ -22,7 +22,7 @@
     files_expected:
       - 'default.conf'
       - 'tech.conf'
-    notify:
+    may_notify:
       - Reload nginx
   tags: [always]
 

@@ -45,12 +45,12 @@
 #     } ] }}"
 #   tags: [dkim]
 
-#- name: We start with an empty signing_domains list
+# - name: We start with an empty signing_domains list
 #  ansible.builtin.set_fact:
 #    signing_domains: "{{ [] }}"
 #  tags: [dkim]
 #
-#- name: List client domains for which we are signing (mailbox)
+# - name: List client domains for which we are signing (mailbox)
 #  ansible.builtin.set_fact:
 #    signing_domains: "{{ signing_domains + [ {
 #      'name': dkim_domain.name,
@@ -62,7 +62,7 @@
 #    loop_var: dkim_domain
 #  tags: [dkim]
 
-#- name: Template signing.table, key.table, trusted.hosts
+# - name: Template signing.table, key.table, trusted.hosts
 #  ansible.builtin.template:
 #    src: "{{ configfile }}.j2"
 #    dest: /etc/opendkim/{{ configfile }}
@@ -76,5 +76,3 @@
 #  notify:
 #    - Restart OpenDKIM
 #  tags: [dkim]
-
-

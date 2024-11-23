@@ -14,4 +14,3 @@
     group: root
   notify: Reload nginx
   tags: [always]
-

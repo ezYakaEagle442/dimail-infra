@@ -14,5 +14,5 @@
   loop_control:
     loop_var: file
     label: "{{ file.path }}"
-  notify: "{{ notify }}"
+  notify: "{{ may_notify }}"
   tags: [always]
