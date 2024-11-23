@@ -36,5 +36,5 @@
     mode: u=rw,g=r,o=r
     owner: root
     group: root
-  notify: Reload nginx
+  notify: Reload prometheus
   tags: [monitor, prometheus]

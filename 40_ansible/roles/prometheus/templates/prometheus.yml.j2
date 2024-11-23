@@ -54,3 +54,12 @@ scrape_configs:
 {% for host in groups['ox'] | sort %}
         - {{ hostvars[host].priv_fqdn }}:8009
 {% endfor %}
+
+  - job_name: "nginx"
+    metrics_path: '/metrics'
+    scheme: 'http'
+    static_configs:
+      - targets:
+{% for host in (groups['cert_user'] + groups['cert_manager']) | sort %}
+        - {{ hostvars[host].priv_fqdn }}:9080
+{% endfor %}

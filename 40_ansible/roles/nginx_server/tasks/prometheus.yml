@@ -1,0 +1,35 @@
+---
+- name: install prometheus-nginx-exporter
+  ansible.builtin.apt:
+    name: prometheus-nginx-exporter
+    update_cache: true
+    state: latest
+  tags: [always]
+
+- name: Configure prometheus-nginx-exporter
+  ansible.builtin.copy:
+    src: prometheus-nginx-exporter
+    dest: /etc/default/prometheus-nginx-exporter
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  tags: [always]
+
+- name: prometheus-nginx-export starts on boot
+  ansible.builtin.systemd:
+    name: prometheus-nginx-exporter
+    state: started
+    enabled: true
+  when: not ansible_check_mode
+  tags: [always]
+
+- name: Copy nginx stub status configuration
+  ansible.builtin.copy:
+    src: stub_status.conf
+    dest: /etc/nginx/conf.d/stub_status.conf
+    mode: u=rw+g=r+o=r
+    owner: root
+    group: root
+  tags: [always]
+  notify: Reload nginx
+

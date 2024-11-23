@@ -7,6 +7,7 @@
     - nginx_config.yml
     - tech_domain.yml
     - nagios.yml
+    - prometheus.yml
   loop_control:
     loop_var: nginx_task
   tags: [always]
@@ -19,10 +20,10 @@
   vars:
     dir_name: '/etc/nginx/sites-enabled/'
     files_expected:
-     - 'default.conf'
-     - 'tech.conf'
+      - 'default.conf'
+      - 'tech.conf'
     notify:
-     - Reload nginx
+      - Reload nginx
   tags: [always]
 
 - name: Reload nginx, every monday at 8.30am (cert renewal at 7am)

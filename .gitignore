@@ -49,7 +49,9 @@ inventory.ini
 # End of https://www.toptal.com/developers/gitignore/api/terraform
 vaultpasswd_file
 
+# IDE misc
 .idea/
+.vscode/
 
 /40_ansible_single/.venv/
 /40_ansible_single/venv/
