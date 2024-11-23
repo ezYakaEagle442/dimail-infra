@@ -72,3 +72,12 @@ scrape_configs:
 {% for host in (groups['cert_user'] + groups['cert_manager']) | sort %}
         - {{ hostvars[host].priv_fqdn }}:9306
 {% endfor %}
+
+  - job_name: "node"
+    metrics_path: '/metrics'
+    scheme: 'http'
+    static_configs:
+      - targets:
+{% for host in groups['mecol'] | sort %}
+        - {{ hostvars[host].priv_fqdn }}:9100
+{% endfor %}
