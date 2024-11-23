@@ -20,7 +20,6 @@
     name: prometheus-nginx-exporter
     state: started
     enabled: true
-  when: not ansible_check_mode
   tags: [always]
 
 - name: Copy nginx stub status configuration
