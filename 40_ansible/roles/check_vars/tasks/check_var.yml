@@ -1,9 +1,4 @@
 ---
-
-#- debug:
-#    msg: "coucou la valeur est : {{ lookup('ansible.builtin.vars', var.name) }}"
-#  changed_when: true
-
 - name: Récupère le chemin de définition de schema de la variable `{{ var.name }}`
   ansible.builtin.set_fact:
     criteria_file_path: "{{ playbook_dir }}/json_types/{{ var.schema | default(var.name) }}.schema.json"

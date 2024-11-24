@@ -16,4 +16,3 @@
     group: root
   notify: Restart prometheus-postfix-exporter
   tags: [monitor]
-

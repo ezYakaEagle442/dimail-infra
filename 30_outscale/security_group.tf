@@ -14,6 +14,7 @@ locals {
       { name = "ssh", proto = "tcp", from = "api_server", port = "22" },
       { name = "nrpe", proto = "tcp", from = "monitor", port = "5666" },
       { name = "ping", proto = "icmp", from = "monitor", port = "-1" },
+      { name = "node_exporter", proto = "tcp", from = "monitor", port = "9100" }
     ],
     "api_server" = [
       { name = "api", proto = "tcp", from = "webfront", port = "8000" },

@@ -61,4 +61,3 @@
     cron_file: nginx-reload
     user: root
   tags: [always]
-

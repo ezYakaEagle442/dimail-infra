@@ -1,0 +1,39 @@
+- name: Install prometheus-nginx-exporter
+  ansible.builtin.apt:
+    name: prometheus-mysqld-exporter
+    update_cache: true
+    state: latest
+  tags: [mariadb, prometheus]
+
+- name: Configure prometheus-mysqld-exporter
+  ansible.builtin.template:
+    src: prometheus-mysqld-exporter.j2
+    dest: /etc/default/prometheus-mysqld-exporter
+    mode: u=rw,g=r,o=
+    owner: prometheus
+    group: prometheus
+  tags: [mariadb, prometheus]
+
+- name: Grant mysql permissions to prometheus
+  run_once: true
+  community.mysql.mysql_user:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    name: prometheus
+    password: "{{ mysql_prometheus_pwd }}"
+    host: localhost
+    priv: "*.*:PROCESS, REPLICATION CLIENT, SELECT, SLAVE MONITOR"
+    column_case_sensitive: true
+    state: present
+  delegate_to: "{{ db_server }}"
+  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
+  loop_control:
+    loop_var: db_server
+  tags: [mariadb, prometheus]
+
+- name: Enable prometheus-mysqld-export on boot
+  ansible.builtin.systemd:
+    name: prometheus-mysqld-exporter
+    state: started
+    enabled: true
+  tags: [mariadb, prometheus]

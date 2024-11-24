@@ -51,4 +51,3 @@
       publish:
         - "8443:8443"
   tags: [keycloak]
-
