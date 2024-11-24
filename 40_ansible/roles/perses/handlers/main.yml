@@ -1,0 +1,9 @@
+---
+- name: Restart perses
+  ansible.builtin.systemd:
+    name: container-perses
+    state: restarted
+    enabled: true
+    scope: user
+  become: true
+  become_user: perses

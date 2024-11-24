@@ -1,0 +1,17 @@
+[
+  {
+    "kind": "GlobalDatasource",
+    "metadata": {
+      "name": "DimailPrometheus"
+    },
+    "spec": {
+      "default": true,
+      "plugin": {
+        "kind": "PrometheusDatasource",
+        "spec": {
+          "directUrl": "https://monitor.{{ host_domain.name }}/prometheus/"
+        }
+      }
+    }
+  }
+]

@@ -1,3 +1,4 @@
 ---
 dependencies:
   - role: monitor_users
+  - role: handlers

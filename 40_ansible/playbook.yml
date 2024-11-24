@@ -66,6 +66,10 @@
       ansible.builtin.include_role:
         name: prometheus
       tags: [monitor, prometheus]
+    - name: Setup perses
+      ansible.builtin.include_role:
+        name: perses
+      tags: [monitor, perses]
 #    - role: grafana
 #      tags: [monitor]
 

@@ -1,0 +1,64 @@
+---
+- name: Create perses user
+  ansible.builtin.include_role:
+    name: setup_container_user
+  vars:
+    system_username: perses
+  tags: [monitor, perses]
+
+- name: Create perses provisioning folder
+  ansible.builtin.file:
+    name: "/home/perses/provisioning"
+    state: directory
+    owner: perses
+    group: perses
+    mode: u=rx,g=rx,o=rx
+  tags: [monitor, perses]
+
+- name: Create perses provisioning objects
+  ansible.builtin.template:
+    src: "provisioning/{{ item }}.j2"
+    dest: "/home/perses/provisioning/{{ item }}"
+    owner: perses
+    group: perses
+    mode: u=r,g=r,o=r
+  with_items:
+    - datasource.json
+    - project.json
+    - dashboard.json
+  tags: [monitor, perses]
+
+- name: Copy perses configuration
+  ansible.builtin.copy:
+    src: config.yaml
+    dest: /home/perses/config.yaml
+    mode: u=rw,g=r,o=r
+    owner: perses
+    group: perses
+  tags: [monitor, perses]
+
+- name: Install perses container
+  ansible.builtin.include_role:
+    name: setup_container
+  vars:
+    username: perses
+    container: # see ansible.community.podman doc for options
+      name: perses
+      image: docker.io/persesdev/perses
+      command: "--config=/etc/perses/config.yaml --log.level debug"
+      volumes:
+        - "/home/perses/config.yaml:/etc/perses/config.yaml"
+        - "/home/perses/provisioning:/provisioning"
+      publish:
+        - "8090:8080"
+  tags: [monitor, perses]
+
+- name: Install the nginx config file for perses
+  ansible.builtin.copy:
+    src: perses.conf
+    dest: /etc/nginx/prometheus/perses.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify: Reload nginx
+  tags: [monitor, perses]
