@@ -4,5 +4,4 @@
   loop:
     - setup_db.yml
     - podman.yml
-    - monitor.yml
-  tags: [api, apidb, monitor, apislave]
+  tags: [api, apidb, apislave]

@@ -19,5 +19,13 @@
   tags: [webfront, ox]
 
 - name: Setup nagios http cert checks for client domains
-  ansible.builtin.include_tasks: monitor.yml
+  ansible.builtin.include_tasks: monitor_clients.yml
+  tags: [webfront, monitor, monitorcert]
+
+- name: Setup nagios http cert checks for API domain
+  ansible.builtin.include_tasks: monitor_api.yml
+  tags: [webfront, monitor, monitorcert]
+
+- name: Setup nagios http cert checks for Auth domain
+  ansible.builtin.include_tasks: monitor_auth.yml
   tags: [webfront, monitor, monitorcert]
