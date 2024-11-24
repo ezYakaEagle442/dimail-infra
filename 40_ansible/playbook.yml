@@ -138,7 +138,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: webfront
-      tags: [webfront, monitor]
+      tags: [webfront, monitor, monitorcert]
 
 - name: Install KinD and DK8S
   hosts: k8s

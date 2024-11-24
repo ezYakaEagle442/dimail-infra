@@ -17,3 +17,7 @@
   ansible.builtin.include_tasks: ox.yml
   when: "'ox' in groups and groups['ox'] | length > 0"
   tags: [webfront, ox]
+
+- name: Setup nagios http cert checks for client domains
+  ansible.builtin.include_tasks: monitor.yml
+  tags: [webfront, monitor, monitorcert]

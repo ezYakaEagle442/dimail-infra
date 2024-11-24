@@ -4,15 +4,3 @@ define service {
 	host_name		{{ hostname }}
 	check_command		check_nrpe!check_systemd_ox
 }
-
-{% for domain in mail_domains | selectattr('features','contains','webmail') %}
-
-define service {
-	use			dimail-service
-	service_description	HTTP cert - Client {{ domain.cert_name }} - {{ domain.webmail_domain }}
-	host_name		{{ hostname }}
-	check_command		check_ssl_cert!'-P https -m {{ domain.webmail_domain }} --sni {{ domain.webmail_domain }} --ignore-host-cn'
-}
-{% endfor %}
-
-
