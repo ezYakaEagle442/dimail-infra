@@ -22,6 +22,6 @@ define service {
 	use			dimail-service
 	service_description	HTTP AUTH service over SSL
 	hostgroup_name		auth-servers
-	check_command		check_https!'--sni -u /docs -s SwaggerUIBundle'
+	check_command		check_https!'--sni'
 }
 

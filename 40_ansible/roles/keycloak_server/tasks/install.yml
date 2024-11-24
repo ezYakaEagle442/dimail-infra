@@ -40,7 +40,7 @@
         --https-key-store-file=/opt/keycloak/conf/keycloak.keystore
         --https-key-store-password={{ keycloak_keystore_password }}
         --proxy-headers forwarded
-        --hostname https://auth.{{ tech_domain.name }}:443/
+        --hostname https://auth.{{ host_domain.name }}:443/
         --hostname-strict false
       env:
         KC_BOOTSTRAP_ADMIN_USERNAME: admin

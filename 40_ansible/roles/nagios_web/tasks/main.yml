@@ -18,3 +18,12 @@
     group: www-data
   notify: Reload nginx
   tags: [monitor, nagios]
+
+- name: Install nginx homepage
+  ansible.builtin.copy:
+    src: index.html
+    dest: /usr/share/nginx/html/index.html
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  tags: [monitor, nagios]

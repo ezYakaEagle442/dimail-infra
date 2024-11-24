@@ -58,7 +58,7 @@ locals {
       { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
     ],
     "keycloak" = [
-      { name = "keycloak", proto = "tcp", from = "reverse_proxy", port = "8443"},
+      { name = "keycloak", proto = "tcp", from = "webfront", port = "8443"},
     ],
     "ldap_server" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
