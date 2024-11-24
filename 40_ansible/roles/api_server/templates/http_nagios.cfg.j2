@@ -1,14 +1,14 @@
 define host {
 	use		dimail-server
-	host_name	api.{{ tech_domain.name }}
-	address		api.{{ tech_domain.name }}
+	host_name	api.{{ host_domain.name }}
+	address		api.{{ host_domain.name }}
 	check_command	return-ok
 }
 
 define hostgroup {
 	hostgroup_name	api-servers
 	alias		API servers
-	members		api.{{ tech_domain.name }}
+	members		api.{{ host_domain.name }}
 }
 
 define service {

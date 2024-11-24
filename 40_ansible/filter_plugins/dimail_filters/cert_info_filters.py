@@ -7,14 +7,14 @@ class FilterModule(object):
             'dimail_cert_info_tech_domain': self.cert_info_tech_domain,
             'dimail_cert_info_host': self.cert_info_host,
             'dimail_cert_info_domain': self.cert_info_domain,
+            'dimail_cert_info_api': self.cert_info_api,
+            'dimail_cert_info_auth': self.cert_info_auth,
         }
 
     def cert_info_tech_domain(self, tech_domain, groups):
         if '__dimail_check' not in tech_domain:
             raise AnsibleFilterError("error: tech_domain has not been filtered with dimail_check_tech_domain")
         subdomains = []
-        if 'api_server' in groups:
-            subdomains.append('api')
         if 'imap_server' in groups:
             subdomains.append('imap')
         if 'smtp' in groups:
@@ -23,8 +23,6 @@ class FilterModule(object):
         # Il n'y a pas de certificat SSL sur webmail.<tech_domain>
         #if 'ox' in groups:
         #    subdomains.append('webmail')
-        if 'keycloak' in groups:
-            subdomains.append('auth')
         return {
             'domains': [subdomain + '.' + tech_domain['name']
                         for subdomain in subdomains],
@@ -37,6 +35,20 @@ class FilterModule(object):
             'domains': [hostvars[cert_host_name]['hostname'] + '.' + host_domain['name']],
             'domain': host_domain['name'],
             'cert_name': 'tech_' + hostvars[cert_host_name]['hostname'],
+        }
+
+    def cert_info_api(self, cert_host_name, host_domain):
+        return {
+                'domains': ['api.' + host_domain['name']],
+                'domain': host_domain['name'],
+                'cert_name': 'api_' + host_domain['name'],
+        }
+
+    def cert_info_auth(self, cert_host_name, host_domain):
+        return {
+                'domains': ['auth.' + host_domain['name']],
+                'domain': host_domain['name'],
+                'cert_name': 'auth_' + host_domain['name'],
         }
 
     def cert_info_domain(self, domain):
