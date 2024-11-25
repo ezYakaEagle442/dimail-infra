@@ -1,8 +1,0 @@
----
-imap_server_dovecot_db: dovecot
-imap_server_dovecot_auth_conf: /etc/dovecot/conf.d/auth-sql.conf.ext
-imap_server_dovecot_auth_conf_source: ../defaults/auth-sql.conf.ext
-imap_server_dovecot_sql_conf: /etc/dovecot/dovecot-sql.conf.ext
-imap_server_dovecot_sql_conf_source: ../defaults/dovecot-sql.conf.ext
-imap_server_system_based_line: "!include auth-system.conf.ext"
-imap_server_sql_based_line: "!include auth-sql.conf.ext"

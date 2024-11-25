@@ -2,3 +2,5 @@
 dependencies:
   - role: nginx_server
   - role: handlers
+  - role: ox_static
+    when: "'ox' in groups and groups['ox'] | length > 0"

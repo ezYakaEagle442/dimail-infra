@@ -1,12 +1,11 @@
 ---
 ##################### OPEN-XCHANGE ######################
-
 - name: Add OX repo key to trusted.gpg
   ansible.builtin.apt_key:
     url: https://software.open-xchange.com/0xDFD4BCF6-oxbuildkey.pub
     id: 307DBCBD75D2B00EF81C1E4C12111537DFD4BCF6
     state: present
-  tags: [ox]
+  tags: [always]
 
 - name: Add OX to source list (bullseye)
   ansible.builtin.apt_repository:
@@ -20,4 +19,4 @@
     - appsuiteui
   loop_control:
     loop_var: ox_distrib
-  tags: [ox]
+  tags: [always]
