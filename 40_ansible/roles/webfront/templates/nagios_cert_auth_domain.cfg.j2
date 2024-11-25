@@ -1,27 +1,7 @@
-define host {
-	use		dimail-server
-	host_name	auth.{{ host_domain.name }}
-	address		auth.{{ host_domain.name }}
-	check_command	return-ok
-}
-
-define hostgroup {
-	hostgroup_name	auth-servers
-	alias		AUTH servers
-	members		auth.{{ host_domain.name }}
-}
-
 define service {
 	use			dimail-service
-	service_description	HTTP AUTH service 
-	hostgroup_name		auth-servers
-	check_command		check_http
-}
-
-define service {
-	use			dimail-service
-	service_description	HTTP AUTH service over SSL
-	hostgroup_name		auth-servers
-	check_command		check_https!'--sni'
+	service_description	HTTPs cert for auth.{{ host_domain.name }}
+	hostgroup_name		webfront-servers
+	check_command		check_ssl_cert!'-P https -m auth.{{ host_domain.name }} --sni auth.{{ host_domain.name }} --ignore-host-cn'
 }
 
