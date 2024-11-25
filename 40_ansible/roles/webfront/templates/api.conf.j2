@@ -20,11 +20,9 @@ server {
 	listen 443 ssl http2;
 	listen [::]:443 ssl http2;
 
-	# FIXME - Passer sur host_domain.name
 	server_name api.{{ host_domain.name }};
-	# FIXME - Il faut un certificat pour api.host_domain.name
-	ssl_certificate /etc/letsencrypt/live/api_{{ host_domain.name }}/fullchain.pem;
-	ssl_certificate_key /etc/letsencrypt/live/api_{{ host_domain.name }}/privkey.pem;
+	ssl_certificate /etc/letsencrypt/live/webfront_api/fullchain.pem;
+	ssl_certificate_key /etc/letsencrypt/live/webfront_api/privkey.pem;
 
 	location / {
 		proxy_pass http://{{ hostvars[groups['api_server'].0].private_ip }}:8000/;

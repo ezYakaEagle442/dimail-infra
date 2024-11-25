@@ -7,15 +7,14 @@ class FilterModule(object):
             'dimail_cert_info_tech_domain': self.cert_info_tech_domain,
             'dimail_cert_info_host': self.cert_info_host,
             'dimail_cert_info_domain': self.cert_info_domain,
-            'dimail_cert_info_api': self.cert_info_api,
-            'dimail_cert_info_auth': self.cert_info_auth,
+            'dimail_cert_info_webfront': self.cert_info_webfront,
         }
 
     def cert_info_tech_domain(self, tech_domain, groups):
         if '__dimail_check' not in tech_domain:
             raise AnsibleFilterError("error: tech_domain has not been filtered with dimail_check_tech_domain")
         subdomains = []
-        if 'imap_master' in groups:
+        if 'imap_master' in groups or 'imap_slave' in groups or 'imap_server' in groups:
             subdomains.append('imap')
         if 'smtp' in groups:
             subdomains.append('smtp')
@@ -37,18 +36,12 @@ class FilterModule(object):
             'cert_name': 'tech_' + hostvars[cert_host_name]['hostname'],
         }
 
-    def cert_info_api(self, cert_host_name, host_domain):
+    def cert_info_webfront(self, cert_host_name, host_domain, appli_name):
+        domain = appli_name + '.' + host_domain['name']
         return {
-                'domains': ['api.' + host_domain['name']],
-                'domain': host_domain['name'],
-                'cert_name': 'api_' + host_domain['name'],
-        }
-
-    def cert_info_auth(self, cert_host_name, host_domain):
-        return {
-                'domains': ['auth.' + host_domain['name']],
-                'domain': host_domain['name'],
-                'cert_name': 'auth_' + host_domain['name'],
+                'domains': [domain],
+                'domain': domain,
+                'cert_name': 'webfront_' + appli_name,
         }
 
     def cert_info_domain(self, domain):
