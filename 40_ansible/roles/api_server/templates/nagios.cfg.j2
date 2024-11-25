@@ -1,0 +1,13 @@
+define hostgroup {
+	hostgroup_name	api-servers
+	alias		Api servers
+	members		{{ groups['api_server'] | map('extract', hostvars, ['hostname']) | join(', ') }}
+}
+
+define service {
+	use			dimail-service
+	service_description	HTTP API service
+	hostgroup_name		api-servers
+	check_command		check_http!'-p 8000 -u /docs -s SwaggerUIBundle'
+}
+

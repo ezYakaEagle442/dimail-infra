@@ -63,7 +63,12 @@ locals {
       port        = -1
       ip_protocol = "icmp"
       cidr        = "${local.servers["monitor"].public_ip}/32"
-    }
+    },
+    { # Node exporter, allowed for monitor
+      port        = 9100
+      ip_protocol = "tcp"
+      cidr        = "${local.servers["monitor"].public_ip}/32"
+    },
   ]
   rules_ssh = [
     { # ssh
@@ -247,6 +252,13 @@ locals {
       cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
     },
   ]
+  rules_api = [
+    {
+      port        = 8000
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+  ]
   vm_secgroup_rules = {
     icmp      = local.rules_icmp
     smtp      = local.rules_smtp
@@ -263,7 +275,7 @@ locals {
     ox        = local.rules_empty
     sqlmaster = []
     sqlslave  = []
-    api       = []
+    api       = local.rules_api
   }
 
 }

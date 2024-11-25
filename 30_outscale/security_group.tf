@@ -18,6 +18,7 @@ locals {
     ],
     "api_server" = [
       { name = "api", proto = "tcp", from = "webfront", port = "8000" },
+      { name = "api", proto = "tcp", from = "monitor", port = "8000" },
     ],
     "bastion" = [
       { name = "ssh", proto = "tcp", from = "0.0.0.0/0", port = 22 },

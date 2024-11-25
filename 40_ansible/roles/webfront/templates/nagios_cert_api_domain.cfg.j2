@@ -3,7 +3,7 @@ define service {
 	use			dimail-service
 	service_description	HTTP API service over SSL
 	hostgroup_name		webfront-servers
-	check_command		check_https!'--sni api.{{ host_domain.name }} -u /docs -s SwaggerUIBundle'
+	check_command		check_https!'--sni -H api.{{ host_domain.name }} -u /docs -s SwaggerUIBundle'
 }
 
 define service {
