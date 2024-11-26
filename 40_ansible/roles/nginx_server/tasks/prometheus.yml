@@ -15,13 +15,6 @@
     group: root
   tags: [always]
 
-- name: Enable prometheus-nginx-export service
-  ansible.builtin.systemd:
-    name: prometheus-nginx-exporter
-    state: started
-    enabled: true
-  tags: [always]
-
 - name: Copy nginx stub status configuration
   ansible.builtin.copy:
     src: stub_status.conf
@@ -31,3 +24,15 @@
     group: root
   tags: [always]
   notify: Reload nginx
+
+- name: Ensure Nginx is reloaded now
+  ansible.builtin.meta: flush_handlers
+  tags: [always]
+
+- name: Enable prometheus-nginx-export service
+  ansible.builtin.systemd:
+    name: prometheus-nginx-exporter
+    state: started
+    enabled: true
+  tags: [always]
+

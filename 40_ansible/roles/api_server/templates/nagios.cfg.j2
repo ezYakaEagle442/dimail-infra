@@ -1,7 +1,7 @@
 define hostgroup {
 	hostgroup_name	api-servers
 	alias		Api servers
-	members		{{ groups['api_server'] | map('extract', hostvars, ['hostname']) | join(', ') }}
+	members		{{ groups['api_server'] | map('extract', hostvars, ['hostname']) | product(['priv']) | map('join', '_') | join(', ') }}
 }
 
 define service {
