@@ -1,0 +1,12 @@
+---
+- name: Copy the nagios service config file
+  ansible.builtin.template:
+    src: nagios_nginx.cfg.j2
+    dest: /etc/nagios4/conf.d/services/nginx_{{ hostname }}.cfg
+    mode: u=rw,g=r,o=r
+    owner: nagios
+    group: nagios
+  delegate_to: "{{ groups['monitor'].0 }}"
+  tags: [always]
+  notify:
+    - Reload nagios

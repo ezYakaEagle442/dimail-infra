@@ -1,37 +1,35 @@
+server {
+	listen 80;
+	listen [::]:80;
+
+	server_name {{ tech_fqdn }};
+
+	include /etc/nginx/prometheus/*.conf;
+	include /etc/nginx/letsencrypt/*.conf;
+{% if nginx_server_certificate.stat.exists %}
+	location / {
+		return 301 https://$host$request_uri;
+	}
+{% endif %}
+}
+
 {% if nginx_server_certificate.stat.exists %}
 server {
-  # SSL configuration
-  listen 443 ssl http2;
-  listen [::]:443 ssl http2;
+	# SSL configuration
+	listen 443 ssl http2;
+	listen [::]:443 ssl http2;
 
-  ssl_protocols TLSv1.1 TLSv1.2 TLSv1.3;
+	ssl_protocols TLSv1.1 TLSv1.2 TLSv1.3;
 
-  server_name {{ tech_fqdn }};
-  ssl_certificate /etc/letsencrypt/live/tech_{{ hostname }}/fullchain.pem;
-  ssl_certificate_key /etc/letsencrypt/live/tech_{{ hostname }}/privkey.pem;
+	server_name {{ tech_fqdn }};
+	ssl_certificate /etc/letsencrypt/live/tech_{{ hostname }}/fullchain.pem;
+	ssl_certificate_key /etc/letsencrypt/live/tech_{{ hostname }}/privkey.pem;
 
-  include /etc/nginx/prometheus/*.conf;
-  include /etc/nginx/letsencrypt/*.conf;
-  include /etc/nginx/ldapadmin/*.conf;
-  include /etc/nginx/nagios4/*.conf;
+	include /etc/nginx/prometheus/*.conf;
+	include /etc/nginx/letsencrypt/*.conf;
+	include /etc/nginx/ldapadmin/*.conf;
+	include /etc/nginx/nagios4/*.conf;
 }
 {% endif %}
 
-server {
-  listen 80 default_server;
-  listen [::]:80 default_server;
 
-  server_name {{ tech_fqdn }};
-
-  include /etc/nginx/prometheus/*.conf;
-  include /etc/nginx/letsencrypt/*.conf;
-}
-
-# Reject all SSL connections for unknown domains
-server {
-  # SSL configuration
-  listen 443 ssl http2 default_server;
-  listen [::]:443 ssl http2 default_server;
-
-  ssl_reject_handshake on;
-}

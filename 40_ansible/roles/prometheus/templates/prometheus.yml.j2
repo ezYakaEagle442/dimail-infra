@@ -22,7 +22,6 @@ alerting:
 scrape_configs:
   # The job name is added as a label `job=<job_name>` to any timeseries scraped from this config.
   - job_name: "prometheus"
-
     # metrics_path defaults to '/metrics'
     # scheme defaults to 'http'.
     metrics_path: '/prometheus/metrics'
@@ -30,46 +29,55 @@ scrape_configs:
       - targets: ["localhost:9090"]
 
   - job_name: "postfix"
-    metrics_path: '/postfix/metrics'
-    scheme: 'https'
-    basic_auth:
-      username: prom
-      password: {{ prom_pwd }}
-
+    metrics_path: '/metrics'
+    scheme: 'http'
     static_configs:
       - targets:
 {% for host in groups['smtp'] | sort %}
-        - {{ hostvars[host].ansible_ssh_host }}
+        - {{ hostvars[host].priv_fqdn }}:9154
 {% endfor %}
 
   - job_name: "dovecot"
-    metrics_path: '/dovecot/metrics'
-    scheme: 'https'
-    basic_auth:
-      username: prom
-      password: {{ prom_pwd }}
-
+    metrics_path: '/metrics'
+    scheme: 'http'
     static_configs:
       - targets:
-{% for host in groups['imap_master'] %}
-        - {{ hostvars[host].ansible_ssh_host }}
-{% endfor %}
-{% for host in groups['imap_slave'] %}
-        - {{ hostvars[host].ansible_ssh_host }}
+{% for host in ( ( groups['imap_master'] + groups['imap_slave'] ) | sort ) %}
+        - {{ hostvars[host].priv_fqdn }}:9900
 {% endfor %}
 
   - job_name: "openxchange"
-    metrics_path: '/openxchange/metrics'
-    scheme: 'https'
-    basic_auth:
-      username: prom
-      password: {{ prom_pwd }}
-
+    metrics_path: '/metrics'
+    scheme: 'http'
     static_configs:
       - targets:
-{% for host in groups['imap_master'] %}
-        - {{ hostvars[host].ansible_ssh_host }}
+{% for host in groups['ox'] | sort %}
+        - {{ hostvars[host].priv_fqdn }}:8009
 {% endfor %}
-{% for host in groups['imap_slave'] %}
-        - {{ hostvars[host].ansible_ssh_host }}
+
+  - job_name: "nginx"
+    metrics_path: '/metrics'
+    scheme: 'http'
+    static_configs:
+      - targets:
+{% for host in (groups['cert_user'] + groups['cert_manager']) | sort %}
+        - {{ hostvars[host].priv_fqdn }}:9080
+{% endfor %}
+
+  - job_name: "mysql"
+    metrics_path: '/metrics'
+    scheme: 'http'
+    static_configs:
+      - targets:
+{% for host in (groups['sql_master'] + groups['sql_slave']) | sort %}
+        - {{ hostvars[host].priv_fqdn }}:9306
+{% endfor %}
+
+  - job_name: "node"
+    metrics_path: '/metrics'
+    scheme: 'http'
+    static_configs:
+      - targets:
+{% for host in groups['mecol'] | sort %}
+        - {{ hostvars[host].priv_fqdn }}:9100
 {% endfor %}

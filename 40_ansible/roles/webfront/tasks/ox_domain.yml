@@ -1,0 +1,17 @@
+---
+- name: Test if certificate exists for {{ domain.name }}
+  ansible.builtin.stat:
+    path: /etc/letsencrypt/live/{{ domain.cert_name }}/privkey.pem
+  register: ox_ssl_certificate
+  tags: [webfront, ox]
+
+- name: Configure nginx for OX on domain {{ domain.name }}
+  ansible.builtin.template:
+    src: ox-domain.conf.j2
+    dest: /etc/nginx/webmail-clients/{{ domain.name }}.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Reload nginx
+  tags: [webfront, ox]

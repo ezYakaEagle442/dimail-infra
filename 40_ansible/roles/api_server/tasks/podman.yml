@@ -22,7 +22,7 @@
 - name: Show the user
   ansible.builtin.debug:
     msg: "{{ api_user }}"
-  tags: [api]
+  tags: [api, never]
 
 - name: Verify api user lingering
   ansible.builtin.stat:
@@ -161,7 +161,7 @@
 - name: Show the public ssh key from podman
   ansible.builtin.debug:
     msg: "{{ podman_api_ssh_key.stdout }}"
-  tags: [api]
+  tags: [api, never]
 
 - name: Add the public ssh key to the authorized ones
   ansible.posix.authorized_key:

@@ -1,0 +1,63 @@
+---
+# This role should run on all servers, so keep it universal
+- name: Ensure nginx service is started at boot
+  ansible.builtin.systemd:
+    name: nginx
+    enabled: true
+  tags: [always]
+
+- name: Ensure directory for nginx conf are present
+  ansible.builtin.file:
+    path: "/etc/nginx/{{ item }}"
+    state: directory
+    mode: u=rwx,g=rx,o=rx
+    owner: root
+    group: root
+  loop:
+    - prometheus
+    - nagios4
+    - letsencrypt
+    - snippets
+    - ldapadmin
+    - keycloak
+    - webfront
+    - webmail-clients
+  tags: [always]
+
+- name: Install nginx.conf file
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/nginx.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify: Reload nginx
+  tags: [always]
+
+- name: Disable default nginx config file
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload nginx
+  tags: [always]
+
+- name: Install the default server for nginx
+  ansible.builtin.template:
+    src: default.conf.j2
+    dest: /etc/nginx/sites-enabled/default.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify: Reload nginx
+  tags: [always]
+
+- name: Reload nginx, every monday at 8.30am (cert renewal at 7am)
+  ansible.builtin.cron:
+    name: reload the nginx config
+    weekday: 1
+    hour: 8
+    minute: 30
+    job: /usr/sbin/service nginx reload
+    cron_file: nginx-reload
+    user: root
+  tags: [always]

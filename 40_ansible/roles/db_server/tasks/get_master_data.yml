@@ -23,7 +23,7 @@
 - name: Print status
   ansible.builtin.debug:
     msg: "{{ replica_status }}"
-  tags: [mariadb, replica]
+  tags: [mariadb, replica, never]
 
 - name: List the databases to be replicated
   run_once: true

@@ -14,31 +14,27 @@ locals {
       { name = "ssh", proto = "tcp", from = "api_server", port = "22" },
       { name = "nrpe", proto = "tcp", from = "monitor", port = "5666" },
       { name = "ping", proto = "icmp", from = "monitor", port = "-1" },
+      { name = "node_exporter", proto = "tcp", from = "monitor", port = "9100" }
+    ],
+    "api_server" = [
+      { name = "api", proto = "tcp", from = "webfront", port = "8000" },
+      { name = "api", proto = "tcp", from = "monitor", port = "8000" },
+    ],
+    "bastion" = [
+      { name = "ssh", proto = "tcp", from = "0.0.0.0/0", port = 22 },
     ],
     "cert_manager" = [
       # Rsync pour copier les certificats, http(s) pour letsenscrypt
       { name = "rsync", proto = "tcp", from = "cert_user", port = "873" },
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
-      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" }
+      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
+      { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
     ],
     "cert_user" = [
       # Pour les challenges letsenscrypt
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
-      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" }
-    ],
-    "sql_master" = [
-      { name = "mysql_ox", proto = "tcp", from = "ox", port = "3306" },
-      { name = "mysql_replica", proto = "tcp", from = "sql_slave", port = "3306" },
-      { name = "mysql_monitor", proto = "tcp", from = "monitor", port = "3306" },
-    ],
-    "sql_slave" = [
-      { name = "mysql_monitor", proto = "tcp", from = "monitor", port = "3306" },
-    ],
-    "ldap_server" = [
-      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
-      { name = "ldap", proto = "tcp", from = "0.0.0.0/0", port = "389" },
-      { name = "ldaps", proto = "tcp", from = "0.0.0.0/0", port = "636" },
+      { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
     ],
     "imap_master" = [
       { name = "imap", proto = "tcp", from = "0.0.0.0/0", port = "143" },
@@ -47,6 +43,7 @@ locals {
       { name = "pops", proto = "tcp", from = "0.0.0.0/0", port = "995" },
       { name = "sieve", proto = "tcp", from = "0.0.0.0/0", port = "4190" },
       { name = "rsync", proto = "tcp", from = "imap_slave", port = "873" },
+      { name = "dovecot_prom", proto = "tcp", from = "monitor", port = "9900" },
     ],
     "imap_slave" = [
       { name = "imap", proto = "tcp", from = "0.0.0.0/0", port = "143" },
@@ -54,33 +51,56 @@ locals {
       { name = "pop", proto = "tcp", from = "0.0.0.0/0", port = "110" },
       { name = "pops", proto = "tcp", from = "0.0.0.0/0", port = "995" },
       { name = "sieve", proto = "tcp", from = "0.0.0.0/0", port = "4190" },
-    ],
-    "smtp" = [
-      { name = "smtp", proto = "tcp", from = "0.0.0.0/0", port = "25" },
-      { name = "submission", proto = "tcp", from = "0.0.0.0/0", port = "465" },
-      { name = "starttls", proto = "tcp", from = "0.0.0.0/0", port = "587" }
-    ],
-    "ox" = [
-      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
-      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
-      { name = "hazelcast", proto = "tcp", from = "ox", port = "5705" },
-    ],
-    "monitor" = [
-      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
-      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
-    ],
-    "bastion" = [
-      { name = "ssh", proto = "tcp", from = "0.0.0.0/0", port = 22 },
+      { name = "dovecot_prom", proto = "tcp", from = "monitor", port = "9900" },
     ],
     "k8s" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
+      { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
     ],
     "keycloak" = [
-      { name = "keycloak", proto = "tcp", from = "reverse_proxy", port = "8443"}
+      { name = "keycloak", proto = "tcp", from = "webfront", port = "8443"},
     ],
-    "reverse_proxy" = [],
-    "api_server" = [],
+    "ldap_server" = [
+      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
+      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
+      { name = "ldap", proto = "tcp", from = "0.0.0.0/0", port = "389" },
+      { name = "ldaps", proto = "tcp", from = "0.0.0.0/0", port = "636" },
+      { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
+    ],
+    "monitor" = [
+      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
+      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
+      { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
+    ],
+    "ox" = [
+      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
+      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
+      { name = "ox_appsuite", proto = "tcp", from = "webfront", port = "8009" },
+      { name = "hazelcast", proto = "tcp", from = "ox", port = "5705" },
+      { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
+    ],
+    "smtp" = [
+      { name = "smtp", proto = "tcp", from = "0.0.0.0/0", port = "25" },
+      { name = "submission", proto = "tcp", from = "0.0.0.0/0", port = "465" },
+      { name = "starttls", proto = "tcp", from = "0.0.0.0/0", port = "587" },
+      { name = "postfix_prom", proto = "tcp", from = "monitor", port = "9154" },
+    ],
+    "sql_master" = [
+      { name = "mysql_ox", proto = "tcp", from = "ox", port = "3306" },
+      { name = "mysql_replica", proto = "tcp", from = "sql_slave", port = "3306" },
+      { name = "mysql_monitor", proto = "tcp", from = "monitor", port = "3306" },
+      { name = "mysql_prom", proto = "tcp", from = "monitor", port = "9306" },
+    ],
+    "sql_slave" = [
+      { name = "mysql_monitor", proto = "tcp", from = "monitor", port = "3306" },
+      { name = "mysql_prom", proto = "tcp", from = "monitor", port = "9306" },
+    ],
+    "webfront" = [
+      { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
+      { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
+      { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
+    ],
   }
   # Map un role vers la liste des rules, comme au dessus, on a remplace 'from = "role"' en from = [ ips ]
   rules_with_ip = {

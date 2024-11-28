@@ -1,0 +1,26 @@
+---
+- name: Install Open-Xchange packages for static content
+  ansible.builtin.apt:
+    package:
+      - open-xchange={{ ox_server_version }}*
+      - open-xchange-appsuite={{ ox_server_version }}*
+      - open-xchange-appsuite-help-common={{ ox_server_version }}*
+      - open-xchange-appsuite-help-de-de={{ ox_server_version }}*
+      - open-xchange-appsuite-help-en-gb={{ ox_server_version }}*
+      - open-xchange-appsuite-help-en-us={{ ox_server_version }}*
+      - open-xchange-appsuite-help-es-es={{ ox_server_version }}*
+      - open-xchange-appsuite-help-es-mx={{ ox_server_version }}*
+      - open-xchange-appsuite-help-fr-fr={{ ox_server_version }}*
+      - open-xchange-appsuite-help-it-it={{ ox_server_version }}*
+      - open-xchange-appsuite-help-ja-jp={{ ox_server_version }}*
+      - open-xchange-appsuite-help-nl-nl={{ ox_server_version }}*
+      - open-xchange-appsuite-help-pl-pl={{ ox_server_version }}*
+      - open-xchange-appsuite-help-tr-tr={{ ox_server_version }}*
+      - open-xchange-appsuite-help-zh-cn={{ ox_server_version }}*
+      - open-xchange-appsuite-help-zh-tw={{ ox_server_version }}*
+      - open-xchange-appsuite-manifest={{ ox_server_version }}*
+    state: latest
+    cache_valid_time: 600 # = 10 minutes
+  tags: [always]
+
+      

@@ -1,0 +1,59 @@
+---
+- name: Install packages
+  ansible.builtin.include_tasks: packages.yml
+  tags: [webfront]
+
+- name: Setup nagios hostgroup webfront-servers
+  ansible.builtin.include_tasks: monitor.yml
+  tags: [webfront, monitor]
+
+- name: Setup webfront for the API
+  when: "'api_server' in groups and groups['api_server'] | length > 0"
+  tags: [webfront, api, monitor, monitorcert]
+  block:
+    - name: Setup nginx for the API
+      ansible.builtin.include_tasks: api.yml
+      tags: [webfront, api]
+    - name: Setup nagios http cert checks for API domain
+      ansible.builtin.include_tasks: monitor_api.yml
+      tags: [webfront, api, monitor, monitorcert]
+
+- name: Setup webfront for Keycloack
+  when: "'keycloak' in groups and groups['keycloak'] | length > 0"
+  tags: [webfront, keycloak, monitor, monitorcert]
+  block:
+    - name: Setup nginx for Keycloak
+      ansible.builtin.include_tasks: keycloak.yml
+      tags: [webfront, keycloak]
+    - name: Setup nagios http cert checks for Auth domain
+      ansible.builtin.include_tasks: monitor_auth.yml
+      tags: [webfront, keycloak, monitor, monitorcert]
+
+- name: Setup webfront for OX
+  when: "'ox' in groups and groups['ox'] | length > 0"
+  tags: [webfront, ox, monitor, monitorcert]
+  block:
+    - name: Setup nginx for Webmail
+      ansible.builtin.include_tasks: ox.yml
+      tags: [webfront, ox]
+    - name: Setup nagios http cert checks for client domains
+      ansible.builtin.include_tasks: monitor_clients.yml
+      tags: [webfront, monitor, monitorcert]
+
+- name: Clean directory '/etc/nginx/webfront'
+  ansible.builtin.include_role:
+    name: clean_dir
+    apply:
+      tags: [always]
+  vars:
+    dir_name: '/etc/nginx/webfront/'
+    files_expected:
+      - 'api.conf'
+      - 'keycloak.conf'
+      - 'ox-upstream.conf'
+    may_notify:
+      - Reload nginx
+  tags: [webfront, api, monitor, ox, keycloak, monitorcert]
+
+
+

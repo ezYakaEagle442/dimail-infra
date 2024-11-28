@@ -15,6 +15,7 @@
     - settings/open-xchange-dynamic-theme.properties
     - oidc.properties
     - logback.xml
+    - server.properties
   loop_control:
     loop_var: file
   notify: Restart ox

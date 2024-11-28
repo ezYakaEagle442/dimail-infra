@@ -3,7 +3,6 @@
   ansible.builtin.include_tasks: "{{ ox_task }}"
   loop:
     - repo_adoptium.yml
-    - repo_ox.yml
   loop_control:
     loop_var: ox_task
   tags: [ox]
@@ -26,7 +25,6 @@
     - ox_register_filestore.yml
     - ox_register_database.yml
     - keycloak.yml
-    - nginx.yml
     - monitor.yml
   loop_control:
     loop_var: ox_task

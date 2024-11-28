@@ -11,9 +11,10 @@
   loop:
     - init_config.yml
     - secure_config.yml
+    - prometheus.yml
   loop_control:
     loop_var: mdb_task
-  tags: [mariadb]
+  tags: [mariadb, prometheus]
 
 - name: Launch tasks to configure MariaDB primary
   ansible.builtin.include_tasks: "{{ mdb_task }}"

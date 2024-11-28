@@ -1,0 +1,18 @@
+---
+- name: Find files in {{ dir_name }}
+  ansible.builtin.find:
+    paths: "{{ dir_name }}"
+  register: clean_dir__files_found
+  tags: [always]
+
+- name: Purge useless files from {{ dir_name }}
+  ansible.builtin.file:
+    path: "{{ file.path }}"
+    state: absent
+  when: file.path not in ( [dir_name] | product(files_expected) | map('join') | list )
+  with_items: "{{ clean_dir__files_found.files }}"
+  loop_control:
+    loop_var: file
+    label: "{{ file.path }}"
+  notify: "{{ may_notify }}"
+  tags: [always]

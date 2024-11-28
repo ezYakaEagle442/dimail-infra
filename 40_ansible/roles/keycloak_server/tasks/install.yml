@@ -40,7 +40,7 @@
         --https-key-store-file=/opt/keycloak/conf/keycloak.keystore
         --https-key-store-password={{ keycloak_keystore_password }}
         --proxy-headers forwarded
-        --hostname https://auth.{{ tech_domain.name }}:443/
+        --hostname https://auth.{{ host_domain.name }}:443/
         --hostname-strict false
       env:
         KC_BOOTSTRAP_ADMIN_USERNAME: admin
@@ -50,15 +50,4 @@
         - "/home/keycloak/keycloak.keystore:/opt/keycloak/conf/keycloak.keystore"
       publish:
         - "8443:8443"
-  tags: [keycloak]
-
-- name: Configure nginx
-  ansible.builtin.template:
-    src: nginx-keycloak.conf.j2
-    dest: "/etc/nginx/sites-enabled/keycloak.conf"
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  notify: Reload nginx
-  delegate_to: "{{ hostvars[groups['reverse_proxy'].0].ansible_ssh_host }}"
   tags: [keycloak]

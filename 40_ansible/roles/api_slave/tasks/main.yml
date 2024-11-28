@@ -15,7 +15,7 @@
 - name: Show the user
   ansible.builtin.debug:
     msg: "{{ api_user }}"
-  tags: [api, apislave]
+  tags: [api, apislave, never]
 
 - name: Add the public ssh key to the authorized ones
   ansible.posix.authorized_key:

@@ -1,0 +1,16 @@
+---
+- name: Check if the tech certificate exists
+  ansible.builtin.stat:
+    path: /etc/letsencrypt/live/tech_{{ hostname }}/fullchain.pem
+  register: nginx_server_certificate
+  tags: [always]
+
+- name: Install the tech domain in nginx configuration
+  ansible.builtin.template:
+    src: tech.conf.j2
+    dest: /etc/nginx/sites-enabled/tech.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify: Reload nginx
+  tags: [always]

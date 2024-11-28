@@ -25,17 +25,30 @@ resource "ovh_domain_zone_record" "host_A" {
 # # Le domaine technique
 
 locals {
-  names_per_role = {
-    "api"        = ["api"]
+  tech_names_per_role = {
     "smtp"       = ["smtp","mx"]
-    "ox"         = ["webmail"]
     "imap"       = ["imap"]
-    "keycloak"   = ["auth"]
+    "webfront"   = ["webmail"]
   }
-  records_per_server = flatten([
+  records_per_server_tech = flatten([
     for name, server in local.servers:
       [ for role in (contains(server.roles,"backup") ? [] : server.roles):
-        [ for a_name in can(local.names_per_role[role]) ? local.names_per_role[role] : []:
+        [ for a_name in can(local.tech_names_per_role[role]) ? local.tech_names_per_role[role] : []:
+          {
+            name      = "${server.hostname}-${a_name}"
+            public_ip = server.public_ip
+            subdomain = a_name
+          }
+        ]
+      ]
+  ])
+  host_names_per_role = {
+    "webfront"   = ["api","auth"]
+  }
+  records_per_server_host = flatten([
+    for name, server in local.servers:
+      [ for role in (contains(server.roles,"backup") ? [] : server.roles):
+        [ for a_name in can(local.host_names_per_role[role]) ? local.host_names_per_role[role] : []:
           {
             name      = "${server.hostname}-${a_name}"
             public_ip = server.public_ip
@@ -48,7 +61,7 @@ locals {
 
 
 resource "ovh_domain_zone_record" "technical_A_record" {
-  for_each  = {for item in local.records_per_server: item.name => item }
+  for_each  = {for item in local.records_per_server_tech: item.name => item }
   zone      = data.ovh_domain_zone.tech_domain.name
   subdomain = each.value.subdomain
   fieldtype = "A"
@@ -57,6 +70,20 @@ resource "ovh_domain_zone_record" "technical_A_record" {
   lifecycle {
     replace_triggered_by = [
       null_resource.trigger_zone["tech"]
+    ]
+  }
+}
+
+resource "ovh_domain_zone_record" "host_A_record" {
+  for_each  = {for item in local.records_per_server_host: item.name => item }
+  zone      = data.ovh_domain_zone.host_domain.name
+  subdomain = each.value.subdomain
+  fieldtype = "A"
+  ttl       = var.ttl
+  target    = each.value.public_ip
+  lifecycle {
+    replace_triggered_by = [
+      null_resource.trigger_zone["host"]
     ]
   }
 }

@@ -1,0 +1,21 @@
+---
+- name: Test if certificate exists for api.{{ tech_domain.name }}
+  ansible.builtin.stat:
+    path: /etc/letsencrypt/live/{{ tech_domain.cert_name }}/privkey.pem
+  register: api_ssl_certificate
+  tags: [api, webfront]
+
+- name: Generate nginx config file for server and TLS for api.{{ tech_domain.name }}
+  ansible.builtin.template:
+    src: api.conf.j2
+    dest: /etc/nginx/webfront/api.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Reload nginx
+  tags: [api, webfront]
+
+- name: Ensure Nginx is reloaded now
+  ansible.builtin.meta: flush_handlers
+  tags: [api, webfront]

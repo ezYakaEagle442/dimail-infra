@@ -14,9 +14,7 @@
   notify: Wait for service OX
 
 - name: Wait for service OX
-  ansible.builtin.wait_for:
-    search_regex: "The server should be up and running..."
-    path: /var/log/mail/open-xchange/open-xchange.log.0
+  ansible.builtin.include_tasks: tasks/restart_ox.yml
 
 - name: Update themes
   ansible.builtin.command: /opt/open-xchange/appsuite/share/update-themes.sh

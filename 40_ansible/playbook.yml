@@ -1,7 +1,7 @@
 ---
 - name: Check variables type
   hosts: "{{ lookup('env', 'DIMAIL_ENV') }}"
-  gather_facts: no
+  gather_facts: false
   roles:
     - check_vars
   run_once: true
@@ -66,6 +66,10 @@
       ansible.builtin.include_role:
         name: prometheus
       tags: [monitor, prometheus]
+    - name: Setup perses
+      ansible.builtin.include_role:
+        name: perses
+      tags: [monitor, perses]
 #    - role: grafana
 #      tags: [monitor]
 
@@ -96,13 +100,21 @@
       tags: [cert]
       when: "'cert_user' in group_names"
 
+- name: Setup the webfront servers
+  hosts: webfront
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: webfront
+      tags: [webfront, monitor, monitorcert]
+
 - name: Install MariaDB on the sql servers
   hosts: sql_master, sql_slave
   become: true
   tasks:
     - ansible.builtin.include_role:
         name: db_server
-      tags: [mariadb, imap, monitor, monitordb, replica]
+      tags: [mariadb, imap, prometheus, monitor, monitordb, replica]
 
 - name: Allow power users to root db from remote
   hosts: ox

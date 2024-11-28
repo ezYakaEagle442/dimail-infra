@@ -1,4 +1,9 @@
 ---
+- name: Show the certificates informations
+  ansible.builtin.debug:
+    var: cert_info
+  tags: [never, cert, certvars]
+
 - name: Make all the certificates
   ansible.builtin.include_tasks: make_cert.yml
   with_items: "{{ cert_info }}"

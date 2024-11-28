@@ -1,0 +1,9 @@
+---
+- name: Ensure libnginx-mod-http-dav-ext module for Nginx is install
+  ansible.builtin.apt:
+    package:
+      - libnginx-mod-http-dav-ext # required for CalDAV/CardDAV
+    state: latest
+    cache_valid_time: 600
+  notify: Restart nginx
+  tags: [webfront]
