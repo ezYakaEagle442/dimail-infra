@@ -69,7 +69,7 @@ scrape_configs:
     scheme: 'http'
     static_configs:
       - targets:
-{% for host in (groups['cert_user'] + groups['cert_manager']) | sort %}
+{% for host in (groups['sql_master'] + groups['sql_slave']) | sort %}
         - {{ hostvars[host].priv_fqdn }}:9306
 {% endfor %}
 

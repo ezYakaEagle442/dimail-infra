@@ -18,7 +18,7 @@
 - name: Copy nginx stub status configuration
   ansible.builtin.copy:
     src: stub_status.conf
-    dest: /etc/nginx/conf.d/stub_status.conf
+    dest: /etc/nginx/sites-enabled/stub_status.conf
     mode: u=rw+g=r+o=r
     owner: root
     group: root

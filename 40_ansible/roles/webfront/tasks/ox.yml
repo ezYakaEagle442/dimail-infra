@@ -2,7 +2,7 @@
 - name: Generate the ox-upstream.conf config file
   ansible.builtin.template:
     src: ox-upstream.conf.j2
-    dest: /etc/nginx/conf.d/ox-upstream.conf
+    dest: /etc/nginx/webfront/ox-upstream.conf
     mode: u=rw,g=r,o=r
     owner: root
     group: root
@@ -17,6 +17,20 @@
     owner: root
     group: root
   notify: Reload nginx
+  tags: [webfront, ox]
+
+# Le fichier upstream.conf était autrefoid dans conf.d, il n'a plus de
+# raison d'y être.
+- name: Clean entries in '/etc/nginx/conf.d'
+  ansible.builtin.include_role:
+    name: clean_dir
+    apply:
+      tags: [always]
+  vars:
+    dir_name: '/etc/nginx/conf.d/'
+    files_expected: []
+    may_notify:
+      - Reload nginx
   tags: [webfront, ox]
 
 - name: Configure each domain for OX

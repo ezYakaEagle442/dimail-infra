@@ -22,6 +22,23 @@
     files_expected:
       - 'default.conf'
       - 'tech.conf'
+      - 'stub_status.conf'
+    may_notify:
+      - Reload nginx
+  tags: [always]
+
+# Ce répertoire a contenu upstream.conf pour OX et stub_status.conf pour nginx.
+# On fait une première passe de nettoyage pour supprimer stub_status ici, on
+# fera une deuxième passe dans le rôle webfront quand l'upstream sera bon.
+- name: Clean entries in '/etc/nginx/conf.d'
+  ansible.builtin.include_role:
+    name: clean_dir
+    apply:
+      tags: [always]
+  vars:
+    dir_name: '/etc/nginx/conf.d/'
+    files_expected:
+      - upstream.conf
     may_notify:
       - Reload nginx
   tags: [always]
