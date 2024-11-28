@@ -6,6 +6,16 @@
     system_username: perses
   tags: [monitor, perses]
 
+- name: Copy perses configuration
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: /home/perses/config.yaml
+    owner: perses
+    group: perses
+    mode: u=rw,g=r,o=r
+  notify: Restart perses
+  tags: [monitor, perses]
+
 - name: Create perses provisioning folder
   ansible.builtin.file:
     name: "/home/perses/provisioning"
@@ -15,26 +25,29 @@
     mode: u=rx,g=rx,o=rx
   tags: [monitor, perses]
 
-- name: Create perses provisioning objects
+- name: Copy perses static resources
   ansible.builtin.template:
-    src: "provisioning/{{ item }}.j2"
-    dest: "/home/perses/provisioning/{{ item }}"
+    src: "{{ item }}.j2"
+    dest: /home/perses/provisioning/{{ item }}
     owner: perses
     group: perses
-    mode: u=r,g=r,o=r
+    mode: u=rw,g=r,o=r
   with_items:
-    - datasource.json
-    - project.json
-    - dashboard.json
+    - datasource.yaml
+    - project.yaml
+  notify: Restart perses
   tags: [monitor, perses]
 
-- name: Copy perses configuration
+- name: Copy perses static dashboards
   ansible.builtin.copy:
-    src: config.yaml
-    dest: /home/perses/config.yaml
+    src: "{{ item }}"
+    dest: /home/perses/provisioning/
+    owner: root
+    group: root
     mode: u=rw,g=r,o=r
-    owner: perses
-    group: perses
+  with_fileglob:
+    - "{{ role_path }}/files/dashboards/*.json"
+  notify: Restart perses
   tags: [monitor, perses]
 
 - name: Install perses container
@@ -42,23 +55,24 @@
     name: setup_container
   vars:
     username: perses
-    container: # see ansible.community.podman doc for options
+    container:
       name: perses
       image: docker.io/persesdev/perses
-      command: "--config=/etc/perses/config.yaml --log.level debug"
+      command: --config=/etc/perses/config.yaml --log.level debug
       volumes:
-        - "/home/perses/config.yaml:/etc/perses/config.yaml"
-        - "/home/perses/provisioning:/provisioning"
+        - perses_data:/perses
+        - /home/perses/config.yaml:/etc/perses/config.yaml
+        - /home/perses/provisioning:/provisioning
       publish:
-        - "8090:8080"
+        - 8090:8080
   tags: [monitor, perses]
 
 - name: Install the nginx config file for perses
-  ansible.builtin.copy:
-    src: perses.conf
+  ansible.builtin.template:
+    src: perses.conf.j2
     dest: /etc/nginx/prometheus/perses.conf
-    mode: u=rw,g=r,o=r
     owner: root
     group: root
+    mode: u=rw,g=r,o=r
   notify: Reload nginx
   tags: [monitor, perses]

@@ -1,0 +1,28 @@
+# As of v0.49, configuring Perses with `api_prefix: /perses` does not work
+# properly:
+# * It causes Perses to incorrectly handle compression for proxy datasources
+# * Perses does not properly prefixes all paths with /perses
+# * Perses issues 301 redirect for API calls which causes the browser to change
+#   the HTTP method to GET.
+#
+# For this reason we expose Perses both on / and /perses, and strip away the
+# /perses component.
+location ~* ^(/perses.*|/proxy.*|/api.*|/[^/]+\.(js|woff|woff2|ico))$ {
+  proxy_http_version 1.1;
+  proxy_set_header Upgrade $http_upgrade;
+  proxy_set_header Connection "upgrade";
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+
+  # Rewrite the path to prevent Perses from issuing a 301 redirect,
+  # which causes the browser to follow the redirect and change the
+  # HTTP method to GET.
+  rewrite ^/perses/?(.*)$ /$1 break;
+
+  proxy_pass http://localhost:8090;
+
+  auth_basic "Perses";
+  auth_basic_user_file /etc/monitor/users;
+}
