@@ -7,15 +7,18 @@
     owner: root
     group: root
   loop:
-    - notification.properties
-    - passwordchange.properties
-    - carddav.properties
     - caldav.properties
+    - carddav.properties
     - filestore-s3.properties
-    - settings/open-xchange-dynamic-theme.properties
-    - oidc.properties
+    - imap.properties
     - logback.xml
+    - notification.properties
+    - oidc.properties
+    - passwordchange.properties
     - server.properties
+    - settings/open-xchange-dynamic-theme.properties
+    - spamassassin.properties
+    - spamhandler.properties
   loop_control:
     loop_var: file
   notify: Restart ox
