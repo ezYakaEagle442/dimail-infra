@@ -17,7 +17,7 @@ class FilterModule(object):
                 self.add_role(result, hostname, ssh_name, "imap")
             if "smtp" in host["group_names"]:
                 self.add_role(result, hostname, ssh_name, "smtp")
-            if "ox" in host["group_names"]:
+            if "webfront" in host["group_names"]:
                 self.add_role(result, hostname, ssh_name, "webmail")
             if "cert_manager" in host["group_names"]:
                 self.add_role(result, hostname, ssh_name, "cert_manager")
