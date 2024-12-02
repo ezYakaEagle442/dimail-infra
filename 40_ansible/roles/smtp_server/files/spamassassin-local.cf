@@ -56,6 +56,8 @@ rewrite_header Subject *****SPAM*****
 # bayes_ignore_header X-Spam-Flag
 # bayes_ignore_header X-Spam-Status
 
+# bayes_path /var/lib/spamassassin/.spamassassin/bayes
+# bayes_file_mode 0755
 
 #   Whether to decode non- UTF-8 and non-ASCII textual parts and recode
 #   them to UTF-8 before the text is given over to rules processing.

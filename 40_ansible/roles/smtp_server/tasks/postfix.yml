@@ -80,6 +80,17 @@
     - Restart spamd
   tags: [smtp]
 
+- name: Copy the default options for spamassassin
+  ansible.builtin.copy:
+    src: spamd.default
+    dest: /etc/default/spamd
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Restart spamd
+  tags: [smtp]
+
 - name: Copy the master.cf file
   ansible.builtin.copy:
     src: master.cf
