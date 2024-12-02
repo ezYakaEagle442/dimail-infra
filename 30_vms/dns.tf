@@ -22,7 +22,23 @@ resource "ovh_domain_zone_record" "host_A" {
   }
 }
 
-# # Le domaine technique
+# Le domain priv.host
+
+resource "ovh_domain_zone_record" "priv_host_A" {
+  for_each  = { for key, value in openstack_compute_instance_v2.vm : "${value.name}" => value }
+  zone      = data.ovh_domain_zone.host_domain.name
+  subdomain = each.value.name
+  fieldtype = "A"
+  ttl       = var.ttl
+  target    = each.value.access_ip_v4
+  lifecycle {
+    replace_triggered_by = [
+      null_resource.trigger_zone["host"]
+    ]
+  }
+}
+
+# Le domaine technique
 
 locals {
   tech_names_per_role = {
@@ -88,7 +104,7 @@ resource "ovh_domain_zone_record" "host_A_record" {
   }
 }
 
-# # SPF Configuration pour le domaine technique
+# SPF Configuration pour le domaine technique
 
 resource "ovh_domain_zone_record" "technical_SPF_include" {
   zone      = data.ovh_domain_zone.tech_domain.name
@@ -233,4 +249,3 @@ resource "ovh_domain_zone_record" "client_system_DKIM_record" {
     ]
   }
 }
-
