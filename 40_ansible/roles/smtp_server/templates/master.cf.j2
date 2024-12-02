@@ -10,14 +10,19 @@
 #               (yes)   (yes)   (no)    (never) (100)
 # ==========================================================================
 smtp      inet  n       -       y       -       -       smtpd
+  -o syslog_name=postfix/smtp
+{% if groups['mail_filter'] | length > 0 %}
   -o content_filter=spamassassin
+{% endif %}
 #smtp      inet  n       -       y       -       1       postscreen
 #smtpd     pass  -       -       y       -       -       smtpd
 #dnsblog   unix  -       -       y       -       0       dnsblog
 #tlsproxy  unix  -       -       y       -       0       tlsproxy
 submission inet n       -       y       -       -       smtpd
   -o syslog_name=postfix/submission
+{% if groups['mail_filter'] | length > 0 %}
   -o content_filter=spamassassin
+{% endif %}
 #  -o smtpd_tls_security_level=encrypt
 #  -o smtpd_sasl_auth_enable=yes
 #  -o smtpd_tls_auth_only=yes
@@ -31,7 +36,9 @@ submission inet n       -       y       -       -       smtpd
 smtps     inet  n       -       y       -       -       smtpd
   -o syslog_name=postfix/smtps
   -o smtpd_tls_wrappermode=yes
+{% if groups['mail_filter'] | length > 0 %}
   -o content_filter=spamassassin
+{% endif %}
 #  -o smtpd_sasl_auth_enable=yes
 #  -o smtpd_reject_unlisted_recipient=no
 #  -o smtpd_client_restrictions=$mua_client_restrictions
@@ -127,8 +134,10 @@ scalemail-backend unix	-	n	n	-	2	pipe
 mailman   unix  -       n       n       -       -       pipe
   flags=FR user=list argv=/usr/lib/mailman/bin/postfix-to-mailman.py
   ${nexthop} ${user}
+{% if groups['mail_filter'] | length > 0 %}
 spamassassin unix -     n       n       -       -       pipe
-  user=debian-spamd argv=/usr/bin/spamc -f -e /usr/sbin/sendmail -oi -f ${sender} ${recipient}
+  user=nobody argv=/usr/bin/spamc -d spam.priv.{{ host_domain.name }} -f -e /usr/sbin/sendmail -oi -f ${sender} ${recipient}
+{% endif %}
 smtp-amavis unix -    -    n    -    2 smtp
     -o smtp_data_done_timeout=1200
     -o smtp_send_xforward_command=yes

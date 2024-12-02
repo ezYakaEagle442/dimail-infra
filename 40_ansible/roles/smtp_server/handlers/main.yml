@@ -50,12 +50,6 @@
     state: restarted
     enabled: true
 
-- name: Restart spamd
-  ansible.builtin.service:
-    name: spamd
-    state: restarted
-    enabled: true
-
 - name: Restart postsrsd
   ansible.builtin.service:
     name: postsrsd

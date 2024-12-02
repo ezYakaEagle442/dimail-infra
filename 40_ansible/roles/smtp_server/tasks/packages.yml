@@ -1,0 +1,15 @@
+---
+- name: Install postfix packages
+  ansible.builtin.apt:
+    package:
+      - postfix
+      - postfix-doc
+      - postfix-mysql
+      - postsrsd
+      - spamc
+    state: latest
+  notify:
+    - Restart postfix
+  tags: [smtp]
+
+
