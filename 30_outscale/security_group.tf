@@ -68,6 +68,11 @@ locals {
       { name = "ldaps", proto = "tcp", from = "0.0.0.0/0", port = "636" },
       { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
     ],
+    "mail_filter" = [
+      { name = "amavis", proto = "tcp", from = "smtp", port = "10024"},
+      { name = "postfix-spam", proto = "tcp", from = "smtp", port = "783"},
+      { name = "ox-spam", proto = "tcp", from = "ox", port = "783"},
+    ],
     "monitor" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
@@ -85,6 +90,7 @@ locals {
       { name = "submission", proto = "tcp", from = "0.0.0.0/0", port = "465" },
       { name = "starttls", proto = "tcp", from = "0.0.0.0/0", port = "587" },
       { name = "postfix_prom", proto = "tcp", from = "monitor", port = "9154" },
+      { name = "amavis_return", proto = "tcp", from = "mail_filter", port = "10025"},
     ],
     "sql_master" = [
       { name = "mysql_ox", proto = "tcp", from = "ox", port = "3306" },
@@ -101,6 +107,7 @@ locals {
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
       { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
     ],
+    "backup" = [],
   }
   # Map un role vers la liste des rules, comme au dessus, on a remplace 'from = "role"' en from = [ ips ]
   rules_with_ip = {
