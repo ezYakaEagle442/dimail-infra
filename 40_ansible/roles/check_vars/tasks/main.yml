@@ -12,3 +12,5 @@
     - { name: ox_server_docs_url, schema: string }
   loop_control:
     loop_var: var
+    label: "Variable {{ var.name }}"
+  tags: [check, check_vars]

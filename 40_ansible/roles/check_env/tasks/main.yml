@@ -1,0 +1,20 @@
+---
+- name: Check the mandatory roles (webfront needed for ox)
+  ansible.builtin.assert:
+    quiet: true
+    fail_msg: "Si le role 'ox' existe, le role 'webfront' doit exister."
+    that:
+      - "'webfront' in groups and groups['webfront'] | length > 0"
+  when: "'ox' in groups and groups['ox'] | length > 0"
+  tags: [check, check_env]
+
+- name: Check the mandatory roles (webfront needed for api_server)
+  ansible.builtin.assert:
+    quiet: true
+    fail_msg: "Si le role 'api_server' existe, le role 'webfront' doit exister."
+    that:
+      - "'webfront' in groups and groups['webfront'] | length > 0"
+  when: "'api_server' in groups and groups['api_server'] | length > 0"
+  tags: [check, check_env]
+
+

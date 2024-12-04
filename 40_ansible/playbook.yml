@@ -1,11 +1,17 @@
 ---
-- name: Check variables type
-  hosts: "{{ lookup('env', 'DIMAIL_ENV') }}"
+- name: Check we can run
+  hosts: all
   gather_facts: false
-  roles:
-    - check_vars
   run_once: true
-  tags: [check_vars]
+  tasks:
+    - name: Check the global inventory
+      ansible.builtin.include_role:
+        name: check_env
+      tags: [check, check_env]
+    - name: Check the variables
+      ansible.builtin.include_role:
+        name: check_vars
+      tags: [check, check_vars]
 
 - name: Common basic things
   hosts: all
