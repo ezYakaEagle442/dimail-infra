@@ -1,0 +1,10 @@
+---
+- name: Install temurin jdk
+  ansible.builtin.include_tasks: "{{ tem_task }}"
+  loop:
+    - repo_adoptium.yml
+    - packages.yml
+  loop_control:
+    loop_var: tem_task
+  tags: [always]
+

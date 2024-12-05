@@ -2,7 +2,6 @@
 - name: Install Open-Xchange Packages & Temurin (common OX packages)
   ansible.builtin.apt:
     package:
-      - temurin-8-jdk
       - open-xchange={{ ox_server_version }}*
       - open-xchange-grizzly={{ ox_server_version }}*
       - open-xchange-admin={{ ox_server_version }}*

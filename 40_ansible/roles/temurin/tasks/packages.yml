@@ -1,0 +1,9 @@
+---
+- name: Install Open-Xchange Packages & Temurin (common OX packages)
+  ansible.builtin.apt:
+    package:
+      - temurin-8-jdk
+    state: latest
+    cache_valid_time: 600 # = 10 minutes
+  tags: [always]
+

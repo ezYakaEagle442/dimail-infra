@@ -1,11 +1,10 @@
 ---
-################### ADOPTIUM (POUR TEMURIN 8 JDK) ########################
 - name: Add Adoptium (temurin) to APT keyring
   ansible.builtin.apt_key:
     url: https://packages.adoptium.net/artifactory/api/gpg/key/public
     id: 3B04D753C9050D9A5D343F39843C48A565F8F04B
     state: present
-  tags: [ox]
+  tags: [always]
 
 # - name: Add Adoptium (temurin) repository into sources list, bullseye
 #   ansible.builtin.apt_repository:
@@ -23,4 +22,4 @@
     filename: adoptium
     update_cache: true
   when: ansible_distribution_major_version == "12"
-  tags: [ox]
+  tags: [always]

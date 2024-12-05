@@ -2,3 +2,4 @@
 dependencies:
   - role: nagios_services
   - role: ox_static
+  - role: temurin
