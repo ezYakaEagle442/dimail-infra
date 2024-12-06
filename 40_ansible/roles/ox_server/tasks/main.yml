@@ -1,12 +1,4 @@
 ---
-- name: Install needed apt repositories
-  ansible.builtin.include_tasks: "{{ ox_task }}"
-  loop:
-    - repo_adoptium.yml
-  loop_control:
-    loop_var: ox_task
-  tags: [ox]
-
 - name: Install packages
   ansible.builtin.include_tasks: packages.yml
   tags: [ox, oxplugins]
