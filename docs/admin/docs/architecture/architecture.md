@@ -2,8 +2,7 @@
 
 ## Architecture technique
 
-Découpage technique des environnements, réseaux, et instances.
-Les environnements OVH sont voués à disparaître, une fois la migration vers Outscale terminée.
+Découpage technique des environnements : régions, zones réseaux, et instances.
 
 ![Schéma d'architecture technique](../../static/img/architecture-technique.excalidraw.png)
 
