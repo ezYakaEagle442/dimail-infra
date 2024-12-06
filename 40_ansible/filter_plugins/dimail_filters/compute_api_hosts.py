@@ -21,6 +21,8 @@ class FilterModule(object):
                 self.add_role(result, hostname, ssh_name, "webmail")
             if "cert_manager" in host["group_names"]:
                 self.add_role(result, hostname, ssh_name, "cert_manager")
+            if "api_server" in host["group_names"]:
+                self.add_role(result, hostname, ssh_name, "api")
             # print(f"{result}")
 
         elements = []

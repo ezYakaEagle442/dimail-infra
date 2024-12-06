@@ -1,0 +1,14 @@
+#!/bin/bash
+
+if [ "$1" = "check" ]; then
+	# Je pourrais vérifier que podman est là, que le conteneur tourne.
+	echo OK
+	exit 0
+fi
+
+ARGS=""
+if [ "$1" != "all" ]; then
+	ARGS="--since=$1"
+fi
+
+podman logs $ARGS dimail-api
