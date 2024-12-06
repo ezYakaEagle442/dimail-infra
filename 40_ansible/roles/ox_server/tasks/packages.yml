@@ -1,5 +1,5 @@
 ---
-- name: Install Open-Xchange Packages & Temurin (common OX packages)
+- name: Install Open-Xchange Packages (common OX packages)
   ansible.builtin.apt:
     package:
       - open-xchange={{ ox_server_version }}*
