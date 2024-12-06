@@ -146,7 +146,7 @@
     workdir: /root
   become: true
   become_user: "api"
-  tags: [api]
+  tags: [api, apislave]
 
 - name: Get the public ssh key from podman
   containers.podman.podman_container_exec:
