@@ -19,60 +19,68 @@
     state: present
   become: true
   become_user: "{{ username }}"
-  register: pull
+  register: image
   tags: [always]
 
-- name: Remove the container only if a new container image has been pulled
-  containers.podman.podman_container:
-    name: "{{ container.name }}"
-    state: absent
-  become: true
-  become_user: "{{ username }}"
-  # when: pull.changed
+- name: Update the config md5 file
+  ansible.builtin.copy:
+    content: "{{ container | combine(mandatory_podman_config) | to_json | md5 }}"
+    dest: "/home/{{ username }}/{{ container.name }}.md5"
+    owner: "{{ username }}"
+    group: "{{ username }}"
+    mode: u=rx,g=x,o=x
   tags: [always]
+  register: config_md5
 
-- name: Show the actual container configuration
-  ansible.builtin.debug:
-    msg: "{{ container | combine(mandatory_podman_config) | to_yaml }}"
+- name: Install or update container when needed
+  when: config_md5.changed or image.changed
   tags: [always]
+  block:
+    - name: Remove the container only if image is new or config is updated
+      containers.podman.podman_container:
+        name: "{{ container.name }}"
+        state: absent
+      become: true
+      become_user: "{{ username }}"
+      tags: [always]
 
-- name: Setup the podman container for {{ container.name }}
-  containers.podman.podman_container: "{{ container | combine(mandatory_podman_config) }}"
-  become: true
-  become_user: "{{ username }}"
-  tags: [always]
+    - name: Setup the podman container for {{ container.name }}
+      containers.podman.podman_container: "{{ container | combine(mandatory_podman_config) }}"
+      become: true
+      become_user: "{{ username }}"
+      tags: [always]
 
-- name: Start the container
-  ansible.builtin.systemd:
-    name: "container-{{ container.name }}"
-    scope: user
-    daemon_reload: true
-    state: started
-    enabled: true
-  register: result
-  retries: 4
-  delay: 2
-  until: "result is not failed"
-  environment:
-    XDG_RUNTIME_DIR: "/run/user/{{ container_user.uid }}"
-  become: true
-  become_user: "{{ username }}"
-  tags: [always]
+    - name: Start the container
+      ansible.builtin.systemd:
+        name: "container-{{ container.name }}"
+        scope: user
+        daemon_reload: true
+        state: started
+        enabled: true
+      register: result
+      retries: 4
+      delay: 2
+      until: "result is not failed"
+      environment:
+        XDG_RUNTIME_DIR: "/run/user/{{ container_user.uid }}"
+      become: true
+      become_user: "{{ username }}"
+      tags: [always]
 
-- name: Fetch `{{ container.name }}` container info
-  containers.podman.podman_container_info:
-    name: "{{ container.name }}"
-  register: container_infos
-  become: true
-  become_user: "{{ username }}"
-  tags: [always]
+    - name: Fetch `{{ container.name }}` container info
+      containers.podman.podman_container_info:
+        name: "{{ container.name }}"
+      register: container_infos
+      become: true
+      become_user: "{{ username }}"
+      tags: [always]
 
-- name: Assert `{{ container.name }}` container is running
-  ansible.builtin.assert:
-    that:
-      - container_infos.containers[0].State.Status == "running"
-    fail_msg: "`{{ container.name }}` container must be unique and running"
-    quiet: true
-  become: true
-  become_user: "{{ username }}"
-  tags: [always]
+    - name: Assert `{{ container.name }}` container is running
+      ansible.builtin.assert:
+        that:
+          - container_infos.containers[0].State.Status == "running"
+        fail_msg: "`{{ container.name }}` container must be unique and running"
+        quiet: true
+      become: true
+      become_user: "{{ username }}"
+      tags: [always]
