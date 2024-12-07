@@ -9,6 +9,7 @@
 - name: Ensure /home/keycloak/keycloak.keystore is available
   ansible.builtin.stat:
     path: /home/keycloak/keycloak.keystore
+  become_user: keycloak
   register: keystore_file
   tags: [keycloak]
 
@@ -22,9 +23,17 @@
       -dname "CN=server"
       -alias server
       -ext "SAN:c=DNS:localhost,IP:127.0.0.1"
-      -keystore /home/keycloak/keystore
+      -keystore /home/keycloak/keycloak.keystore
   changed_when: true
   when: not keystore_file.stat.exists
+  tags: [keycloak]
+
+- name: Change keycloak keystore ownership, group and permissions
+  ansible.builtin.file:
+    path: /home/keycloak/keycloak.keystore
+    group: keycloak
+    owner: keycloak
+    mode: '0600'
   tags: [keycloak]
 
 - name: Run keycloak container
