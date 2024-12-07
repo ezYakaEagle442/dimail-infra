@@ -23,8 +23,8 @@
   tags: [always]
 
 - name: Update the config md5 file
-  ansible.builtin.template:
-    src: container_config.md5.j2
+  ansible.builtin.copy:
+    content: "{{ container | combine(mandatory_podman_config) | to_json | md5 }}"
     dest: "/home/{{ username }}/{{ container.name }}.md5"
     owner: "{{ username }}"
     group: "{{ username }}"
