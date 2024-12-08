@@ -1,16 +1,58 @@
 #!/bin/bash
 
+{% if 'cert_user' in group_names %}
+check_rsync() {
+	if [ ! -x /usr/bin/rsync ]; then
+		echo KO: rsync command not found
+		return 1
+	fi
+	return 0
+}
+{% endif %}
+
+{% if 'monitor' in group_names %}
+check_nagios4() {
+	if [ ! -x /usr/sbin/nagios4 ]; then
+		echo KO: nagios4 command not found
+		return 1
+	fi
+	if ! /usr/sbin/nagios4 -v /etc/nagios4/nagios.cfg; then
+		echo KO: nagios configuration is broken
+		return 1
+	fi
+	return 0
+}
+{% endif %}
+
 if [ "$1" = "check" ]; then
-	if [ -x /usr/bin/rsync ]; then
+	valid='yes'
+{% if 'cert_user' in group_names %}
+	check_rsync || valid='no'
+{% endif %}
+{% if 'monitor' in group_names %}
+	check_nagios4 || valid='no'
+{% endif %}
+	if [ "$valid" == "no" ]; then
+		echo KO: something wrong
+		exit 1
+	else
 		echo OK
 		exit 0
 	fi
-	echo KO: Je ne trouve pas rsync.
-	exit 1
 fi
 
 {% if 'cert_manager' not in group_names %}
 /usr/bin/rsync -av {{ hostvars[groups['cert_manager'].0].ansible_ssh_host }}::certs /opt/certs/
+{% endif %}
+
+{% if 'monitor' in group_names %}
+# Check the nagios config
+if /usr/sbin/nagios4 -v /etc/nagios4/nagios.cfg; then
+	service nagios4 reload
+else
+	echo "Nagios configuration is broken"
+	exit 1
+fi
 {% endif %}
 
 service nginx reload

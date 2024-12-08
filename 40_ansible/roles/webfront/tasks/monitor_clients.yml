@@ -1,5 +1,6 @@
 ---
 - name: Copy the nagios service config file
+  run_once: true
   ansible.builtin.template:
     src: nagios_cert_client_domains.cfg.j2
     dest: /etc/nagios4/conf.d/services/cert_client_domains_{{ hostname }}.cfg

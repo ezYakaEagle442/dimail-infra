@@ -6,7 +6,9 @@
     system_username: api
   tags: [api, apislave]
 
-- name: Add the /opt/certs/config directory, owned by user api
+- name: Add the /opt/certs/config directory, owned by user api, on cert_manager
+  run_once: true
+  delegate_to: "{{ hostvars[groups['cert_manager'].0].ansible_ssh_host }}"
   ansible.builtin.file:
     path: /opt/certs/config
     state: directory
@@ -14,6 +16,65 @@
     group: api
     mode: u=rwx,g=rx,o=rx
   become: true
+  tags: [api, apislave]
+
+- name: Add the /opt/certs/config/nagios directory, owned by user api, on cert_manager
+  run_once: true
+  delegate_to: "{{ hostvars[groups['cert_manager'].0].ansible_ssh_host }}"
+  ansible.builtin.file:
+    path: /opt/certs/config/nagios
+    state: directory
+    owner: api
+    group: api
+    mode: u=rwx,g=rx,o=rx
+  become: true
+  tags: [api, apislave]
+
+- name: Add the /opt/certs/config/nagios/<host> directory, owner by user api, for every host in monitor group, on cert_manager
+  run_once: true
+  delegate_to: "{{ hostvars[groups['cert_manager'].0].ansible_ssh_host }}"
+  ansible.builtin.file:
+    path: "/opt/certs/config/nagios/{{ hostvars[monitor_host].hostname }}"
+    state: directory
+    owner: api
+    group: api
+    mode: u=rwx,g=rx,o=rx
+  with_items: "{{ groups['monitor'] }}"
+  loop_control:
+    loop_var: monitor_host
+  become: true
+  tags: [api, apislave]
+
+- name: Rsync /opt/certs on all hosts in group monitor
+  run_once: true
+#  ansible.builtin.command: rsync -av {{ hostvars[groups['cert_manager'].0].ansible_ssh_host }}::certs /opt/certs/
+  ansible.posix.synchronize:
+    src: rsync://{{ hostvars[groups['cert_manager'].0].ansible_ssh_host }}/certs
+    dest: /opt/certs
+    mode: pull
+    archive: true
+    delete: true
+    checksum: true
+    delay_updates: false
+  delegate_to: "{{ monitor_host }}"
+  with_items: "{{ groups['monitor'] }}"
+  loop_control:
+    loop_var: monitor_host
+  tags: [api, apislave]
+
+- name: Add a link /etc/nagios4/conf.d/api to /opt/certs/config/nagios/<host>, on every host in monitor group
+  run_once: true
+  delegate_to: "{{ hostvars[monitor_host].ansible_ssh_host }}"
+  ansible.builtin.file:
+    path: /etc/nagios4/conf.d/api
+    src: "/opt/certs/config/nagios/{{ hostvars[monitor_host].hostname }}"
+    state: link
+  with_items: "{{ groups['monitor'] }}"
+  loop_control:
+    loop_var: monitor_host
+  become: true
+  notify:
+    - Reload nagios
   tags: [api, apislave]
 
 - name: Show certbot config for api (je suis preneur d'une explication)

@@ -1,0 +1,6 @@
+define hostgroup {
+	hostgroup_name	webfront-servers
+	alias		Webfront servers
+	members		{{ groups['webfront'] | map('extract', hostvars, ['hostname']) | join(', ') }}
+}
+

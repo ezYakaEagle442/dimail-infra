@@ -23,6 +23,10 @@ class FilterModule(object):
                 self.add_role(result, hostname, ssh_name, "cert_manager")
             if "api_server" in host["group_names"]:
                 self.add_role(result, hostname, ssh_name, "api")
+#            if "monitor" in host["group_names"]:
+#                self.add_role(result, hostname, ssh_name, "monitor")
+#            if "cert_user" in host["group_names"]:
+#                self.add_role(result, hostname, ssh_name, "cert_user")
             # print(f"{result}")
 
         elements = []
