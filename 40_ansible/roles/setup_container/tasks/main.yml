@@ -79,7 +79,7 @@
       ansible.builtin.assert:
         that:
           - container_infos.containers[0].State.Status == "running"
-        fail_msg: "`{{ container.name }}` container must be unique and running"
+        fail_msg: "`{{ container.name }}` container must be running"
         quiet: true
       become: true
       become_user: "{{ username }}"
