@@ -2,7 +2,7 @@
 
 ## Architecture technique
 
-Découpage technique des environnements, réseaux, et instances.
+Découpage technique des environnements : régions, zones réseaux, et instances.
 
 ![Schéma d'architecture technique](../../static/img/architecture-technique.excalidraw.png)
 
@@ -35,10 +35,16 @@ Les services sans état ne sont pas représentés.
 
 1. Accès aux mails d'un domaine en cours de migration;
 2. Récupération des informations du compte (`username`, `domaine`, `password`, `imap_proxy`, etc.) ainsi que du status de migration. Se base sur ces information pour décider où récupérer les emails;
-3. Si le compte n'est pas local, connection au Dovecot autoritaire avec des identifiants admin et le nom du compte en question (username: `<compte>*master`, password: `<master_password>`).
+3. Si le compte n'est pas local, connexion au Dovecot autoritaire avec des identifiants admin et le nom du compte en question (username: `<compte>*master`, password: `<master_password>`).
 
 ## Architecture API
 
-Responsabilité et flux fonctionnels de l'API.
+L'API Dimail centralise la gestion de la configuration de la plateforme et permet d’exécuter diverses actions (création, modification ou suppression de boîtes aux lettres, utilisateurs, groupes, domaines, etc.) via des appels HTTP, sans nécessiter de modifications du code Ansible.
+
+L’utilisation d’appels HTTP facilite l’intégration avec d'autres outils ou scripts, permettant d'automatiser les tâches d'administration courantes. Par ailleurs, les journaux d'activité assurent la traçabilité des actions réalisées.
+
+La spécification OpenAPI est disponible [ici](https://api.ox.numerique.gouv.fr/docs).
+
+Responsabilité et flux fonctionnels de l'API:
 
 ![Schéma d'architecture API](../../static/img/architecture-api.excalidraw.png)
