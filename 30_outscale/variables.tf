@@ -13,7 +13,7 @@ variable "image_ids" {
   description = "Nom de l'omi utilisée pour les VM"
   type        = map(string)
   default = {
-    "bookworm" = "ami-d9937936"
+    "bookworm" = "je dirais qu'il vaut mieux une erreur qu'une VM qu'on avait pas prévue"
   }
 }
 variable "networks" {

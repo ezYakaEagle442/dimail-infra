@@ -60,5 +60,15 @@ resource "outscale_vm" "hosts" {
       value = tags.value
     }
   }
+
+  lifecycle {
+    ignore_changes = [
+      user_data,
+      image_id,
+      # key_pair,
+      # network,
+    ]
+  }
+
 }
 
