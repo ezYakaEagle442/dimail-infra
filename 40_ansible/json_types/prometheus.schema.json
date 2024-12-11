@@ -1,0 +1,21 @@
+{
+  "$id": "file://{{ playbook_dir }}/json_types/prometheus.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "mysql": {
+      "type": "object",
+      "properties": {
+        "pwd": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pwd"
+      ]
+    }
+  },
+  "required": [
+    "mysql"
+  ]
+}

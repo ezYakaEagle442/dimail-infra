@@ -10,7 +10,28 @@
     - { name: masters }
     - { name: client_contexts }
     - { name: ox_server_docs_url, schema: string }
+#    - { name: prometheus }
+    - { name: api_jwt_secret, schema: password,
+        when: "{{ 'api_server' in groups and groups['api_server'] | length > 0 | bool }}" }
   loop_control:
     loop_var: var
     label: "Variable {{ var.name }}"
-  tags: [check, check_vars]
+  tags: [ check, check_vars, always ]
+
+- name: Vérifie les variables Keycloak si nécessaire
+  ansible.builtin.include_tasks: ./check_var.yml
+  loop:
+    - { name: keycloak_keystore_password, schema: password }
+    - { name: keycloak_admin_password, schema: password }
+    - { name: oidc_client_id, schema: string }
+    - { name: oidc_client_secret, schema: password }
+    - { name: oidc_keycloak_domain, schema: string }
+    - { name: oidc_keycloak_realm, schema: string }
+    - { name: oidc_webmail_domain, schema: string }
+    - { name: oidc_client_hosts, schema: string }
+    - { name: oidc_failure_url, schema: string }
+  loop_control:
+    loop_var: var
+    label: "Variable {{ var.name }}"
+  tags: [ check, check_vars, always ]
+  when: "{{ 'keycloak' in groups and groups['keycloak'] | length > 0 }}"
