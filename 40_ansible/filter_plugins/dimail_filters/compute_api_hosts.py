@@ -17,23 +17,26 @@ class FilterModule(object):
                 self.add_role(result, hostname, ssh_name, "imap")
             if "smtp" in host["group_names"]:
                 self.add_role(result, hostname, ssh_name, "smtp")
+            if "smtp" in host["group_names"] and not "backup" in host["group_names"]:
+                self.add_role(result, hostname, ssh_name, "dkim")
             if "webfront" in host["group_names"]:
                 self.add_role(result, hostname, ssh_name, "webmail")
             if "cert_manager" in host["group_names"]:
                 self.add_role(result, hostname, ssh_name, "cert_manager")
             if "api_server" in host["group_names"]:
                 self.add_role(result, hostname, ssh_name, "api")
-#            if "monitor" in host["group_names"]:
-#                self.add_role(result, hostname, ssh_name, "monitor")
-#            if "cert_user" in host["group_names"]:
-#                self.add_role(result, hostname, ssh_name, "cert_user")
+            if "monitor" in host["group_names"]:
+                self.add_role(result, hostname, ssh_name, "monitor")
+            if "cert_user" in host["group_names"]:
+                self.add_role(result, hostname, ssh_name, "cert_user")
             # print(f"{result}")
 
         elements = []
         for hostname in result.keys():
             ssh_url = result[hostname]["ssh_url"]
+            ssh_args = ",".join(result[hostname]["ssh_args"])
             roles = ",".join(result[hostname]["roles"])
-            item = f"{hostname};{ssh_url};{roles}"
+            item = f"{hostname};{ssh_url};{ssh_args};{roles}"
             # print(f"{item}")
             elements.append(item)
 
@@ -43,6 +46,7 @@ class FilterModule(object):
         if hostname not in result:
             result[hostname] = {
                 "ssh_url": f"ssh://api@{ssh_name}",
+                "ssh_args": [],
                 "roles": []
             }
         result[hostname]["roles"].append(role)
