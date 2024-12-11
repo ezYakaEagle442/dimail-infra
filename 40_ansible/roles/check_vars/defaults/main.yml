@@ -1,2 +1,0 @@
----
-display_vars_filename: "{{ role_path }}/{{ env_name }}.md"
