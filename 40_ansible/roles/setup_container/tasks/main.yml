@@ -13,7 +13,7 @@
     system_username: "{{ username }}"
   tags: [always]
 
-- name: Pull the container image
+- name: Pull the container image "{{ container.image }}"
   containers.podman.podman_image:
     name: "{{ container.image }}"
     state: present
