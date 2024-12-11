@@ -1,5 +1,5 @@
 {
-  "$id": "file://{{ playbook_dir }}/json_types/client_contexts.schema.json",
+  "$id": "file://{{ playbook_dir }}/json_types/string.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "string"
 }

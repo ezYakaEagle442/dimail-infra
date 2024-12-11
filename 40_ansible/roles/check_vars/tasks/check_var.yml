@@ -1,20 +1,21 @@
 ---
-- name: Récupère le chemin de définition de schema de la variable `{{ var.name }}`
-  ansible.builtin.set_fact:
-    criteria_file_path: "{{ playbook_dir }}/json_types/{{ var.schema | default(var.name) }}.schema.json"
-  tags: [check, check_vars]
+- name: Effectue le checkup complet pour la variable `{{ var.name }}`
+  tags: [ check, check_vars ]
+  when: var.when | default(true)
+  block:
+    - name: Récupère le chemin de définition de schema de la variable `{{ var.name }}`
+      ansible.builtin.set_fact:
+        criteria_file_path: "{{ playbook_dir }}/json_types/{{ var.schema | default(var.name) }}.schema.json"
 
-- name: Vérifie la définition de la variable `{{ var.name }}`
-  ansible.builtin.assert:
-    that:
-      - lookup('ansible.builtin.vars', var.name) is defined
-      - lookup('ansible.builtin.file', criteria_file_path)
-    quiet: true
-    fail_msg: "La variable {{ var.name }} doit etre definie"
-  tags: [check, check_vars]
+    - name: Vérifie la définition de la variable `{{ var.name }}`
+      ansible.builtin.assert:
+        that:
+          - lookup('ansible.builtin.vars', var.name) is defined
+          - lookup('ansible.builtin.file', criteria_file_path)
+        quiet: true
+        fail_msg: "La variable {{ var.name }} doit être définie"
 
-- name: Valide la variable de nom `{{ var.name }}`
-  ansible.utils.validate:
-    data: "{{ lookup('ansible.builtin.vars', var.name) | to_json }}"
-    criteria: "{{ lookup('ansible.builtin.template', criteria_file_path) }}"
-  tags: [check, check_vars]
+    - name: Valide la variable de nom `{{ var.name }}`
+      ansible.utils.validate:
+        data: "{{ lookup('ansible.builtin.vars', var.name) | to_json }}"
+        criteria: "{{ lookup('ansible.builtin.template', criteria_file_path) }}"
