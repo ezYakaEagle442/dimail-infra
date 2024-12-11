@@ -12,3 +12,15 @@
   notify:
     - Reload nagios
 
+- name: Generate the nagios service config file (hostgroup)
+  ansible.builtin.template:
+    src: nagios_hostgroup.cfg.j2
+    dest: /etc/nagios4/conf.d/hosts/group_webfront.cfg
+    mode: u=rw,g=r,o=r
+    owner: nagios
+    group: nagios
+  delegate_to: "{{ groups['monitor'].0 }}"
+  tags: [webfront, monitor, monitorcert]
+  notify:
+    - Reload nagios
+
