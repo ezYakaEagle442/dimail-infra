@@ -114,6 +114,33 @@
           INSERT INTO sender_login_map (sender, login)
           SELECT alias, destination from aliases a
         "
+      },
+      {
+        name: "Add 'domain' column to table 'sender_login_map'",
+        need_query: "
+          SELECT count(*) = 0 as update_needed 
+          FROM information_schema.columns 
+          WHERE table_name = 'sender_login_map' AND column_name = 'domain'
+        ",
+        update_query: "
+          ALTER TABLE sender_login_map
+          ADD COLUMN domain VARCHAR(128)
+          AFTER login,
+          ADD INDEX(domain)
+        "
+      },
+      {
+        name: "Populate 'domain' column with login domain",
+        need_query: "
+          SELECT COUNT(*) > 0 AS update_needed
+          FROM aliases
+          WHERE domain IS NULL
+        ",
+        update_query: "
+          UPDATE sender_login_map
+          SET domain = SUBSTRING_INDEX(login, '@', -1)
+          WHERE domain IS NULL
+        ",
       }
     ]
   tags: [smtp, smtpdb]
