@@ -7,13 +7,6 @@
   when: "services_state == 'started'"
 
 - name: Restart ox
-  ansible.builtin.systemd:
-    name: open-xchange
-    state: restarted
-    enabled: true
-  notify: Wait for service OX
-
-- name: Wait for service OX
   ansible.builtin.include_tasks: tasks/restart_ox.yml
 
 - name: Update themes
