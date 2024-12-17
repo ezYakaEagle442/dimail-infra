@@ -19,6 +19,9 @@ class FilterModule(object):
                 self.add_role(result, hostname, ssh_name, "smtp")
             if "smtp" in host["group_names"] and not "backup" in host["group_names"]:
                 self.add_role(result, hostname, ssh_name, "dkim")
+            if "ox" in host["group_names"] and "prov" in host["ox_params"]:
+                cluster = host["ox_name"]
+                self.add_role(result, hostname, ssh_name, f"ox={cluster}")
             if "webfront" in host["group_names"]:
                 self.add_role(result, hostname, ssh_name, "webmail")
             if "cert_manager" in host["group_names"]:
