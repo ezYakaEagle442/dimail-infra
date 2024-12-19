@@ -86,8 +86,8 @@ virtual_alias_domains = mysql:/etc/postfix/alias_domains_mysql.cf
 
 {% if relay_domains | length > 0 %}
 relay_domains = {{ relay_domains | map(attribute='name') | join(', ') }}
-transport_maps = mysql:/etc/postfix/transport_mysql.cf, hash:/etc/postfix/transport
 {% endif %}
+transport_maps = mysql:/etc/postfix/transport_mysql.cf, hash:/etc/postfix/transport
 
 smtpd_sender_restrictions = reject_authenticated_sender_login_mismatch
 smtpd_sender_login_maps = mysql:/etc/postfix/sender_login_map_mysql.cf
