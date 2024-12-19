@@ -1,0 +1,5 @@
+hosts = 127.0.0.1
+user = postfix
+password = {{ mysql_postfix_pwd }}
+dbname = postfix
+query = SELECT transport FROM domains WHERE domain = '%d' and delivery = 'relay'
