@@ -5,7 +5,6 @@
     - packages.yml
     - setup_db_postfix.yml
     - postfix.yml
-    - amavis.yml
     - setup_db_dkim.yml
     - dkim.yml
     - prometheus.yml
