@@ -94,7 +94,7 @@ resource "ovh_domain_zone_record" "private_record" {
 resource "ovh_domain_zone_record" "private_smtp_record" {
   for_each = toset([
     for name in ( can(local.servers_by_role["smtp"]) ? local.servers_by_role["smtp"] : [] ):
-    name if !contains(var.servers[name].roles, "backup")
+    name if !contains(var.servers[name].roles, "backup_role")
   ])
   zone      = data.ovh_domain_zone.host.name
   subdomain = "smtp.priv"
@@ -106,7 +106,7 @@ resource "ovh_domain_zone_record" "private_smtp_record" {
 resource "ovh_domain_zone_record" "private_spam_record" {
   for_each = toset([
     for name in ( can(local.servers_by_role["mail_filter"]) ? local.servers_by_role["mail_filter"] : [] ):
-    name if !contains(var.servers[name].roles, "backup")
+    name if !contains(var.servers[name].roles, "backup_role")
   ])
   zone      = data.ovh_domain_zone.host.name
   subdomain = "spam.priv"

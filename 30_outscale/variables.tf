@@ -18,8 +18,9 @@ variable "image_ids" {
 }
 variable "networks" {
   type = map(object({
-    ip_range = string
-    region   = string
+    ip_range  = string
+    region    = string
+    is_public = bool
   }))
 }
 

@@ -36,7 +36,7 @@ resource "outscale_subnet" "subnet" {
 }
 
 resource "outscale_internet_service" "internet" {
-  for_each = tomap(var.networks)
+  for_each = { for name, net in var.networks : name => net if net.is_public }
 }
 
 resource "outscale_route_table" "route" {
@@ -61,15 +61,26 @@ resource "outscale_route_table_link" "route_link" {
 }
 
 resource "outscale_internet_service_link" "internet_link" {
-  for_each            = tomap(var.networks)
+  for_each             = { for name, net in var.networks : name => net if net.is_public }
   internet_service_id = outscale_internet_service.internet[each.key].internet_service_id
   net_id              = outscale_net.network[each.key].net_id
 }
 
 resource "outscale_route" "default_route" {
-  for_each             = tomap(var.networks)
+  for_each             = { for name, net in var.networks : name => net if net.is_public }
   gateway_id           = outscale_internet_service.internet[each.key].internet_service_id
   destination_ip_range = "0.0.0.0/0"
   route_table_id       = outscale_route_table.route[each.key].route_table_id
 }
-
+#
+#resource "outscale_route" "nat_route" {
+#  destination_ip_range = "0.0.0.0/0"
+#  nat_service_id       = outscale_nat_service.nat_service.nat_service_id
+#  route_table_id       = outscale_route_table.route["main_priv"].route_table_id
+#}
+#
+#resource "outscale_nat_service" "nat_service" {
+#  subnet_id    = outscale_subnet.subnet["main_priv"].subnet_id
+#  public_ip_id = outscale_public_ip.feu_webmail_oidc.public_ip_id
+#}
+#
