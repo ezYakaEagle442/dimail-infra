@@ -119,7 +119,9 @@ locals {
         ip_ranges = can(regex("\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}/\\d{1,2}", rule.from)) ? [rule.from] : flatten([
           for name, server in var.servers :
           contains(local.servers_roles[name].roles, rule.from) ?
-          ["${outscale_vm.hosts[name].private_ip}/32", "${outscale_vm.hosts[name].public_ip}/32"] : []
+          flatten([ "${outscale_vm.hosts[name].private_ip}/32",
+            var.servers[name].public_ip ? [ "${outscale_vm.hosts[name].public_ip}/32" ] : []
+          ]) : []
         ])
       }
     ]

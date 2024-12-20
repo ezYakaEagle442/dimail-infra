@@ -13,8 +13,8 @@ locals {
         "Roles" : join(",", server.roles),
         "priv_fqdn" : "${name}.priv.${var.host_domain}",
         "tech_fqdn" : "${name}.${var.host_domain}",
-        "osc.fcu.eip.auto-attach" : outscale_public_ip.public_ips[name].public_ip
         },
+        server.public_ip ? {  "osc.fcu.eip.auto-attach" : outscale_public_ip.public_ips[name].public_ip } : {},
         server.sql_server_id != null ? { "sql_server_id" : server.sql_server_id } : {},
       )
       user_data : base64encode(<<EOF
