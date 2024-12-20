@@ -48,6 +48,14 @@ resource "outscale_public_ip" "public_ips" {
   }
 }
 
+moved {
+  from = outscale_public_ip.public_ips["webmail-oidc"]
+  to   = outscale_public_ip.feu_webmail_oidc
+}
+# id=eipalloc-fdd2b973
+resource "outscale_public_ip" "feu_webmail_oidc" {
+}
+
 resource "outscale_public_ip_link" "public_ip_link" {
   for_each  = toset([ for name, server in var.servers : name if server.public_ip ])
   vm_id     = outscale_vm.hosts[each.value].id
