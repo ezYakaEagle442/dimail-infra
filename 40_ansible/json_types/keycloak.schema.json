@@ -1,0 +1,19 @@
+{
+  "$id": "file://{{ playbook_dir }}/json_types/keycloak.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "keystore_password": {
+      "$ref": "./password.schema.json"
+    },
+    "admin_password": {
+      "$ref": "./password.schema.json",
+      "description": "Mot de passe de l'administrateur du service Keycloak."
+    }
+  },
+  "required": [
+    "keystore_password",
+    "admin_password"
+  ],
+  "additionalProperties": false
+}

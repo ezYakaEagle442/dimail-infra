@@ -1,0 +1,49 @@
+{
+  "$id": "file://{{ playbook_dir }}/json_types/oidc.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "keycloak_domain": {
+      "type": "string",
+      "format": "hostname",
+      "description": "Domaine utilisé par Keycloak"
+    },
+    "keycloak_realm": {
+      "type": "string",
+      "description": "Nom du realm Keycloak"
+    },
+    "client_id": {
+      "type": "string",
+      "description": "Identifiant client OIDC"
+    },
+    "client_secret": {
+      "$ref": "./password.schema.json",
+      "description": "Secret pour authentifier le client OIDC."
+    },
+    "webmail_domain": {
+      "type": "string",
+      "format": "hostname",
+      "description": "Domaine utilisé pour la messagerie webmail"
+    },
+    "client_hosts": {
+      "type": "string",
+      "format": "hostname",
+      "description": "Hôtes clients autorisés"
+    },
+    "failure_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "URL de redirection en cas d'échec"
+    }
+  },
+  "required": [
+    "keycloak_domain",
+    "keycloak_realm",
+    "client_id",
+    "client_secret",
+    "webmail_domain",
+    "client_hosts",
+    "failure_url"
+  ],
+  "additionalProperties": false
+}

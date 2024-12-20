@@ -16,7 +16,7 @@
 - name: Generate keystore for keycloak SSL support
   ansible.builtin.command: >
     keytool -genkeypair
-      -storepass {{ keycloak_keystore_password }}
+      -storepass {{ keycloak.keystore_password }}
       -storetype PKCS12
       -keyalg RSA
       -keysize 2048
@@ -47,13 +47,13 @@
       command: >
         start
         --https-key-store-file=/opt/keycloak/conf/keycloak.keystore
-        --https-key-store-password={{ keycloak_keystore_password }}
+        --https-key-store-password={{ keycloak.keystore_password }}
         --proxy-headers forwarded
         --hostname https://auth.{{ host_domain.name }}:443/
         --hostname-strict false
       env:
         KC_BOOTSTRAP_ADMIN_USERNAME: admin
-        KC_BOOTSTRAP_ADMIN_PASSWORD: "{{ keycloak_admin_password }}"
+        KC_BOOTSTRAP_ADMIN_PASSWORD: "{{ keycloak.admin_password }}"
         KC_HOSTNAME: "auth.{{ tech_domain.name }}"
       volumes:
         - "/home/keycloak/keycloak.keystore:/opt/keycloak/conf/keycloak.keystore"
