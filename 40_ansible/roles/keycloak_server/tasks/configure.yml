@@ -5,7 +5,7 @@
     auth_keycloak_url: "https://auth.{{ tech_domain.name }}/"
     auth_realm: master
     auth_username: admin
-    auth_password: "{{ keycloak_admin_password }}"
+    auth_password: "{{ keycloak.admin_password }}"
     id: test_realm
     realm: test_realm
     state: present

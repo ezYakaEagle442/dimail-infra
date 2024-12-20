@@ -16,7 +16,6 @@
     - ox_register_server.yml
     - ox_register_filestore.yml
     - ox_register_database.yml
-    - keycloak.yml
     - monitor.yml
   loop_control:
     loop_var: ox_task
