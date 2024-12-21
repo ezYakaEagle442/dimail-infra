@@ -65,7 +65,7 @@ resource "ovh_domain_zone_record" "spf_record" {
 }
 
 resource "ovh_domain_zone_record" "host_record" {
-  for_each  = toset([ for name, server in var.servers : name if server.public_ip ])
+  for_each  = toset([ for name, server in var.servers : name if var.networks[server.network].is_public ])
   zone      = data.ovh_domain_zone.host.name
   subdomain = each.value
   fieldtype = "A"

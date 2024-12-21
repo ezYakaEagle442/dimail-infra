@@ -120,7 +120,7 @@ locals {
           for name, server in var.servers :
           contains(local.servers_roles[name].roles, rule.from) ?
           flatten([ "${outscale_vm.hosts[name].private_ip}/32",
-            var.servers[name].public_ip ? [ "${outscale_vm.hosts[name].public_ip}/32" ] : []
+            var.networks[var.servers[name].network].is_public ? [ "${outscale_vm.hosts[name].public_ip}/32" ] : []
           ]) : []
         ])
       }

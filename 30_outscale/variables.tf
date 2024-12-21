@@ -43,7 +43,6 @@ variable "servers" {
     roles         = list(string)
     size          = string
     sql_server_id = optional(string)
-    public_ip     = bool
     local_volumes = list(object({
       device_name = string,
       size        = number,
