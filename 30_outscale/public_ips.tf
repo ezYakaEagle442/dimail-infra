@@ -46,6 +46,17 @@ resource "outscale_public_ip" "public_ips" {
   lifecycle {
     prevent_destroy = true
   }
+  dynamic "tags" {
+    for_each = merge(
+      var.global_tags,
+      { Name = "public_ip ${each.key} ${var.env}" }
+    )
+    content {
+      key   = tags.key
+      value = tags.value
+    }
+  }
+
 }
 
 moved {
@@ -54,6 +65,16 @@ moved {
 }
 # id=eipalloc-fdd2b973
 resource "outscale_public_ip" "feu_webmail_oidc" {
+  dynamic "tags" {
+    for_each = merge(
+      var.global_tags,
+      { Name = "public_ip.feu_webmail_oidc ${var.env}" }
+    )
+    content {
+      key   = tags.key
+      value = tags.value
+    }
+  }
 }
 
 resource "outscale_public_ip_link" "public_ip_link" {

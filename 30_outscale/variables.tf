@@ -16,6 +16,9 @@ variable "image_ids" {
     "bookworm" = "je dirais qu'il vaut mieux une erreur qu'une VM qu'on avait pas prévue"
   }
 }
+variable "network_range" {
+  type = string
+}
 variable "networks" {
   type = map(object({
     ip_range  = string

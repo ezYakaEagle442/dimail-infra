@@ -1,12 +1,11 @@
+# Le réseau privé
 resource "outscale_net" "network" {
-  for_each = tomap(var.networks)
-
-  ip_range = each.value.ip_range
+  ip_range = var.network_range
 
   dynamic "tags" {
     for_each = merge(
       var.global_tags,
-      { Name = "network ${var.env} ${var.env_type} ${each.key}" },
+      { Name = "network ${var.env}" },
       { "osc.fcu.enable_lan_security_groups" = "activated" }
     )
 
@@ -17,16 +16,37 @@ resource "outscale_net" "network" {
   }
 }
 
+# La passerelle vers Internet (une seule, rattachée au réseau principal)
+resource "outscale_internet_service" "internet" {
+  dynamic "tags" {
+    for_each = merge(
+      var.global_tags,
+      { Name = "internet ${var.env}" },
+    )
+    content {
+      key   = tags.key
+      value = tags.value
+    }
+  }
+}
+
+# On raccorde la passerelle vers Internet à notre réseau privé.
+resource "outscale_internet_service_link" "internet_link" {
+  internet_service_id = outscale_internet_service.internet.internet_service_id
+  net_id              = outscale_net.network.net_id
+}
+
+# Les subnets, tous pris dans le réseau privé, distribués par région
 resource "outscale_subnet" "subnet" {
   for_each = tomap(var.networks)
 
-  net_id         = outscale_net.network[each.key].net_id
-  ip_range       = outscale_net.network[each.key].ip_range
+  net_id         = outscale_net.network.net_id
+  ip_range       = each.value.ip_range
   subregion_name = local.regions[each.value.region]
   dynamic "tags" {
     for_each = merge(
       var.global_tags,
-      { Name = "subnet ${var.env} ${var.env_type} ${each.key}" },
+      { Name = "subnet ${each.key} ${var.env}" },
     )
     content {
       key   = tags.key
@@ -35,17 +55,14 @@ resource "outscale_subnet" "subnet" {
   }
 }
 
-resource "outscale_internet_service" "internet" {
-  for_each = { for name, net in var.networks : name => net if net.is_public }
-}
-
+# Une table de routage par subnet
 resource "outscale_route_table" "route" {
   for_each = tomap(var.networks)
-  net_id   = outscale_net.network[each.key].net_id
+  net_id   = outscale_net.network.net_id
   dynamic "tags" {
     for_each = merge(
       var.global_tags,
-      { Name = "routing table ${var.env} ${var.env_type} ${each.key}" }
+      { Name = "route_table ${each.key} ${var.env}" }
     )
     content {
       key   = tags.key
@@ -54,33 +71,45 @@ resource "outscale_route_table" "route" {
   }
 }
 
+# On raccorde chaque table de routage à son subnet
 resource "outscale_route_table_link" "route_link" {
   for_each       = tomap(var.networks)
   route_table_id = outscale_route_table.route[each.key].route_table_id
   subnet_id      = outscale_subnet.subnet[each.key].subnet_id
 }
 
-resource "outscale_internet_service_link" "internet_link" {
-  for_each             = { for name, net in var.networks : name => net if net.is_public }
-  internet_service_id = outscale_internet_service.internet[each.key].internet_service_id
-  net_id              = outscale_net.network[each.key].net_id
-}
-
+# Pour les réseaux avec de l'IP publique, on fixe l'accès Internet comme gateway de sortie
 resource "outscale_route" "default_route" {
   for_each             = { for name, net in var.networks : name => net if net.is_public }
-  gateway_id           = outscale_internet_service.internet[each.key].internet_service_id
+  gateway_id           = outscale_internet_service.internet.internet_service_id
   destination_ip_range = "0.0.0.0/0"
   route_table_id       = outscale_route_table.route[each.key].route_table_id
 }
-#
-#resource "outscale_route" "nat_route" {
-#  destination_ip_range = "0.0.0.0/0"
-#  nat_service_id       = outscale_nat_service.nat_service.nat_service_id
-#  route_table_id       = outscale_route_table.route["main_priv"].route_table_id
-#}
-#
-#resource "outscale_nat_service" "nat_service" {
-#  subnet_id    = outscale_subnet.subnet["main_priv"].subnet_id
-#  public_ip_id = outscale_public_ip.feu_webmail_oidc.public_ip_id
-#}
-#
+
+# Le service NAT habite dans le subnet "main", mais peut servir à tout le monde
+# FIXME : Il faudrait un NAT par région, sinon, quand main tombe, c'est la merde.
+resource "outscale_nat_service" "nat_service" {
+  for_each     = toset(["main"])
+  subnet_id    = outscale_subnet.subnet[each.key].subnet_id
+  public_ip_id = outscale_public_ip.feu_webmail_oidc.public_ip_id
+  dynamic "tags" {
+    for_each = merge(
+      var.global_tags,
+      { Name = "nat_service ${var.env}" }
+    )
+    content {
+      key   = tags.key
+      value = tags.value
+    }
+  }
+}
+
+# Pour les réseaux sans IP publique, la route de sortie, c'est le service de NAT
+resource "outscale_route" "nat_route" {
+  for_each             = { for name, net in var.networks : name => net if !net.is_public }
+  destination_ip_range = "0.0.0.0/0"
+  nat_service_id       = outscale_nat_service.nat_service["main"].nat_service_id
+  route_table_id       = outscale_route_table.route[each.key].route_table_id
+}
+
+

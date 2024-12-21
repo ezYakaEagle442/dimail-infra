@@ -157,7 +157,7 @@ locals {
 resource "outscale_security_group" "sg_server" {
   for_each    = { for name, server in var.servers : name => server }
   description = "security group for virtual machine ${each.key}"
-  net_id      = outscale_net.network[each.value.network].id
+  net_id      = outscale_net.network.id
   dynamic "tags" {
     for_each = var.global_tags
     content {
