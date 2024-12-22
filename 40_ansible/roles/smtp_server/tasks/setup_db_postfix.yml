@@ -103,19 +103,6 @@
       )
     updates: [
       {
-        name: "populate sender_login_map with existing aliases",
-        need_query: "
-          SELECT
-            (SELECT count(*) > 0 FROM aliases) AND
-            (SELECT count(*) = 0 FROM sender_login_map)
-          AS update_needed
-        ",
-        update_query: "
-          INSERT INTO sender_login_map (sender, login)
-          SELECT alias, destination from aliases a
-        "
-      },
-      {
         name: "Add 'domain' column to table 'sender_login_map'",
         need_query: "
           SELECT count(*) = 0 as update_needed 
