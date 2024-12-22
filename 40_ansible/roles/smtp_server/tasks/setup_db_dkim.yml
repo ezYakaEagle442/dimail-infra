@@ -61,7 +61,8 @@
         need_query: >
           SELECT count(*) = 0 AS update_needed FROM opendkim.domains WHERE name = '{{ dkim_domain.name }}'
         update_query: >
-          INSERT INTO domains VALUES ( '{{ dkim_domain.name }}', '{{ dkim_domain.dkim_selector }}',
+          INSERT INTO domains (name, selector, private, public)
+          VALUES ( '{{ dkim_domain.name }}', '{{ dkim_domain.dkim_selector }}',
           '{{ lookup("ansible.builtin.unvault", dkim_domain.dkim_private_key_file) }}',
           '{{ lookup("ansible.builtin.file", dkim_domain.dkim_public_key_file) }}')
       - name: "Update selector for domain {{ dkim_domain.name }}"
