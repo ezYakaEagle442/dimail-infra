@@ -116,24 +116,33 @@
       hostname: api
   tags: [api]
 
-- name: Create the ssh key in podman API container, if needed
-  containers.podman.podman_container_exec:
-    name: dimail-api
-    command: "/bin/bash -c 'test -f .ssh/id_rsa.pub || (mkdir -p .ssh; ssh-keygen -t rsa -b 4096 -f .ssh/id_rsa -N \"\")'"
-    workdir: /root
+- name: Manage ssh key in podman API container
+  tags: [api, apislave]
   become: true
   become_user: "api"
-  tags: [api, apislave]
+  block:
+    - name: Check ssh key existence
+      containers.podman.podman_container_exec:
+        name: dimail-api
+        command: "/bin/bash -c 'test -f .ssh/id_rsa.pub'"
+        workdir: /root
+      changed_when: false
 
-- name: Get the public ssh key from podman
-  containers.podman.podman_container_exec:
-    name: dimail-api
-    command: "cat .ssh/id_rsa.pub"
-    workdir: /root
-  become: true
-  become_user: "api"
-  register: podman_api_ssh_key
-  tags: [api, apislave]
+  rescue:
+    - name: Create the ssh key in podman API container, if needed
+      containers.podman.podman_container_exec:
+        name: dimail-api
+        command: "/bin/bash -c 'mkdir -p .ssh; ssh-keygen -t rsa -b 4096 -f .ssh/id_rsa -N \"\"'"
+        workdir: /root
+
+  always:
+    - name: Get the public ssh key from podman
+      containers.podman.podman_container_exec:
+        name: dimail-api
+        command: "cat .ssh/id_rsa.pub"
+        workdir: /root
+      register: podman_api_ssh_key
+      changed_when: false
 
 - name: Show the public ssh key from podman
   ansible.builtin.debug:
