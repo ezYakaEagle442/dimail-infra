@@ -1,17 +1,4 @@
 ---
-- name: Install nagios config file for the webfront-servers hostgroup
-  ansible.builtin.template:
-    src: nagios.cfg.j2
-    dest: /etc/nagios4/conf.d/hosts/webfront.cfg
-    mode: u=rw,g=r,o=r
-    owner: nagios
-    group: nagios
-  run_once: true
-  delegate_to: "{{ groups['monitor'].0 }}"
-  tags: [webfront, monitor]
-  notify:
-    - Reload nagios
-
 - name: Generate the nagios service config file (hostgroup)
   ansible.builtin.template:
     src: nagios_hostgroup.cfg.j2
@@ -23,4 +10,3 @@
   tags: [webfront, monitor, monitorcert]
   notify:
     - Reload nagios
-

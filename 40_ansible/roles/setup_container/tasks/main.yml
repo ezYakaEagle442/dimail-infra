@@ -24,7 +24,7 @@
 
 - name: Update the config md5 file
   ansible.builtin.copy:
-    content: "{{ container | combine(mandatory_podman_config) | to_json | md5 }}"
+    content: "{{ container | combine(mandatory_podman_config) | to_json | md5 }}\n"
     dest: "/home/{{ username }}/{{ container.name }}.md5"
     owner: "{{ username }}"
     group: "{{ username }}"

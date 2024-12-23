@@ -157,7 +157,7 @@
     - Reload postfix
   tags: [smtp]
 
-- name: Copy the alias_domains_mysql.cf file
+- name: Generate the alias_domains_mysql.cf file
   ansible.builtin.template:
     src: alias_domains_mysql.cf.j2
     dest: /etc/postfix/alias_domains_mysql.cf
@@ -168,7 +168,18 @@
     - Reload postfix
   tags: [smtp]
 
-- name: Copy the transport_mysql.cf file
+- name: Generate the relay_domains_mysql.cf file
+  ansible.builtin.template:
+    src: relay_domains_mysql.cf.j2
+    dest: /etc/postfix/relay_domains_mysql.cf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Reload postfix
+  tags: [smtp]
+
+- name: Generate the transport_mysql.cf file
   ansible.builtin.template:
     src: transport_mysql.cf.j2
     dest: /etc/postfix/transport_mysql.cf
