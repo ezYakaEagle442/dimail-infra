@@ -43,6 +43,10 @@
       ansible.builtin.include_role:
         name: setup_logs
       tags: [logs, system]
+    - name: Create users to stick to existing uid 
+      ansible.builtin.include_role:
+        name: sticky_users
+      tags: [sticky_users, system]
     - name: Setup the Debian repo
       ansible.builtin.include_role:
         name: setup_repo

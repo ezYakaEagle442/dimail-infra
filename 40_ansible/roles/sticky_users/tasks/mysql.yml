@@ -1,0 +1,20 @@
+---
+- name: Look for mysql owned file
+  ansible.builtin.stat:
+    path: /var/mysql/data/ibdata1
+  register: mysql_data_file
+  tags: [sticky_users, system]
+
+- name: print file information
+  ansible.builtin.debug:
+    var: mysql_data_file
+  tags: [sticky_users, system]
+
+
+- name: create mysql group if needed
+- name: create mysql user if needed
+  ansible.builtin.user:
+    name:
+    
+    
+

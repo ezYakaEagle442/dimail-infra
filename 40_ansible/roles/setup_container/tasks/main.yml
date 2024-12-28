@@ -6,13 +6,6 @@
     state: latest
   tags: [always]
 
-- name: Create system user
-  ansible.builtin.include_role:
-    name: setup_container_user
-  vars:
-    system_username: "{{ username }}"
-  tags: [always]
-
 - name: Pull the container image "{{ container.image }}"
   containers.podman.podman_image:
     name: "{{ container.image }}"
