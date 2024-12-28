@@ -5,16 +5,17 @@
   register: mysql_data_file
   tags: [sticky_users, system]
 
-- name: print file information
-  ansible.builtin.debug:
-    var: mysql_data_file
-  tags: [sticky_users, system]
-
-
-- name: create mysql group if needed
 - name: create mysql user if needed
-  ansible.builtin.user:
-    name:
-    
+  ansible.builtin.include_role:
+    name: setup_user
+  vars: 
+    system_username: "mysql"
+    system_uid: "{{ mysql_data_file.stat.uid | int }}"
+    system_gid: "{{ mysql_data_file.stat.gid | int }}"
+    system_home: "/nonexistent"
+    system_shell: "/bin/false"
+    system_linger: false
+  when: mysql_data_file.stat.exists
+  tags: [sticky_users, system]
     
 

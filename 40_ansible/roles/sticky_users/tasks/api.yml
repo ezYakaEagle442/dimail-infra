@@ -1,0 +1,19 @@
+---
+- name: Look for api owned file
+  ansible.builtin.stat:
+    path: /opt/certs/config
+  register: api_data_file
+  tags: [sticky_users, system]
+
+- name: create api user if needed
+  ansible.builtin.include_role:
+    name: setup_user
+  vars:
+    system_username: "api"
+    system_uid: "{{ api_data_file.stat.uid | int }}"
+    system_gid: "{{ api_data_file.stat.gid | int }}"
+    system_home: "/home/api"
+    system_shell: "/bin/bash"
+    system_linger: true
+  when: api_data_file.stat.exists and 'cert_manager' in group_names
+  tags: [sticky_users, system]
