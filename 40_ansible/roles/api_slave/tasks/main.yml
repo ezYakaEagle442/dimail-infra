@@ -61,3 +61,15 @@
     group: root
     mode: u=rx,g=x,o=x
   tags: [api, apislave]
+
+- name: Re-hash the SSL certs map for postfix, every monday at 8:10am
+  ansible.builtin.cron:
+    name: hash the postfix certs map
+    weekday: 1
+    hour: 8
+    minute: 10 
+    job: /usr/sbin/postmap -o -F /opt/certs/config/postfix/certs-api; /usr/sbin/service postfix reload
+    cron_file: postmap-api-certs
+    user: root
+  when: '"smtp" in group_names'
+  tags: [api, apislave]
