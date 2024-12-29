@@ -88,75 +88,23 @@
 
 - name: Generate the mysql maps for postfix
   ansible.builtin.template:
-    src: "{{ item }}.cf.j2"
-    dest: "/etc/postfix/{{ item }}.cf"
+    src: "{{ item }}.j2"
+    dest: "/etc/postfix/{{ item }}"
     mode: u=rw,g=r,o=r
     owner: root
     group: root
   with_items:
-    - sender_login_map_mysql
-    - virtual_aliases_mysql
-    - mailbox_maps_mysql
-    - mailbox_domains_mysql
-    - alias_domains_mysql
-    - transport_mysql
+    - alias_domains_mysql.cf
+    - mailbox_domains_mysql.cf
+    - mailbox_maps_mysql.cf
+    - relay_domains_mysql.cf
+    - sender_login_map_mysql.cf
+    - transport
+    - transport_mysql_domain.cf
+    - transport_mysql_user.cf
+    - virtual_aliases_mysql.cf
   notify:
     - Reload postfix
-  tags: [smtp]
-
-- name: Copy the mailbox_domains_mysql.cf file
-  ansible.builtin.template:
-    src: mailbox_domains_mysql.cf.j2
-    dest: /etc/postfix/mailbox_domains_mysql.cf
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  notify:
-    - Reload postfix
-  tags: [smtp]
-
-- name: Generate the alias_domains_mysql.cf file
-  ansible.builtin.template:
-    src: alias_domains_mysql.cf.j2
-    dest: /etc/postfix/alias_domains_mysql.cf
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  notify:
-    - Reload postfix
-  tags: [smtp]
-
-- name: Generate the relay_domains_mysql.cf file
-  ansible.builtin.template:
-    src: relay_domains_mysql.cf.j2
-    dest: /etc/postfix/relay_domains_mysql.cf
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  notify:
-    - Reload postfix
-  tags: [smtp]
-
-- name: Generate the transport_mysql.cf file
-  ansible.builtin.template:
-    src: transport_mysql.cf.j2
-    dest: /etc/postfix/transport_mysql.cf
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  notify:
-    - Reload postfix
-  tags: [smtp]
-
-- name: Generate the transport file
-  ansible.builtin.template:
-    src: transport.j2
-    dest: /etc/postfix/transport
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  notify:
-    - Postmap transport
   tags: [smtp]
 
 - name: Ensure fail2ban jail for Postfix is configured
