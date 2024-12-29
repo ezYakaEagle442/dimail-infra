@@ -6,4 +6,6 @@
     mode: u=rw,g=r,o=r
     owner: root
     group: root
+  notify: Restart amavis
   tags: [spam]
+
