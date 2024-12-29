@@ -9,7 +9,7 @@ use strict;
 {% endif %}
 
 $inet_socket_port = 10024;
-$inet_socket_bind = undef;
+$inet_socket_bind = ['0.0.0.0'];
 @inet_acl = qw( 127.0.0.1 [::1] {{ groups['smtp'] | map('extract', hostvars, ['private_ip']) | join(' ') }} );
 
 $forward_method = 'smtp:[smtp.priv.{{ host_domain.name }}]:10025';
