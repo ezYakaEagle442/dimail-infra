@@ -56,7 +56,7 @@ resource "ovh_domain_zone_record" "priv_smtp_A" {
   subdomain = "smtp.priv"
   fieldtype = "A"
   ttl       = var.ttl
-  target    = openstack_compute_instance_v2.vm[each.value].access_ip_v4
+  target    = openstack_networking_port_v2.backnet[each.value].all_fixed_ips[0]
   lifecycle {
     replace_triggered_by = [
       null_resource.trigger_zone["host"]
@@ -71,7 +71,7 @@ resource "ovh_domain_zone_record" "priv_spam_A" {
   subdomain = "spam.priv"
   fieldtype = "A"
   ttl       = var.ttl
-  target    = openstack_compute_instance_v2.vm[each.value].access_ip_v4
+  target    = openstack_networking_port_v2.backnet[each.value].all_fixed_ips[0]
   lifecycle {
     replace_triggered_by = [
       null_resource.trigger_zone["host"]
