@@ -1,7 +1,7 @@
 ---
 - name: Create perses user
   ansible.builtin.include_role:
-    name: setup_container_user
+    name: setup_user
   vars:
     system_username: perses
   tags: [monitor, perses]

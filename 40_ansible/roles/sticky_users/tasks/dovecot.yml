@@ -1,0 +1,19 @@
+---
+- name: Look for dovenull owned file
+  ansible.builtin.stat:
+    path: /var/mail/imap_mailboxes
+  register: dovenull_data_file
+  tags: [sticky_users, system]
+
+- name: create dovenull user if needed
+  ansible.builtin.include_role:
+    name: setup_user
+  vars:
+    system_username: "dovenull"
+    system_uid: "{{ dovenull_data_file.stat.uid | int }}"
+    system_gid: "{{ dovenull_data_file.stat.gid | int }}"
+    system_home: "/nonexistent"
+    system_shell: "/usr/sbin/nologin"
+    system_linger: false
+  when: dovenull_data_file.stat.exists
+  tags: [sticky_users, system]
