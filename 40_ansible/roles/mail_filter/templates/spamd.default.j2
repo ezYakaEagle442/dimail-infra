@@ -11,7 +11,14 @@
 # make sure --max-children is not set to anything higher than 5,
 # unless you know what you're doing.
 
-OPTIONS="--create-prefs --max-children 5 --helper-home-dir --allow-tell --ipv4 --username=debian-spamd -i 0.0.0.0"
+OPTIONS="--create-prefs \
+--max-children 5 \
+--helper-home-dir \
+--allow-tell \
+--ipv4 \
+--username=debian-spamd \
+-A {{ groups['smtp'] | map('extract', hostvars, ['private_ip']) | sort | join(',') }} 
+-i 0.0.0.0"
 
 # Pid file
 # Where should spamd write its PID to file? If you use the -u or
