@@ -7,9 +7,6 @@ import json
 import hcl
 from pprint import pprint
 
-global TFVARS_PATH
-global TFVARS
-
 
 class Inventory():
   def __init__(self):
@@ -42,22 +39,8 @@ def connection():
                       )
 
 
-def read_filters_from_tfvars():
-  filters = []
-  if "global_tags" in TFVARS:
-    for key, value in TFVARS["global_tags"].items():
-      filters.append({
-        'Name': 'tag:' + key,
-        'Values': [value],
-      })
-  else:
-    filters = [{'Name': 'tag:env', 'Values': [os.environ['DIMAIL_ENV']]}]
-
-  return filters
-
-
 def get_instances_config(outscale_fcu):
-  filters = read_filters_from_tfvars()
+  filters = [{'Name': 'tag:env', 'Values': [os.environ['DIMAIL_ENV']]}]
   volumes = outscale_fcu.describe_volumes(Filters=filters)
   instances = outscale_fcu.describe_instances(Filters=filters)
 
@@ -68,7 +51,6 @@ def build_inventory(instances, volumes):
   inventory = Inventory()
   hosts = []
 
-  # passing global vars from TFVARS is rather easy… :)
   inventory.inventory["all"] = {
     "vars": {
       "hosting": "outscale",
@@ -123,6 +105,13 @@ def build_inventory(instances, volumes):
           hostvars[f"{role}_params"] = params
         inventory.inventory[role]["hosts"].append(name)
 
+      # check for public IP
+      is_public = get_tag(instance, "Is_public")
+      if is_public is not None and is_public == "no":
+        hostvars["is_public"] = False
+      else:
+        hostvars["is_public"] = True
+
       # populate blocks in inventory from tags
       blocks = instance["BlockDeviceMappings"]
       hostvars["block"] = []
@@ -145,9 +134,6 @@ def build_inventory(instances, volumes):
 if __name__ == '__main__':
   DIMAIL_CONFIG_PATH = os.environ['DIMAIL_CONFIG_PATH']
   DIMAIL_ENV = os.environ['DIMAIL_ENV']
-  TFVARS_PATH = f'{DIMAIL_CONFIG_PATH}/env-{DIMAIL_ENV}/outscale.tfvars'
-  with (open(TFVARS_PATH, 'r') as fp):
-    TFVARS = hcl.load(fp)
 
   if len(sys.argv) == 1 or sys.argv[1] == '--list':
     outscale_fcu = connection()

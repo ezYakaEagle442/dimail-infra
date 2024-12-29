@@ -2,9 +2,9 @@
 - name: Launch all tasks to configure SMTP server
   ansible.builtin.include_tasks: "{{ item }}"
   loop:
+    - packages.yml
     - setup_db_postfix.yml
     - postfix.yml
-    - amavis.yml
     - setup_db_dkim.yml
     - dkim.yml
     - prometheus.yml

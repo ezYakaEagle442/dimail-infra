@@ -1,0 +1,23 @@
+---
+- name: Generate the spamassassin local.cf file
+  ansible.builtin.copy:
+    src: spamassassin-local.cf
+    dest: /etc/spamassassin/local.cf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Restart spamd
+  tags: [spam]
+
+- name: Copy the default options for spamassassin
+  ansible.builtin.template:
+    src: spamd.default.j2
+    dest: /etc/default/spamd
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Restart spamd
+  tags: [spam]
+

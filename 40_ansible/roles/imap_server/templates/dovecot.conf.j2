@@ -147,5 +147,7 @@ plugin {
   sieve_before = file:/etc/dovecot/dovecot.sieve
 }
 
-!include /opt/certs/config/dovecot/*/{{ hostname }}.cfg
+{% if groups['api_server'] | length > 0 %}
+!include_try /opt/certs/config/dovecot/*/{{ hostname }}.cfg
+{% endif %}
 !include /etc/dovecot/dovecot-metrics.conf

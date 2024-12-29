@@ -22,7 +22,64 @@ resource "ovh_domain_zone_record" "host_A" {
   }
 }
 
-# # Le domaine technique
+# Le domain priv.host
+
+resource "ovh_domain_zone_record" "priv_host_A" {
+  for_each  = { for key, value in openstack_compute_instance_v2.vm : "${value.name}" => value }
+  zone      = data.ovh_domain_zone.host_domain.name
+  subdomain = each.value.name
+  fieldtype = "A"
+  ttl       = var.ttl
+  target    = each.value.access_ip_v4
+  lifecycle {
+    replace_triggered_by = [
+      null_resource.trigger_zone["host"]
+    ]
+  }
+}
+
+# Les records smtp.priv.host
+
+locals {
+  roles = toset(flatten([for name, server in var.servers : server.roles ]))
+  servers_by_role = {
+    for role in local.roles:
+       role => [for name, server in openstack_compute_instance_v2.vm: name if contains(server.tags, "role-${role}")]
+  }
+}
+
+resource "ovh_domain_zone_record" "priv_smtp_A" {
+  for_each  = toset([ for server_name in  (can(local.servers_by_role["smtp"]) ? local.servers_by_role["smtp"] : []): 
+    server_name if !contains(openstack_compute_instance_v2.vm[server_name].tags, "role-backup") 
+  ])
+  zone      = data.ovh_domain_zone.host_domain.name
+  subdomain = "smtp.priv"
+  fieldtype = "A"
+  ttl       = var.ttl
+  target    = openstack_networking_port_v2.backnet[each.value].all_fixed_ips[0]
+  lifecycle {
+    replace_triggered_by = [
+      null_resource.trigger_zone["host"]
+    ]
+  }
+}
+
+# les records spam.priv.host
+resource "ovh_domain_zone_record" "priv_spam_A" {
+  for_each  = toset([ for server_name in  (can(local.servers_by_role["mail_filter"]) ? local.servers_by_role["mail_filter"] : []): server_name ])
+  zone      = data.ovh_domain_zone.host_domain.name
+  subdomain = "spam.priv"
+  fieldtype = "A"
+  ttl       = var.ttl
+  target    = openstack_networking_port_v2.backnet[each.value].all_fixed_ips[0]
+  lifecycle {
+    replace_triggered_by = [
+      null_resource.trigger_zone["host"]
+    ]
+  }
+}
+
+# Le domaine technique
 
 locals {
   tech_names_per_role = {
@@ -88,7 +145,7 @@ resource "ovh_domain_zone_record" "host_A_record" {
   }
 }
 
-# # SPF Configuration pour le domaine technique
+# SPF Configuration pour le domaine technique
 
 resource "ovh_domain_zone_record" "technical_SPF_include" {
   zone      = data.ovh_domain_zone.tech_domain.name
@@ -233,4 +290,3 @@ resource "ovh_domain_zone_record" "client_system_DKIM_record" {
     ]
   }
 }
-

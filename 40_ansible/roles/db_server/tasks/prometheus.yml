@@ -25,7 +25,7 @@
   tags: [mariadb, prometheus]
 
 # On pousse les creds et la config en premier, pour que le start n'échoue pas.
-- name: Install prometheus-nginx-exporter
+- name: Install prometheus-mysqld-exporter
   ansible.builtin.apt:
     name: prometheus-mysqld-exporter
     update_cache: true

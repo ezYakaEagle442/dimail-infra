@@ -1,0 +1,9 @@
+---
+- name: Add clamav to amavis group
+  ansible.builtin.user:
+    name: clamav
+    groups: amavis
+    append: true
+  tags: [spam]
+
+

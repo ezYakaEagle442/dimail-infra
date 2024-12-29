@@ -91,6 +91,17 @@
     - Restart dovecot
   tags: [imap]
 
+- name: Copy the dovecot.sieve file for spam
+  ansible.builtin.copy:
+    src: dovecot.sieve
+    dest: /etc/dovecot/dovecot.sieve
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Recompile dovecot.sieve
+  tags: [imap]
+
 - name: Generate the ldap.conf.ext files
   ansible.builtin.template:
     src: dovecot-ldap.conf.ext.j2

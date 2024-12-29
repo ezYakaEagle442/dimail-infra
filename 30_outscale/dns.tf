@@ -39,6 +39,11 @@ locals {
         ]
       ]
   ])
+  roles = toset(flatten([for name, server in var.servers : server.roles ]))
+  servers_by_role = {
+    for role in local.roles:
+       role => [for name, server in var.servers: name if contains(var.servers[name].roles, role)]
+  }
 }
 
 resource "ovh_domain_zone_record" "tech_record" {
@@ -50,33 +55,6 @@ resource "ovh_domain_zone_record" "tech_record" {
   target    = each.value.public_ip
 }
 
-#resource "ovh_domain_zone_record" "auth_record" {
-#  zone      = data.ovh_domain_zone.technical.name
-#  subdomain = "auth"
-#  fieldtype = "A"
-#  ttl       = var.ttl
-#  target    = outscale_public_ip.public_ips["webmail-imap"].public_ip
-#}
-
-#resource "ovh_domain_zone_record" "webmail_record" {
-#  for_each  = toset(["webmail-imap"]) # FIXME, webmail-ldap no longer required, maybe webmail-openid will be ? or not…
-#  zone      = data.ovh_domain_zone.technical.name
-#  subdomain = each.value
-#  fieldtype = "A"
-#  ttl       = var.ttl
-#  target    = outscale_public_ip.public_ips[each.value].public_ip
-#}
-
-#resource "ovh_domain_zone_record" "webmail_cname_record" {
-#  for_each  = toset(["webmail"])
-#  zone      = data.ovh_domain_zone.technical.name
-#  subdomain = each.value
-#  fieldtype = "CNAME"
-#  ttl       = var.ttl
-#  target    = "webmail-imap"
-#}
-
-
 # FIXME : Quand on migre/proxy, il faut ajouter dans les SPF records des deux plateformes concernees l'adresse de l'autre.
 resource "ovh_domain_zone_record" "spf_record" {
   zone      = data.ovh_domain_zone.technical.name
@@ -87,7 +65,7 @@ resource "ovh_domain_zone_record" "spf_record" {
 }
 
 resource "ovh_domain_zone_record" "host_record" {
-  for_each  = toset(keys(var.servers))
+  for_each  = toset([ for name, server in var.servers : name if var.networks[server.network].is_public ])
   zone      = data.ovh_domain_zone.host.name
   subdomain = each.value
   fieldtype = "A"
@@ -113,6 +91,29 @@ resource "ovh_domain_zone_record" "private_record" {
   target    = outscale_vm.hosts[each.value].private_ip
 }
 
+resource "ovh_domain_zone_record" "private_smtp_record" {
+  for_each = toset([
+    for name in ( can(local.servers_by_role["smtp"]) ? local.servers_by_role["smtp"] : [] ):
+    name if !contains(var.servers[name].roles, "backup_role")
+  ])
+  zone      = data.ovh_domain_zone.host.name
+  subdomain = "smtp.priv"
+  fieldtype = "A"
+  ttl       = var.ttl
+  target    = outscale_vm.hosts[each.value].private_ip
+}
+
+resource "ovh_domain_zone_record" "private_spam_record" {
+  for_each = toset([
+    for name in ( can(local.servers_by_role["mail_filter"]) ? local.servers_by_role["mail_filter"] : [] ):
+    name if !contains(var.servers[name].roles, "backup_role")
+  ])
+  zone      = data.ovh_domain_zone.host.name
+  subdomain = "spam.priv"
+  fieldtype = "A"
+  ttl       = var.ttl
+  target    = outscale_vm.hosts[each.value].private_ip
+}
 
 # Me make "testing.<host_domain>" a valid client domain
 

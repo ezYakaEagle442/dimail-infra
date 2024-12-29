@@ -259,6 +259,18 @@ locals {
       cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
     },
   ]
+  rules_mail_filter = [
+    {
+      port        = 783
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+    {
+      port        = 10024
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+  ]
   vm_secgroup_rules = {
     icmp      = local.rules_icmp
     smtp      = local.rules_smtp
@@ -276,6 +288,7 @@ locals {
     sqlmaster = []
     sqlslave  = []
     api       = local.rules_api
+    mail_filter = local.rules_mail_filter
   }
 
 }

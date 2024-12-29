@@ -29,10 +29,12 @@
   ansible.builtin.meta: flush_handlers
   tags: [always]
 
-- name: Enable prometheus-nginx-export service
+- name: Enable prometheus-nginx-exporter service
   ansible.builtin.systemd:
     name: prometheus-nginx-exporter
     state: started
     enabled: true
   tags: [always]
+  retries: 2
+  delay: 3
 

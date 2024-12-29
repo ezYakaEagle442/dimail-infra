@@ -1,0 +1,12 @@
+---
+- name: Restart spamd
+  ansible.builtin.service:
+    name: spamd
+    state: restarted
+    enabled: true
+
+- name: Restart amavis
+  ansible.builtin.service:
+    name: amavis
+    state: restarted
+    enabled: true

@@ -5,7 +5,7 @@ locals {
       image_id                 = var.image_ids[server.image]
       vm_type                  = local.vm_type[server.size]
       subnet_id                = outscale_subnet.subnet[server.network].id
-      placement_subregion_name = local.regions[server.network]
+      placement_subregion_name = local.regions[var.networks[server.network].region]
       security_group_ids       = [outscale_security_group.sg_server[name].security_group_id]
       local_volumes            = server.local_volumes
       tags = merge(var.global_tags, {
@@ -13,9 +13,16 @@ locals {
         "Roles" : join(",", server.roles),
         "priv_fqdn" : "${name}.priv.${var.host_domain}",
         "tech_fqdn" : "${name}.${var.host_domain}",
-        "osc.fcu.eip.auto-attach" : outscale_public_ip.public_ips[name].public_ip
         },
-        server.sql_server_id != null ? { "sql_server_id" : server.sql_server_id } : {},
+        var.networks[server.network].is_public ? {
+          "osc.fcu.eip.auto-attach" : outscale_public_ip.public_ips[name].public_ip,
+          "Is_public" : "yes",
+        } : {
+          "Is_public" : "no",
+        },
+        server.sql_server_id != null ? {
+          "sql_server_id" : server.sql_server_id,
+         } : {},
       )
       user_data : base64encode(<<EOF
         #cloud-config

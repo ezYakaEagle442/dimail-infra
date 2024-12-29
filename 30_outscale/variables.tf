@@ -16,10 +16,14 @@ variable "image_ids" {
     "bookworm" = "je dirais qu'il vaut mieux une erreur qu'une VM qu'on avait pas prévue"
   }
 }
+variable "network_range" {
+  type = string
+}
 variable "networks" {
   type = map(object({
-    ip_range = string
-    region   = string
+    ip_range  = string
+    region    = string
+    is_public = bool
   }))
 }
 
@@ -39,7 +43,6 @@ variable "servers" {
     roles         = list(string)
     size          = string
     sql_server_id = optional(string)
-    public_ip     = bool
     local_volumes = list(object({
       device_name = string,
       size        = number,

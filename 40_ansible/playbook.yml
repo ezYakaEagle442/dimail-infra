@@ -161,11 +161,18 @@
 - name: Install postfix on the smtp servers
   hosts: smtp
   become: true
-  force_handlers: true
   tasks:
     - ansible.builtin.include_role:
         name: smtp_server
       tags: [amavis, smtpdb, smtp, dkim, monitor, monitorsmtp]
+
+- name: Install the mail filtering servers
+  hosts: mail_filter
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: mail_filter
+      tags: [spam]
 
 - name: Install dovecot on imap master and imap slave
   hosts: imap_master, imap_slave

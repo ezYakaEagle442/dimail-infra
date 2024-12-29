@@ -13,12 +13,14 @@ define host {
 	check_command	check-host-alive
 }
 
+{% if is_public %}
 define host {
 	use		dimail-server
 	host_name	{{ hostname }}_public
 	address		{{ tech_fqdn }}
 	check_command	check-host-alive
 }
+{% endif %}
 
 define service {
 	use			dimail-service

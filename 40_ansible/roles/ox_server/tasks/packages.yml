@@ -8,6 +8,7 @@
       - open-xchange-appsuite={{ ox_server_version }}*
       - open-xchange-dav={{ ox_server_version }}*
       - open-xchange-mailfilter={{ ox_server_version }}*
+      - open-xchange-spamhandler-spamassassin={{ ox_server_version }}*
       - open-xchange-appsuite-backend={{ ox_server_version }}*
       - open-xchange-appsuite-manifest={{ ox_server_version }}*
       - open-xchange-authorization-standard={{ ox_server_version }}*

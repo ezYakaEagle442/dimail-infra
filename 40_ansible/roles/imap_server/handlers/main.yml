@@ -5,8 +5,21 @@
     state: "{{ services_handler }}"
     enabled: true
 
+- name: Reload dovecot
+  ansible.builtin.systemd:
+    name: dovecot
+    state: reloaded
+    enabled: true
+
 - name: Reload fail2ban
   ansible.builtin.service:
     name: fail2ban
     state: reloaded
   when: "services_state == 'started'"
+
+- name: Recompile dovecot.sieve
+  ansible.builtin.command:
+    chdir: /etc/dovecot/
+    cmd: sievec dovecot.sieve
+  changed_when: true
+  notify: Reload dovecot
