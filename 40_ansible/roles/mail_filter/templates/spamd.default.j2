@@ -17,7 +17,7 @@ OPTIONS="--create-prefs \
 --allow-tell \
 --ipv4 \
 --username=debian-spamd \
--A {{ groups['smtp'] | map('extract', hostvars, ['private_ip']) | sort | join(',') }} \
+-A {{ (groups['smtp'] + groups['ox']) | map('extract', hostvars, ['private_ip']) | sort | unique | join(',') }} \
 -i 0.0.0.0"
 
 # Pid file

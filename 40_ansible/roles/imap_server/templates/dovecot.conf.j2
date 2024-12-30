@@ -144,7 +144,7 @@ protocol sieve {
 
 plugin {
   sieve = file:/var/mail/sieve/%d/%2n/%n;active=/var/mail/sieve/%d/%2n/%n/active
-  sieve_before = file:/etc/dovecot/dovecot.sieve
+  # sieve_before = file:/etc/dovecot/dovecot.sieve
 }
 
 {% if groups['api_server'] | length > 0 %}

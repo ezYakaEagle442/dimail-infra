@@ -1,5 +1,5 @@
 ---
-- name: Ensure OX customized config files are present (common)
+- name: Ensure OX customized config files are present (mandatory restart)
   ansible.builtin.template:
     src: "ox-config/{{ file }}.j2"
     dest: /opt/open-xchange/etc/{{ file }}
@@ -17,14 +17,12 @@
     - passwordchange.properties
     - server.properties
     - settings/open-xchange-dynamic-theme.properties
-    - spamassassin.properties
-    - spamhandler.properties
   loop_control:
     loop_var: file
   notify: Restart ox
   tags: [ox]
 
-- name: Ensure OX customized config files are present (common)
+- name: Ensure OX customized config files are present (reloadable)
   ansible.builtin.template:
     src: "ox-config/{{ file }}.j2"
     dest: /opt/open-xchange/etc/{{ file }}
@@ -32,6 +30,8 @@
     owner: root
     group: root
   loop:
+    - spamassassin.properties
+    - spamhandler.properties
     - mail.properties
     - mailfilter.properties
     - as-config.yml
