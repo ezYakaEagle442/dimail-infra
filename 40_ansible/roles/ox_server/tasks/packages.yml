@@ -103,9 +103,9 @@
     group: root
   tags: [ox]
 
-- name: Copy the pwchange.pl file
-  ansible.builtin.copy:
-    src: pwchange.pl
+- name: Generate the pwchange.pl file
+  ansible.builtin.template:
+    src: pwchange.pl.j2
     dest: /opt/open-xchange/sbin/pwchange.pl
     mode: u=rwx,g=rx,o=rx
     owner: root

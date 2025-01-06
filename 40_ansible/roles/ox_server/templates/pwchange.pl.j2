@@ -146,7 +146,7 @@ my ( $email, $user, $domain ) = find_user($cid, $username);
 print LOG "Found '$email', with user=$user and domain=$domain for '$username' in context $cid\n";
 
 my $dsn = "DBI:mysql:database=dovecot;host=localhost;port=3306";
-my $dbh = DBI->connect($dsn, "dovecot", "toto");
+my $dbh = DBI->connect($dsn, "dovecot", "{{ mysql_dovecot_pwd }}");
 my $db_user = get_user_from_db($dbh, $user, $domain);
 if ( ! $db_user ) {
 	log_error("User not found in dovecot db\n");
