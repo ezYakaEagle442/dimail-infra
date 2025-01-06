@@ -116,7 +116,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: webfront
-      tags: [webfront, monitor, monitorcert]
+      tags: [api, keycloak, monitor, monitorcert, ox, webfront]
 
 - name: Install MariaDB on the sql servers
   hosts: sql_master, sql_slave

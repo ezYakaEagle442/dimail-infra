@@ -89,7 +89,6 @@ locals {
       cidr        = "0.0.0.0/0"
     }
   ]
-  rules_empty = []
   rules_ox = [
     { # http
       port        = 80
@@ -284,7 +283,7 @@ locals {
     monitor   = local.rules_monitor
     ldap      = local.rules_ldap
     webfront  = local.rules_webfront
-    ox        = local.rules_empty
+    ox        = []
     sqlmaster = []
     sqlslave  = []
     api       = local.rules_api
