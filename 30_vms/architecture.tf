@@ -277,7 +277,7 @@ locals {
     imap      = local.rules_imap
     main      = local.rules_ox
     bastion   = local.rules_ssh
-    backup    = local.rules_ox
+    backup    = []
     certs     = local.rules_rsync
     sql_master = local.rules_sqlmaster
     sql_slave  = local.rules_sqlslave
@@ -289,6 +289,7 @@ locals {
     sqlslave  = []
     api       = local.rules_api
     mail_filter = local.rules_mail_filter
+    backup_role = local.rules_ox
   }
 
 }

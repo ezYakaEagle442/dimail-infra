@@ -50,7 +50,7 @@ locals {
 
 resource "ovh_domain_zone_record" "priv_smtp_A" {
   for_each  = toset([ for server_name in  (can(local.servers_by_role["smtp"]) ? local.servers_by_role["smtp"] : []): 
-    server_name if !contains(openstack_compute_instance_v2.vm[server_name].tags, "role-backup") 
+    server_name if !contains(can(local.servers_by_role["backup_role"]) ? local.servers_by_role["backup_role"] : [], server_name) 
   ])
   zone      = data.ovh_domain_zone.host_domain.name
   subdomain = "smtp.priv"
@@ -89,7 +89,7 @@ locals {
   }
   records_per_server_tech = flatten([
     for name, server in local.servers:
-      [ for role in (contains(server.roles,"backup") ? [] : server.roles):
+      [ for role in (contains(server.roles,"backup_role") ? [] : server.roles):
         [ for a_name in can(local.tech_names_per_role[role]) ? local.tech_names_per_role[role] : []:
           {
             name      = "${server.hostname}-${a_name}"
@@ -104,7 +104,7 @@ locals {
   }
   records_per_server_host = flatten([
     for name, server in local.servers:
-      [ for role in (contains(server.roles,"backup") ? [] : server.roles):
+      [ for role in (contains(server.roles,"backup_role") ? [] : server.roles):
         [ for a_name in can(local.host_names_per_role[role]) ? local.host_names_per_role[role] : []:
           {
             name      = "${server.hostname}-${a_name}"
@@ -115,7 +115,6 @@ locals {
       ]
   ])
 }
-
 
 resource "ovh_domain_zone_record" "technical_A_record" {
   for_each  = {for item in local.records_per_server_tech: item.name => item }
