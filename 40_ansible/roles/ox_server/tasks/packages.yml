@@ -94,10 +94,10 @@
     - "{{ dimail_login_package_url }}"
   tags: [ox, oxplugins]
 
-- name: Copy DIMAIL logo
+- name: Copy DIMAIL favicon 
   ansible.builtin.copy:
-    src: "logo.svg"
-    dest: /var/www/html/logo.svg
+    src: "favicon.ico"
+    dest: /opt/open-xchange/appsuite/apps/themes/icons/default/favicon.ico
     mode: u=rw,g=r,o=r
     owner: root
     group: root
@@ -110,4 +110,5 @@
     mode: u=rwx,g=rx,o=rx
     owner: root
     group: root
+  notify: Update themes
   tags: [ox]

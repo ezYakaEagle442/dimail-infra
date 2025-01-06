@@ -42,6 +42,15 @@
   # when: "'ox_imap' in group_names or 'ox_oidc' in group_names"
   tags: [webfront, ox]
 
+- name: Copy Logo and Favicon
+  ansible.builtin.copy:
+    src: "logo.svg"
+    dest: "/var/www/html/logo.svg"
+    owner: root
+    group: root
+    mode: u=rw,g=r,o=r
+  tags: [webfront, ox]
+
 - name: Ensure Nginx is reloaded now
   ansible.builtin.meta: flush_handlers
   tags: [webfront, ox]
