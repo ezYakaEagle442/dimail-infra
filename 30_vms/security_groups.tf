@@ -5,7 +5,7 @@ resource "openstack_compute_secgroup_v2" "vm_secgroup" {
       name   = t[0],
       rules  = local.vm_secgroup_rules[t[0]],
       region = t[1]
-    }
+    } if length(local.vm_secgroup_rules[t[0]]) != 0 # comment if you need to remove a secgroup, in order to allow secgroup reference removal from dependencies before destroy.
   }
 
   region      = each.value.region

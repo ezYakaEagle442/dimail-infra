@@ -100,6 +100,7 @@ resource "openstack_networking_port_v2" "frontnet" {
   security_group_ids = [
     for role in each.value.roles :
     openstack_compute_secgroup_v2.vm_secgroup["${role}-${each.value.region}"].id
+     if length(local.vm_secgroup_rules[role]) != 0
   ]
 
   fixed_ip {
