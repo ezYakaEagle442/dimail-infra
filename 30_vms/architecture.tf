@@ -276,19 +276,16 @@ locals {
     imap      = local.rules_imap
     main      = local.rules_ox
     bastion   = local.rules_ssh
-    backup    = []
     certs     = local.rules_rsync
     sql_master = local.rules_sqlmaster
     sql_slave  = local.rules_sqlslave
     monitor   = local.rules_monitor
     ldap      = local.rules_ldap
     webfront  = local.rules_webfront
-    ox        = []
-    sqlmaster = []
-    sqlslave  = []
     api       = local.rules_api
     mail_filter = local.rules_mail_filter
     backup_role = local.rules_ox
+    ox = []
   }
 
 }
