@@ -1,15 +1,21 @@
+# As of v0.49, api_prefix does not work properly. See the NGINX configuration
+# snippet for an explanation of our workaround.
+# api_prefix: /perses
+
 database:
   file:
     folder: "/perses"
-    extension: "json"
 
 schemas:
   panels_path: "/etc/perses/cue/schemas/panels"
   queries_path: "/etc/perses/cue/schemas/queries"
   datasources_path: "/etc/perses/cue/schemas/datasources"
   variables_path: "/etc/perses/cue/schemas/variables"
-  interval: "6h"
 
 provisioning:
   folders:
     - /provisioning
+
+frontend:
+  explorer:
+    enable: true
