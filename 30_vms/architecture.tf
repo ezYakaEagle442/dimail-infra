@@ -64,10 +64,10 @@ locals {
       ip_protocol = "icmp"
       cidr        = "${local.servers["monitor"].public_ip}/32"
     },
-    { # Node exporter, allowed for monitor
+    { # Node exporter, allowed for monitor on the backend network
       port        = 9100
       ip_protocol = "tcp"
-      cidr        = "${local.servers["monitor"].public_ip}/32"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
     },
   ]
   rules_ssh = [
@@ -287,5 +287,4 @@ locals {
     backup_role = local.rules_ox
     ox = []
   }
-
 }
