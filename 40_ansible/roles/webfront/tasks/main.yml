@@ -31,14 +31,14 @@
 
 - name: Setup webfront for OX
   when: "'ox' in groups and groups['ox'] | length > 0"
-  tags: [webfront, ox, monitor, monitorcert]
+  tags: [webfront, ox, monitor, monitorcert, oxplugins]
   block:
     - name: Setup nginx for Webmail
       ansible.builtin.include_tasks: ox.yml
       tags: [webfront, ox]
     - name: Setup nagios http cert checks for client domains
       ansible.builtin.include_tasks: monitor_clients.yml
-      tags: [webfront, monitor, monitorcert]
+      tags: [webfront, monitor, monitorcert, ox, oxplugins]
 
 - name: Clean directory '/etc/nginx/webfront'
   ansible.builtin.include_role:
