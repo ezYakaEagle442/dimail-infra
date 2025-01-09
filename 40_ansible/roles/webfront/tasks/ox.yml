@@ -51,6 +51,17 @@
     mode: u=rw,g=r,o=r
   tags: [webfront, ox]
 
+
+- name: Install dimail-ui package
+  ansible.builtin.apt:
+    deb: "{{ item }}"
+    allow_downgrade: true
+    state: present
+  failed_when: false
+  with_items:
+    - "{{ dimail_login_package_url }}"
+  tags: [webfront, ox, oxplugins]
+
 - name: Ensure Nginx is reloaded now
   ansible.builtin.meta: flush_handlers
   tags: [webfront, ox]

@@ -81,7 +81,7 @@
     - Restart ox
   tags: [ox]
 
-- name: Install dimail packages
+- name: Install dimail-ui package
   ansible.builtin.apt:
     deb: "{{ item }}"
     allow_downgrade: true
@@ -91,7 +91,6 @@
     - Update themes
   with_items:
     - "{{ dimail_ui_package_url }}"
-    - "{{ dimail_login_package_url }}"
   tags: [ox, oxplugins]
 
 - name: Copy DIMAIL favicon 
