@@ -8,6 +8,8 @@ mail_location = maildir:/var/mail/imap_mailboxes/%d/%2n/%n
 mail_privileged_group = mail
 mail_uid = dovenull
 mail_home = /var/mail/sieve/%d/%2n/%n
+mail_plugins = virtual
+
 default_process_limit = 100
 namespace inbox {
   inbox = yes
@@ -29,6 +31,16 @@ namespace inbox {
   }
   prefix =
 }
+
+namespace Virtual {
+  prefix = Virtual/
+  separator = /
+  hidden = yes
+  list = no
+  subscriptions = no
+  location = virtual:/var/mail/virtual:INDEX=/var/mail/imap_mailboxes/%d/%2n/%n/virtual
+}
+
 auth_master_user_separator = *
 auth_proxy_self = {{ tech_fqdn }}
 auth_mechanisms = plain login oauthbearer
@@ -112,6 +124,7 @@ service imap-login {
 }
 
 protocol imap {
+  imap_capability = +XDOVECOT
   mail_max_userip_connections = 50
 }
 

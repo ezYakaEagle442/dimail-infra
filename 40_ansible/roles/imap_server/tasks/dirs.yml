@@ -1,14 +1,28 @@
 ---
-- name: Create imap_mailboxes directory if it does not exist
+- name: Create imap_mailboxes directory
   ansible.builtin.file:
-    path: /var/mail/{{ dir }}
+    path: "{{ dir }}"
     state: directory
     mode: u=rwx,g=rxs,o=rx
     owner: dovenull
     group: dovenull
   with_items:
-    - imap_mailboxes
-    - sieve
+    - /var/mail/imap_mailboxes
+    - /var/mail/sieve
+  loop_control:
+    loop_var: dir
+  tags: [imap]
+
+- name: Create virtual namespace directory
+  ansible.builtin.file:
+    path: "{{ dir }}"
+    state: directory
+    mode: u=rwx,g=r,o=r
+    owner: dovenull
+    group: dovenull
+  with_items:
+    - /var/mail/virtual
+    - /var/mail/virtual/All
   loop_control:
     loop_var: dir
   tags: [imap]

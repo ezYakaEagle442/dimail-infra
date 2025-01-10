@@ -1,0 +1,6 @@
+*
+-INBOX/Trash
+-INBOX/Trash/*
+-INBOX/Spam
+-INBOX/Spam/*
+  all

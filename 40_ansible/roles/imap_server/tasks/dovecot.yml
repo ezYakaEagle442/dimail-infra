@@ -24,17 +24,6 @@
     - Restart dovecot
   tags: [imap]
 
-# - name: Copy the dovecot auth conf file
-#  ansible.builtin.copy:
-#    src: auth-sql.conf.ext
-#    dest: /etc/dovecot/conf.d/auth-sql.conf.ext
-#    mode: u=rw,g=r,o=r
-#    owner: root
-#    group: root
-#  notify:
-#    - Restart dovecot
-#  tags: [imap]
-
 - name: Generate the sql passdb dovecot conf file
   ansible.builtin.template:
     src: dovecot-sql.conf.ext.j2
@@ -72,6 +61,17 @@
   ansible.builtin.copy:
     src: dovecot-metrics.conf
     dest: /etc/dovecot/dovecot-metrics.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Restart dovecot
+  tags: [imap]
+
+- name: Copy the All virtual folder definition
+  ansible.builtin.copy:
+    src: dovecot-virtual
+    dest: /var/mail/virtual/All/dovecot-virtual
     mode: u=rw,g=r,o=r
     owner: root
     group: root
