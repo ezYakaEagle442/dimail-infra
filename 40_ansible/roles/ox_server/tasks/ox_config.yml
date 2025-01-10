@@ -35,6 +35,7 @@
     - mail.properties
     - mailfilter.properties
     - as-config.yml
+    - findbasic.properties
   loop_control:
     loop_var: file
   notify: Reload ox

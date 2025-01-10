@@ -35,7 +35,7 @@ class FilterModule(object):
             # print(f"{result}")
 
         elements = []
-        for hostname in result.keys():
+        for hostname in sorted(result.keys()):
             ssh_url = result[hostname]["ssh_url"]
             ssh_args = ",".join(result[hostname]["ssh_args"])
             roles = ",".join(result[hostname]["roles"])
