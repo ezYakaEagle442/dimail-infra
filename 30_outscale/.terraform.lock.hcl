@@ -22,17 +22,21 @@ provider "registry.terraform.io/hashicorp/local" {
 }
 
 provider "registry.terraform.io/outscale/outscale" {
-  version     = "0.12.0"
-  constraints = "0.12.0"
+  version     = "1.0.0"
+  constraints = "1.0.0"
   hashes = [
-    "h1:GRdl89pMfRkREsgX2L0GybdFbE38VMXYlQ0mDyLU2ew=",
-    "h1:s1YD4laspObHwJz37R+WPSAkmRGvEPXa9MWc+t3haq4=",
-    "zh:639aa14613a4046f2f95dfa3f4a457610aa779ed864e534276610dfd092df3c4",
-    "zh:6b3aaadae60997f75f906fab2ffdccc09ff52d74fb7adf5c1d21e13a86393fe9",
-    "zh:90ec4cca76a5918734acbc71ad2e6f33ab1ce525929f89275e299af85943f951",
-    "zh:cbf41c7c5d99591f08b03a6515c3a0108739709d6fd17bbb159bbb81e844e7af",
-    "zh:ccf2bf24e7ddb872e820532fa317ea6fed1361cb497d3941e170555e624ec252",
-    "zh:fc5d50fe4a1f2376c24b2c08f421ad0e9162d18327bb9f7b12d64ac97f45f85b",
+    "h1:2eqJPFH8fBCIeKwlLfvHOM41XreBvw4MJ/F735fFm/4=",
+    "h1:QYXuTVu68SEhBljY/jsYNtDx9AVgzaEuiO2jD5QTCsY=",
+    "h1:bgaeTnThKZtTTPs5dhThwr4tjIG1tx2LS0pLnV3lk6U=",
+    "h1:i0mwrdSSKTtwawYzrEK4KH4j1Nk8cirEUdJH5ON/T3o=",
+    "h1:o0wbVowTt9lDosN0UosuoZfEWJ1B1uXGfE9W7BiyoA8=",
+    "h1:pKEZFSFy6qPukEVK9mRycd96GBC700bJLkP+aVXrYfM=",
+    "zh:07b17e8a5bbf9031f05c7d580f82bd8148e3eb46308373ed52eff7a402e0d587",
+    "zh:24544d72086d607a8f7c917ecb427210cccaec28272be555903656471acdb58f",
+    "zh:3cf708efbceb57f1037c73b5cb92b030b340767a955f8dc53f70e9ea7165f9d2",
+    "zh:59121e285a9363468e0c4e7fda07a228ed9dc337b0124c0765115b04020809ef",
+    "zh:99a7ee1cf0b311c1006c307ccd1270e627e7818effceb258561027df7a055777",
+    "zh:fff8ce465082867298872f06d25cab4e4893e3cae498fd6ac2cad79c4f35c6db",
   ]
 }
 
