@@ -34,6 +34,7 @@
     state: latest
     cache_valid_time: 600 # = 10 minutes
   tags: [repo]
+
 ## Could be usefull some day
 # - name: Install Debian Bullseye backports repo
 #   ansible.builtin.apt_repository:
