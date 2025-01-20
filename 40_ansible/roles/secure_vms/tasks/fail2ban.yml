@@ -3,3 +3,4 @@
   ansible.builtin.package:
     name: fail2ban
     state: present
+  tags: [security, system]

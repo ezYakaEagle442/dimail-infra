@@ -7,3 +7,4 @@
     - remove_cloudinit.yml
   loop_control:
     loop_var: secure_vm_task
+  tags: [security, system]

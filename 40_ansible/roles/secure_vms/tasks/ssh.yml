@@ -8,3 +8,4 @@
     mode: u=rw,g=r,o=r
   notify: Restart sshd service
   register: sshd_config_file
+  tags: [security, system]

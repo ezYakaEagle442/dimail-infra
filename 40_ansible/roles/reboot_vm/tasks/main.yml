@@ -3,9 +3,11 @@
   ansible.builtin.stat:
     path: /var/run/reboot-required
   register: reboot_required_file
+  tags: [never, reboot]
 
 - name: Redémarrer la machine si le fichier existe
   ansible.builtin.reboot:
     msg: "Aller tchao, bon week-end"
   become: true
   when: reboot_required_file.stat.exists
+  tags: [never, reboot]

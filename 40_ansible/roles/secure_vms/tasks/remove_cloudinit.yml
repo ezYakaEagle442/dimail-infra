@@ -6,6 +6,7 @@
     clean: true
     purge: true
   become: true
+  tags: [security, system]
 
 - name: Remove unused dependencies
   ansible.builtin.apt:
@@ -13,3 +14,4 @@
     clean: true
     purge: true
   become: true
+  tags: [security, system]
