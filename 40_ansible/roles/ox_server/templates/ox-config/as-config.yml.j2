@@ -5,7 +5,7 @@ default:
     logoutLocation: '/customLogin?version={{ dimail_login_version }}'
     loginLocation: '/customLogin?version={{ dimail_login_version }}'
 {% endif %}
-{% if 'ox_oidc' in group_names %}
+{% if 'oidc' in ox_params %}
     oidcLogin: true
 {% endif %}
 
