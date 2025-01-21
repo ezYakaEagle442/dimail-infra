@@ -57,6 +57,13 @@ variable "servers" {
   }))
 }
 
+variable "sql_allowed_clients" {
+  type = list(object({
+    name = string
+    cidr = string
+    }))
+}
+
 variable "host_domain" {
   type = string
 }

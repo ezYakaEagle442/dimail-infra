@@ -92,12 +92,12 @@ locals {
       { name = "postfix_prom", proto = "tcp", from = "monitor", port = "9154" },
       { name = "amavis_return", proto = "tcp", from = "mail_filter", port = "10025"},
     ],
-    "sql_master" = [
+    "sql_master" = concat([
       { name = "mysql_ox", proto = "tcp", from = "ox", port = "3306" },
       { name = "mysql_replica", proto = "tcp", from = "sql_slave", port = "3306" },
       { name = "mysql_monitor", proto = "tcp", from = "monitor", port = "3306" },
       { name = "mysql_prom", proto = "tcp", from = "monitor", port = "9306" },
-    ],
+    ], local.sql_allowed_clients_rules),
     "sql_slave" = [
       { name = "mysql_monitor", proto = "tcp", from = "monitor", port = "3306" },
       { name = "mysql_prom", proto = "tcp", from = "monitor", port = "9306" },
@@ -109,7 +109,19 @@ locals {
     ],
     "backup_role" = [],
   }
+  # Construit les rules pour autoriser les CIDRs supplémentaires déclarés dans la configuration
+  
+  sql_allowed_clients_rules = [
+    for client in toset(var.sql_allowed_clients) : {
+      name = client.name,
+      proto = "tcp",
+      cidr = client.cidr,
+      port = 3306
+    }
+  ]
+
   # Map un role vers la liste des rules, comme au dessus, on a remplace 'from = "role"' en from = [ ips ]
+
   rules_with_ip = {
     for role, rules in local.security_groups :
     role => [
