@@ -84,7 +84,7 @@ core-mw:
     com.openexchange.mail.signature.maxImageSize: "1"
     com.openexchange.mail.signature.maxImageLimit: "3"
 
-    #com.openexchange.hostname: "{{ hostvars[groups['k8s'].0].tech_fqdn }}"
+    #com.openexchange.hostname: "{{ hostvars[groups['ox8'].0].tech_fqdn }}"
     #com.openexchange.sessiond.redis.enabled: "true"
     #com.openexchange.sessionstorage.hazelcast.enabled: "false"
     ## S3 Filestore
@@ -131,9 +131,9 @@ core-mw:
       AVERAGE_CONTEXT_SIZE: "0"
 
   asConfig:
-    {{ hostvars[groups['k8s'].0].tech_fqdn }}:
+    {{ hostvars[groups['ox8'].0].tech_fqdn }}:
       host: k8s.{{ tech_domain.name }}
-      pageHeaderPrefix: "{{ hostvars[groups['k8s'].0].tech_fqdn }} App Suite Lab"
+      pageHeaderPrefix: "{{ hostvars[groups['ox8'].0].tech_fqdn }} App Suite Lab"
 
   redis:
     enabled: true
@@ -287,7 +287,7 @@ ingress:
     cert-manager.io/issuer: {{ k8s_issuer }}
   appsuite:
     hosts:
-      - {{ hostvars[groups['k8s'].0].tech_fqdn }}
+      - {{ hostvars[groups['ox8'].0].tech_fqdn }}
   routes:
     trailslash:
       enabled: false
