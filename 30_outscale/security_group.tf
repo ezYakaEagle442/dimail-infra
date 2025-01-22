@@ -53,7 +53,7 @@ locals {
       { name = "sieve", proto = "tcp", from = "0.0.0.0/0", port = "4190" },
       { name = "dovecot_prom", proto = "tcp", from = "monitor", port = "9900" },
     ],
-    "k8s" = [
+    "ox8" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
       { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
@@ -96,6 +96,7 @@ locals {
       { name = "mysql_ox", proto = "tcp", from = "ox", port = "3306" },
       { name = "mysql_replica", proto = "tcp", from = "sql_slave", port = "3306" },
       { name = "mysql_monitor", proto = "tcp", from = "monitor", port = "3306" },
+      { name = "mysql_k8s", proto = "tcp", from = "ox8", port = "3306" },
       { name = "mysql_prom", proto = "tcp", from = "monitor", port = "9306" },
     ],
     "sql_slave" = [
@@ -109,9 +110,16 @@ locals {
     ],
     "backup_role" = [],
   }
+  
+  # On merge les security groups génériques avec les global_security_groups
+  merged_security_groups = {
+    for role, rules in local.security_groups :
+      role => concat(rules, contains(keys(var.global_security_groups), role) ? var.global_security_groups[role] : []) 
+  }
+
   # Map un role vers la liste des rules, comme au dessus, on a remplace 'from = "role"' en from = [ ips ]
   rules_with_ip = {
-    for role, rules in local.security_groups :
+    for role, rules in local.merged_security_groups :
     role => [
       for rule in rules : {
         port  = rule.port

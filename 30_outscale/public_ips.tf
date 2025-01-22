@@ -59,10 +59,10 @@ resource "outscale_public_ip" "public_ips" {
 
 }
 
-moved {
-   from = outscale_public_ip.public_ips["webmail-oidc"]
-   to   = outscale_public_ip.feu_webmail_oidc
-}
+#moved {
+#   to = outscale_public_ip.public_ips["webmail-oidc"]
+#   from = outscale_public_ip.feu_webmail_oidc
+#}
 # id=eipalloc-fdd2b973
 
 resource "outscale_public_ip" "feu_webmail_oidc" {

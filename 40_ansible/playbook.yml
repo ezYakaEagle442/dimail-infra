@@ -151,7 +151,7 @@
       tags: [ox, oxplugins, oxadminscripts, monitor, monitorox, keycloak]
 
 - name: Install KinD and DK8S
-  hosts: k8s
+  hosts: ox8
   become: true
   tasks:
     - ansible.builtin.include_role:

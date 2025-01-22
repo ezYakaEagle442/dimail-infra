@@ -57,6 +57,15 @@ variable "servers" {
   }))
 }
 
+variable "global_security_groups" {
+  type = map(list(object({
+    proto = string
+    from = string
+    port = string
+    name = string
+  })))
+}
+
 variable "host_domain" {
   type = string
 }

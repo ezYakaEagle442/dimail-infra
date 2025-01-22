@@ -1,5 +1,5 @@
 ---
-- name: Download redis charts for OX8
+- name: Download OX8 charts 
   ansible.builtin.unarchive:
     src: https://gitlab.open-xchange.com/appsuite/operation-guides/-/archive/main/operation-guides-main.tar.gz
     dest: "/tmp"
@@ -28,7 +28,7 @@
   kubernetes.core.helm:
     name: as8
     chart_ref: oci://registry.open-xchange.com/appsuite/charts/appsuite
-    chart_version: 8.27.411
+    chart_version: 8.33.241 
     release_namespace: as8
     values_files:
       - /tmp/values.yaml
