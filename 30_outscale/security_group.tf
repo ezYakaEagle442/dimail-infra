@@ -110,9 +110,16 @@ locals {
     ],
     "backup_role" = [],
   }
+  
+  # On merge les security groups génériques avec les global_security_groups
+  merged_security_groups = {
+    for role, rules in local.security_groups :
+      role => concat(rules, contains(keys(var.global_security_groups), role) ? var.global_security_groups[role] : []) 
+  }
+
   # Map un role vers la liste des rules, comme au dessus, on a remplace 'from = "role"' en from = [ ips ]
   rules_with_ip = {
-    for role, rules in local.security_groups :
+    for role, rules in local.merged_security_groups :
     role => [
       for rule in rules : {
         port  = rule.port
