@@ -32,6 +32,23 @@
   delegate_to: "{{ groups['sql_master'].0 }}"
   tags: [ox]
 
+- name: "Grant {{ configdb_user }} on configdb and ox* databases"
+  community.mysql.mysql_user:
+    name: "{{ configdb_user }}"
+    password: "{{ configdb_pwd }}"
+    host: "%"
+    priv: "`ox%`.*:ALL/configdb.*:ALL"
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    column_case_sensitive: true
+    state: present
+  delegate_to: "{{ db_server }}"
+  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
+  loop_control:
+    loop_var: db_server
+  run_once: true
+  tags: [ox]
+
 - name: Do we need initconfigdb ?
   when: "database_check_result.stdout != dbconfig_name"
   ansible.builtin.debug:
@@ -47,13 +64,11 @@
     --configdb-dbname={{ dbconfig_name }}
     --configdb-pass={{ configdb_pwd }}
     --configdb-user={{ configdb_user }}
-    -a
     --mysql-root-passwd={{ mysql_root_pwd }}
   register: initconfigdb_output
   changed_when: initconfigdb_output.rc == 0
   notify: Restart ox
   tags: [ox]
-# use "-a" to create SQL admin user using GRANT command
 
 - name: Check if the installer has already ran
   ansible.builtin.shell: >
