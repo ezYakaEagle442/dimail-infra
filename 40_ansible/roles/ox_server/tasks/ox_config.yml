@@ -36,6 +36,8 @@
     - mailfilter.properties
     - as-config.yml
     - findbasic.properties
+    - appPasswords.properties
+    - app-password-apps.yml
   loop_control:
     loop_var: file
   notify: Reload ox
