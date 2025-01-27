@@ -9,8 +9,8 @@
     - { name: masters }
     - { name: client_contexts }
     - { name: ox_server_docs_url, schema: string }
-#    - { name: prometheus }
-#    - { name: api_jwt_secret, schema: password,
+    #    - { name: prometheus }
+    #    - { name: api_jwt_secret, schema: password,
     - { name: api_jwt_secret, schema: string,
         when: "{{ 'api_server' in groups and groups['api_server'] | length > 0 | bool }}" }
   loop_control:
@@ -28,3 +28,17 @@
     label: "Variable {{ var.name }}"
   tags: [ check, check_vars, always ]
   when: "'keycloak' in groups and groups['keycloak'] | length > 0"
+
+- name: Vérifie les variables rclone pour les sauvegardes S3
+  ansible.builtin.include_tasks: ./check_var.yml
+  loop:
+    - { name: rclone_endpoint, schema: url }
+    - { name: rclone_profile, schema: string }
+    - { name: rclone_s3_access_key, schema: s3key }
+    - { name: rclone_s3_secret_access_key, schema: s3key }
+    - { name: rclone_region, schema: string }
+    - { name: bucket_name, schema: string }
+  loop_control:
+    loop_var: var
+    label: "Variable {{ var.name }}"
+  tags: [ check, check_vars, always ]

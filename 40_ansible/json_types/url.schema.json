@@ -1,0 +1,7 @@
+{
+  "$id": "file://{{ playbook_dir }}/json_types/url.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "string",
+  "pattern": "^(https?|ftp)://[^\\s/$.?#].*$",
+  "format": "uri"
+}
