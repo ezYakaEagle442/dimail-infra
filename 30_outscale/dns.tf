@@ -58,13 +58,11 @@ resource "ovh_domain_zone_record" "tech_record" {
   target    = each.value.public_ip
 }
 
-# FIXME : Quand on migre/proxy, il faut ajouter dans les SPF records des deux plateformes concernees l'adresse de l'autre.
 resource "ovh_domain_zone_record" "spf_record" {
   zone      = data.ovh_domain_zone.technical.name
   subdomain = "_spf"
   fieldtype = "TXT"
   ttl       = var.ttl
-#  target    = "\"v=spf1 ip4:${outscale_public_ip.public_ips[local.servers_by_role['smtp']].public_ip} ip4:${outscale_public_ip.public_ips["backup"].public_ip} -all\""
   target    = local.spf
 }
 
