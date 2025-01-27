@@ -44,6 +44,9 @@ locals {
     for role in local.roles:
        role => [for name, server in var.servers: name if contains(var.servers[name].roles, role)]
   }
+
+  spf_ips = concat(var.foreign_spf_ips, [for server in local.servers_by_role["smtp"]: outscale_public_ip.public_ips[server].public_ip])
+  spf = "\"v=spf1 ${join(" ", [for ip in local.spf_ips: "ip4:${ip}"])} -all\""
 }
 
 resource "ovh_domain_zone_record" "tech_record" {
@@ -55,13 +58,12 @@ resource "ovh_domain_zone_record" "tech_record" {
   target    = each.value.public_ip
 }
 
-# FIXME : Quand on migre/proxy, il faut ajouter dans les SPF records des deux plateformes concernees l'adresse de l'autre.
 resource "ovh_domain_zone_record" "spf_record" {
   zone      = data.ovh_domain_zone.technical.name
   subdomain = "_spf"
   fieldtype = "TXT"
   ttl       = var.ttl
-  target    = "\"v=spf1 ip4:${outscale_public_ip.public_ips["main"].public_ip} ip4:${outscale_public_ip.public_ips["backup"].public_ip} -all\""
+  target    = local.spf
 }
 
 resource "ovh_domain_zone_record" "host_record" {

@@ -59,17 +59,16 @@ resource "outscale_public_ip" "public_ips" {
 
 }
 
-#moved {
-#   to = outscale_public_ip.public_ips["webmail-oidc"]
-#   from = outscale_public_ip.feu_webmail_oidc
-#}
-# id=eipalloc-fdd2b973
+moved {
+  from = outscale_public_ip.feu_webmail_oidc
+  to = outscale_public_ip.nat_ip
+}
 
-resource "outscale_public_ip" "feu_webmail_oidc" {
+resource "outscale_public_ip" "nat_ip" {
   dynamic "tags" {
     for_each = merge(
       var.global_tags,
-      { Name = "public_ip.feu_webmail_oidc ${var.env}" }
+      { Name = "public_ip.nat_ip ${var.env}" }
     )
     content {
       key   = tags.key

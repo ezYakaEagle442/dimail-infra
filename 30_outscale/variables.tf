@@ -66,6 +66,9 @@ variable "global_security_groups" {
   })))
 }
 
+variable foreign_spf_ips {
+  type = list(string)
+}
 variable "host_domain" {
   type = string
 }

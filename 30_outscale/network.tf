@@ -91,7 +91,7 @@ resource "outscale_route" "default_route" {
 resource "outscale_nat_service" "nat_service" {
   for_each     = toset(["main"])
   subnet_id    = outscale_subnet.subnet[each.key].subnet_id
-  public_ip_id = outscale_public_ip.feu_webmail_oidc.public_ip_id
+  public_ip_id = outscale_public_ip.nat_ip.public_ip_id
   dynamic "tags" {
     for_each = merge(
       var.global_tags,
