@@ -1,0 +1,8 @@
+---
+- name: Launch all tasks to configure and run Cyberwatch
+  ansible.builtin.include_tasks: "{{ item }}"
+  loop:
+    - create_user.yml
+    - install_scripts.yml
+    - launch_and_fetch_results.yml
+  tags: [cyberwatch, run_cyberwatch]
