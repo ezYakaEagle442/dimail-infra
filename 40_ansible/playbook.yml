@@ -43,7 +43,7 @@
       ansible.builtin.include_role:
         name: setup_logs
       tags: [logs, system]
-    - name: Create users to stick to existing uid 
+    - name: Create users to stick to existing uid
       ansible.builtin.include_role:
         name: sticky_users
       tags: [sticky_users, system]
@@ -237,6 +237,16 @@
     - ansible.builtin.include_role:
         name: services_status
       tags: [always, services]
+
+- name: Install Cyberwatch scripts
+  hosts: all
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Cyberwatch
+      ansible.builtin.include_role:
+        name: cyberwatch
+      tags: [cyberwatch, run_cyberwatch]
 
 - name: Reboot VMs
   hosts: all

@@ -1,0 +1,19 @@
+---
+- name: Create the group cyberwatch
+  ansible.builtin.group:
+    name: cyberwatch
+  tags: [cyberwatch, run_cyberwatch]
+
+- name: Create the user cyberwatch
+  ansible.builtin.user:
+    name: cyberwatch
+    group: cyberwatch
+    shell: /bin/bash
+  register: cyberwatch_user
+  tags: [cyberwatch, run_cyberwatch]
+
+- name: Show the user
+  ansible.builtin.debug:
+    msg: "{{ cyberwatch_user }}"
+  tags: [cyberwatch, run_cyberwatch, never]
+  when: cyberwatch_user.changed

@@ -1,0 +1,42 @@
+---
+- name: Copy CyberWatch scripts
+  ansible.builtin.copy:
+    src: scripts
+    owner: cyberwatch
+    group: cyberwatch
+    dest: "/home/cyberwatch/"
+    mode: u=rx,g=rx,o=r
+  tags: [cyberwatch, run_cyberwatch]
+
+- name: Find runnables scripts
+  ansible.builtin.find:
+    paths: "/home/cyberwatch/"
+    file_type: file
+    patterns: "run"
+    recurse: true
+  register: scripts_to_run
+  tags: [cyberwatch, run_cyberwatch]
+
+- name: Make script which run them all
+  ansible.builtin.template:
+    src: run_cyberwatch.sh.j2
+    dest: "/home/cyberwatch/scripts/run_cyberwatch.sh"
+    mode: u=rx,g=r,o=r
+    owner: cyberwatch
+    group: cyberwatch
+  vars:
+    liste_des_scripts: "{{ scripts_to_run.files }}"
+  tags: [cyberwatch, run_cyberwatch]
+
+- name: Ritualizes CyberWatch run and sanytize
+  ansible.builtin.cron:
+    name: "{{ item.name }}"
+    weekday: 0 # Dimanche, c'est bien le dimanche
+    job: "{{ item.job }}"
+    user: "root"
+  tags: [cyberwatch, run_cyberwatch]
+  loop:
+    - { name: "Exécution des scripts Cyberwatch",
+        job: "cd /home/cyberwatch/scripts/ && bash /home/cyberwatch/scripts/run_cyberwatch.sh;" }
+    - { name: "Nettoyage des vieilles archives des scripts Cyberwatch",
+        job: 'find . -type f -name "{{ archive_name_prefix }}*" -mtime +120 -exec rm {} +' }

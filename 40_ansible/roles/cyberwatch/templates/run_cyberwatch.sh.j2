@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+#set -x
+
+# Vérifie si le script est exécuté en tant que root (UID 0)
+if [ "$EUID" -ne 0 ]; then
+  echo "Ce script doit être exécuté avec les droits super-utilisateur (sudo)." >&2
+  exit 1
+fi
+
+echo "Les droits root sont confirmés. Le script peut continuer..."
+
+# Template Jinja2
+# Date pour l'archive
+DATE=$(date +%Y%m%d)
+
+# Nom de l'archive
+ARCHIVE_NAME="{{ archive_name_prefix }}-${DATE}.tar.gz"
+
+# Dossier temporaire
+RESULTS_DIR="output/${DATE}"
+mkdir -p "${RESULTS_DIR}"
+
+# Liste des scripts
+SCRIPTS_LIST="{{ liste_des_scripts | map(attribute='path') | join(' ') }}"
+
+# Boucle sur les scripts dans la liste
+for script in ${SCRIPTS_LIST}; do
+  echo "run script ${script}..."
+
+  # Fichiers pour la sortie standard et d'erreur
+  RESULT_FILE_NAME="$(basename $(dirname ${script}))"
+  STDOUT_FILE="${RESULTS_DIR}/${RESULT_FILE_NAME}-$(basename ${script})_stdout.log"
+  STDERR_FILE="${RESULTS_DIR}/${RESULT_FILE_NAME}-$(basename ${script})_stderr.log"
+
+  # Lance le script et capturer la sortie
+  bash "${script}" > "${STDOUT_FILE}" 2> "${STDERR_FILE}"
+
+  # S'assure qu'il n'y a pas eu de d'erreur
+  if [ $? -eq 0 ]; then
+      echo "Ran ${script} succeed."
+  else
+      echo "Ran ${script} failed. Look at ${STDERR_FILE}"
+  fi
+done
+
+# Construit l'archive
+echo "Create archive ${ARCHIVE_NAME}..."
+tar -czf "${ARCHIVE_NAME}" -C "${RESULTS_DIR}" .
+
+# Nettoyage (optionnel)
+echo "Clean temporary files..."
+rm -r output
+
+echo "Finished. Archive ${ARCHIVE_NAME} is ready."
