@@ -91,14 +91,6 @@
         name: monitor_hosts
       tags: [monitor, monitorhost]
 
-- name: Setup the webfront servers
-  hosts: webfront
-  become: true
-  tasks:
-    - ansible.builtin.include_role:
-        name: webfront
-      tags: [api, keycloak, monitor, monitorcert, ox, oxplugins, webfront]
-
 - name: Install web servers and generate certificates
   hosts: cert_manager, cert_user
   become: true
@@ -117,6 +109,14 @@
         name: cert_user
       tags: [cert]
       when: "'cert_user' in group_names"
+
+- name: Setup the webfront servers
+  hosts: webfront
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: webfront
+      tags: [api, keycloak, monitor, monitorcert, ox, oxplugins, webfront]
 
 - name: Install MariaDB on the sql servers
   hosts: sql_master, sql_slave
@@ -207,7 +207,7 @@
       tags: [api, apidb, monitor, apislave, apivars]
 
 - name: Setup API user on servers
-  hosts: imap_master, imap_slave, smtp, ox, monitor
+  hosts: imap_master, imap_slave, smtp, ox, monitor, webfront
   become: true
   tasks:
     - ansible.builtin.include_role:
