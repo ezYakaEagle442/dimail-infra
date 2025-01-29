@@ -110,6 +110,7 @@
         DIMAIL_OX_ADMIN_PASSWORD: "{{ ox_admin_password }}"
         DIMAIL_REMOTE_CONFIG: "{{ ['something'] | map('compute_api_hosts', hostvars) | first }}"
         DIMAIL_TECH_DOMAIN: "{{ tech_domain.name }}"
+        LET_ME_GO: true
       publish:
         - "8000:8000"
       stop_signal: 9 # SIGKILL

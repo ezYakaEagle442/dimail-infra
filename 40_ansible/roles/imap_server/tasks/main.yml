@@ -4,8 +4,8 @@
   loop:
     - packages.yml
     - setup_db.yml
-    - support_user.yml
     - dovecot.yml
+    - support_user.yml
   tags: [imap, imapdb]
 
 - name: Copy the nagios service config file
