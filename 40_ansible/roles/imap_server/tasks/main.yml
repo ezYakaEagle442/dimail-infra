@@ -2,10 +2,10 @@
 - name: Launch all tasks to configure IMAP server
   ansible.builtin.include_tasks: "{{ item }}"
   loop:
+    - packages.yml
     - setup_db.yml
-    - support_user.yml
-    - dirs.yml
     - dovecot.yml
+    - support_user.yml
   tags: [imap, imapdb]
 
 - name: Copy the nagios service config file

@@ -1,25 +1,32 @@
 ---
-- name: Install Dovecot
-  ansible.builtin.apt:
-    package:
-      - dovecot-imapd
-      - dovecot-pop3d
-      - dovecot-mysql
-      - dovecot-lmtpd
-      - dovecot-sieve
-      - dovecot-managesieved
-    state: latest
-    cache_valid_time: 600
+- name: Create imap_mailboxes directory
+  ansible.builtin.file:
+    path: "{{ dir }}"
+    state: directory
+    mode: u=rwx,g=rxs,o=rx
+    owner: dovenull
+    group: dovenull
+  with_items:
+    - /var/mail/imap_mailboxes
+    - /var/mail/sieve
+  loop_control:
+    loop_var: dir
   notify:
     - Restart dovecot
   tags: [imap]
 
-- name: Install dovecot-ldap
-  when: "'ldap_server' in groups and groups['ldap_server'] | length > 0"
-  ansible.builtin.apt:
-    package: dovecot-ldap
-    state: latest
-    cache_valid_time: 600
+- name: Create virtual namespace directory
+  ansible.builtin.file:
+    path: "{{ dir }}"
+    state: directory
+    mode: u=rwx,g=r,o=r
+    owner: dovenull
+    group: dovenull
+  with_items:
+    - /var/mail/virtual
+    - /var/mail/virtual/All
+  loop_control:
+    loop_var: dir
   notify:
     - Restart dovecot
   tags: [imap]
@@ -66,6 +73,20 @@
     group: root
   notify:
     - Restart dovecot
+  tags: [imap]
+
+- name: Create virtual namespace directory
+  ansible.builtin.file:
+    path: "{{ dir }}"
+    state: directory
+    mode: u=rwx,g=r,o=r
+    owner: dovenull
+    group: dovenull
+  with_items:
+    - /var/mail/virtual
+    - /var/mail/virtual/All
+  loop_control:
+    loop_var: dir
   tags: [imap]
 
 - name: Copy the All virtual folder definition
