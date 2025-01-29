@@ -13,7 +13,8 @@ terraform {
   }
 
   backend "s3" {
-    key = "30_outscale/terraform.tfstate"
+    key     = "30_outscale/terraform.tfstate"
+    encrypt = true
   }
 }
 
