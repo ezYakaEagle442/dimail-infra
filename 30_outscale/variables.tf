@@ -81,6 +81,10 @@ variable "ttl" {
   type = string
 }
 
+variable "k8s_fqdn" {
+  type = string
+}
+
 variable "config_path" {
   description = "Secrets/config repository base path"
   type = string
