@@ -5,8 +5,8 @@
     url: https://api.{{ host_domain.name }}/users/ 
     method: POST
     body:
-      name: "{{ api_password[env].user }}"
-      password: "{{ api_password[env].password }}"
+      name: "{{ api_password[env_name].user }}"
+      password: "{{ api_password[env_name].password }}"
       is_admin: true
       perms: []
     force_basic_auth: true

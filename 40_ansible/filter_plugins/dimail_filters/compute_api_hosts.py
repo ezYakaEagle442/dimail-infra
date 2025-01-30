@@ -5,7 +5,19 @@ class FilterModule(object):
     def filters(self):
         return {
             'compute_api_hosts': self.compute_api_hosts,
+            'compute_api_others': self.compute_api_others,
         }
+
+    def compute_api_others(self, api_passwords, platforms, myself):
+        result = {}
+        for env in api_passwords.keys():
+            if env == myself:
+                continue
+            login = api_passwords[env]["user"]
+            passw = api_passwords[env]["password"]
+            host_domain = platforms[env]["host_domain"]["name"]
+            result[env] = f"https://{login}:{passw}@api.{host_domain}"
+        return result
 
     def compute_api_hosts(self, useless, hosts):
         result = {}

@@ -77,9 +77,9 @@
     - Reload nagios
   tags: [api, apislave]
 
-- name: Show certbot config for api (je suis preneur d'une explication)
+- name: Show others for api
   ansible.builtin.debug:
-    msg: "{{ ['something'] | map('compute_api_hosts', hostvars) | first }}"
+    msg: "{{ [ api_password ] | map('compute_api_others', platforms, env_name) | first | to_json }}"
   tags: [never, api]
 
 - name: Install api container
@@ -110,7 +110,8 @@
         DIMAIL_OX_ADMIN_PASSWORD: "{{ ox_admin_password }}"
         DIMAIL_REMOTE_CONFIG: "{{ ['something'] | map('compute_api_hosts', hostvars) | first }}"
         DIMAIL_TECH_DOMAIN: "{{ tech_domain.name }}"
-        LET_ME_GO: true
+        DIMAIL_MYSELF: "{{ env_name }}"
+        DIMAIL_OTHERS: "{{ [ api_password ] | map('compute_api_others', platforms, env_name) | first | to_json }}"
       publish:
         - "8000:8000"
       stop_signal: 9 # SIGKILL
