@@ -6,4 +6,5 @@
     - podman.yml
     - scripts.yml
     - monitor.yml
-  tags: [api, apidb, apislave, monitor]
+    - setup_admin.yml
+  tags: [api, apiadmin, apidb, apislave, monitor]
