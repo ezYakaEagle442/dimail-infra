@@ -82,57 +82,57 @@
         update_query: "ALTER TABLE users ADD COLUMN proxy CHAR(1) NOT NULL DEFAULT 'N'"
   tags: [imap, imapdb]
 
-- name: Compute the proxy domains informations # noqa fqcn[action-core]
-  set_fact:
-    proxies:
-      domain: "{{ mail_domains | selectattr('proxy', 'defined') | map(attribute='name') | map('regex_replace', '(.*)', \"'\\1\") }}"
-      host: "{{ mail_domains | selectattr('proxy', 'defined') | map(attribute='proxy') | map(attribute='host') | map('regex_replace', '(.*)', \"'\\1\") }}"
-      master: "{{ mail_domains | selectattr('proxy', 'defined') | map(attribute='proxy') | map(attribute='master') | map('regex_replace', '(.*)', \"'\\1\") }}"
-      pass: "{{ mail_domains | selectattr('proxy', 'defined') | map(attribute='proxy') | map(attribute='pass') | map('regex_replace', '(.*)', \"'\\1\") }}"
-      count: "{{ mail_domains | selectattr('proxy', 'defined') | map(attribute='name') | length }}"
-  tags: [imap, imapdb]
-
-- name: Compute the proxy domains query for cleaning # noqa fqcn[action-core]
-  set_fact:
-    proxy_sql_clean:
-      - name: delete domain proxies we don't need anymore
-        need_query: "select count(*) > 0 as update_needed from domain_proxy where domain not in ({{ proxies.domain | join(',') }})"
-        update_query: "delete from domain_proxy where domain not in ({{ proxies.domain | join(',') }})"
-  when: proxies.count|int > 0
-  tags: [imap, imapdb]
-
-- name: Compute the proxy domains query for cleaning # noqa fqcn[action-core]
-  set_fact:
-    proxy_sql_clean:
-      - name: delete all domain proxies as we don't need anyone
-        need_query: "select count(*) > 0 as update_needed from domain_proxy"
-        update_query: "delete from domain_proxy"
-  when: proxies.count|int == 0
-  tags: [imap, imapdb]
-
-- name: Empty the proxy_domain_queries # noqa fqcn[action-core]
-  set_fact:
-    proxy_sql_insert_or_update: []
-  tags: [imap, imapdb]
-
-- name: Build the proxy domains queries # noqa fqcn[action-core]
-  set_fact:
-    proxy_sql_insert_or_update: "{{ proxy_sql_insert_or_update + [{
-      'name': 'ensure domain ' + proxies.domain[idx] + ' proxy configuration',
-      'need_query': 'SELECT count(*)=0 as update_needed FROM domain_proxy WHERE domain=' +
-         proxies.domain[idx] + ' AND host=' + proxies.host[idx] + ' AND master=' +
-         proxies.master[idx] + ' AND pass=' + proxies.pass[idx],
-      'update_query': 'INSERT INTO domain_proxy (domain, host, master, pass) VALUES (' +
-         proxies.domain[idx] + ',' + proxies.host[idx] + ',' + proxies.master[idx] + ',' +
-         proxies.pass[idx] + ') ON DUPLICATE KEY UPDATE host=' + proxies.host[idx] + ', master=' +
-         proxies.master[idx] + ', pass=' + proxies.pass[idx]
-    }] }}"
-  loop: "{{ proxies.domain }}"
-  loop_control:
-    loop_var: better_than_empty
-    index_var: idx
-  tags: [imap, imapdb]
-
+# - name: Compute the proxy domains informations # noqa fqcn[action-core]
+#   set_fact:
+#     proxies:
+#       domain: "{{ mail_domains | selectattr('proxy', 'defined') | map(attribute='name') | map('regex_replace', '(.*)', \"'\\1\") }}"
+#       host: "{{ mail_domains | selectattr('proxy', 'defined') | map(attribute='proxy') | map(attribute='host') | map('regex_replace', '(.*)', \"'\\1\") }}"
+#       master: "{{ mail_domains | selectattr('proxy', 'defined') | map(attribute='proxy') | map(attribute='master') | map('regex_replace', '(.*)', \"'\\1\") }}"
+#       pass: "{{ mail_domains | selectattr('proxy', 'defined') | map(attribute='proxy') | map(attribute='pass') | map('regex_replace', '(.*)', \"'\\1\") }}"
+#       count: "{{ mail_domains | selectattr('proxy', 'defined') | map(attribute='name') | length }}"
+#   tags: [imap, imapdb]
+# 
+# - name: Compute the proxy domains query for cleaning # noqa fqcn[action-core]
+#   set_fact:
+#     proxy_sql_clean:
+#       - name: delete domain proxies we don't need anymore
+#         need_query: "select count(*) > 0 as update_needed from domain_proxy where domain not in ({{ proxies.domain | join(',') }})"
+#         update_query: "delete from domain_proxy where domain not in ({{ proxies.domain | join(',') }})"
+#   when: proxies.count|int > 0
+#   tags: [imap, imapdb]
+# 
+# - name: Compute the proxy domains query for cleaning # noqa fqcn[action-core]
+#   set_fact:
+#     proxy_sql_clean:
+#       - name: delete all domain proxies as we don't need anyone
+#         need_query: "select count(*) > 0 as update_needed from domain_proxy"
+#         update_query: "delete from domain_proxy"
+#   when: proxies.count|int == 0
+#   tags: [imap, imapdb]
+# 
+# - name: Empty the proxy_domain_queries # noqa fqcn[action-core]
+#   set_fact:
+#     proxy_sql_insert_or_update: []
+#   tags: [imap, imapdb]
+# 
+# - name: Build the proxy domains queries # noqa fqcn[action-core]
+#   set_fact:
+#     proxy_sql_insert_or_update: "{{ proxy_sql_insert_or_update + [{
+#       'name': 'ensure domain ' + proxies.domain[idx] + ' proxy configuration',
+#       'need_query': 'SELECT count(*)=0 as update_needed FROM domain_proxy WHERE domain=' +
+#          proxies.domain[idx] + ' AND host=' + proxies.host[idx] + ' AND master=' +
+#          proxies.master[idx] + ' AND pass=' + proxies.pass[idx],
+#       'update_query': 'INSERT INTO domain_proxy (domain, host, master, pass) VALUES (' +
+#          proxies.domain[idx] + ',' + proxies.host[idx] + ',' + proxies.master[idx] + ',' +
+#          proxies.pass[idx] + ') ON DUPLICATE KEY UPDATE host=' + proxies.host[idx] + ', master=' +
+#          proxies.master[idx] + ', pass=' + proxies.pass[idx]
+#     }] }}"
+#   loop: "{{ proxies.domain }}"
+#   loop_control:
+#     loop_var: better_than_empty
+#     index_var: idx
+#   tags: [imap, imapdb]
+# 
 - name: Create table 'domain_proxy' in 'dovecot' database
   ansible.builtin.include_role:
     name: setup_db_table
@@ -148,5 +148,8 @@
         pass VARCHAR(128) NOT NULL,
         PRIMARY KEY (domain)
       )
-    updates: "{{ (proxy_sql_clean + proxy_sql_insert_or_update) }}"
+    updates:
+      - name: "Change column name from pass to password"
+        need_query: "SELECT count(*) = 1 as update_needed FROM information_schema.columns WHERE table_name = 'domain_proxy' AND column_name = 'pass'"
+        update_query: "ALTER TABLE domain_proxy RENAME COLUMN `pass` to `password`"
   tags: [imap, imapdb]
