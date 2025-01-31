@@ -1,5 +1,6 @@
 ---
 - name: Copy the admin scripts
+  when: default_user is defined
   ansible.builtin.template:
     src: "admin_scripts/{{ script_name }}"
     dest: "/home/{{ default_user }}/{{ script_name }}"
