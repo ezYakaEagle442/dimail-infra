@@ -3,15 +3,15 @@
   ansible.builtin.file:
     path: "{{ db_server_mariadb_backup_tmp_dir }}"
     state: directory
-    owner: "{{ default_user }}"
-    group: "{{ default_user }}"
+    owner: backup
+    group: backup
     mode: u=rwx,g=rx,o=rx
   tags: [mariadb]
 
 - name: Configure cron that backup MariaDB databases
   ansible.builtin.cron:
     cron_file: backup-mariadb
-    user: debian
+    user: backup
     name: backup mariadb databases
     minute: 0
     hour: 0
@@ -29,7 +29,7 @@
 - name: Configure cron that store MariaDB backup to bucket
   ansible.builtin.cron:
     cron_file: store-mariadb-backup-in-bucket
-    user: debian
+    user: backup
     name: store mariadb databases backup in bucket
     minute: 15
     hour: 0
