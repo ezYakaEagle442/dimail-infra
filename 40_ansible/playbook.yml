@@ -1,6 +1,6 @@
 ---
 - name: Check we can run
-  hosts: all
+  hosts: mecol
   gather_facts: false
   run_once: true
   tasks:
@@ -14,7 +14,7 @@
       tags: [check, check_vars]
 
 - name: Common basic things
-  hosts: all
+  hosts: mecol
   gather_facts: true
   tasks:
     - name: Show the proxy info
@@ -247,7 +247,7 @@
       tags: [always, services]
 
 - name: Install Cyberwatch scripts
-  hosts: all
+  hosts: mecol
   become: true
   gather_facts: true
   tasks:
@@ -257,14 +257,14 @@
       tags: [cyberwatch, run_cyberwatch]
 
 - name: Reboot VMs
-  hosts: all
+  hosts: mecol
   tasks:
     - ansible.builtin.include_role:
         name: reboot_vm
   tags: [never, reboot]
 
 # - name: Display the address to go to
-#   hosts: all
+#   hosts: mecol
 #   run_once: true
 #   gather_facts: false
 #   tags: [always]
