@@ -152,7 +152,7 @@
   ansible.builtin.service:
     name: dovecot
     enabled: true
-    state: started
+    state: "{{ services_state }}"
   tags: [imap]
 
 - name: Ensure fail2ban definition for IMAP is installed

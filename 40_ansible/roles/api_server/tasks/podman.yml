@@ -112,6 +112,7 @@
         DIMAIL_TECH_DOMAIN: "{{ tech_domain.name }}"
         DIMAIL_MYSELF: "{{ env_name }}"
         DIMAIL_OTHERS: "{{ [ api_password ] | map('compute_api_others', platforms, env_name) | first | to_json }}"
+        DIMAIL_LOG: "normal"
       publish:
         - "8000:8000"
       stop_signal: 9 # SIGKILL

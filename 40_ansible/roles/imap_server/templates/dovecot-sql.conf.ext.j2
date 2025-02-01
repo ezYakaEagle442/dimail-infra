@@ -12,7 +12,7 @@ password_query = \
     CASE WHEN u.proxy='Y' AND d.host IS NOT NULL THEN d.host ELSE '{{ tech_fqdn }}' END AS host, \
     CASE WHEN u.proxy='Y' THEN 'smtp' END AS `protocol`, \
     CASE WHEN u.proxy='Y' THEN d.master END AS master, \
-    CASE WHEN u.proxy='Y' THEN d.pass END AS pass \
+    CASE WHEN u.proxy='Y' THEN d.password END AS pass \
   FROM users u \
   LEFT JOIN domain_proxy d on d.domain = u.domain \
   WHERE u.username = '%n' \

@@ -7,9 +7,6 @@ ssh_target_for_pf() {
     fi
     
     case "$pf" in
-        ovhprod-old)
-            echo ${host}.ox.numerique.gouv.fr
-            ;;
         ovhprod)
             echo ${host}.ovhprod.dimail1.numerique.gouv.fr
             ;;
@@ -19,8 +16,11 @@ ssh_target_for_pf() {
         osdev2)
             echo ${host}.priv.osdev2.dimail1.numerique.gouv.fr
             ;;
+	osdev)
+	    echo ${host}.priv.osdev.dimail1.numerique.gouv.fr
+	    ;;
         osprod)
-            echo ${host}.priv.osprod.dimail1.numerique.gouv.fr
+            echo mail01.priv.osprod.dimail1.numerique.gouv.fr
             ;;
         *)
             echo "JE NE CONNAIS PAS CE '$pf' DONT TU PARLES" 1>&2
@@ -31,11 +31,12 @@ ssh_target_for_pf() {
 
 mariadb_rootpwd_for_pf() {
   pf=$1
-  ansible-vault view \
-    --vault-password-file ../40_ansible_single/vaultpasswd_file \
-    ../40_ansible_single/group_vars/$pf/passwords.yml \
-    | grep mysql_root_pwd \
-    | sed 's/.*: //'
+  case "$pf" in
+    *)
+	echo "JE NE CONNAIS PAS CE '$pf' DONT TU PARLES" 1>&2
+	exit 1
+	;;
+  esac
 }
 
 RST="\033[0;0m"
