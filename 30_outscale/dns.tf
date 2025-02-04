@@ -188,3 +188,13 @@ resource "ovh_domain_zone_record" "system_DKIM" {
   target    = local.dkim_system
 }
 
+# We make a CNAME in host_domain for k8s
+
+resource "ovh_domain_zone_record" "external" {
+  for_each = toset(var.k8s_fqdn != "" ? [var.k8s_fqdn] : [])
+  zone = data.ovh_domain_zone.host.name
+  subdomain = "k8s"
+  fieldtype = "CNAME"
+  ttl       = var.ttl
+  target    = var.k8s_fqdn
+}
