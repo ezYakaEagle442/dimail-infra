@@ -60,6 +60,13 @@
     group: root
   tags: [system]
 
+- name: Install packages
+  ansible.builtin.apt:
+    package:
+      - unattended-upgrades
+    state: latest
+  tags: [system]
+
 - name: Disable unattended-upgrade service
   ansible.builtin.systemd:
     name: unattended-upgrades
