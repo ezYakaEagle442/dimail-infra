@@ -1,5 +1,6 @@
 ---
-- name: Copy sshd_config file (ovh)
+- name: Copy sshd_config file
+  when: in_ovh or in_outscale
   ansible.builtin.template:
     src: sshd_config.j2
     dest: "{{ secure_vms_sshd_config }}"
