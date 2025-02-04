@@ -4,8 +4,8 @@ host_domain: "{{ platform['host_domain'] }}"
 
 master: "{{ masters | selectattr('platform', 'equalto', env_name) | first }}"
 
-in_ovh: "{{ hosting == 'ovh' }}"
-in_outscale: "{{ hosting == 'outscale' }}"
+in_ovh: "{{ hosting | default('anything') == 'ovh' }}"
+in_outscale: "{{ hosting | default('anything') == 'outscale' }}"
 assets_path: "{{ lookup('env', 'DIMAIL_CONFIG_PATH') }}/assets/"
 
 hosting: "{{ lookup('env', 'DIMAIL_HOSTING') }}"
