@@ -1,3 +1,9 @@
 [sshd]
 ignoreip = {{ hostvars[groups['api_server'].0].private_ip }}/32
 
+[postfix]
+ignoreip = smtp.ox.numerique.gouv.fr
+
+[dovecot-pop3imap]
+ignoreip = imap.ox.numerique.gouv.fr
+
