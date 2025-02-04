@@ -190,7 +190,8 @@ resource "ovh_domain_zone_record" "system_DKIM" {
 
 # We make a CNAME in host_domain for k8s
 
-resource "ovh_domain_zone_record" "host_K8S" {
+resource "ovh_domain_zone_record" "external" {
+  for_each = toset(var.k8s_fqdn != "" ? [var.k8s_fqdn] : [])
   zone = data.ovh_domain_zone.host.name
   subdomain = "k8s"
   fieldtype = "CNAME"

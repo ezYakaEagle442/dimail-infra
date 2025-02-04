@@ -64,11 +64,14 @@ variable "global_security_groups" {
     port = string
     name = string
   })))
+  default = {}
 }
 
 variable foreign_spf_ips {
   type = list(string)
+  default = []
 }
+
 variable "host_domain" {
   type = string
 }
@@ -79,10 +82,12 @@ variable "tech_domain" {
 
 variable "ttl" {
   type = string
+  default = "600"
 }
 
 variable "k8s_fqdn" {
   type = string
+  default = ""
 }
 
 variable "config_path" {
