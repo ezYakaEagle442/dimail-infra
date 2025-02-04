@@ -53,7 +53,7 @@ def build_inventory(instances, volumes):
 
   inventory.inventory["all"] = {
     "vars": {
-      "hosting": "outscale",
+#      "hosting": "outscale",
     }
   }
 

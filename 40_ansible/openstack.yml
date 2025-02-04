@@ -10,7 +10,6 @@ show_all: false
 inventory_hostname: name
 
 compose:
-  hosting: "'ovh'"
   is_public: true
   private_ip: openstack.addresses["backend-network"][0].addr
   priv_fqdn: openstack.addresses["backend-network"][0].addr
