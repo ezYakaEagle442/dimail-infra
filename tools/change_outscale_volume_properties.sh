@@ -1,5 +1,8 @@
 #! /usr/bin/env bash
 
+# TODO 1 : vérifier que la machine liée au volume est bien redémarrée meme si les propriétés sont identiques
+# TODO 2 : prévenir qu'on ne peut pas diminuer la taille d'un volume sans effacer le disque
+
 
 # don't hide errors within pipes
 set -o pipefail
@@ -65,7 +68,10 @@ function main() {
   VOLUME_IOPS=$(echo  "${VOLUME_INFOS}" | jq --raw-output '.Iops')
   VOLUME_ID=$(echo  "${VOLUME_INFOS}" | jq --raw-output '.VolumeId')
 
-  if [ "${ARG_VOLUME_TYPE}" = "io1" ] \
+  if [ "${ARG_VOLUME_SIZE}" -lt "${VOLUME_SIZE}" ]; then
+      log "Le volume a une taille actuelle supérieure à celle souhaitée. Ceci nécessite de supprimer le disque. On refuse. FIN" \n
+      exit 0;
+  elif [ "${ARG_VOLUME_TYPE}" = "io1" ] \
       && [ "${ARG_VOLUME_SIZE}" = "${VOLUME_SIZE}" ] \
       && [ "${ARG_VOLUME_TYPE}" = "${VOLUME_TYPE}" ] \
       && [ "${ARG_VOLUME_IOPS}" == "${VOLUME_IOPS}" ]; then
@@ -82,7 +88,6 @@ function main() {
   log "infos actuelles sur le volume :"
   echo "${VOLUME_INFOS}"
   VM_ID=$(echo "${VOLUME_INFOS}" | jq --raw-output '.LinkedVmIds')
-  log "vm_id ==> ${VM_ID}"
   VM_INFOS=$(fetch_vm_infos "${osc_config_file}" "${VM_ID}")
   log "infos sur la vm : ${VM_ID}"
   echo "${VM_INFOS}"
@@ -179,38 +184,6 @@ function sync_tf_state() {
   if [ "${vol_type}" = "io1" ]; then
     log " -> iops    = ${vol_iops}"
   fi
-#  log "Une fois ceci fait pour pouvez continuer."
-#  log "On rafraîchit l'état"
-#  continuer
-#
-#  declare TF_PERMANENT_PATH="30_outscale"
-#  TF_RESOURCE_NAME=$(terraform -chdir="${WD}/${TF_PERMANENT_PATH}" state list -id="${VOLUME_ID}")
-#  log "nom de la resource TF à modifier : ${TF_RESOURCE_NAME}"
-#  terraform -chdir="${WD}/${TF_PERMANENT_PATH}" init
-#  terraform -chdir="${WD}/${TF_PERMANENT_PATH}" refresh &>/dev/null
-#  terraform -chdir="${WD}/${TF_PERMANENT_PATH}" plan
-#  log "si le dernier message que vous lisez est identique au message ci dessous, alors tout va bien :"
-#  log "Terraform has compared your real infrastructure against your configuration and found no differences, so no changes are needed."
-#  log "en revanche si des ressources sont à modifier, vérifier vos fichiers hcl et relancer la commande"
-#  log "terraform -chdir="${WD}/${TF_PERMANENT_PATH}" plan"
-
-#  TF_STATE_INFOS=$(terraform -chdir="${WD}/${TF_PERMANENT_PATH}" show -json \
-#  | jq '.values[].resources[] | select(.address == "'"${TF_RESOURCE_NAME}"'") | { name, id: .values.id, iops: .values.iops, type: .values.volume_type, size: .values.size}')
-#  log "etat dans le tfstate"
-#  echo "${TF_STATE_INFOS}"
-#
-#  tf_type=$(echo  ${TF_STATE_INFOS} | jq --raw-output '.type')
-#  tf_iops=$(echo  ${TF_STATE_INFOS} | jq --raw-output '.iops')
-#  tf_id=$(echo  ${TF_STATE_INFOS} | jq --raw-output '.id')
-#
-#  log "${tf_id} = ${vol_id}"
-#  log "${tf_iops} = ${vol_iops}"
-#  log "${tf_type} = ${vol_type}"
-#  if [ "${tf_id}" = "${vol_id}" ] \
-#      && [ "${tf_iops}" = "${vol_iops}" ] \
-#      && [ "${tf_type}" = "${vol_type}" ]; then
-#    echo "RAF"
-#  fi
 }
 
 function configure_osccli() {
@@ -241,7 +214,5 @@ function continuer() {
   fi
   log "c'est parti ..."
 }
-
-
 
 main "${@}"
