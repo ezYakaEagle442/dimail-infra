@@ -1,8 +1,5 @@
 #! /usr/bin/env bash
 
-# TODO 1 : vérifier que la machine liée au volume est bien redémarrée meme si les propriétés sont identiques
-# TODO 2 : prévenir qu'on ne peut pas diminuer la taille d'un volume sans effacer le disque
-
 
 # don't hide errors within pipes
 set -o pipefail
@@ -18,6 +15,18 @@ declare -a USAGES=(
   "${SCRIPT_NAME} volume_datapidb_preprod 2000 gp2"
   "${SCRIPT_NAME} volume_datapidb_preprod 1759 standard"
   )
+
+cleanup() {
+  log ""
+  if [ -z "${VM_ID}" ]; then
+      log "Pas de VM à redémarrer"
+      exit 0;
+  fi
+  start_vm "${osc_config_file}" "${VM_ID}"
+}
+
+trap 'cleanup' EXIT
+trap 'echo "Une erreur ou une interruption a été détectée, il faut redémarrer la vm ${VM_ID} !"; exit 1' SIGINT SIGTERM
 
 
 function main() {
@@ -69,7 +78,7 @@ function main() {
   VOLUME_ID=$(echo  "${VOLUME_INFOS}" | jq --raw-output '.VolumeId')
 
   if [ "${ARG_VOLUME_SIZE}" -lt "${VOLUME_SIZE}" ]; then
-      log "Le volume a une taille actuelle supérieure à celle souhaitée. Ceci nécessite de supprimer le disque. On refuse. FIN" \n
+      log "Le volume a une taille actuelle supérieure à celle souhaitée. Ceci nécessite de supprimer le disque. On refuse. FIN"
       exit 0;
   elif [ "${ARG_VOLUME_TYPE}" = "io1" ] \
       && [ "${ARG_VOLUME_SIZE}" = "${VOLUME_SIZE}" ] \
