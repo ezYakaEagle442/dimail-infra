@@ -111,5 +111,3 @@ resource "outscale_route" "nat_route" {
   nat_service_id       = outscale_nat_service.nat_service["main"].nat_service_id
   route_table_id       = outscale_route_table.route[each.key].route_table_id
 }
-
-
