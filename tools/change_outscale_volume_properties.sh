@@ -102,13 +102,13 @@ function main() {
 function fetch_volumes_infos() {
   osc-cli api ReadVolumes  --config_path="${1}" \
       --Filters '{"Tags": ["Name='"${2}"'", "env='"${DIMAIL_ENV}"'"]}' \
-    | jq '.Volumes[] | {Name: .Tags[] | select(.Key == "Name") | .Value, VolumeId, VolumeType, Iops, Size, LinkedVmIds: .LinkedVolumes[].VmId }'
+    | jq '.Volumes[] | {Name: .Tags[] | select(.Key == "Name") | .Value, Env: .Tags[] | select(.Key == "env") | .Value, VolumeId, VolumeType, Iops, Size, LinkedVmIds: .LinkedVolumes[].VmId }'
 }
 
 function fetch_vm_infos() {
   osc-cli api ReadVms --config_path="${1}" \
-    --Filters '{"VmIds": ["'"${2}"'"]}' \
-    | jq '.Vms[] | {Name: .Tags[] | select(.Key == "Name") | .Value, VmId, State, VmType }'
+    --Filters '{"VmIds": ["'"${2}"'"], "Tags": ["env='"${DIMAIL_ENV}"'"]}' \
+    | jq '.Vms[] | {Name: .Tags[] | select(.Key == "Name") | .Value, Env: .Tags[] | select(.Key == "env") | .Value, VmId, State, VmType }'
 }
 
 function fetch_vm_state() {
