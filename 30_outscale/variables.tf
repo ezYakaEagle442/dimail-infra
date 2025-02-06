@@ -27,9 +27,9 @@ variable "networks" {
   }))
 }
 
-variable "peerings" {
-  type = list(tuple([string, string]))
-}
+# variable "peerings" {
+#   type = list(tuple([string, string]))
+# }
 
 variable "root_region" {
   type = string
@@ -94,3 +94,13 @@ variable "config_path" {
   description = "Secrets/config repository base path"
   type = string
 }
+
+variable "inbound_peerings" {
+  description = "external outscale networks that connects to you"
+  type =  map(object({
+    net_peering_id = string
+    cidr = string
+  }))
+  default = {}
+}
+
