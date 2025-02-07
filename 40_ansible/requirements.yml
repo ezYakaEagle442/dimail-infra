@@ -2,7 +2,7 @@
 
 collections:
   - name: community.general
-    version: 10.2.0
+    version: 10.3.0
   - name: community.mysql
     version: 3.11.0
   - name: ansible.posix
