@@ -3,13 +3,13 @@
 
   inputs = {
     nixpkgs-2405.url = "https://nixos.org/channels/nixos-24.05/nixexprs.tar.xz";
-    nixpkgs-terraform.url = "https://github.com/NixOS/nixpkgs/archive/4ab8a3de296914f3b631121e9ce3884f1d34e1e5.tar.gz";
+#    nixpkgs-terraform.url = "https://github.com/NixOS/nixpkgs/archive/4ab8a3de296914f3b631121e9ce3884f1d34e1e5.tar.gz";
   };
 
-  outputs = { self, nixpkgs, nixpkgs-2405, nixpkgs-terraform }:
+  outputs = { self, nixpkgs-2405, nixpkgs }:
   let
     pkgs = import nixpkgs { system = "x86_64-linux"; config.allowUnfree = true; };
-    pkgs-terraform = import nixpkgs-terraform {system = "x86_64-linux"; };
+#    pkgs-terraform = import nixpkgs-terraform {system = "x86_64-linux"; };
     pkgs-2405 = import nixpkgs-2405 {system = "x86_64-linux"; };
   in {
     devShell.x86_64-linux = pkgs.mkShell {
@@ -19,7 +19,7 @@
         # pkgs.jetbrains.pycharm-professional
         pkgs.vscode
         tflint
-        pkgs-terraform.terraform
+        pkgs.terraform
         pkgs.nodejs
         pkgs.nushell
         ansible

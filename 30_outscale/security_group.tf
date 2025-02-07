@@ -1,11 +1,11 @@
 locals {
   servers_roles = {
-    for name, server in var.servers:
-      name => {
-        "roles" = [
-	  for role in server.roles: split(":",role)[0]
-        ]
-      }
+    for name, server in var.servers :
+    name => {
+      "roles" = [
+        for role in server.roles : split(":", role)[0]
+      ]
+    }
   }
   security_groups = {
     "all" = [
@@ -59,7 +59,7 @@ locals {
       { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
     ],
     "keycloak" = [
-      { name = "keycloak", proto = "tcp", from = "webfront", port = "8443"},
+      { name = "keycloak", proto = "tcp", from = "webfront", port = "8443" },
     ],
     "ldap_server" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
@@ -69,9 +69,9 @@ locals {
       { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
     ],
     "mail_filter" = [
-      { name = "amavis", proto = "tcp", from = "smtp", port = "10024"},
-      { name = "postfix-spam", proto = "tcp", from = "smtp", port = "783"},
-      { name = "ox-spam", proto = "tcp", from = "ox", port = "783"},
+      { name = "amavis", proto = "tcp", from = "smtp", port = "10024" },
+      { name = "postfix-spam", proto = "tcp", from = "smtp", port = "783" },
+      { name = "ox-spam", proto = "tcp", from = "ox", port = "783" },
     ],
     "monitor" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
@@ -90,7 +90,7 @@ locals {
       { name = "submission", proto = "tcp", from = "0.0.0.0/0", port = "465" },
       { name = "starttls", proto = "tcp", from = "0.0.0.0/0", port = "587" },
       { name = "postfix_prom", proto = "tcp", from = "monitor", port = "9154" },
-      { name = "amavis_return", proto = "tcp", from = "mail_filter", port = "10025"},
+      { name = "amavis_return", proto = "tcp", from = "mail_filter", port = "10025" },
     ],
     "sql_master" = [
       { name = "mysql_ox", proto = "tcp", from = "ox", port = "3306" },
@@ -110,11 +110,11 @@ locals {
     ],
     "backup_role" = [],
   }
-  
+
   # On merge les security groups génériques avec les global_security_groups
   merged_security_groups = {
     for role, rules in local.security_groups :
-      role => concat(rules, contains(keys(var.global_security_groups), role) ? var.global_security_groups[role] : []) 
+    role => concat(rules, contains(keys(var.global_security_groups), role) ? var.global_security_groups[role] : [])
   }
 
   # Map un role vers la liste des rules, comme au dessus, on a remplace 'from = "role"' en from = [ ips ]
@@ -127,8 +127,8 @@ locals {
         ip_ranges = can(regex("\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}/\\d{1,2}", rule.from)) ? [rule.from] : flatten([
           for name, server in var.servers :
           contains(local.servers_roles[name].roles, rule.from) ?
-          flatten([ "${outscale_vm.hosts[name].private_ip}/32",
-            var.networks[var.servers[name].network].is_public ? [ "${outscale_vm.hosts[name].public_ip}/32" ] : []
+          flatten(["${outscale_vm.hosts[name].private_ip}/32",
+            var.networks[var.servers[name].network].is_public ? ["${outscale_vm.hosts[name].public_ip}/32"] : []
           ]) : []
         ])
       }
