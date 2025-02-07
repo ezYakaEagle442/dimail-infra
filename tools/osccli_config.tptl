@@ -1,0 +1,10 @@
+{
+    "default": {
+        "access_key": "${OUTSCALE_ACCESSKEYID}",
+        "secret_key": "${OUTSCALE_SECRETKEYID}",
+        "host": "outscale.com",
+        "https": true,
+        "method": "POST",
+        "region": "${OUTSCALE_REGION}"
+    }
+}

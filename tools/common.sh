@@ -5,7 +5,7 @@ ssh_target_for_pf() {
     else
       host=main
     fi
-    
+
     case "$pf" in
         ovhprod)
             echo ${host}.ovhprod.dimail1.numerique.gouv.fr
@@ -85,4 +85,19 @@ debug() {
 	fi
 }
 
+function log() {
+    local message="${1}"
+    local caller_file="${BASH_SOURCE[1]}"
+    local caller_line="${BASH_LINENO[0]}"
+    echo -e "${VERT}[$(date '+%Y-%m-%d %H:%M:%S')] $caller_file:$caller_line - $message${RST}"
+#    printf '%s\n' "${SCRIPT_NAME} - $(date +%F_%T.%N) : $*"
+}
 
+function fatal() {
+    local message="${1}"
+    local caller_file="${BASH_SOURCE[1]}"
+    local caller_line="${BASH_LINENO[0]}"
+    echo -e "${ROUGE}[$(date '+%Y-%m-%d %H:%M:%S')] $caller_file:$caller_line - ⚠ $message${RST}"
+    exit 1
+#    printf '%s\n' "${SCRIPT_NAME} - $(date +%F_%T.%N) : $*"
+}
