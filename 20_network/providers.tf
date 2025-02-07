@@ -11,12 +11,9 @@ terraform {
     }
   }
 
-
   backend "s3" {
     key = "20_network/terraform.tfstate"
   }
-
-  required_version = "~> 1.5.3"
 }
 
 

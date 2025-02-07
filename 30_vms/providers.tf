@@ -14,8 +14,6 @@ terraform {
   backend "s3" {
     key = "30_vms/terraform.tfstate"
   }
-
-  required_version = "~> 1.5.3"
 }
 
 
