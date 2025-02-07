@@ -42,3 +42,14 @@
     loop_var: var
     label: "Variable {{ var.name }}"
   tags: [ check, check_vars, always ]
+
+- name: Vérifie les credentials de l'API
+  block:
+    - name: "Vérifie la présence des credentials API pour l'environnement '{{ env_name }}'"
+      ansible.builtin.assert:
+        that:
+          - "env_name in api_password"
+          - "api_password[env_name].user is defined"
+          - "api_password[env_name].password is defined"
+        fail_msg: "Les credentials de l'API pour '{{ env_name }}' ne sont pas où sont incorrectement définis dans api_password !"
+  tags: [ check, check_vars, always ]
