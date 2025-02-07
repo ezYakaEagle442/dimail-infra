@@ -24,7 +24,7 @@ sub log_error($) {
 sub find_user($$) {
 	my ( $cid, $username ) = @_;
 	# listuser -c <cid> -A oxadmin -P admin_assword -s <username>
-	open (my $fh, "-|", "/opt/open-xchange/sbin/listuser -c $cid -A oxadmin -P admin_password -s '$username' --csv");
+	open (my $fh, "-|", "/opt/open-xchange/sbin/listuser -c $cid -A {{ ox_admin_username }} -P {{ ox_admin_password }} -s '$username' --csv");
 	if ( ! $fh ) {
 		log_error "Echec de l'appel a listuser\n";
 	}

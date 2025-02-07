@@ -14,7 +14,6 @@
     - logback.xml
     - notification.properties
     - oidc.properties
-    - passwordchange.properties
     - server.properties
     - settings/open-xchange-dynamic-theme.properties
   loop_control:
@@ -38,6 +37,7 @@
     - findbasic.properties
     - appPasswords.properties
     - app-password-apps.yml
+    - change_pwd_script.properties
   loop_control:
     loop_var: file
   notify: Reload ox
