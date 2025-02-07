@@ -60,15 +60,15 @@ variable "servers" {
 variable "global_security_groups" {
   type = map(list(object({
     proto = string
-    from = string
-    port = string
-    name = string
+    from  = string
+    port  = string
+    name  = string
   })))
   default = {}
 }
 
-variable foreign_spf_ips {
-  type = list(string)
+variable "foreign_spf_ips" {
+  type    = list(string)
   default = []
 }
 
@@ -81,25 +81,25 @@ variable "tech_domain" {
 }
 
 variable "ttl" {
-  type = string
+  type    = string
   default = "600"
 }
 
 variable "k8s_fqdn" {
-  type = string
+  type    = string
   default = ""
 }
 
 variable "config_path" {
   description = "Secrets/config repository base path"
-  type = string
+  type        = string
 }
 
 variable "inbound_peerings" {
   description = "external outscale networks that connects to you"
-  type =  map(object({
+  type = map(object({
     net_peering_id = string
-    cidr = string
+    cidr           = string
   }))
   default = {}
 }

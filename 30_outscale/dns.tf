@@ -8,49 +8,49 @@ data "ovh_domain_zone" "technical" {
 
 locals {
   tech_names_per_role = {
-    "smtp"        = ["smtp","mx"]
+    "smtp"        = ["smtp", "mx"]
     "imap_master" = ["imap"]
     "webfront"    = ["webmail"]
   }
   records_per_server_tech = flatten([
-    for name, server in var.servers:
-      [ for role in (server.network == "backup" ? [] : server.roles):
-        [ for a_name in can(local.tech_names_per_role[role]) ? local.tech_names_per_role[role] : []:
-          {
-            name      = "${name}-${a_name}"
-            public_ip = outscale_public_ip.public_ips[name].public_ip
-            subdomain = a_name
-          }
-        ]
+    for name, server in var.servers :
+    [for role in(server.network == "backup" ? [] : server.roles) :
+      [for a_name in can(local.tech_names_per_role[role]) ? local.tech_names_per_role[role] : [] :
+        {
+          name      = "${name}-${a_name}"
+          public_ip = outscale_public_ip.public_ips[name].public_ip
+          subdomain = a_name
+        }
       ]
+    ]
   ])
   host_names_per_role = {
-    "webfront" = ["api","auth"]
+    "webfront" = ["api", "auth"]
   }
   records_per_server_host = flatten([
-    for name, server in var.servers:
-      [ for role in (server.network == "backup" ? [] : server.roles):
-        [ for a_name in can(local.host_names_per_role[role]) ? local.host_names_per_role[role] : []:
-          {
-            name      = "${name}-${a_name}"
-            public_ip = outscale_public_ip.public_ips[name].public_ip
-            subdomain = a_name
-          }
-        ]
+    for name, server in var.servers :
+    [for role in(server.network == "backup" ? [] : server.roles) :
+      [for a_name in can(local.host_names_per_role[role]) ? local.host_names_per_role[role] : [] :
+        {
+          name      = "${name}-${a_name}"
+          public_ip = outscale_public_ip.public_ips[name].public_ip
+          subdomain = a_name
+        }
       ]
+    ]
   ])
-  roles = toset(flatten([for name, server in var.servers : server.roles ]))
+  roles = toset(flatten([for name, server in var.servers : server.roles]))
   servers_by_role = {
-    for role in local.roles:
-       role => [for name, server in var.servers: name if contains(var.servers[name].roles, role)]
+    for role in local.roles :
+    role => [for name, server in var.servers : name if contains(var.servers[name].roles, role)]
   }
 
-  spf_ips = concat(var.foreign_spf_ips, [for server in local.servers_by_role["smtp"]: outscale_public_ip.public_ips[server].public_ip])
-  spf = "\"v=spf1 ${join(" ", [for ip in local.spf_ips: "ip4:${ip}"])} -all\""
+  spf_ips = concat(var.foreign_spf_ips, [for server in local.servers_by_role["smtp"] : outscale_public_ip.public_ips[server].public_ip])
+  spf     = "\"v=spf1 ${join(" ", [for ip in local.spf_ips : "ip4:${ip}"])} -all\""
 }
 
 resource "ovh_domain_zone_record" "tech_record" {
-  for_each  = { for item in local.records_per_server_tech: item.name => item }
+  for_each  = { for item in local.records_per_server_tech : item.name => item }
   zone      = data.ovh_domain_zone.technical.name
   subdomain = each.value.subdomain
   fieldtype = "A"
@@ -67,7 +67,7 @@ resource "ovh_domain_zone_record" "spf_record" {
 }
 
 resource "ovh_domain_zone_record" "host_record" {
-  for_each  = toset([ for name, server in var.servers : name if var.networks[server.network].is_public ])
+  for_each  = toset([for name, server in var.servers : name if var.networks[server.network].is_public])
   zone      = data.ovh_domain_zone.host.name
   subdomain = each.value
   fieldtype = "A"
@@ -76,7 +76,7 @@ resource "ovh_domain_zone_record" "host_record" {
 }
 
 resource "ovh_domain_zone_record" "host_record_service" {
-  for_each  = { for item in local.records_per_server_host: item.name => item }
+  for_each  = { for item in local.records_per_server_host : item.name => item }
   zone      = data.ovh_domain_zone.host.name
   subdomain = each.value.subdomain
   fieldtype = "A"
@@ -95,7 +95,7 @@ resource "ovh_domain_zone_record" "private_record" {
 
 resource "ovh_domain_zone_record" "private_smtp_record" {
   for_each = toset([
-    for name in ( can(local.servers_by_role["smtp"]) ? local.servers_by_role["smtp"] : [] ):
+    for name in(can(local.servers_by_role["smtp"]) ? local.servers_by_role["smtp"] : []) :
     name if !contains(var.servers[name].roles, "backup_role")
   ])
   zone      = data.ovh_domain_zone.host.name
@@ -107,7 +107,7 @@ resource "ovh_domain_zone_record" "private_smtp_record" {
 
 resource "ovh_domain_zone_record" "private_spam_record" {
   for_each = toset([
-    for name in ( can(local.servers_by_role["mail_filter"]) ? local.servers_by_role["mail_filter"] : [] ):
+    for name in(can(local.servers_by_role["mail_filter"]) ? local.servers_by_role["mail_filter"] : []) :
     name if !contains(var.servers[name].roles, "backup_role")
   ])
   zone      = data.ovh_domain_zone.host.name
@@ -191,8 +191,8 @@ resource "ovh_domain_zone_record" "system_DKIM" {
 # We make a CNAME in host_domain for k8s
 
 resource "ovh_domain_zone_record" "external" {
-  for_each = toset(var.k8s_fqdn != "" ? [var.k8s_fqdn] : [])
-  zone = data.ovh_domain_zone.host.name
+  for_each  = toset(var.k8s_fqdn != "" ? [var.k8s_fqdn] : [])
+  zone      = data.ovh_domain_zone.host.name
   subdomain = "k8s"
   fieldtype = "CNAME"
   ttl       = var.ttl

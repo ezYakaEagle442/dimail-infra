@@ -9,9 +9,10 @@ locals {
   }
 }
 
-resource "outscale_volumes_link" "volumes_link01" {
+resource "outscale_volume_link" "volumes_link01" {
   for_each    = local.volume_links
   device_name = each.value.device_name
   volume_id   = each.value.volume_id
   vm_id       = each.value.vm_id
 }
+

@@ -61,7 +61,7 @@ resource "outscale_public_ip" "public_ips" {
 
 moved {
   from = outscale_public_ip.feu_webmail_oidc
-  to = outscale_public_ip.nat_ip
+  to   = outscale_public_ip.nat_ip
 }
 
 resource "outscale_public_ip" "nat_ip" {
@@ -78,7 +78,7 @@ resource "outscale_public_ip" "nat_ip" {
 }
 
 resource "outscale_public_ip_link" "public_ip_link" {
-  for_each  = toset([ for name, server in var.servers : name if var.networks[server.network].is_public ])
+  for_each  = toset([for name, server in var.servers : name if var.networks[server.network].is_public])
   vm_id     = outscale_vm.hosts[each.value].id
   public_ip = outscale_public_ip.public_ips[each.value].public_ip
 }
