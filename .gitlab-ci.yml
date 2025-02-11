@@ -7,7 +7,19 @@
 # See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
 stages:
 - test
+- lint
 sast:
   stage: test
 include:
 - template: Security/SAST.gitlab-ci.yml
+
+
+ansible-lint:
+  stage: lint
+  allow_failure: true
+  image:
+    name: nixos/nix
+    entrypoint: [""]
+  script:
+    - cd tools/nix
+    - nix --extra-experimental-features nix-command --extra-experimental-features flakes develop --command bash -c "cd ../../40_ansible/; ansible-lint"
