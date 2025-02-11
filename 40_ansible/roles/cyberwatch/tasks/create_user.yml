@@ -12,7 +12,7 @@
   register: cyberwatch_user
   tags: [cyberwatch, run_cyberwatch]
 
-- name: Show the user
+- name: Show the user # noqa: no-handler
   ansible.builtin.debug:
     msg: "{{ cyberwatch_user }}"
   tags: [cyberwatch, run_cyberwatch, never]

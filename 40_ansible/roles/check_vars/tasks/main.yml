@@ -16,7 +16,7 @@
   loop_control:
     loop_var: var
     label: "Variable {{ var.name }}"
-  tags: [ check, check_vars, always ]
+  tags: [check, check_vars, always]
 
 - name: Vérifie les variables OIDC/Keycloak si nécessaire
   ansible.builtin.include_tasks: ./check_var.yml
@@ -26,7 +26,7 @@
   loop_control:
     loop_var: var
     label: "Variable {{ var.name }}"
-  tags: [ check, check_vars, always ]
+  tags: [check, check_vars, always]
   when: "'keycloak' in groups and groups['keycloak'] | length > 0"
 
 - name: Vérifie les variables rclone pour les sauvegardes S3
@@ -41,9 +41,10 @@
   loop_control:
     loop_var: var
     label: "Variable {{ var.name }}"
-  tags: [ check, check_vars, always ]
+  tags: [check, check_vars, always]
 
 - name: Vérifie les credentials de l'API
+  tags: [check, check_vars, always]
   block:
     - name: "Vérifie la présence des credentials API pour l'environnement '{{ env_name }}'"
       ansible.builtin.assert:
@@ -52,4 +53,3 @@
           - "api_password[env_name].user is defined"
           - "api_password[env_name].password is defined"
         fail_msg: "Les credentials de l'API pour '{{ env_name }}' ne sont pas où sont incorrectement définis dans api_password !"
-  tags: [ check, check_vars, always ]

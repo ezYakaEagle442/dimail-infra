@@ -11,5 +11,3 @@
   notify:
     - Restart postfix
   tags: [smtp]
-
-

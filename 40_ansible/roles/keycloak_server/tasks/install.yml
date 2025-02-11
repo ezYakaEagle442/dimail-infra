@@ -9,6 +9,7 @@
 - name: Ensure /home/keycloak/keycloak.keystore is available
   ansible.builtin.stat:
     path: /home/keycloak/keycloak.keystore
+  become: true
   become_user: keycloak
   register: keystore_file
   tags: [keycloak]

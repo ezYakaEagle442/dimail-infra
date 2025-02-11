@@ -54,6 +54,3 @@
     may_notify:
       - Reload nginx
   tags: [webfront, api, monitor, ox, keycloak, monitorcert]
-
-
-

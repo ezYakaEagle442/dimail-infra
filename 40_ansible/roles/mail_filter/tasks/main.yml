@@ -7,17 +7,3 @@
     - clamav.yml
     - amavis.yml
   tags: [spam]
-
-#- name: Copy the nagios service config file
-#  run_once: true
-#  ansible.builtin.template:
-#    src: nagios_smtp.cfg.j2
-#    dest: /etc/nagios4/conf.d/services/smtp.cfg
-#    mode: u=rw,g=r,o=r
-#    owner: nagios
-#    group: nagios
-#  delegate_to: "{{ groups['monitor'].0 }}"
-#  tags: [monitor, monitorsmtp, smtp]
-#  notify:
-#    - Reload nagios
-#

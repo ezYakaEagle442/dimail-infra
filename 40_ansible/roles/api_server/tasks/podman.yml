@@ -79,7 +79,7 @@
 
 - name: Show others for api
   ansible.builtin.debug:
-    msg: "{{ [ api_password ] | map('compute_api_others', platforms, env_name) | first | to_json }}"
+    msg: "{{ [api_password] | map('compute_api_others', platforms, env_name) | first | to_json }}"
   tags: [never, api]
 
 - name: Install api container
@@ -111,7 +111,7 @@
         DIMAIL_REMOTE_CONFIG: "{{ ['something'] | map('compute_api_hosts', hostvars) | first }}"
         DIMAIL_TECH_DOMAIN: "{{ tech_domain.name }}"
         DIMAIL_MYSELF: "{{ env_name }}"
-        DIMAIL_OTHERS: "{{ [ api_password ] | map('compute_api_others', platforms, env_name) | first | to_json }}"
+        DIMAIL_OTHERS: "{{ [api_password] | map('compute_api_others', platforms, env_name) | first | to_json }}"
         DIMAIL_LOG: "normal"
       publish:
         - "8000:8000"

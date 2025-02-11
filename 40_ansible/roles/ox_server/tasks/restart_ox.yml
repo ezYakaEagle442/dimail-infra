@@ -1,4 +1,4 @@
-- name: ensure openXchange log file exists
+- name: Ensure openXchange log file exists
   ansible.builtin.copy:
     content: ""
     dest: /var/log/mail/open-xchange/open-xchange.log.0
@@ -11,6 +11,7 @@
 - name: Get the current size of the openXchange log file
   ansible.builtin.command: stat --format=%s /var/log/mail/open-xchange/open-xchange.log.0
   register: log_size_before
+  changed_when: false
   tags: [ox]
 
 - name: Restart the service
@@ -21,7 +22,11 @@
 
 - name: Wait for the startup magic line
   ansible.builtin.shell: >
-    timeout 300 tail -c +{{ log_size_before.stdout | int + 1 }} -F /var/log/mail/open-xchange/open-xchange.log.0 | grep -m 1 "The server should be up and running..."
+    set -o pipefail && \
+    timeout 300 tail -c +{{ log_size_before.stdout | int + 1 }} \
+      -F /var/log/mail/open-xchange/open-xchange.log.0 | grep \
+      -m 1 "The server should be up and running..."
   register: tail_result
+  change_when: true
   failed_when: tail_result.rc != 0
   tags: [ox]

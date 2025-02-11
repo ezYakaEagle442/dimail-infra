@@ -5,7 +5,7 @@
   register: dovenull_data_file
   tags: [sticky_users, system]
 
-- name: create dovenull user if needed
+- name: Create dovenull user if needed
   ansible.builtin.include_role:
     name: setup_user
   vars:

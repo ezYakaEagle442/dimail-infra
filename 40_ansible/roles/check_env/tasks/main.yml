@@ -16,5 +16,3 @@
       - "'webfront' in groups and groups['webfront'] | length > 0"
   when: "'api_server' in groups and groups['api_server'] | length > 0"
   tags: [check, check_env]
-
-

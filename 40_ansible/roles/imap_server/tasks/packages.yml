@@ -23,5 +23,3 @@
   notify:
     - Restart dovecot
   tags: [imap]
-
-
