@@ -42,7 +42,7 @@ if [ "$1" = "check" ]; then
 fi
 
 {% if 'cert_manager' not in group_names %}
-/usr/bin/rsync -av {{ hostvars[groups['cert_manager'].0].ansible_ssh_host }}::certs /opt/certs/
+/usr/bin/rsync -av {{ hostvars[groups['cert_manager'].0].priv_fqdn }}::certs /opt/certs/
 {% endif %}
 
 {% if 'monitor' in group_names %}
