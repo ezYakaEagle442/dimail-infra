@@ -1,0 +1,15 @@
+---
+- name: Set the system's hostname (outscale)
+  ansible.builtin.hostname:
+    name: "{{ hostname }}"
+  tags: [system]
+
+- name: Generate the /etc/hosts file
+  ansible.builtin.template:
+    src: hosts.j2
+    dest: /etc/hosts
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  tags: [system]
+

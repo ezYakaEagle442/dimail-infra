@@ -1,0 +1,24 @@
+---
+- name: Disable automatic apt upgrades
+  ansible.builtin.copy:
+    src: 20auto-upgrades
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  tags: [system]
+
+- name: Install packages
+  ansible.builtin.apt:
+    package:
+      - unattended-upgrades
+    state: latest
+  tags: [system]
+
+- name: Disable unattended-upgrade service
+  ansible.builtin.systemd:
+    name: unattended-upgrades
+    state: stopped
+  tags: [system]
+
+
