@@ -1,6 +1,6 @@
 ---
 - name: Copy sshd_config file
-  when: in_ovh or in_outscale
+  when: features.use_custom_sshd_config
   ansible.builtin.template:
     src: sshd_config.j2
     dest: "{{ secure_vms_sshd_config }}"
@@ -10,3 +10,17 @@
   notify: Restart sshd service
   register: sshd_config_file
   tags: [security, system]
+
+- block:
+    - name: Check sshd_config file
+      ansible.builtin.command:
+        cmd: grep -q 'AllowUsers.*\<api\>.*' {{ secure_vms_sshd_config }}
+      check_mode: false
+      changed_when: false
+      tags: [security, system]
+  rescue:
+    - name: Custom error message
+      fail:
+        msg: The {{ secure_vms_sshd_config}} file should allow user 'api' to connect.
+      tags: [security, system]
+
