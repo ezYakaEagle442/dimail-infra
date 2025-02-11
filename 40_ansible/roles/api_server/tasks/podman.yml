@@ -8,7 +8,7 @@
 
 - name: Add the /opt/certs/config directory, owned by user api, on cert_manager
   run_once: true
-  delegate_to: "{{ hostvars[groups['cert_manager'].0].ansible_ssh_host }}"
+  delegate_to: "{{ groups['cert_manager'].0 }}"
   ansible.builtin.file:
     path: /opt/certs/config
     state: directory
@@ -20,7 +20,7 @@
 
 - name: Add the /opt/certs/config/nagios directory, owned by user api, on cert_manager
   run_once: true
-  delegate_to: "{{ hostvars[groups['cert_manager'].0].ansible_ssh_host }}"
+  delegate_to: "{{ groups['cert_manager'].0 }}"
   ansible.builtin.file:
     path: /opt/certs/config/nagios
     state: directory
@@ -32,7 +32,7 @@
 
 - name: Add the /opt/certs/config/nagios/<host> directory, owner by user api, for every host in monitor group, on cert_manager
   run_once: true
-  delegate_to: "{{ hostvars[groups['cert_manager'].0].ansible_ssh_host }}"
+  delegate_to: "{{ groups['cert_manager'].0 }}"
   ansible.builtin.file:
     path: "/opt/certs/config/nagios/{{ hostvars[monitor_host].hostname }}"
     state: directory
@@ -47,9 +47,9 @@
 
 - name: Rsync /opt/certs on all hosts in group monitor
   run_once: true
-#  ansible.builtin.command: rsync -av {{ hostvars[groups['cert_manager'].0].ansible_ssh_host }}::certs /opt/certs/
+#  ansible.builtin.command: rsync -av {{ hostvars[groups['cert_manager'].0].piv_fqdn }}::certs /opt/certs/
   ansible.posix.synchronize:
-    src: rsync://{{ hostvars[groups['cert_manager'].0].ansible_ssh_host }}/certs
+    src: rsync://{{ hostvars[groups['cert_manager'].0].priv_fqdn }}/certs
     dest: /opt/certs
     mode: pull
     archive: true
@@ -64,7 +64,7 @@
 
 - name: Add a link /etc/nagios4/conf.d/api to /opt/certs/config/nagios/<host>, on every host in monitor group
   run_once: true
-  delegate_to: "{{ hostvars[monitor_host].ansible_ssh_host }}"
+  delegate_to: "{{ monitor_host }}"
   ansible.builtin.file:
     path: /etc/nagios4/conf.d/api
     src: "/opt/certs/config/nagios/{{ hostvars[monitor_host].hostname }}"
