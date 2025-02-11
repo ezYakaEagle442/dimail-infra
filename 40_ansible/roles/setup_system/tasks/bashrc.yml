@@ -1,0 +1,21 @@
+---
+- name: Install the .bashrc in /home/<default_user>
+  when: default_user is defined
+  ansible.builtin.template:
+    src: bashrc.j2
+    dest: "/home/{{ default_user }}/.bashrc"
+    mode: u=rw,g=r,o=r
+    owner: "{{ default_user }}"
+    group: "{{ default_user }}"
+  tags: [system, home]
+
+- name: Install /etc/bash.bashrc for the prompt of the root user
+  ansible.builtin.template:
+    src: root-bashrc.j2
+    dest: /etc/bash.bashrc
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  tags: [system, home]
+
+
