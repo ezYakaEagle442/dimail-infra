@@ -4,11 +4,11 @@
     name: nagios4
     state: reloaded
     enabled: true
-  delegate_to: "{{ hostvars[groups['monitor'].0].ansible_ssh_host }}"
+  delegate_to: "{{ groups['monitor'].0 }}"
 
 - name: Restart nagios
   ansible.builtin.service:
     name: nagios4
     state: restarted
     enabled: true
-  delegate_to: "{{ hostvars[groups['monitor'].0].ansible_ssh_host }}"
+  delegate_to: "{{ groups['monitor'].0 }}"

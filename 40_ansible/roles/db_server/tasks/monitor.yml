@@ -24,7 +24,7 @@
     mode: u=rw,g=r,o=r
     owner: nagios
     group: nagios
-  delegate_to: "{{ hostvars[groups['monitor'].0].ansible_ssh_host }}"
+  delegate_to: "{{ groups['monitor'].0 }}"
   tags: [monitor, monitordb]
   notify:
     - Reload nagios
@@ -37,7 +37,7 @@
     mode: u=rw,g=r,o=r
     owner: nagios
     group: nagios
-  delegate_to: "{{ hostvars[groups['monitor'].0].ansible_ssh_host }}"
+  delegate_to: "{{ groups['monitor'].0 }}"
   tags: [monitor, monitordb]
   notify:
     - Reload nagios
