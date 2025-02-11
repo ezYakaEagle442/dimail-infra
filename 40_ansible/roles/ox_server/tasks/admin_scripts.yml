@@ -6,8 +6,6 @@
     dest: "/home/{{ default_user }}/{{ script_name }}"
     mode: u=rwx,g=,o=
   loop:
-    - createuserscript.sh
-    - deleteuserscript.sh
     - resetpassword.sh
   loop_control:
     loop_var: script_name
