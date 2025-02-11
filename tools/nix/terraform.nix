@@ -1,5 +1,5 @@
 { pkgs }:
-with pkgs.buildPackages; [
-  tflint
+[
+  pkgs.flint
   pkgs.terraform
-];
+]
