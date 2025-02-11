@@ -37,7 +37,7 @@
       become_user: "{{ username }}"
       tags: [always]
 
-    - name: Setup the podman container for {{ container.name }}
+    - name: Setup the podman container for {{ container.name }} # noqa: args[module]
       containers.podman.podman_container: "{{ container | combine(mandatory_podman_config) }}"
       become: true
       become_user: "{{ username }}"
