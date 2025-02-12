@@ -90,6 +90,7 @@
       delegate_to: "{{ groups['sql_master'].0 }}"
 
     - name: Push the dump to S3 from master
+      when: features.use_s3_for_replication
       ansible.builtin.command: >
         rclone --config /etc/rclone.conf copy
           /tmp/dump.sql
@@ -97,12 +98,30 @@
       delegate_to: "{{ groups['sql_master'].0 }}"
       changed_when: true
 
+    - name: Fetch the dump from master (instead of using S3)
+      when: not features.use_s3_for_replication
+      ansible.builtin.fetch:
+        src: /tmp/dump.sql
+        dest: /tmp/fetched/dump.sql
+        flat: yes
+      delegate_to: "{{ groups['sql_master'].0 }}"
+
     - name: Pull the dump to replica from S3
+      when: features.use_s3_for_replication
       ansible.builtin.command: >
         rclone --config /etc/rclone.conf copy
           {{ rclone_profile }}:{{ bucket_name }}/replica/dump.sql
           /tmp
       changed_when: true
+
+    - name: Push the dump to slave (instead of using S3)
+      when: not features.use_s3_for_replication
+      ansible.builtin.copy:
+        src: /tmp/fetched/dump.sql
+        dest: /tmp/dump.sql
+        owner: root
+        group: root
+        mode: u=rw,g=r,o=r
 
     - name: Stop slave
       when: replica_status.Is_Replica is defined and replica_status.Is_Replica
@@ -138,3 +157,16 @@
         login_user: root
         login_password: "{{ mysql_root_pwd }}"
         mode: startreplica
+
+  always:
+    - name: Remove local fetched file (when not using S3)
+      when: not features.use_s3_for_replication
+      ansible.builtin.file:
+        path: /tmp/fetched/dump.sql
+        state: absent
+      delegate_to: localhost
+
+    - name: Remove remote dump.sql file
+      ansible.builtin.file:
+        path: /tmp/dump.sql
+        state: absent
