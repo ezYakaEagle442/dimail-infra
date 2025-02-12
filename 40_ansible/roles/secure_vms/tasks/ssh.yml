@@ -14,7 +14,7 @@
 - block:
     - name: Check sshd_config file
       ansible.builtin.command:
-        cmd: grep -q 'AllowUsers.*\<api\>.*' {{ secure_vms_sshd_config }}
+        cmd: sh -c "sshd -T | grep -q 'allowusers.*\<api\>.*'"
       check_mode: false
       changed_when: false
       tags: [security, system]
