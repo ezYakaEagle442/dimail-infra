@@ -12,7 +12,7 @@ inventory_hostname: name
 compose:
   is_public: true
   private_ip: openstack.addresses["backend-network"][0].addr
-  priv_fqdn: openstack.addresses["backend-network"][0].addr
+  priv_fqdn: ('priv_fqdn' in openstack.metadata) | ternary(openstack.metadata.priv_fqdn,'null')
   ansible_ssh_host: ('ssh' in openstack.metadata) | ternary(openstack.metadata.ssh,'null')
   tech_fqdn: ('ssh' in openstack.metadata) | ternary(openstack.metadata.ssh,'null')
   hostname: ('hostname' in openstack.metadata) | ternary(openstack.metadata.hostname,'null')
