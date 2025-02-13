@@ -86,7 +86,7 @@
   community.mysql.mysql_query:
     login_user: dovecot
     login_password: "{{ mysql_dovecot_pwd }}"
-    login_host: "{{ mysql_write_host }}"
+    login_host: "{{ hostvars[groups['sql_master'].0].priv_fqdn }}"
     query: >
       INSERT INTO dovecot.users
         (username, domain, password, proxy, active)
