@@ -1,5 +1,5 @@
-uris = ldap://{{ hostvars[groups['ldap_server'].0].ansible_ssh_host }}
-dn = cn=admin,dc={{ hostvars[groups['ldap_server'].0].ansible_ssh_host | split('.') | join(',dc=') }}
+uris = ldap://{{ hostvars[groups['ldap_server'].0].tech_fqdn }}
+dn = cn=admin,dc={{ tech_domain.name | split('.') | join(',dc=') }}
 dnpass = {{ ldap_root_password }}
 auth_bind = yes
 base = ou=@{{ domain }},dc=priv,dc={{ tech_domain.name | split('.') | join(',dc=') }}

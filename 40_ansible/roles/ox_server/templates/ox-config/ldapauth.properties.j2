@@ -58,7 +58,7 @@ searchFilter=(objectClass=inetOrgPerson)
 # if your LDAP server does not allow to do searches without any authentication,
 # specify a dn here to bind in order to search (used in combination with
 # subtreeSearch=true).
-bindDN=cn=admin,dc={{ hostvars[groups['ldap_server'].0].ansible_ssh_host | split('.') | join(',dc=') }}
+bindDN=cn=admin,dc={{ tech_domain.name | split('.') | join(',dc=') }}
 
 # the password required for the bindDN
 bindDNPassword={{ ldap_root_password }}

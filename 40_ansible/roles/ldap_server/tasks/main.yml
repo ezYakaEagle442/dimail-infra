@@ -111,7 +111,7 @@
   community.general.ldap_attrs:
     dn: olcDatabase={1}mdb,cn=config
     attributes:
-      olcRootDN: "cn=admin,dc={{ ansible_ssh_host | split('.') | join(',dc=') }}"
+      olcRootDN: "cn=admin,dc={{ tech_domain.name | split('.') | join(',dc=') }}"
       olcRootPW: "{{ ldap_root_pwd }}"
     state: exact
   tags: [ldap]

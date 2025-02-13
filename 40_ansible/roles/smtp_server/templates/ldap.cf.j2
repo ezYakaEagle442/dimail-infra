@@ -1,6 +1,6 @@
-server_host=ldap://{{ hostvars[groups['ldap_server'].0].ansible_ssh_host }}
+server_host=ldap://{{ hostvars[groups['ldap_server'].0].tech_fqdn }}
 bind=yes
-bind_dn=cn=admin,dc={{ hostvars[groups['ldap_server'].0].ansible_ssh_host | split('.') | join(',dc=') }}
+bind_dn=cn=admin,dc={{ tech_domain.name | split('.') | join(',dc=') }}
 bind_pw={{ ldap_root_password }}
 search_base=ou=@{{ domain }},dc=priv,dc={{ tech_domain.name | split('.') | join(',dc=') }}
 domain = {{ domain }}
