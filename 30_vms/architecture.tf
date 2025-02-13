@@ -76,11 +76,16 @@ locals {
       ip_protocol = "tcp"
       cidr        = "0.0.0.0/0"
     },
-    { # Accept NRPE from monitor
+    { # Accept NRPE from monitor (public IP)
       port        = 5666
       ip_protocol = "tcp"
-      cidr = "${local.servers["monitor"].public_ip}/32"
-    }
+      cidr        = "${local.servers["monitor"].public_ip}/32"
+    },
+    { # Accept NRPE from all (private IP)
+      port        = 5666
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
   ]
   rules_rsync = [
     { # rsync
