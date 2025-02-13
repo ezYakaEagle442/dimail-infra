@@ -68,7 +68,7 @@ fi
 hash_algorithm="ARGON2ID"
 encryptedpwd=$(doveadm pw -s "$hash_algorithm" -p "$password" 2>/dev/null)
 
-mysql -h {{ hostvars[groups['sql_master'].0]['ansible_ssh_host'] }} -u support -p"$dbpassword" -e "UPDATE dovecot.users SET password = '$encryptedpwd' WHERE username = '$username' AND domain = '$domain';"
+mysql -h {{ hostvars[groups['sql_master'].0]['priv_fqdn'] }} -u support -p"$dbpassword" -e "UPDATE dovecot.users SET password = '$encryptedpwd' WHERE username = '$username' AND domain = '$domain';"
 
 echo "Password for $username@$domain has been changed to $password"
 

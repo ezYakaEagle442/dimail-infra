@@ -1,7 +1,7 @@
 define host {
 	use		dimail-server
 	host_name	{{ hostname }}
-	address		{{ hostvars[inventory_hostname].ansible_ssh_host }}
+	address		{{ priv_fqdn }}
 	alias		{{ inventory_hostname }}
 	check_command	check_ssh
 }
