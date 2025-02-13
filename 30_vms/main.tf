@@ -10,6 +10,7 @@ resource "openstack_compute_instance_v2" "vm" {
   metadata = {
     "hostname"             = "${each.value.hostname}"
     ssh                    = "${each.value.hostname}.${var.host_domain}"
+    "priv_fqdn"            = "${each.value.hostname}.priv.${var.host_domain}"
     "ovh-monthly-instance" = "${var.env_name}" == "prod" ? 1 : 0
     "sql_server_id"        = can(each.value.sql_server_id) ? each.value.sql_server_id : null
     "sql_master"           = can(each.value.sql_master) ? each.value.sql_master : null

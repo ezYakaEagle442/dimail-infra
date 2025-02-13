@@ -7,6 +7,7 @@ resource "null_resource" "trigger_zone" {
 }
 
 # Le domaine host
+# Associé à l'IP publique, et au nom court de la machine (backup)
 
 resource "ovh_domain_zone_record" "host_A" {
   for_each  = { for key, value in local.servers : "${value.hostname}" => value }
@@ -22,7 +23,26 @@ resource "ovh_domain_zone_record" "host_A" {
   }
 }
 
+# Le domaine host.priv
+# Associé à l'IP privée secondaire (172.21.x.x, celle qui est cross-région), et au nom
+# court de la machine (backup)
+
+resource "ovh_domain_zone_record" "private_host_A" {
+  for_each  = { for key, value in local.servers : "${key}-${local.env_suffix}" => value }
+  zone      = data.ovh_domain_zone.host_domain.name
+  subdomain = "${each.value.hostname}.priv"
+  fieldtype = "A"
+  ttl       = var.ttl
+  target    = openstack_networking_port_v2.backnet[each.key].all_fixed_ips[0]
+  lifecycle {
+    replace_triggered_by = [
+      null_resource.trigger_zone["host"]
+    ]
+  }
+}
+
 # Le domain priv.host
+# Associé à l'IP privée primaire (192.168.x.x), et au nom complet de la machine (backup-single-dev)
 
 resource "ovh_domain_zone_record" "priv_host_A" {
   for_each  = { for key, value in openstack_compute_instance_v2.vm : "${value.name}" => value }
