@@ -23,6 +23,8 @@ class FilterModule(object):
         result = {}
         for name in hosts:
             host = hosts[name]
+            if not "mecol" in host["group_names"]:
+                continue
             hostname = host["hostname"]
             ssh_name = host["private_ip"]
             if "imap_server" in host["group_names"]:
