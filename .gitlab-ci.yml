@@ -15,7 +15,6 @@ include:
 
 ansible-lint:
   stage: test
-  allow_failure: true
   image:
     name: nixos/nix
     entrypoint: [""]
