@@ -93,17 +93,18 @@ def hostvars():
 def cert_user_group(): 
     return ["main-example", "backup-example"]
 
+@pytest.fixture
+def groups():
+    return ['imap_master', 'smtp']
 
-def test_cert_info_tech_domain(checked_tech_domain):
-    cert_info_tech = cert_info.cert_info_tech_domain(checked_tech_domain)
+def test_cert_info_tech_domain(checked_tech_domain, groups):
+    cert_info_tech = cert_info.cert_info_tech_domain(checked_tech_domain, groups)
     assert cert_info_tech == {
         'cert_name': 'cert_name',
         'domain': 'tech.example.com',
-        'domains': ['api.tech.example.com',
-                    'imap.tech.example.com',
+        'domains': ['imap.tech.example.com',
                     'smtp.tech.example.com',
-                    'mx.tech.example.com',
-                    'auth.tech.example.com']
+                    'mx.tech.example.com']
     }
 
 def test_cert_info_host(cert_user_group, hostvars, host_domain):
@@ -124,13 +125,13 @@ def test_cert_info_domain(mail_domain):
             'webmail.mail.test.example.com',
     ]}
 
-def test_raw_tech_domain_is_detected(cert_user_group, raw_tech_domain):
+def test_raw_tech_domain_is_detected(cert_user_group, raw_tech_domain, groups):
     # given
     hostname = cert_user_group[0]
 
     # when
     with pytest.raises(AnsibleFilterError) as context:
-        cert_info.cert_info_tech_domain(raw_tech_domain)
+        cert_info.cert_info_tech_domain(raw_tech_domain, groups)
 
     # then
     assert "error: tech_domain has not been filtered with dimail_check_tech_domain" in str(context.value)
