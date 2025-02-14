@@ -22,11 +22,10 @@
 
 - name: Wait for the startup magic line
   ansible.builtin.shell: >
-    set -o pipefail && \
     timeout 300 tail -c +{{ log_size_before.stdout | int + 1 }} \
       -F /var/log/mail/open-xchange/open-xchange.log.0 | grep \
       -m 1 "The server should be up and running..."
   register: tail_result
-  change_when: true
+  changed_when: true
   failed_when: tail_result.rc != 0
   tags: [ox]
