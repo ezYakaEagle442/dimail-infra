@@ -5,5 +5,3 @@
     groups: amavis
     append: true
   tags: [spam]
-
-

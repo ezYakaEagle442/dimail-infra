@@ -15,4 +15,3 @@
   notify:
     - Reload fail2ban
   tags: [security, system]
-

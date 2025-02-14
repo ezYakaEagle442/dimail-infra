@@ -20,4 +20,3 @@
   notify:
     - Restart spamd
   tags: [spam]
-

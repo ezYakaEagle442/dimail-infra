@@ -1,3 +1,2 @@
 ---
 sql_server_id: "{{ openstack.metadata.sql_server_id }}"
-

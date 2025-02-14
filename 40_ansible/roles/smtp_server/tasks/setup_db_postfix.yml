@@ -105,8 +105,8 @@
       {
         name: "Add 'domain' column to table 'sender_login_map'",
         need_query: "
-          SELECT count(*) = 0 as update_needed 
-          FROM information_schema.columns 
+          SELECT count(*) = 0 as update_needed
+          FROM information_schema.columns
           WHERE table_name = 'sender_login_map' AND column_name = 'domain'
         ",
         update_query: "

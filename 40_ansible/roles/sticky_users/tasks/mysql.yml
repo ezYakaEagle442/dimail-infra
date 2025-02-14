@@ -5,10 +5,10 @@
   register: mysql_data_file
   tags: [sticky_users, system]
 
-- name: create mysql user if needed
+- name: Create mysql user if needed
   ansible.builtin.include_role:
     name: setup_user
-  vars: 
+  vars:
     system_username: "mysql"
     system_uid: "{{ mysql_data_file.stat.uid | int }}"
     system_gid: "{{ mysql_data_file.stat.gid | int }}"
@@ -17,5 +17,3 @@
     system_linger: false
   when: mysql_data_file.stat.exists
   tags: [sticky_users, system]
-    
-

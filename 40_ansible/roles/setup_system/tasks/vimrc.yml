@@ -17,4 +17,3 @@
     owner: "{{ default_user }}"
     group: "{{ default_user }}"
   tags: [system, home]
-

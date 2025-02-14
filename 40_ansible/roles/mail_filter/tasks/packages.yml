@@ -7,4 +7,3 @@
       - clamav-daemon
     state: latest
   tags: [spam]
-

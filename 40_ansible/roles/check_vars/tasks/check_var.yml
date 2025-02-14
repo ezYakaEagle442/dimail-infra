@@ -1,6 +1,6 @@
 ---
 - name: Effectue le checkup complet pour la variable `{{ var.name }}`
-  tags: [ check, check_vars ]
+  tags: [check, check_vars]
   when: var.when | default(true)
   block:
     - name: Récupère le chemin de définition de schema de la variable `{{ var.name }}`

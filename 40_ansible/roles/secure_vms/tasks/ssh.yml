@@ -20,7 +20,6 @@
       tags: [security, system]
   rescue:
     - name: Custom error message
-      fail:
-        msg: The {{ secure_vms_sshd_config}} file should allow user 'api' to connect.
+      ansible.builtin.fail:
+        msg: The {{ secure_vms_sshd_config }} file should allow user 'api' to connect.
       tags: [security, system]
-

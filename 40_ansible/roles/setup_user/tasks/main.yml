@@ -11,7 +11,7 @@
     group: "{{ system_username }}"
     uid: "{{ system_uid | default(omit) }}"
     shell: "{{ system_shell | default('/bin/bash') }}"
-    home: "{{ system_home | default(omit) }}" 
+    home: "{{ system_home | default(omit) }}"
   register: container_user
   tags: [always]
 

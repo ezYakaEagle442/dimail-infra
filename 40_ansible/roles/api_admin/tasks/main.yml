@@ -1,8 +1,8 @@
 ---
-- name: Create api first admin 
+- name: Create api first admin
   run_once: true
   ansible.builtin.uri:
-    url: https://api.{{ host_domain.name }}/users/ 
+    url: https://api.{{ host_domain.name }}/users/
     method: POST
     body:
       name: "{{ api_password[env_name].user }}"
@@ -13,10 +13,10 @@
     body_format: json
     user: panpan_est_le_plus_beau
     password: coincoin_est_un_serieux_concurrent
-  register: api_admin_result  
+  register: api_admin_result
   failed_when: api_admin_result.status not in [201, 403]
   changed_when: api_admin_result.status == 201
-  until: api_admin_result.status in [201, 403] 
+  until: api_admin_result.status in [201, 403]
   retries: 4
   delay: 3
-  tags: [api,apiadmin]
+  tags: [api, apiadmin]

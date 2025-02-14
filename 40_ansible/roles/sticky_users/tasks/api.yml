@@ -5,7 +5,7 @@
   register: api_data_file
   tags: [sticky_users, system]
 
-- name: create api user if needed
+- name: Create api user if needed
   ansible.builtin.include_role:
     name: setup_user
   vars:

@@ -17,7 +17,7 @@
       - open-xchange-dynamic-theme={{ ox_server_version }}*
       - open-xchange-oidc={{ ox_server_version }}*
       - open-xchange-filestore-s3={{ ox_server_version }}*
-      - open-xchange-authentication-application-storage-rdb={{ox_server_version}}*
+      - open-xchange-authentication-application-storage-rdb={{ ox_server_version }}*
       - open-xchange-appsuite-help-common={{ ox_server_version }}*
       - open-xchange-appsuite-help-zh-tw={{ ox_server_version }}*
       - open-xchange-appsuite-help-zh-cn={{ ox_server_version }}*
@@ -94,7 +94,7 @@
     - "{{ dimail_ui_package_url }}"
   tags: [ox, oxplugins]
 
-- name: Copy DIMAIL favicon 
+- name: Copy DIMAIL favicon
   ansible.builtin.copy:
     src: "favicon.ico"
     dest: /opt/open-xchange/appsuite/apps/themes/icons/default/favicon.ico

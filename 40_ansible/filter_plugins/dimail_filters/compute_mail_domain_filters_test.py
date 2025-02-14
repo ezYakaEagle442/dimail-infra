@@ -14,6 +14,8 @@ def mailbox_client_domain():
         "context_id": "1",
         "cert_name": "client_example_com",
         "dkim_selector": "example_selector",
+        "dkim_private_key_file": "testdata/key",
+        "dkim_public_key_file": "testdata/public",
         "platform": "pf1"
     }
 
@@ -29,6 +31,8 @@ def relay_client_domain():
         "context_id": "1",
         "cert_name": "client_example_com",
         "dkim_selector": "example_selector",
+        "dkim_private_key_file": "testdata/key",
+        "dkim_public_key_file": "testdata/public",
         "platform": "pf2"
     } 
 
@@ -42,6 +46,8 @@ def raw_client_domain():
         "context_id": "1",
         "cert_name": "client_example_com",
         "dkim_selector": "example_selector",
+        "dkim_private_key_file": "testdata/key",
+        "dkim_public_key_file": "testdata/public",
         "platform": "pf1"
     }
 
@@ -98,13 +104,14 @@ def test_mail_domain(mailbox_client_domain, platforms, masters, pf1, pf2):
         'context_id': '1',
         'delivery': 'virtual',
         'dkim_selector': 'example_selector',
+        "dkim_private_key_file": "testdata/key",
+        "dkim_public_key_file": "testdata/public",
         'features': ['mailbox', 'mx', 'webmail'],
         'imap_domain': 'imap.mail.test.example.com',
         'name': 'mail.test.example.com',
         'ox_cluster': 'oximap',
         'smtp_domain': 'smtp.mail.test.example.com',
         'webmail_domain': 'webmail.mail.test.example.com',
-        'groupvars_platform': pf1,
     }
 
     mail_domain_not_on_target_pf = compute_mail_domain.compute_mail_domain(mailbox_client_domain, platforms, masters, pf2)
@@ -118,6 +125,8 @@ def test_relay_domain(relay_client_domain, platforms, masters, pf1, pf2):
         'context_id': '1',
         'delivery': 'relay',
         'dkim_selector': 'example_selector',
+        "dkim_private_key_file": "testdata/key",
+        "dkim_public_key_file": "testdata/public",
         'features': ['mailbox', 'mx', 'webmail'],
         'imap_domain': 'imap.mail.test.example.com',
         'name': 'mail.test.example.com',
@@ -125,7 +134,6 @@ def test_relay_domain(relay_client_domain, platforms, masters, pf1, pf2):
         'transport': 'mx.example.com',
         'smtp_domain': 'smtp.mail.test.example.com',
         'webmail_domain': 'webmail.mail.test.example.com',
-        'groupvars_platform': 'pf2',
     }
 
     mail_domain_not_on_target_pf = compute_mail_domain.compute_mail_domain(relay_client_domain, platforms, masters, pf1)
@@ -143,6 +151,8 @@ def test_proxy_to_domain(mailbox_client_domain, platforms, masters, pf1, pf2):
         'delivery': 'relay',
         'features': ['mailbox', 'mx', 'webmail'],
         'dkim_selector': 'example_selector',
+        "dkim_private_key_file": "testdata/key",
+        "dkim_public_key_file": "testdata/public",
         'imap_domain': 'imap.mail.test.example.com', # FIXME Added
         'smtp_domain': 'smtp.mail.test.example.com', # FIXME Added
         'cert_name': 'client_example_com',
@@ -150,13 +160,14 @@ def test_proxy_to_domain(mailbox_client_domain, platforms, masters, pf1, pf2):
         'ox_cluster': 'oximap',
         'context_id': '1',
         'webmail_domain': 'webmail.mail.test.example.com',
-        'groupvars_platform': pf1,
     }
     assert to_platform == {
         'name': 'mail.test.example.com',
         'delivery': 'virtual',
         'features': ['mailbox', 'mx', 'webmail'],
         'dkim_selector': 'example_selector',
+        "dkim_private_key_file": "testdata/key",
+        "dkim_public_key_file": "testdata/public",
         'imap_domain': 'imap.mail.test.example.com',
         'smtp_domain': 'smtp.mail.test.example.com',
         'cert_name': 'client_example_com',
@@ -168,7 +179,6 @@ def test_proxy_to_domain(mailbox_client_domain, platforms, masters, pf1, pf2):
             'master': 'pf1_master_user',
             'pass': 'pf1_master_pass'
         },
-        'groupvars_platform': pf1,
     }
 
 def test_proxy_from_domain(mailbox_client_domain, platforms, masters, pf1, pf2):
@@ -185,18 +195,21 @@ def test_proxy_from_domain(mailbox_client_domain, platforms, masters, pf1, pf2):
         'dkim_selector': 'example_selector',
         'imap_domain': 'imap.mail.test.example.com', # FIXME Added
         'smtp_domain': 'smtp.mail.test.example.com', # FIXME Added
+        "dkim_private_key_file": "testdata/key",
+        "dkim_public_key_file": "testdata/public",
         'cert_name': 'client_example_com',
         'transport': 'smtp:[smtp.pf2.tech.example.com]',
         'ox_cluster': 'single-server',
         'context_id': '2',
         'webmail_domain': 'webmail.mail.test.example.com',
-        'groupvars_platform': pf2,
     }
     assert to_platform == { # pf2
         'name': 'mail.test.example.com',
         'delivery': 'virtual',
         'features': ['mailbox', 'mx', 'webmail'],
         'dkim_selector': 'example_selector',
+        "dkim_private_key_file": "testdata/key",
+        "dkim_public_key_file": "testdata/public",
         'imap_domain': 'imap.mail.test.example.com',
         'smtp_domain': 'smtp.mail.test.example.com',
         'ox_cluster': 'oximap',
@@ -208,7 +221,6 @@ def test_proxy_from_domain(mailbox_client_domain, platforms, masters, pf1, pf2):
             'master': 'pf1_master_user',
             'pass': 'pf1_master_pass'
         },
-        'groupvars_platform': pf2,
     }
  
 def test_proxy_to_platform(mailbox_client_domain, platforms, masters, pf1, pf2):
@@ -227,6 +239,8 @@ def test_proxy_to_platform(mailbox_client_domain, platforms, masters, pf1, pf2):
         'delivery': 'relay',
         'features': ['mailbox', 'mx', 'webmail'],
         'dkim_selector': 'example_selector',
+        "dkim_private_key_file": "testdata/key",
+        "dkim_public_key_file": "testdata/public",
         'imap_domain': 'imap.mail.test.example.com', # FIXME Added
         'smtp_domain': 'smtp.mail.test.example.com', # FIXME Added
         'cert_name': 'client_example_com',
@@ -234,13 +248,14 @@ def test_proxy_to_platform(mailbox_client_domain, platforms, masters, pf1, pf2):
         'ox_cluster': 'oximap',
         'context_id': '1',
         'webmail_domain': 'webmail.mail.test.example.com',
-        'groupvars_platform': pf1,
     }
     assert to_platform == { # pf2
         'name': 'mail.test.example.com',
         'delivery': 'virtual',
         'features': ['mailbox', 'mx', 'webmail'],
         'dkim_selector': 'example_selector',
+        "dkim_private_key_file": "testdata/key",
+        "dkim_public_key_file": "testdata/public",
         'imap_domain': 'imap.mail.test.example.com',
         'smtp_domain': 'smtp.mail.test.example.com',
         'ox_cluster': 'single-server',
@@ -252,7 +267,6 @@ def test_proxy_to_platform(mailbox_client_domain, platforms, masters, pf1, pf2):
             'master': 'pf1_master_user',
             'pass': 'pf1_master_pass'
         },
-        'groupvars_platform': pf1,
     }
 
 def test_proxy_from_platform(mailbox_client_domain, platforms, masters, pf1, pf2):
@@ -271,6 +285,8 @@ def test_proxy_from_platform(mailbox_client_domain, platforms, masters, pf1, pf2
         'delivery': 'relay',
         'features': ['mailbox', 'mx', 'webmail'],
         'dkim_selector': 'example_selector',
+        "dkim_private_key_file": "testdata/key",
+        "dkim_public_key_file": "testdata/public",
         'imap_domain': 'imap.mail.test.example.com', # FIXME Added
         'smtp_domain': 'smtp.mail.test.example.com', # FIXME Added
         'transport': 'smtp:[smtp.pf2.tech.example.com]',
@@ -278,13 +294,14 @@ def test_proxy_from_platform(mailbox_client_domain, platforms, masters, pf1, pf2
         'context_id': '2',
         'webmail_domain': 'webmail.mail.test.example.com',
         'cert_name': 'client_example_com',
-        'groupvars_platform': pf2,
     }
     assert to_platform == { # pf2
         'name': 'mail.test.example.com',
         'delivery': 'virtual',
         'features': ['mailbox', 'mx', 'webmail'],
         'dkim_selector': 'example_selector',
+        "dkim_private_key_file": "testdata/key",
+        "dkim_public_key_file": "testdata/public",
         'imap_domain': 'imap.mail.test.example.com',
         'smtp_domain': 'smtp.mail.test.example.com',
         'ox_cluster': 'oximap',
@@ -296,7 +313,6 @@ def test_proxy_from_platform(mailbox_client_domain, platforms, masters, pf1, pf2
             'master': 'pf1_master_user',
             'pass': 'pf1_master_pass',
         },
-        'groupvars_platform': pf2,
     }
 
 def test_raw_mail_domain_rejection(raw_client_domain, platforms, masters, pf1):

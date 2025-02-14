@@ -11,3 +11,14 @@ sast:
   stage: test
 include:
 - template: Security/SAST.gitlab-ci.yml
+
+
+ansible-lint:
+  stage: test
+  image:
+    name: nixos/nix
+    entrypoint: [""]
+  script:
+    - cd tools/nix
+    - nix --extra-experimental-features nix-command --extra-experimental-features flakes develop .#ansible --command bash -c "cd ../../40_ansible/; ansible-lint"
+    - nix --extra-experimental-features nix-command --extra-experimental-features flakes develop .#ansible --command bash -c "cd ../../40_ansible/filter_plugins/; ./run_tests.sh"
