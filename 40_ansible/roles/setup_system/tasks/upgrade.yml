@@ -20,5 +20,3 @@
     name: unattended-upgrades
     state: stopped
   tags: [system]
-
-

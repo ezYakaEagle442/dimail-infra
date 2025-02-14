@@ -103,7 +103,7 @@
       ansible.builtin.fetch:
         src: /tmp/dump.sql
         dest: /tmp/fetched/dump.sql
-        flat: yes
+        flat: true
       delegate_to: "{{ groups['sql_master'].0 }}"
 
     - name: Pull the dump to replica from S3

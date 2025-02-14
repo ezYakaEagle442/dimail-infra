@@ -4,4 +4,3 @@ mysql_ignore_db:
  - sys
  - information_schema
  - performance_schema
-
