@@ -19,6 +19,16 @@
   notify: Reload nginx
   tags: [webfront, ox]
 
+- name: Generate the ox-server-oidc.conf config file
+  ansible.builtin.template:
+    src: ox-server-oidc.conf.j2
+    dest: /etc/nginx/snippets/ox-server-oidc.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify: Reload nginx
+  tags: [webfront, ox]
+
 # Le fichier upstream.conf était autrefoid dans conf.d, il n'a plus de
 # raison d'y être.
 - name: Clean entries in '/etc/nginx/conf.d'
@@ -33,14 +43,26 @@
       - Reload nginx
   tags: [webfront, ox]
 
-- name: Configure each domain for OX
+- name: Configure each imap domain for OX
   ansible.builtin.include_tasks: ox_domain.yml
+  vars:
+    snippet: 'ox-server-generic.conf'
   loop: "{{ mail_domains | selectattr('features', 'contains', 'webmail') }}"
   loop_control:
     loop_var: domain
     label: "{{ domain.name }}"
-  # when: "'ox_imap' in group_names or 'ox_oidc' in group_names"
   tags: [webfront, ox]
+
+- name: Configure oidc domain for OX
+  ansible.builtin.include_tasks: ox_domain.yml
+  vars:
+    snippet: 'ox-server-oidc.conf'
+    domain:
+      webmail_domain: "oidc.{{ tech_domain.name }}"
+      name: "oidc.{{ tech_domain.name }}"
+      cert_name: "dev_mecol"  
+  tags: [webfront, ox]
+
 
 - name: Copy Logo and Favicon
   ansible.builtin.copy:

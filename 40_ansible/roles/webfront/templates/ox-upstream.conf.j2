@@ -8,3 +8,12 @@ upstream oxcluster {
 	# sticky route JSESSIONID;
 }
 
+upstream oxcluster-oidc {
+{% for host in groups['ox'] %}
+{% if "oidc" in hostvars[host].ox_params and "backup_role" not in hostvars[host].group_names %}
+        server {{ hostvars[host].private_ip }}:8009;
+{% endif %}
+{% endfor %}
+        # sticky route $route_cookie1 $route_cookie2 $route_uri1 $route_uri2;
+        # sticky route JSESSIONID;
+}

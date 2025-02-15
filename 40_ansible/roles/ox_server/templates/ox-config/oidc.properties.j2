@@ -1,7 +1,7 @@
 com.openexchange.oidc.enabled=true
 com.openexchange.oidc.startDefaultBackend=true
 
-com.openexchange.oidc.hosts={{ oidc.client_hosts }}
+com.openexchange.oidc.hosts=oidc.{{ tech_domain.name  }}
 
 com.openexchange.oidc.ssoLogout=true
 
@@ -9,9 +9,9 @@ com.openexchange.oidc.clientId={{ oidc.client_id }}
 com.openexchange.oidc.clientSecret={{ oidc.client_secret }}
 
 com.openexchange.oidc.rpRedirectURILogout=true
-com.openexchange.oidc.rpRedirectURIInit=https://{{ oidc.webmail_domain }}/appsuite/api/oidc/init?flow=thirdParty
-com.openexchange.oidc.rpRedirectURIAuth=https://{{ oidc.webmail_domain }}/appsuite/api/oidc/auth
-com.openexchange.oidc.rpRedirectURIPostSSOLogout=https://{{ oidc.webmail_domain }}/appsuite/api/oidc/logout
+com.openexchange.oidc.rpRedirectURIInit=https://oidc.{{ tech_domain.name }}/appsuite/api/oidc/init?flow=thirdParty
+com.openexchange.oidc.rpRedirectURIAuth=https://oidc.{{ tech_domain.name }}/appsuite/api/oidc/auth
+com.openexchange.oidc.rpRedirectURIPostSSOLogout=https://oidc {{ tech_domain.name }}/appsuite/api/oidc/logout
 
 com.openexchange.oidc.opIssuer=https://{{ oidc.keycloak_domain }}/realms/applications
 com.openexchange.oidc.opAuthorizationEndpoint=https://{{ oidc.keycloak_domain }}/realms/applications/protocol/openid-connect/auth

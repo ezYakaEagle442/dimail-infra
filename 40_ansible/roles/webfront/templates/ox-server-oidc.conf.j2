@@ -1,0 +1,207 @@
+# Security and performance parameters for SSL
+ssl_session_cache  builtin:1000  shared:SSL:10m;
+
+root /var/www/html;
+
+index index.html;
+
+add_header "X-Frame-Options" "SAMEORIGIN";
+client_max_body_size 15m;
+# extend mime types
+include mime.types;
+types {
+	text/cache-manifest appcache;
+	application/x-font-ttf ttf;
+	image/png xpng;
+	text/css less;
+}
+
+gzip on;
+gzip_types text/plain text/javascript application/javascript text/css text/xml application/xml text/x-js application/x-javascript;
+gzip_vary off;
+
+location = / {
+	rewrite .* /appsuite/ permanent;
+}
+
+location = /appsuite/ {
+	if ($http_user_agent ~ "MSIE [6-8]") {
+		rewrite .* /appsuite/unsupported.html permanent;
+	}
+	index ui;
+
+	dav_access user:rw group:rw all:r;
+	dav_methods PUT DELETE MKCOL COPY MOVE;
+	dav_ext_methods PROPFIND OPTIONS;
+}
+
+location /appsuite/ {
+	location ~ ^/appsuite/v= {
+		rewrite ^/appsuite/v=[^/]*(/.*)$ /appsuite$1 last;
+	}
+
+	location ~ /(ui|core|signin)$ {
+		types { }
+		default_type text/html;
+		expires 0; # now
+		if_modified_since off;
+		etag off;
+	}
+
+	# en_US help fallback
+	location ~ ^(/appsuite/help(?:-.+)?/l10n)/([a-z_A-Z]+)(.+) {
+		try_files $uri $uri/index.html $1/en_US$3 $1/en_US$3/index.html =404;
+
+		# copied from default below
+		expires 182d; # about 6 months
+		add_header "Cache-Control" "private";
+		etag off;
+	}
+
+	# icons default-theme fallback
+	location ~ ^(/appsuite/apps/themes)/.*/([^/]+)$ {
+		try_files $uri $1/icons/default/$2 =404;
+
+		# copied from default below
+		expires 182d; # about 6 months
+		add_header "Cache-Control" "private";
+		etag off;
+	}
+
+	location ~ /online\.js$ {
+		expires 0; # now
+		add_header "Cache-Control" "no-store, no-cache, must-revalidate, post-check=0, pre-check=0";
+		etag off;
+	}
+
+	location ~ \.(jsz|cssz|xmlz) {
+		gzip off;
+		types {
+			text/javascript jsz;
+			text/css cssz;
+			text/xml xmlz;
+		}
+		add_header "Content-Encoding" "gzip";
+
+		# copied from default below
+		expires 182d; # about 6 months
+		add_header "Cache-Control" "private";
+		etag off;
+	}
+	# else:
+
+	expires 182d; # about 6 months
+	add_header "Cache-Control" "private";
+	etag off;
+}
+
+location @oxcluster-oidc {
+	proxy_pass http://oxcluster-oidc;
+	proxy_read_timeout 100s;
+
+	proxy_set_header Host $http_host;
+	proxy_set_header X-Real-IP $remote_addr;
+	proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+	proxy_set_header X-Forwarded-Proto $scheme;
+
+	# timeout=100 smax=0 ttl=60 retry=60 loadfactor=50 route=APP1
+	# ProxySet stickysession=JSESSIONID|jsessionid scolonpathdelim=On
+	# SetEnv proxy-initial-not-pooled
+	# SetEnv proxy-sendchunked
+}
+
+location @eas_oxcluster-oidc {
+	proxy_pass http://oxcluster-oidc;
+	proxy_read_timeout 1900s;
+
+	proxy_set_header Host $http_host;
+	proxy_set_header X-Real-IP $remote_addr;
+	proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+	proxy_set_header X-Forwarded-Proto $scheme;
+
+	# timeout=1900 smax=0 ttl=60 retry=60 loadfactor=50 route=APP1
+	# ProxySet stickysession=JSESSIONID|jsessionid scolonpathdelim=On
+	# SetEnv proxy-initial-not-pooled
+	# SetEnv proxy-sendchunked
+}
+
+#	location @oxcluster_docs {
+#		proxy_pass http://oxcluster_docs;
+#		proxy_read_timeout 100s;
+#
+#		proxy_set_header Host $http_host;
+#		proxy_set_header X-Real-IP $remote_addr;
+#		proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+#		proxy_set_header X-Forwarded-Proto $scheme;
+#
+#		allow backendip;
+#		deny all;
+#	}
+
+location /ajax {
+	error_page 418 = @oxcluster-oidc; return 418;
+}
+location /appsuite/api {
+	rewrite ^/appsuite/api(.*) /ajax$1 last;
+	# error_page 418 = @oxcluster; return 418;
+}
+location /drive {
+	error_page 418 = @oxcluster-oidc; return 418;
+}
+location /infostore {
+	error_page 418 = @oxcluster-oidc; return 418;
+}
+location /publications {
+	error_page 418 = @oxcluster-oidc; return 418;
+}
+location /realtime {
+	error_page 418 = @oxcluster-oidc; return 418;
+}
+location /servlet {
+	error_page 418 = @oxcluster-oidc; return 418;
+}
+location /servlet/axis2/services {
+	allow 127.0.0.1;
+	deny all;
+	error_page 418 = @oxcluster-oidc; return 418;
+}
+location /webservices {
+	allow 127.0.0.1;
+	deny all;
+	error_page 418 = @oxcluster-oidc; return 418;
+}
+#	location /documentconverterws {
+#		error_page 418 = @oxcluster_docs; return 418;
+#	}
+
+location /usm-json {
+	error_page 418 = @eas:oxcluster-oidc; return 418;
+}
+location /Microsoft-Server-ActiveSync {
+	error_page 418 = @eas_oxcluster-oidc; return 418;
+}
+
+# deny access to .htaccess files
+location ~ /\.ht {
+	deny all;
+}
+
+location /.well-known {
+	proxy_pass http://oxcluster-oidc/.well-known;
+	proxy_read_timeout 1900s;
+
+	proxy_set_header Host $http_host;
+	proxy_set_header X-Real-IP $remote_addr;
+	proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+	proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+location /dav {
+	proxy_pass http://oxcluster-oidc/dav;
+	proxy_read_timeout 1900s;
+
+	proxy_set_header Host $http_host;
+	proxy_set_header X-Real-IP $remote_addr;
+	proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+	proxy_set_header X-Forwarded-Proto $scheme;
+}

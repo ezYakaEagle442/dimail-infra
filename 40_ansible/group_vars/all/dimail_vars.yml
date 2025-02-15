@@ -8,9 +8,11 @@ rsync_allows: "{{ client_domains | dimail_rsync_allows_from_client_domains(platf
 
 # issued by filter_plugins/dimail_filters/cert_info_filters.py
 checked_tech_domain: "{{ tech_domain | dimail_check_tech_domain }}"
-cert_info: "{{ [checked_tech_domain | dimail_cert_info_tech_domain(groups)] +
+cert_info: "{{ [checked_tech_domain | dimail_cert_info_tech_domain(groups,hostvars)] +
                 (groups['cert_manager'] | map('dimail_cert_info_host', hostvars, host_domain)) +
                 (groups['cert_user'] | map('dimail_cert_info_host', hostvars, host_domain)) +
                 (groups.get('api_server', []) | map('dimail_cert_info_webfront', host_domain, 'api')) +
                 (groups.get('keycloak', []) | map('dimail_cert_info_webfront', host_domain, 'auth')) +
                 (mail_domains | selectattr('cert_name', 'defined') | map('dimail_cert_info_domain')) }}"
+
+

@@ -7,14 +7,17 @@ data "ovh_domain_zone" "technical" {
 }
 
 locals {
+  has_oidc = anytrue(flatten([ for name, server in var.servers: [for role in server.roles: strcontains(role, "ox:oidc") ]]))
+
   tech_names_per_role = {
     "smtp"        = ["smtp", "mx"]
     "imap_master" = ["imap"]
-    "webfront"    = ["webmail"]
+    "webfront"    = concat(["webmail"], local.has_oidc ? ["oidc"] : [])
   }
+
   records_per_server_tech = flatten([
     for name, server in var.servers :
-    [for role in(server.network == "backup" ? [] : server.roles) :
+    [for role in (server.network == "backup" ? [] : server.roles) :
       [for a_name in can(local.tech_names_per_role[role]) ? local.tech_names_per_role[role] : [] :
         {
           name      = "${name}-${a_name}"

@@ -8,6 +8,8 @@ in_ovh: "{{ hosting | default('anything') == 'ovh' }}"
 in_outscale: "{{ hosting | default('anything') == 'outscale' }}"
 assets_path: "{{ lookup('env', 'DIMAIL_CONFIG_PATH') }}/assets/"
 
+platform_has_oidc: "{{ 'oidc' in (groups['ox'] | map('extract', hostvars, 'ox_params') | flatten) }}"
+
 hosting: "{{ lookup('env', 'DIMAIL_HOSTING') }}"
 env_name: "{{ lookup('env', 'DIMAIL_ENV') }}"
 env_type: "{{ lookup('env', 'DIMAIL_ENVTYPE') }}"
