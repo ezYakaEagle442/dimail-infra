@@ -7,6 +7,16 @@
     cache_valid_time: 600 # = 10 minutes
   tags: [system, dns]
 
+- name: Disable ipv6 for bind9 service
+  ansible.builtin.copy:
+    src: default-named
+    dest: /etc/default/named
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify: Restart bind
+  tags: [system, dns]
+
 - name: Install the resolv.conf config file
   ansible.builtin.template:
     src: resolv.conf.j2

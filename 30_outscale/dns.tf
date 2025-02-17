@@ -7,7 +7,7 @@ data "ovh_domain_zone" "technical" {
 }
 
 locals {
-  has_oidc = anytrue(flatten([ for name, server in var.servers: [for role in server.roles: strcontains(role, "ox:oidc") ]]))
+  has_oidc = anytrue(flatten([ for name, server in var.servers: [for role in server.roles: strcontains(role, "oidc") ]]))
 
   tech_names_per_role = {
     "smtp"        = ["smtp", "mx"]

@@ -16,16 +16,20 @@
     mode: u=rw,g=r,o=r
     owner: root
     group: root
+  vars:
+    upstream: oxcluster
   notify: Reload nginx
   tags: [webfront, ox]
 
 - name: Generate the ox-server-oidc.conf config file
   ansible.builtin.template:
-    src: ox-server-oidc.conf.j2
+    src: ox-server-generic.conf.j2
     dest: /etc/nginx/snippets/ox-server-oidc.conf
     mode: u=rw,g=r,o=r
     owner: root
     group: root
+  vars:
+    upstream: oxcluster-oidc
   notify: Reload nginx
   tags: [webfront, ox]
 
@@ -60,7 +64,8 @@
     domain:
       webmail_domain: "oidc.{{ tech_domain.name }}"
       name: "oidc.{{ tech_domain.name }}"
-      cert_name: "dev_mecol"  
+      cert_name: "{{ tech_domain.cert_name }}"  
+  when: platform_has_oidc
   tags: [webfront, ox]
 
 

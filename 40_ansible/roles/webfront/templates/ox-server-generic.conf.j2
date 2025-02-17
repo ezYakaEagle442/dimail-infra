@@ -96,13 +96,20 @@ location /appsuite/ {
 }
 
 location @oxcluster {
-	proxy_pass http://oxcluster;
+	proxy_pass http://{{ upstream }};
 	proxy_read_timeout 100s;
 
 	proxy_set_header Host $http_host;
 	proxy_set_header X-Real-IP $remote_addr;
 	proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 	proxy_set_header X-Forwarded-Proto $scheme;
+
+	proxy_intercept_errors on;
+{% if platform_has_oidc %}
+	if ($uri ~ '/ajax/oidc/auth.*') {
+		error_page 500 =301 {{ oidc.failure_url }};
+	}
+{% endif %}
 
 	# timeout=100 smax=0 ttl=60 retry=60 loadfactor=50 route=APP1
 	# ProxySet stickysession=JSESSIONID|jsessionid scolonpathdelim=On
@@ -111,7 +118,7 @@ location @oxcluster {
 }
 
 location @eas_oxcluster {
-	proxy_pass http://oxcluster;
+	proxy_pass http://{{ upstream }};
 	proxy_read_timeout 1900s;
 
 	proxy_set_header Host $http_host;
@@ -139,8 +146,10 @@ location @eas_oxcluster {
 #	}
 
 location /ajax {
-	error_page 418 = @oxcluster; return 418;
+        # error_page 418 = @oxcluster; return 418;
+	try_files "" @oxcluster;
 }
+
 location /appsuite/api {
 	rewrite ^/appsuite/api(.*) /ajax$1 last;
 	# error_page 418 = @oxcluster; return 418;
@@ -187,7 +196,7 @@ location ~ /\.ht {
 }
 
 location /.well-known {
-	proxy_pass http://oxcluster/.well-known;
+	proxy_pass http://{{ upstream }}/.well-known;
 	proxy_read_timeout 1900s;
 
 	proxy_set_header Host $http_host;
@@ -197,7 +206,7 @@ location /.well-known {
 }
 
 location /dav {
-	proxy_pass http://oxcluster/dav;
+	proxy_pass http://{{ upstream }}/dav;
 	proxy_read_timeout 1900s;
 
 	proxy_set_header Host $http_host;

@@ -177,3 +177,9 @@
     name: postsrsd
     state: restarted
     enabled: true
+
+- name: Restart bind
+  ansible.builtin.service:
+    name: bind9
+    state: restarted
+    enabled: true

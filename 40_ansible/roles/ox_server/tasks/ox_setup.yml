@@ -95,7 +95,7 @@
     --configdb-writehost={{ hostvars[groups['sql_master'].0].private_ip }}
     --configdb-pass={{ configdb_pwd }}
     --configdb-dbname={{ dbconfig_name }}
-    --master_user={{ ox_master_username }}
+    --master-user={{ ox_master_username }}
     --master-pass={{ ox_master_password }}
     --network-listener-host=localhost
     --servermemory 2048
