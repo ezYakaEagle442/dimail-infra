@@ -64,7 +64,7 @@
     domain:
       webmail_domain: "oidc.{{ tech_domain.name }}"
       name: "oidc.{{ tech_domain.name }}"
-      cert_name: "{{ tech_domain.cert_name }}"  
+      cert_name: "{{ tech_domain.cert_name }}"
   when: platform_has_oidc
   tags: [webfront, ox]
 
