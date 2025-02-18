@@ -47,7 +47,7 @@
       - Reload nginx
   tags: [webfront, ox]
 
-- name: Configure each imap domain for OX
+- name: Configure each imap-auth domain for OX
   ansible.builtin.include_tasks: ox_domain.yml
   vars:
     snippet: 'ox-server-generic.conf'
@@ -57,7 +57,7 @@
     label: "{{ domain.name }}"
   tags: [webfront, ox]
 
-- name: Configure oidc domain for OX
+- name: Configure oidc-auth domain for OX
   ansible.builtin.include_tasks: ox_domain.yml
   vars:
     snippet: 'ox-server-oidc.conf'
