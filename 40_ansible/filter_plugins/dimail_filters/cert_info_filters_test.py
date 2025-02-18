@@ -82,10 +82,10 @@ def mail_domain(checked_client_domain, platforms, masters):
 def hostvars():
     return {
         "main-example": {
-            "hostname": "main-example"
+            "hostname": "main-example",
         },
         "backup-example": {
-            "hostname": "backup-example"
+            "hostname": "backup-example",
         }
     }
 
@@ -97,14 +97,26 @@ def cert_user_group():
 def groups():
     return ['imap_master', 'smtp']
 
-def test_cert_info_tech_domain(checked_tech_domain, groups):
-    cert_info_tech = cert_info.cert_info_tech_domain(checked_tech_domain, groups)
+def test_cert_info_tech_domain(checked_tech_domain, groups, hostvars):
+    # test without oidc
+    cert_info_tech = cert_info.cert_info_tech_domain(checked_tech_domain, groups, hostvars)
     assert cert_info_tech == {
         'cert_name': 'cert_name',
         'domain': 'tech.example.com',
         'domains': ['imap.tech.example.com',
                     'smtp.tech.example.com',
                     'mx.tech.example.com']
+    }
+    # test with oidc
+    hostvars['main-example']['ox_params'] = ['oidc']
+    cert_info_tech_oidc = cert_info.cert_info_tech_domain(checked_tech_domain, groups, hostvars)
+    assert cert_info_tech_oidc == {
+        'cert_name': 'cert_name',
+        'domain': 'tech.example.com',
+        'domains': ['imap.tech.example.com',
+                    'smtp.tech.example.com',
+                    'mx.tech.example.com',
+                    'oidc.tech.example.com']
     }
 
 def test_cert_info_host(cert_user_group, hostvars, host_domain):
@@ -125,13 +137,14 @@ def test_cert_info_domain(mail_domain):
             'webmail.mail.test.example.com',
     ]}
 
-def test_raw_tech_domain_is_detected(cert_user_group, raw_tech_domain, groups):
+def test_raw_tech_domain_is_detected(cert_user_group, raw_tech_domain, groups, hostvars):
     # given
     hostname = cert_user_group[0]
-
+    print("hello")
+    print(hostvars)
     # when
     with pytest.raises(AnsibleFilterError) as context:
-        cert_info.cert_info_tech_domain(raw_tech_domain, groups)
+        cert_info.cert_info_tech_domain(raw_tech_domain, groups, hostvars)
 
     # then
     assert "error: tech_domain has not been filtered with dimail_check_tech_domain" in str(context.value)
