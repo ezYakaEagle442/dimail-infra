@@ -57,7 +57,7 @@ fi
 
 service nginx reload
 
-{% if 'imap_server' in group_names %}
+{% if 'imap_master' in group_names %}
 service dovecot reload
 {% endif %}
 
