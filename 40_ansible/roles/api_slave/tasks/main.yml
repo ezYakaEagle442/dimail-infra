@@ -37,29 +37,18 @@
 
 - name: Install the api update script on server
   ansible.builtin.template:
-    src: api_update_stuff.sh.j2
-    dest: /usr/bin/api_update_stuff.sh
+    src: {{ item }}.j2
+    dest: /usr/bin/{{ item }}
     owner: root
     group: root
     mode: u=rx,g=x,o=x
-  tags: [api, apislave]
-
-- name: Install the api read_cert script on server
-  ansible.builtin.template:
-    src: api_read_cert.sh.j2
-    dest: /usr/bin/api_read_cert.sh
-    owner: root
-    group: root
-    mode: u=rx,g=x,o=x
-  tags: [api, apislave]
-
-- name: Install the api list_cert script on server
-  ansible.builtin.template:
-    src: api_list_cert.sh.j2
-    dest: /usr/bin/api_list_cert.sh
-    owner: root
-    group: root
-    mode: u=rx,g=x,o=x
+  with_items:
+   - api_update_stuff.sh
+   - api_read_cert.sh
+   - api_list_cert.sh
+   - api_sync_box.sh
+   - api_postfix_queue.sh
+   - api_dovecot_kick.sh
   tags: [api, apislave]
 
 - name: Re-hash the SSL certs map for postfix, every monday at 8:10am

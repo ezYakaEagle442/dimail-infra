@@ -1,1 +1,2 @@
-api ALL=(ALL) NOPASSWD: /usr/bin/api_update_stuff.sh,/usr/bin/api_read_cert.sh,/usr/bin/api_list_cert.sh,/usr/bin/certbot
+api ALL=(ALL) NOPASSWD: /usr/bin/api_update_stuff.sh,/usr/bin/api_read_cert.sh,/usr/bin/api_list_cert.sh,/usr/bin/certbot,/usr/bin/api_sync_box.sh,/usr/bin/api_postfix_queue.sh,api_dovecot_kick.sh
+

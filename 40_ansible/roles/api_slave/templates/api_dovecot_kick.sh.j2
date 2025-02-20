@@ -1,0 +1,24 @@
+#!/bin/bash
+if [ "$1" = "check" ]; then
+	if [ ! -x /usr/bin/doveadm ]; then
+		echo KO: /usr/bin/doveadm, command not found
+		exit 1
+	fi
+	echo OK
+	exit 0
+fi
+
+type="$1"
+domain_name="$2"
+user_name="$3"
+if [ "$type" = "proxy" ]; then
+	/usr/bin/doveadm proxy kick "$user_name@$domain_name"
+	exit 0
+fi
+if [ "$type" = "imap" ]; then
+	/usr/bin/doveadm kick "$user_name@$domain_name"
+	exit 0
+fi
+
+echo FAILED: I don't know how to disconnect '$type'
+exit 1
