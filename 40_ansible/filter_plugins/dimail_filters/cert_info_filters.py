@@ -10,7 +10,7 @@ class FilterModule(object):
             'dimail_cert_info_webfront': self.cert_info_webfront,
         }
 
-    def cert_info_tech_domain(self, tech_domain, groups):
+    def cert_info_tech_domain(self, tech_domain, groups, hostvars):
         if '__dimail_check' not in tech_domain:
             raise AnsibleFilterError("error: tech_domain has not been filtered with dimail_check_tech_domain")
         subdomains = []
@@ -19,6 +19,16 @@ class FilterModule(object):
         if 'smtp' in groups:
             subdomains.append('smtp')
             subdomains.append('mx')
+
+        oidc = False
+        
+        for hostvar in hostvars.values():
+          if 'ox_params' in hostvar:
+            if 'oidc' in hostvar['ox_params']:
+              oidc = True
+        if oidc:
+            subdomains.append('oidc')
+
         # Il n'y a pas de certificat SSL sur webmail.<tech_domain>
         #if 'ox' in groups:
         #    subdomains.append('webmail')

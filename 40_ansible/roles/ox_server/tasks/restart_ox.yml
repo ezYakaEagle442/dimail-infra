@@ -20,7 +20,7 @@
     state: restarted
   tags: [ox]
 
-- name: Wait for the startup magic line
+- name: Wait for the startup magic line # noqa risky-shell-pipe
   ansible.builtin.shell: >
     timeout 300 tail -c +{{ log_size_before.stdout | int + 1 }} \
       -F /var/log/mail/open-xchange/open-xchange.log.0 | grep \

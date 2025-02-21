@@ -233,7 +233,7 @@ com.openexchange.mail.signature.maxImageSize=1
 # Default : 3
 com.openexchange.mail.signature.maxImageLimit=3
 
-{% if 'ox_oidc' in group_names %}
+{% if 'oidc' in ox_params %}
 com.openexchange.mail.authType=oauthbearer
 com.openexchange.mail.transport.authType=oauthbearer
 {% endif %}
