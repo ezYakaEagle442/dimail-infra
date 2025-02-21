@@ -15,6 +15,7 @@
     --adminuser {{ ox_master_username }}
     --adminpass {{ ox_master_password }}
     --name {{ oxdb_name }}
+    --dbuser {{ configdb_user }}
     --dbpasswd {{ configdb_pwd }}
     --hostname {{ hostvars[groups['sql_master'].0].private_ip }}
     --master true
