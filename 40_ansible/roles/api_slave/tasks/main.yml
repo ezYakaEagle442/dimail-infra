@@ -37,8 +37,8 @@
 
 - name: Install the api update script on server
   ansible.builtin.template:
-    src: {{ item }}.j2
-    dest: /usr/bin/{{ item }}
+    src: "{{ item }}.j2"
+    dest: "/usr/bin/{{ item }}"
     owner: root
     group: root
     mode: u=rx,g=x,o=x
