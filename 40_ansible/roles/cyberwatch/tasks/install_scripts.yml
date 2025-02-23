@@ -31,7 +31,9 @@
 - name: Ritualizes CyberWatch run and sanytize
   ansible.builtin.cron:
     name: "{{ item.name }}"
-    weekday: 0 # Dimanche, c'est bien le dimanche
+    weekday: "0" # Dimanche, c'est bien le dimanche
+    minute: "0"
+    hour: "8"
     job: "{{ item.job }}"
     user: "root"
   tags: [cyberwatch, run_cyberwatch]
