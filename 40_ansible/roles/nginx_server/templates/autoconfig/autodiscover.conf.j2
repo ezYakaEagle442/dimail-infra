@@ -1,0 +1,17 @@
+server {
+    listen 443 ssl;
+
+    ssl_certificate /etc/letsencrypt/live/$host/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/$host/privkey.pem;
+
+    location /autodiscover/autodiscover.xml {
+        root /var/www/html;
+        index autodiscover-template.xml;
+        ssi on; # Active Server Side Includes (SSI)
+    }
+
+    location / {
+        return 404;
+    }
+}
+

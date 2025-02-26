@@ -1,0 +1,14 @@
+<clientConfig version="1.1">
+  <emailProvider id="<!--# echo var="host" -->">
+    <domain><!--# echo var="host" --></domain>
+    <displayName>SMTP Service - <!--# echo var="host" --></displayName>
+
+    <outgoingServer type="smtp">
+      <hostname>smtp.<!--# echo var="host" --> </hostname>
+      <port>465</port>
+      <socketType>SSL</socketType>
+      <username>%EMAILADDRESS%</username>
+    </outgoingServer>
+  </emailProvider>
+</clientConfig>
+
