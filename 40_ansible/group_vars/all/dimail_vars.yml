@@ -4,7 +4,7 @@ mail_domains: "{{ checked_client_domains | map('dimail_check_dkim_key', assets_p
                                          | map('dimail_compute_mail_domain', platforms, masters, env_name) | flatten }}"
 
 # issues by filter_plugins/dimail_filters/rsync_allows_from_client_domains.py
-rsync_allows: "{{ client_domains | dimail_rsync_allows_from_client_domains(platforms, env_name, 'main') }}"
+# rsync_allows: "{{ client_domains | dimail_rsync_allows_from_client_domains(platforms, env_name, 'main') }}"
 
 # issued by filter_plugins/dimail_filters/cert_info_filters.py
 checked_tech_domain: "{{ tech_domain | dimail_check_tech_domain }}"
