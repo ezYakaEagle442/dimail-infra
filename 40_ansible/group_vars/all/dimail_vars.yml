@@ -3,9 +3,6 @@ checked_client_domains: "{{ client_domains | map('dimail_check_client_domain') }
 mail_domains: "{{ checked_client_domains | map('dimail_check_dkim_key', assets_path + '/dkim_keys')
                                          | map('dimail_compute_mail_domain', platforms, masters, env_name) | flatten }}"
 
-# issues by filter_plugins/dimail_filters/rsync_allows_from_client_domains.py
-# rsync_allows: "{{ client_domains | dimail_rsync_allows_from_client_domains(platforms, env_name, 'main') }}"
-
 # issued by filter_plugins/dimail_filters/cert_info_filters.py
 checked_tech_domain: "{{ tech_domain | dimail_check_tech_domain }}"
 cert_info: "{{ [checked_tech_domain | dimail_cert_info_tech_domain(groups, hostvars)] +
@@ -14,3 +11,4 @@ cert_info: "{{ [checked_tech_domain | dimail_cert_info_tech_domain(groups, hostv
                 (groups.get('api_server', []) | map('dimail_cert_info_webfront', host_domain, 'api')) +
                 (groups.get('keycloak', []) | map('dimail_cert_info_webfront', host_domain, 'auth')) +
                 (mail_domains | selectattr('cert_name', 'defined') | map('dimail_cert_info_domain')) }}"
+
