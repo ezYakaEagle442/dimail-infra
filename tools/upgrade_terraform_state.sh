@@ -1,4 +1,4 @@
-terraform fmt
+$(TF_BIN) fmt
 sed -i 's/outscale_volumes_link/outscale_volume_link/g' terraform.tfstate
 sed -i '/"block_device_mappings_created": \[/, /\],/d' terraform.tfstate
 sed -i '/"source_security_group": {/, /},/d' terraform.tfstate
@@ -14,4 +14,4 @@ sed -i 's/outscale_volumes_link/outscale_volume_link/g' *.tf
 sed -i 's/flexible_gpu_id /flexible_gpu_ids /g' *.tf
 sed -i '/outscale_flexible_gpu\./s/$/ \]/' *.tf
 sed -i '/flexible_gpu_ids /s/= /= \[/' *.tf
-terraform fmt
+$(TF_BIN) fmt
