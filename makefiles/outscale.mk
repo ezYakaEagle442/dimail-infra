@@ -11,7 +11,7 @@ plan_outscale:
 	$(TF_BIN) -chdir=./30_outscale plan -var-file=$(DIMAIL_CONFIG_PATH)/env-$(DIMAIL_ENV)/outscale.tfvars
 
 apply_outscale:
- .   $(TF_BIN) -chdir=./30_outscale apply -var-file=$(DIMAIL_CONFIG_PATH)/env-$(DIMAIL_ENV)/outscale.tfvars
+    $(TF_BIN) -chdir=./30_outscale apply -var-file=$(DIMAIL_CONFIG_PATH)/env-$(DIMAIL_ENV)/outscale.tfvars
 
 destroy_outscale:
 	$(TF_BIN) -chdir=./30_outscale destroy -var-file=$(DIMAIL_CONFIG_PATH)/env-$(DIMAIL_ENV)/outscale.tfvars
