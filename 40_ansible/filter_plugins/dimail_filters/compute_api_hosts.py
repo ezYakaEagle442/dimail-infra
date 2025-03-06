@@ -27,12 +27,12 @@ class FilterModule(object):
                 continue
             hostname = host["hostname"]
             ssh_name = host["private_ip"]
-            if "imap_server" in host["group_names"]:
-                self.add_role(result, hostname, ssh_name, "imap")
+            #if "imap_server" in host["group_names"]:
+            #    self.add_role(result, hostname, ssh_name, "imap")
             if "imap_master" in host["group_names"]:
                 self.add_role(result, hostname, ssh_name, "imap")
-            if "imap_slave" in host["group_names"]:
-                self.add_role(result, hostname, ssh_name, "imap")
+            #if "imap_slave" in host["group_names"]:
+            #    self.add_role(result, hostname, ssh_name, "imap")
             if "smtp" in host["group_names"]:
                 self.add_role(result, hostname, ssh_name, "smtp")
             if "smtp" in host["group_names"] and not "backup_role" in host["group_names"]:

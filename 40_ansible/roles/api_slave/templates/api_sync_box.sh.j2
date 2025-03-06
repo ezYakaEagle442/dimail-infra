@@ -6,7 +6,7 @@ if [ "$1" = "check" ]; then
 		exit 1
 	fi
 
-	if rsync -n -q -av imap.$tech_name::mail/virtual; then
+	if rsync --contimeout=3 -n -q -av imap.$tech_name::mail/virtual; then
 		echo OK $2
 		exit 0
 	else
@@ -20,6 +20,26 @@ user_name=$3
 prefix=`echo $user_name | cut -b 1-2`
 dir_name="$domain_name/$prefix"
 
+if [ ! -d "/var/mail/imap_mailboxes/$domain_name/" ]; then
+	mkdir "/var/mail/imap_mailboxes/$domain_name/"
+	chown dovenull:dovenull "/var/mail/imap_mailboxes/$domain_name/"
+	chmod u=rwx,g=s,o= "/var/mail/imap_mailboxes/$domain_name/"
+fi
+if [ ! -d "/var/mail/imap_mailboxes/$dir_name/" ]; then
+	mkdir "/var/mail/imap_mailboxes/$dir_name/"
+	chown dovenull:dovenull "/var/mail/imap_mailboxes/$dir_name/"
+	chmod u=rwx,g=s,o= "/var/mail/imap_mailboxes/$dir_name/"
+fi
+if [ ! -d "/var/mail/sieve/$domain_name/" ]; then
+	mkdir "/var/mail/sieve/$domain_name/"
+	chown dovenull:dovenull "/var/mail/sieve/$domain_name/"
+	chmod u=rwx,g=s,o= "/var/mail/sieve/$domain_name/"
+fi
+if [ ! -d "/var/mail/sieve/$dir_name/" ]; then
+	mkdir "/var/mail/sieve/$dir_name/"
+	chown dovenull:dovenull "/var/mail/sieve/$dir_name/"
+	chmod u=rwx,g=s,o= "/var/mail/sieve/$dir_name/"
+fi
 rsync -av "imap.$tech_name::mail/imap_mailboxes/$dir_name/$user_name" "/var/mail/imap_mailboxes/$dir_name/" && \
 rsync -av "imap.$tech_name::mail/sieve/$dir_name/$user_name" "/var/mail/sieve/$dir_name/"
 
