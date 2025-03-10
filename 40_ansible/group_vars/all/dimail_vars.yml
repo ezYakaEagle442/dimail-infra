@@ -11,4 +11,3 @@ cert_info: "{{ [checked_tech_domain | dimail_cert_info_tech_domain(groups, hostv
                 (groups.get('api_server', []) | map('dimail_cert_info_webfront', host_domain, 'api')) +
                 (groups.get('keycloak', []) | map('dimail_cert_info_webfront', host_domain, 'auth')) +
                 (mail_domains | selectattr('cert_name', 'defined') | map('dimail_cert_info_domain')) }}"
-

@@ -19,7 +19,7 @@
 - name: Set the filestore path if OX storage is s3
   when: ox_store == 's3'
   ansible.builtin.set_fact:
-    ox_storage_path: s3://{{ hosting }}_ox_filestore2
+    ox_storage_path: s3://{{ hosting }}
   tags: [ox]
 
 - name: Check if filestore registration is already ok

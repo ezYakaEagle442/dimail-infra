@@ -2,12 +2,12 @@
   description = "dimail-infra tooling";
 
   inputs = {
-    nixpkgs-2405.url = "https://nixos.org/channels/nixos-24.05/nixexprs.tar.xz";
+    nixpkgs-2411.url = "https://nixos.org/channels/nixos-24.11/nixexprs.tar.xz";
   };
 
-  outputs = { self, nixpkgs-2405, nixpkgs }:
+  outputs = { self, nixpkgs-2411 }:
   let
-    pkgs = import nixpkgs { system = "x86_64-linux"; config.allowUnfree = true; };
+    pkgs = import nixpkgs-2411 { system = "x86_64-linux"; config.allowUnfree = true; };
     dev = ( import ./dev.nix { inherit pkgs; });
     ansible = ( import ./ansible.nix { inherit pkgs; });
     terraform = ( import ./terraform.nix { inherit pkgs; });

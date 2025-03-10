@@ -9,7 +9,6 @@
   loop:
     - caldav.properties
     - carddav.properties
-    - filestore-s3.properties
     - imap.properties
     - logback.xml
     - notification.properties
@@ -29,6 +28,7 @@
     owner: root
     group: root
   loop:
+    - filestore-s3.properties
     - spamassassin.properties
     - spamhandler.properties
     - mail.properties
