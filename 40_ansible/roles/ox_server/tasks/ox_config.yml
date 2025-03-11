@@ -28,7 +28,6 @@
     owner: root
     group: root
   loop:
-    - filestore-s3.properties
     - spamassassin.properties
     - spamhandler.properties
     - mail.properties
@@ -40,6 +39,21 @@
     - change_pwd_script.properties
   loop_control:
     loop_var: file
+  notify: Reload ox
+  tags: [ox, oxplugins]
+
+- name: Ensure OX customized config files are present (reloadable)
+  ansible.builtin.template:
+    src: "ox-config/{{ file }}.j2"
+    dest: /opt/open-xchange/etc/{{ file }}
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  loop:
+    - filestore-s3.properties
+  loop_control:
+    loop_var: file
+  when: ox_store == "s3"
   notify: Reload ox
   tags: [ox, oxplugins]
 
