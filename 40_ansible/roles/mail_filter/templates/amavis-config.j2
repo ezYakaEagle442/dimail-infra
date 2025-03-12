@@ -14,6 +14,12 @@ $inet_socket_bind = ['0.0.0.0'];
 
 $forward_method = 'smtp:[smtp.priv.{{ host_domain.name }}]:10025';
 
+$clean_quarantine_to      = undef;
+$virus_quarantine_to      = undef;
+$banned_quarantine_to     = undef;
+$bad_header_quarantine_to = undef;
+$spam_quarantine_to       = undef;
+
 #------------ Do not modify anything below this line -------------
 1;  # ensure a defined return
 
