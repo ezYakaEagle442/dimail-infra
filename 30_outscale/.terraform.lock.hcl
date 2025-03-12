@@ -1,35 +1,27 @@
-# This file is maintained automatically by "terraform init".
+# This file is maintained automatically by "tofu init".
 # Manual edits may be lost in future updates.
 
-provider "registry.terraform.io/hashicorp/local" {
+provider "registry.opentofu.org/hashicorp/local" {
   version = "2.5.2"
   hashes = [
-    "h1:JlMZD6nYqJ8sSrFfEAH0Vk/SL8WLZRmFaMUF9PJK5wM=",
-    "h1:p99F1AoV9z51aJ4EdItxz/vLwWIyhx/0Iw7L7sWSH1o=",
-    "zh:136299545178ce281c56f36965bf91c35407c11897f7082b3b983d86cb79b511",
-    "zh:3b4486858aa9cb8163378722b642c57c529b6c64bfbfc9461d940a84cd66ebea",
-    "zh:4855ee628ead847741aa4f4fc9bed50cfdbf197f2912775dd9fe7bc43fa077c0",
-    "zh:4b8cd2583d1edcac4011caafe8afb7a95e8110a607a1d5fb87d921178074a69b",
-    "zh:52084ddaff8c8cd3f9e7bcb7ce4dc1eab00602912c96da43c29b4762dc376038",
-    "zh:71562d330d3f92d79b2952ffdda0dad167e952e46200c767dd30c6af8d7c0ed3",
-    "zh:78d5eefdd9e494defcb3c68d282b8f96630502cac21d1ea161f53cfe9bb483b3",
-    "zh:805f81ade06ff68fa8b908d31892eaed5c180ae031c77ad35f82cb7a74b97cf4",
-    "zh:8b6b3ebeaaa8e38dd04e56996abe80db9be6f4c1df75ac3cccc77642899bd464",
-    "zh:ad07750576b99248037b897de71113cc19b1a8d0bc235eb99173cc83d0de3b1b",
-    "zh:b9f1c3bfadb74068f5c205292badb0661e17ac05eb23bfe8bd809691e4583d0e",
-    "zh:cc4cbcd67414fefb111c1bf7ab0bc4beb8c0b553d01719ad17de9a047adff4d1",
+    "h1:6lS+5A/4WFAqY3/RHWFRBSiFVLPRjvLaUgxPQvjXLHU=",
+    "zh:25b95b76ceaa62b5c95f6de2fa6e6242edbf51e7fc6c057b7f7101aa4081f64f",
+    "zh:3c974fdf6b42ca6f93309cf50951f345bfc5726ec6013b8832bcd3be0eb3429e",
+    "zh:5de843bf6d903f5cca97ce1061e2e06b6441985c68d013eabd738a9e4b828278",
+    "zh:86beead37c7b4f149a54d2ae633c99ff92159c748acea93ff0f3603d6b4c9f4f",
+    "zh:8e52e81d3dc50c3f79305d257da7fde7af634fed65e6ab5b8e214166784a720e",
+    "zh:9882f444c087c69559873b2d72eec406a40ede21acb5ac334d6563bf3a2387df",
+    "zh:a4484193d110da4a06c7bffc44cc6b61d3b5e881cd51df2a83fdda1a36ea25d2",
+    "zh:a53342426d173e29d8ee3106cb68abecdf4be301a3f6589e4e8d42015befa7da",
+    "zh:d25ef2aef6a9004363fc6db80305d30673fc1f7dd0b980d41d863b12dacd382a",
+    "zh:fa2d522fb323e2121f65b79709fd596514b293d816a1d969af8f72d108888e4c",
   ]
 }
 
-provider "registry.terraform.io/outscale/outscale" {
+provider "registry.opentofu.org/outscale/outscale" {
   version     = "1.0.1"
   constraints = "1.0.1"
   hashes = [
-    "h1:IRVHu5hKceGzSmifTKPABvYwmNNzpLUOhjN/5m7S6ug=",
-    "h1:YmevZ+92kdo7Ebrp5BOAwaWh0rst9Z/yLHutuYoTwIM=",
-    "h1:hI9nOhdA2vBfuRNTEso2CT4zCGKTs3Phw09GJiMnuGI=",
-    "h1:ktiQK+9DXjsHqwV66pCbbe6vDtOGOpyZClhxXD8UdTk=",
-    "h1:rBzvj6CbiVyMg5AELTuPUqdl2epPUEh8L3IcUAZOZP8=",
     "h1:u0i2zcJwIA1/sRMv0Jt9Hlk0PQuQyOTb3yizYeuhD2E=",
     "zh:4a55854d1f28422575ceacf2995729661160b3c4ba2cbe4543afd402dd8708fd",
     "zh:4db2719919c595a1718e33bb9d8523947512248f024bec5fb078b909a319bef4",
@@ -40,24 +32,11 @@ provider "registry.terraform.io/outscale/outscale" {
   ]
 }
 
-provider "registry.terraform.io/ovh/ovh" {
+provider "registry.opentofu.org/ovh/ovh" {
   version     = "0.51.0"
   constraints = "~> 0.51.0"
   hashes = [
-    "h1:/RwSmGxkUoMeEkX7UqyC/JYA5Fioqt7A5Qvq1NrDgTQ=",
-    "h1:7dOFLaLlkGzi+xsxSXV/CzmZP7n1kk/Fi3kiUuqwXAI=",
-    "h1:DUVoJDMeVHXRkZIH7KaVGb/LAnI6pYaJsPd28Xa6Smg=",
-    "h1:DepnYVFcpMFYViDeU3wvEqjNYSngQ1bbGQXLT6Py9Mw=",
-    "h1:F+zEYn8hO9uHgBw5VkNUznHBQuC90pLP7xT3Z7yjkDw=",
-    "h1:Q/S8VXeVgTj1KB98HNo0gabAJBxgmVxRLO0jSKFMO4E=",
-    "h1:S7r5AFUQ8kl5MgsRNwFekD4qrnYnwVRcdSTeewp3T8Y=",
     "h1:WM9PK2XT3/6RxEADkPOPGCL6by7CO1PawcSLzlwO4HE=",
-    "h1:hSJH2YseGHYVoGSrRgdBqwwz6oZVGssnbJ2hjtS/Gqs=",
-    "h1:mfUEYqr5G9UW/cobcRneQhUFvJvGNjcZHnHCdF2fAlA=",
-    "h1:nj9ug1tGCA4TMj1wYSZc+W8Qyt/DXQLhCbdtWmcc1Xo=",
-    "h1:oFnnUFkxcAx3MoJ7uumnudwzVaNP033bG2O9Lh0LbiY=",
-    "h1:pzwHQ4/iiNeMbvqeT+Mo8N3C5yiLMobVAP9xAbSiI6g=",
-    "h1:qKVyUEhgej/ccqQy1+z+SSjreAYAmFaIRx5ApKweLz0=",
     "zh:13c2e4ea4a0f8348f7556862df5ff17733d06cf898c2a646f0c235e4fa87d210",
     "zh:52db2b0371ffaf52cfdacbf8fa6e931c35b5b2c8a65e8f3cb70155f33beda85f",
     "zh:5824a22dd83699f78a4d7689eb905f895999491debb730ba2d15e0f0082c66b0",

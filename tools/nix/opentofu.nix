@@ -1,5 +1,5 @@
-{ pkgs }:
+{ pkgs-tofu }:
 [
-  pkgs.tflint
-  pkgs.opentofu
+  pkgs-tofu.tflint
+  pkgs-tofu.opentofu
 ]

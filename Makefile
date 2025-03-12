@@ -47,7 +47,6 @@ check:
 	@echo Environnement : $$DIMAIL_ENV.
 	@echo Env. type: $$DIMAIL_ENVTYPE.
 	@echo Hoster: $$DIMAIL_HOSTING.
-	@if [ "$$TF_BIN" = "tofu" ]; then echo "A la place de Terraform on utilise OpenTofu"; fi
 	@if [ "$$DIMAIL_ENVTYPE" = "prod" ]; then echo "Prod, waiting 5 seconds, please think about what you're doing..."; sleep 5; echo "Go."; fi
 
 -include ./makefiles/$(DIMAIL_HOSTING).mk
