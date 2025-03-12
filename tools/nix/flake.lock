@@ -2,19 +2,32 @@
   "nodes": {
     "nixpkgs-2411": {
       "locked": {
-        "lastModified": 1741168809,
-        "narHash": "sha256-KLWg0MuEs+BT4mkWEUE+lszQPd1bF2ZgKQvV1SFYmKs=",
+        "lastModified": 1741664424,
+        "narHash": "sha256-gQW9+G9WtzBNYLt4laVCow41ZSsr0DfQ3CVrjjkIKPI=",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/24.11/nixos-24.11.715262.6af28b834dac/nixexprs.tar.xz"
+        "url": "https://releases.nixos.org/nixos/24.11/nixos-24.11.715519.ebe2788eafd5/nixexprs.tar.xz"
       },
       "original": {
         "type": "tarball",
         "url": "https://nixos.org/channels/nixos-24.11/nixexprs.tar.xz"
       }
     },
+    "nixpkgs-tofu-19": {
+      "locked": {
+        "lastModified": 1737545071,
+        "narHash": "sha256-j4HeaLw1LZxkCvuOxdO1xTnPYLSOQuzOjGEuCK80X2w=",
+        "type": "tarball",
+        "url": "https://github.com/NixOS/nixpkgs/archive/21808d22b1cda1898b71cf1a1beb524a97add2c4.tar.gz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://github.com/NixOS/nixpkgs/archive/21808d22b1cda1898b71cf1a1beb524a97add2c4.tar.gz"
+      }
+    },
     "root": {
       "inputs": {
-        "nixpkgs-2411": "nixpkgs-2411"
+        "nixpkgs-2411": "nixpkgs-2411",
+        "nixpkgs-tofu-19": "nixpkgs-tofu-19"
       }
     }
   },
