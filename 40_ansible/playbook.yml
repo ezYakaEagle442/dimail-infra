@@ -150,13 +150,21 @@
         name: ox_server
       tags: [ox, oxplugins, oxadminscripts, monitor, monitorox, keycloak]
 
-- name: Install KinD and DK8S
+- name: Install Redis on the sql master 
+  hosts: sql_master
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: setup_redis
+      tags: [redis, ox8]
+
+- name: Install KinD, DK8S, redis
   hosts: ox8
   become: true
   tasks:
     - ansible.builtin.include_role:
-        name: setup_kind
-      tags: [kind, never]
+        name: setup_ox8
+      tags: [ox8]
 
 - name: Install postfix on the smtp servers
   hosts: smtp

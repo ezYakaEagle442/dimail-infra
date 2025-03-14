@@ -7,9 +7,9 @@
   ansible.builtin.include_tasks: setup_cluster.yml
   tags: [kind]
 
-- name: Setup Redis
-  ansible.builtin.include_tasks: setup_redis.yml
-  tags: [kind]
+#- name: Setup Redis
+#  ansible.builtin.include_tasks: setup_redis.yml
+#  tags: [kind]
 
 - name: Install ox8 on cluster
   ansible.builtin.include_tasks: setup_ox8.yml

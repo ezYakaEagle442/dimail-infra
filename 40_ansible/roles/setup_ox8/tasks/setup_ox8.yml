@@ -6,13 +6,13 @@
     remote_src: true
   tags: [kind]
 
-- name: Setup Redis failover for OX8
-  kubernetes.core.helm:
-    name: redis
-    chart_ref: /tmp/operation-guides-main/batteries/redis/helm/failover
-    release_namespace: as8
-    create_namespace: true
-  tags: [kind, redis, ox8]
+#- name: Setup Redis failover for OX8
+#  kubernetes.core.helm:
+#    name: redis
+#    chart_ref: /tmp/operation-guides-main/batteries/redis/helm/failover
+#    release_namespace: as8
+#    create_namespace: true
+#  tags: [kind, redis, ox8]
 
 - name: Templatize ox8 values files
   ansible.builtin.template:
