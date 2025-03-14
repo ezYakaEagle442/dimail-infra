@@ -46,6 +46,9 @@
     - api_update_stuff.sh
     - api_read_cert.sh
     - api_list_cert.sh
+    - api_remove_cert.sh
+    - api_storage_info.sh
+    - api_storage_delete.sh
     - api_sync_box.sh
     - api_postfix_queue.sh
     - api_dovecot_kick.sh

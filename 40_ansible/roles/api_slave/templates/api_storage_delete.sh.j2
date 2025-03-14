@@ -1,0 +1,34 @@
+#!/bin/bash
+if [ "$1" = "check" ]; then
+	echo OK
+	exit 0
+fi
+domain_name=$1
+shift
+user_name=$1
+shift
+
+prefix=`echo $user_name | cut -b 1-2`
+dir_name="$domain_name/$prefix"
+
+for part in imap sieve; do
+	case "$part" in
+		imap )
+			basedir="/var/mail/imap_mailboxes"
+			;;
+		sieve )
+			basedir="/var/mail/sieve"
+			;;
+	esac
+	if [ -d "$basedir/$dir_name" ]; then
+		deleted="deleted/$user_name"
+		count=0
+		while [ -d "$basedir/$domain_name/$deleted" ]; do
+			count=$(($count + 1))
+			deleted="deleted/$user_name"_$count
+		done
+		mv "$base_dir/$dir_name" "$base_dir/$domain_name/$deleted"
+	fi
+done
+
+
