@@ -19,7 +19,7 @@ password_query = \
   WHERE u.username = '%n' \
     AND u.domain = '%d' \
     AND u.active = 'Y' \
-    AND ('%{auth_user}' = '%u' OR m.username IS NOT NULL)
+    AND ('%{auth_user}' = '%u' OR m.username IS NOT NULL OR '%{auth_user}' = '{{ master.master }}')
 
 user_query = \
   SELECT \
@@ -29,5 +29,5 @@ user_query = \
   WHERE u.username = '%n' \
     AND u.domain = '%d' \
     AND u.active = 'Y' \
-    AND ('%{auth_user}' = '%u' OR m.username IS NOT NULL)
+    AND ('%{auth_user}' = '%u' OR m.username IS NOT NULL OR '%{auth_user}' = '{{ master.master }}')
 
