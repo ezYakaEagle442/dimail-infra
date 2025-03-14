@@ -13,11 +13,3 @@ password_query = \
     AND u.domain = '%d' \
     AND u.active = 'Y'
 
-user_query = \
-  SELECT \
-    '' AS home \
-  FROM users \
-  WHERE username = '%n' \
-    AND domain = '%d' \
-    AND active = 'Y'
-
