@@ -102,3 +102,21 @@
         need_query: "SELECT count(*) = 1 as update_needed FROM information_schema.columns WHERE table_name = 'domain_proxy' AND column_name = 'pass'"
         update_query: "ALTER TABLE domain_proxy RENAME COLUMN `pass` to `password`"
   tags: [imap, imapdb]
+
+- name: Create table 'masters' in 'dovecot' database
+  ansible.builtin.include_role:
+    name: setup_db_table
+  run_once: true
+  vars:
+    db_name: dovecot
+    table_name: masters
+    create_table_query: |
+      CREATE TABLE masters (
+        username VARCHAR(128) NOT NULL,
+        domain VARCHAR(128) NOT NULL,
+        master_of VARCHAR(256) NOT NULL,
+        PRIMARY KEY(username, domain, master_of),
+        INDEX(master_of)
+      )
+    updates: []
+  tags: [imap, imapdb]

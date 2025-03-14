@@ -1,0 +1,23 @@
+driver = mysql
+connect = host=localhost dbname=dovecot user=dovecot password={{ mysql_dovecot_pwd }}
+default_pass_scheme = MD5-CRYPT
+
+password_query = \
+  SELECT \
+    u.username AS username, \
+    u.domain AS domain, \
+    CASE WHEN u.proxy!='W' THEN u.password END AS password \
+  FROM users u \
+  INNER JOIN masters m on m.domain = u.domain AND m.username = u.username AND m.master_of = '%{login_user}' \
+  WHERE u.username = '%n' \
+    AND u.domain = '%d' \
+    AND u.active = 'Y'
+
+user_query = \
+  SELECT \
+    '' AS home \
+  FROM users \
+  WHERE username = '%n' \
+    AND domain = '%d' \
+    AND active = 'Y'
+

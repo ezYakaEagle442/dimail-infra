@@ -53,6 +53,13 @@ passdb {
 }
 
 passdb {
+  driver = sql
+  args = /etc/dovecot/dovecot-sqlmaster.conf.ext
+  master = yes
+  pass = yes
+}
+
+passdb {
   driver = oauth2
   mechanisms = oauthbearer
   args = /etc/dovecot/dovecot-oauth2.conf.ext
