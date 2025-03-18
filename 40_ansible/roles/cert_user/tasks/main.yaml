@@ -31,7 +31,7 @@
     day: "*"
     hour: "*"
     minute: 12,42
-    job: /usr/bin/rsync -av {{ hostvars[groups['cert_manager'].0].priv_fqdn }}::certs /opt/certs/
+    job: /usr/bin/rsync -av --delete {{ hostvars[groups['cert_manager'].0].priv_fqdn }}::certs /opt/certs/
     cron_file: rsync-certs
     user: root
   tags: [cert]
