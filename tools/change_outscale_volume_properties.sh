@@ -38,10 +38,10 @@ function main() {
   if ! osc-cli --version >/dev/null 2>&1; then
       fatal "osc-cli n'est pas installé. Veuillez installer osc-cli avant d'exécuter ce script."
   fi
-   # Vérifier si osc-cli est installé
-   if ! osc-cli --version >/dev/null 2>&1; then
-       fatal "osc-cli n'est pas installé. Veuillez installer osc-cli avant d'exécuter ce script."
-   fi
+  # Vérifier si  envsubst est installé
+  if ! envsubst --help >/dev/null 2>&1; then
+      fatal "envsubst n'est pas installé. Veuillez installer envsubst avant d'exécuter ce script."
+  fi
 
   osc_config_file=$(configure_osccli)
 
