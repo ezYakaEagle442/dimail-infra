@@ -70,11 +70,16 @@ function main() {
   log "nombre souhaité d'IOPS du volume  : ${ARG_VOLUME_IOPS}"
 
   VOLUME_INFOS=$(fetch_volumes_infos "${osc_config_file}" "${ARG_VOLUME_NAME}")
-
+  echo "${VOLUME_INFOS}"
+  has_error "Recherche du volume" "${VOLUMES_INFOS}"
   # vérifie qu'il y a bien quelque chose à faire
+  continuer
   VOLUME_SIZE=$(echo  "${VOLUME_INFOS}" | jq --raw-output '.Size')
+  continuer
   VOLUME_TYPE=$(echo  "${VOLUME_INFOS}" | jq --raw-output '.VolumeType')
+  continuer
   VOLUME_IOPS=$(echo  "${VOLUME_INFOS}" | jq --raw-output '.Iops')
+  continuer
   VOLUME_ID=$(echo  "${VOLUME_INFOS}" | jq --raw-output '.VolumeId')
 
   if [ "${ARG_VOLUME_SIZE}" -lt "${VOLUME_SIZE}" ]; then
@@ -114,9 +119,18 @@ function main() {
 }
 
 function fetch_volumes_infos() {
+  local response
+  response=$(mktemp)  
   osc-cli api ReadVolumes  --config_path="${1}" \
-      --Filters '{"Tags": ["Name='"${2}"'", "env='"${DIMAIL_ENV}"'"]}' \
-    | jq '.Volumes[] | {Name: .Tags[] | select(.Key == "Name") | .Value, Env: .Tags[] | select(.Key == "env") | .Value, VolumeId, VolumeType, Iops, Size, LinkedVmIds: .LinkedVolumes[].VmId }'
+      --Filters '{"Tags": ["Name='"${2}"'", "env='"${DIMAIL_ENV}"'"]}' > "${response}"
+  local volumes
+  volumes=$(mktemp)
+  nb_volumes=$(cat "${response}" | jq --raw-output '.Volumes | length')
+  if [[ "${nb_volumes}" != 1 ]]; then
+    printf '{ "error": "0 ou plusieurs volumes ont été trouvés : %d" }' "${nb_volumes}"
+    return
+  fi
+  cat "${response}" | jq '.Volumes[] | {Name: .Tags[] | select(.Key == "Name") | .Value, Env: .Tags[] | select(.Key == "env") | .Value, VolumeId, VolumeType, Iops, Size, LinkedVmIds: .LinkedVolumes[].VmId }'
 }
 
 function fetch_vm_infos() {
@@ -193,6 +207,16 @@ function sync_tf_state() {
   if [ "${vol_type}" = "io1" ]; then
     log " -> iops    = ${vol_iops}"
   fi
+}
+
+function has_error() {
+	msg=$1
+	local cause
+	cause=$(echo "${VOLUME_INFOS}" | jq --raw-output '.error?')
+	if [ -n "${cause}" ] && [ "${cause}" != "null" ]; then
+		fatal "${msg} : ${cause}"
+		exit 1
+	fi
 }
 
 function configure_osccli() {
