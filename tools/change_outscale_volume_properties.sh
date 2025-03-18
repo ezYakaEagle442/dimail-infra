@@ -69,17 +69,24 @@ function main() {
   log "type souhaité du volume           : ${ARG_VOLUME_TYPE}"
   log "nombre souhaité d'IOPS du volume  : ${ARG_VOLUME_IOPS}"
 
-  VOLUME_INFOS=$(fetch_volumes_infos "${osc_config_file}" "${ARG_VOLUME_NAME}")
-  echo "${VOLUME_INFOS}"
+# trouver le volume
+  case "${ARG_VOLUME_NAME}" in
+	vol-*)
+		log "On recherche le volume d'après son ID"
+		VOLUME=$(find_volume_by_id "${osc_config_file}" "${ARG_VOLUME_NAME}")
+		;;
+	*)
+		log "On recherche le volume d'après son tag 'Name'"
+		VOLUME=$(find_volume_by_name "${osc_config_file}" "${ARG_VOLUME_NAME}")
+		;;
+  esac
+# sélectionner ses caractéristiques
+  VOLUME_INFOS=$(fetch_volumes_infos "${VOLUME}")
   has_error "Recherche du volume" "${VOLUMES_INFOS}"
   # vérifie qu'il y a bien quelque chose à faire
-  continuer
   VOLUME_SIZE=$(echo  "${VOLUME_INFOS}" | jq --raw-output '.Size')
-  continuer
   VOLUME_TYPE=$(echo  "${VOLUME_INFOS}" | jq --raw-output '.VolumeType')
-  continuer
   VOLUME_IOPS=$(echo  "${VOLUME_INFOS}" | jq --raw-output '.Iops')
-  continuer
   VOLUME_ID=$(echo  "${VOLUME_INFOS}" | jq --raw-output '.VolumeId')
 
   if [ "${ARG_VOLUME_SIZE}" -lt "${VOLUME_SIZE}" ]; then
@@ -118,19 +125,25 @@ function main() {
   rm "${osc_config_file}"
 }
 
+function find_volume_by_name() {
+	osc-cli api ReadVolumes  --config_path="${1}" --Filters '{"Tags": ["Name='"${2}"'", "env='"${DIMAIL_ENV}"'"]}'
+}
+
+function find_volume_by_id() {
+	local filters
+	filters=$(printf '{"VolumeIds": ["%s"], "Tags": ["env=%s"]}' "${2}" ${DIMAIL_ENV})
+	osc-cli api ReadVolumes  --config_path="${1}" --Filters "${filters}"
+} 
+
 function fetch_volumes_infos() {
-  local response
-  response=$(mktemp)  
-  osc-cli api ReadVolumes  --config_path="${1}" \
-      --Filters '{"Tags": ["Name='"${2}"'", "env='"${DIMAIL_ENV}"'"]}' > "${response}"
-  local volumes
-  volumes=$(mktemp)
-  nb_volumes=$(cat "${response}" | jq --raw-output '.Volumes | length')
+	local infos
+	infos=${1}
+	nb_volumes=$(echo "${infos}" | jq --raw-output '.Volumes | length')
   if [[ "${nb_volumes}" != 1 ]]; then
     printf '{ "error": "0 ou plusieurs volumes ont été trouvés : %d" }' "${nb_volumes}"
     return
   fi
-  cat "${response}" | jq '.Volumes[] | {Name: .Tags[] | select(.Key == "Name") | .Value, Env: .Tags[] | select(.Key == "env") | .Value, VolumeId, VolumeType, Iops, Size, LinkedVmIds: .LinkedVolumes[].VmId }'
+  echo "${infos}" | jq '.Volumes[] | {Name: .Tags[] | select(.Key == "Name") | .Value, Env: .Tags[] | select(.Key == "env") | .Value, VolumeId, VolumeType, Iops, Size, LinkedVmIds: .LinkedVolumes[].VmId }'
 }
 
 function fetch_vm_infos() {
