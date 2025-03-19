@@ -11,9 +11,9 @@ declare SCRIPT_NAME="${0}"
 
 declare -a USAGES=(
   "${SCRIPT_NAME} <nom_du_volume_donné_par_le_tag_terraform> <taille_en_Go> <type_souhaité_du_volume> <nombre_souhaité_d_iops_pour_le_volume>"
-  "${SCRIPT_NAME} volume_datapidb_preprod 5000 io1 3000"
-  "${SCRIPT_NAME} volume_datapidb_preprod 2000 gp2"
-  "${SCRIPT_NAME} volume_datapidb_preprod 1759 standard"
+  "${SCRIPT_NAME} volume_datapidb_preprod 5 io1 3000"
+  "${SCRIPT_NAME} volume_datapidb_preprod 20 gp2"
+  "${SCRIPT_NAME} volume_datapidb_preprod 9 standard"
   )
 
 cleanup() {
