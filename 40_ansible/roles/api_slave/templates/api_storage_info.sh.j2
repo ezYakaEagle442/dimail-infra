@@ -10,7 +10,7 @@ shift
 parts=$*
 
 prefix=`echo $user_name | cut -b 1-2`
-dir_name="$domain_name/$prefix"
+dir_name="$domain_name/$prefix/$user_name"
 
 for part in $parts; do
 	case "$part" in

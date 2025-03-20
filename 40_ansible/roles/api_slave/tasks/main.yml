@@ -41,7 +41,7 @@
     dest: "/usr/bin/{{ item }}"
     owner: root
     group: root
-    mode: u=rx,g=x,o=x
+    mode: u=rwx,g=rx,o=rx
   with_items:
     - api_update_stuff.sh
     - api_read_cert.sh

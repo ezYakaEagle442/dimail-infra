@@ -3,13 +3,14 @@ if [ "$1" = "check" ]; then
 	echo OK
 	exit 0
 fi
+set -e
 domain_name=$1
 shift
 user_name=$1
 shift
 
 prefix=`echo $user_name | cut -b 1-2`
-dir_name="$domain_name/$prefix"
+dir_name="$domain_name/$prefix/$user_name"
 
 for part in imap sieve; do
 	case "$part" in
@@ -19,7 +20,21 @@ for part in imap sieve; do
 		sieve )
 			basedir="/var/mail/sieve"
 			;;
+		* )
+			echo "Je ne comprend pas part='$part'"
+			exit 1
+			;;
 	esac
+	if [ ! -d "$basedir/$domain_name" ]; then
+		mkdir "$basedir/$domain_name"
+		chown dovenull:dovenull "$basedir/$domain_name"
+		chmod u=rwx,g=s,o= "$basedir/$domain_name"
+	fi
+	if [ ! -d "$basedir/$domain_name/deleted" ]; then
+		mkdir "$basedir/$domain_name/deleted"
+		chown dovenull:dovenull "$basedir/$domain_name/deleted"
+		chmod u=rwx,g=s,o= "$basedir/$domain_name/deleted"
+	fi
 	if [ -d "$basedir/$dir_name" ]; then
 		deleted="deleted/$user_name"
 		count=0
@@ -27,7 +42,7 @@ for part in imap sieve; do
 			count=$(($count + 1))
 			deleted="deleted/$user_name"_$count
 		done
-		mv "$base_dir/$dir_name" "$base_dir/$domain_name/$deleted"
+		mv "$basedir/$dir_name" "$basedir/$domain_name/$deleted" || (echo "Failed to move '$basedir/$dir_name'"; exit 1)
 	fi
 done
 
