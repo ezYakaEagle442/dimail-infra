@@ -42,6 +42,17 @@
     - Restart dovecot
   tags: [imap]
 
+- name: Generate the sql master passdb dovecot conf file
+  ansible.builtin.template:
+    src: dovecot-sqlmaster.conf.ext.j2
+    dest: /etc/dovecot/dovecot-sqlmaster.conf.ext
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Restart dovecot
+  tags: [imap]
+
 - name: Generate the oauth2 passdb dovecot conf file
   ansible.builtin.template:
     src: dovecot-oauth2.conf.ext.j2

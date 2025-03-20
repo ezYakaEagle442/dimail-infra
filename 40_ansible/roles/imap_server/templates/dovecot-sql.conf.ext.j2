@@ -14,16 +14,20 @@ password_query = \
     CASE WHEN u.proxy='Y' THEN d.master END AS master, \
     CASE WHEN u.proxy='Y' THEN d.password END AS pass \
   FROM users u \
-  LEFT JOIN domain_proxy d on d.domain = u.domain \
+  LEFT JOIN masters m ON CONCAT(m.username,'@',m.domain) = '%{auth_user}' AND m.master_of = '%u' \
+  LEFT JOIN domain_proxy d ON d.domain = u.domain \
   WHERE u.username = '%n' \
     AND u.domain = '%d' \
-    AND u.active = 'Y'
+    AND u.active = 'Y' \
+    AND ('%{auth_user}' = '%u' OR m.username IS NOT NULL OR '%{auth_user}' = '{{ master.master }}')
 
 user_query = \
   SELECT \
     '' AS home \
-  FROM users \
-  WHERE username = '%n' \
-    AND domain = '%d' \
-    AND active = 'Y'
+  FROM users u \
+  LEFT JOIN masters m ON CONCAT(m.username,'@',m.domain) = '%{auth_user}' AND m.master_of = '%u' \
+  WHERE u.username = '%n' \
+    AND u.domain = '%d' \
+    AND u.active = 'Y' \
+    AND ('%{auth_user}' = '%u' OR m.username IS NOT NULL OR '%{auth_user}' = '{{ master.master }}')
 
