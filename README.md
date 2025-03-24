@@ -25,6 +25,7 @@ contributions sont les bienvenues, en particulier si elles visent:
 ## SOMMAIRE
 
 1. [Introduction](#introduction)
+1. [Description de la solution](#description-de-la-solution)
 2. [Arborescence du Projet](#arborescence-du-projet)
 3. [Accès et Configuration](#accès-et-configuration)
 4. [Déploiement et Configuration](#déploiement-et-configuration)
@@ -56,6 +57,31 @@ La plateforme déployée par dimail-infra s'appuie sur les logiciels libres suiv
 
 Ce projet utilise Opentofu pour automatiser le déploiement d'infrastructure et
 Ansible pour déployer et configurer l'infrastructure nécessaire à la plateforme.
+
+## Description de la solution
+
+La plateforme installée par `dimail-infra` offre un système de messagerie complet
+(gestion des boîtes mail, exposition en LDAP pour les utilisateurs de clients lourds
+comme Thunderbird ou K9Mail sur téléphone mobile) avec une API REST qui permet la
+création de noms domaines, de boîtes mail, et d'alias. L'API pilotant la plateforme
+est fournie séparément, également en logiciel libre, dans le projet
+[dimail-api](https://gitlab.mim-libre.fr/dimail/dimail-api).
+
+Le code mis à disposition dans `dimail-infra` permet:
+- le déploiement automatique de l'infrastructure matérielle (sur la base des services
+  d'OVH Public Cloud, ou d'Outscale, avec vocation à être étendu à d'autres fournisseurs
+  de services cloud)
+- l'installation et la mise à jour de l'ensemble des services mis en oeuvre avec
+  Ansible
+
+Pour fonctionner, ce code suppose:
+- la mise en place d'un dépôt de configuration qui reprend l'ensemble des secrets
+  correspondants à votre plateforme (un modèle type est fourni par
+  [dimail-infra-template](https://gitlab.mim-libre.fr/dimail/dimail-infra-template) que
+  nous vous suggérons de prendre comme base pour créer votre propre dépôt de
+  configuration)
+- la création d'un fichier regroupant les variables d'environnement nécessaires pour
+  se connecter aux systèmes que vous déployez.
 
 ## Arborescence du Projet
 
@@ -110,6 +136,58 @@ Pour se positionner dans l'environnement de développement :
 Pour se positionner dans l'environnement de production :
 - Lancer `. .env-prod` puis `make init`
 
+Exemple type d'un fichier d'environnement:
+
+```bash
+# Le nom de l'environnement
+export DIMAIL_ENV=maprod
+# Le type de hosting utilisé : ovh, outscale ou une valeur quelconque
+# pour un environnement piloté autrement
+export DIMAIL_HOSTING=outscale
+# Le type d'environnement : dev ou prod (modifiera le prompt des machines
+# pour identifier la production)
+export DIMAIL_ENVTYPE=prod
+
+# Chemin vers le dépôt de configuration
+export DIMAIL_CONFIG_PATH=/home/myself/full/path/to/my/mail-infra-config
+
+# Credentials pour modifier les zones DNS hébergées par OVH Public Cloud
+# (utilisé par le code OpenTofu dans l'hébergement OVH *et* dans
+# l'hébergement Outscale), également utilisé pour déployer les infrastructures
+# chez OVH (cas DIMAIL_HOSTING sur "ovh")
+export OVH_APPLICATION_KEY="<secret>"
+export OVH_APPLICATION_SECRET="<secret>"
+export OVH_CONSUMER_KEY="<secret>"
+
+# Credentials utilisés pour le bucket S3 qui contiendra l'état OpenTofu
+export AWS_ACCESS_KEY_ID="<secret>"
+export AWS_SECRET_ACCESS_KEY="<secret>"
+
+# Credentials utilisés pour le bucket S3 de... heu... je sais plus...
+export TFVARS_OUTSCALE_ACCESS_KEY="<secret>"
+export TFVARS_OUTSCALE_SECRET_KEY="<secret>"
+
+# Credentials utilisés pour piloter le déploiement des infrastructures
+# chez Outscale (cas DIMAIL_HOSTING configuré sur "outscale")
+export OUTSCALE_ACCESSKEYID="<secret>"
+export OUTSCALE_SECRETKEYID="<secret>"
+# Region Outscale, par exemple "cloudgouv-eu-west-1"
+export OUTSCALE_REGION="<region outscale>"
+
+# Configuration pour OpenStack (cas DIMAIL_HOSTING sur "ovh")
+export OS_AUTH_URL="https://auth.cloud.ovh.net/v3/"
+export OS_USERNAME="user-<secret>"
+export OS_PASSWORD="<secret>"
+export OS_PROJECT_DOMAIN_NAME="Default"
+export OS_USER_DOMAIN_NAME="Default"
+export OS_PROJECT_ID="<secret>"
+export OS_PROJECT_NAME="<secret>"
+# Les deux régions OVH où l'infrastructure doit être déployée
+# par exemple: GRA7,SBG6
+export OS_REGION_NAME="<regions>"
+
+. .env.common
+```
 
 ## Liens Utiles
 
