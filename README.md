@@ -61,7 +61,7 @@ Ansible pour déployer et configurer l'infrastructure nécessaire à la platefor
 ## Description de la solution
 
 La plateforme installée par `dimail-infra` offre un système de messagerie complet
-(gestion des boîtes mail, exposition en LDAP pour les utilisateurs de clients lourds
+(gestion des boîtes mail, exposition en IMAP pour les utilisateurs de clients lourds
 comme Thunderbird ou K9Mail sur téléphone mobile) avec une API REST qui permet la
 création de noms domaines, de boîtes mail, et d'alias. L'API pilotant la plateforme
 est fournie séparément, également en logiciel libre, dans le projet
