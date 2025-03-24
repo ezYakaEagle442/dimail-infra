@@ -36,6 +36,7 @@ contributions sont les bienvenues, en particulier si elles visent:
 ## Introduction
 
 La plateforme déployée par dimail-infra s'appuie sur les logiciels libres suivants:
+- Debian, comme système d'exploitation de l'ensemble des machines.
 - Postfix, pour le transport de mail: c'est le logiciel de référence dans le
   domaine, sous licence libre, largement utilisé par tous les acteurs du
   réseau.
@@ -44,7 +45,11 @@ La plateforme déployée par dimail-infra s'appuie sur les logiciels libres suiv
   version libre, mais la plateforme pourrait être compatible avec Dovecot pro.
 - Opendkim, pour la signature des mails: les e-mails émis par dimail-infra ont
   tous une signature DKIM.
-- 
+- Amavis et SpamAssassin, pour le filtrage des mails.
+- MariaDB, pour le moteur de bases de données.
+- Nagios, Prometheus et Perses pour la supervision et le suivi de charge.
+- Nginx, pour le serveur Web.
+- Certbot, pour la gestion des certificats SSL.
 - Open-Xchange, pour le webmail: une suite logicielle libre dédiée à la
   messagerie collaborative sous Linux, incluant des fonctionnalités telles que
   la gestion des e-mails, des calendriers et des disques virtuels.
