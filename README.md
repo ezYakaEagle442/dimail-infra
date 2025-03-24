@@ -83,6 +83,35 @@ Pour fonctionner, ce code suppose:
 - la création d'un fichier regroupant les variables d'environnement nécessaires pour
   se connecter aux systèmes que vous déployez.
 
+La solution `dimail-infra` intéresse (a priori) les publics suivants:
+- Les équipes de la DINUM en charge de la plateforme de messagerie (évidemment, c'est
+  pour ça que ça a été fabriqué au départ).
+- Toute collectivité publique qui dispose de ses propres équipes informatiques et
+  qui souhaite héberger une plateforme de messagerie, ou bien sur un fournisseur
+  de cloud public, ou bien sur ses propres infrastructures.
+- Toute entreprise, ou association, qui souhaite mettre en place une solution de
+  messagerie indépendante des grands fournisseurs habituels, par exemple pour garantir
+  son indépendance de ces plateformes.
+- Tout particulier que ça peut amuser, y compris les étudiants et les informaticiens
+  en devenir :)
+
+Si vous avez pour ambition de ré-utiliser notre travail pour faire du mail, nous avons
+pour ambition de vous aider autant qu'on pourra.
+
+Ce que nous n'avons pas prévu de faire:
+- adapter le système à l'utilisation de LDAP (par exemple pour le connecter à un Active
+  Directory): on a essayé, et le code est encore disponible, mais le résultat est très
+  décevant : Postfix et Dovecot intéragissent bien avec LDAP, mais la création de compte
+  dans Open-Xchange via LDAP ne fonctionne pas, donc de toutes façons quand un utilisateur
+  est ajouté dans LDAP, il faut lui créer un compte dans Open-Xchange... C'est plus simple
+  de faire appel à l'API pour créer un compte cohérent sur l'ensemble de la plateforme.
+- adapter le système aux fournisseurs de cloud américains, russes ou chinois, parce que
+  toute l'ambition du projet est de pouvoir sortir des fournisseurs en quasi monopole et
+  de respecter des contraintes de souveraineté et de sécurité pour les services publics
+  français
+- intégrer des logiciels propriétaires exigeants de licences (par exemple remplacer
+  MariaDB par Oracle)
+
 ## Arborescence du Projet
 
 - **Éléments d'infrastructure OVH public cloud**
@@ -162,10 +191,6 @@ export OVH_CONSUMER_KEY="<secret>"
 # Credentials utilisés pour le bucket S3 qui contiendra l'état OpenTofu
 export AWS_ACCESS_KEY_ID="<secret>"
 export AWS_SECRET_ACCESS_KEY="<secret>"
-
-# Credentials utilisés pour le bucket S3 de... heu... je sais plus...
-export TFVARS_OUTSCALE_ACCESS_KEY="<secret>"
-export TFVARS_OUTSCALE_SECRET_KEY="<secret>"
 
 # Credentials utilisés pour piloter le déploiement des infrastructures
 # chez Outscale (cas DIMAIL_HOSTING configuré sur "outscale")
