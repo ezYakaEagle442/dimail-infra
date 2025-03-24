@@ -1,0 +1,89 @@
+# Description des tags ansible
+
+Le playbook ansible principal (`40_ansible/playbook.yml`) inclut de nombreux
+rôles, et peut être (très) long à faire tourner en entier. C'est particulièrement
+pénible pendant les phases de développement / mise au point / debug sur une
+fonctionnalité particulière, ou quand on sait exactement quelle mise à jour
+on veut déployer sur un environnement donné.
+
+L'ensemble des rôles utilisés par le playbook principal est donc conçu pour
+être piloté par des tags (parfois à différents niveaux) pour que seule une
+partie du playbook puisse être jouée.
+
+Voici les différents tags, présentés de manière hiérarchique. Quand un tag est
+présenté hiérarchiquement sous un autre (par exemple, **check_env** et **check_vars**
+sont sous **check**) c'est qu'il y a une implication de l'un à l'autre (ainsi,
+si on lance le playbook sur le tag **check** les tâches portant les tags **check_env** et
+**check_vars** seront jouées).
+
+- **check**: vérifie que l'environnement semble conforme pour déployer
+  une plateforme
+  - **check_env**: vérifie l'environnement
+  - **check_vars**: vérifie les variables Ansible déclarées dans l'inventaire
+- **vars**: (toujours joué, quel que soit le tag demandé) construit dynamiquement
+  certaines variables (en cours de suppression pour migrer vers du calcul en
+  python moins complexe à débugger)
+- **cert**: fait tout le nécessaire pour construire / renouveler les certificats
+  déployés par Ansible
+  - **certvars**: calcule certaines variables utiles à la production des certificats
+- **ssh_keys**: déploie les clefs SSH autorisées sur les machines
+- **system**: déploie la configuration système de base
+  - **disk**: assure que tous les filesystems sont formatés et montés
+  - **logs**: met en place la configuration de `rsyslog`
+  - **sticky_users**: ???
+  - **repo**: installe les différents dépôts Debian utilisés
+  - **force_upgrade**: (n'est pas joué par défaut), fait un `apt upgrade` sur l'ensemble
+    des machines
+  - **security**: installe quelques éléments de sécurité (`fail2ban`, configuration ssh, etc)
+- **monitor**: installe et configure tout le nécessaire pour que `nagios` puisse superviser
+  l'ensemble de la plateforme
+  - **nagios**: installe et configure `nagios` sur le serveur de supervision
+  - **prometheus**: installe et configure `prometheus`
+  - **perses**: installe et configure `perses` pour avoir des graphiques à partir des données
+    de `prometheus`
+  - **monitorhost**: ajoute chacune des machines dans la configuration de `nagios` pour la
+    partie commune de la supervision (ping, SSH, etc)
+  - **monitorcert**: ajoute la supervision des certificats (date de validité) sur les protocoles
+    où le certificat en question est utilisé (SMTP, IMAP, HTTP, etc)
+  - **monitordb**: ajoute la supervision des serveurs de bases de données
+  - **monitorox**: ajoute la supervision des serveurs `open-xchange`
+  - **monitorsmtp**: ajoute la supervision des serveurs `postfix`
+  - **monitorimap**: ajoute la supervision des serveurs `dovecot`
+  - **monitorldap**: ajoute la supervision des serveurs `openldap` (deprecated)
+- **api**: installe et configure le serveur d'API qui permet de piloter la plateforme
+  - **apidb**: mise en place des bases de données du serveur d'API
+  - **apivars**: calcule des variables nécessaires à la configuration du serveur d'API
+  - **apislave**: installation sur les machines des scripts dont le serveur d'API aura
+    besoin pour les piloter
+  - **apiadmin**: création du premier admin dans l'API, pour assurer sa sécurisation
+- Services de messageries:
+  - **ox**: installe et configure le webmail `open-xchange`
+    - **oxplugins**: installe et configure les plugins écrits par la DINUM
+    - **oxadminscripts**: installe les scripts d'administration d'open-xchange (deprecated,
+      remplacé par l'API)
+  - **amavis**: (deprecated, remplacé par le tag **spam**) installe et configure `amavis` (filtrage anti-virus et anti-spam)
+  - **spam**: installe et confgiure les outils de filtrage de mail (`amavis` et `spamassassin`)
+    sur les machines chargées du filtrage du mail
+  - **smtp**: installe et configure la partie transport de la messagerie (`postfix`)
+    - **smtpdb**: mise en place des bases de données utilisées par `postfix`
+  - **imap**: installe et configure `dovecot`
+    - **imapdb**: mise en place des bases de données utilisées par `dovecot`
+    - **imap_master**: installe la partie spécifique aux serveurs IMAP principaux
+- **webfront**: installe et configure le frontal web de l'ensemble des services
+- **mariadb**: installe et configure le serveur `mariadb` (pour sa partie commune)
+  - **replica**: active la réplication entre le serveur master et le serveur slave pour
+    la base de données
+- **keycloak**: ??
+  - **keycloak_config**: ???
+- **kind**: installe (gentiment) KubeInDocker
+- **test_data**: (pas joué par défaut) crée des comptes de test sur la plateforme, en fonction
+  des données présentes dans les variables Ansible
+- **ldap**: (deprecated) installe et configure un serveur LDAP
+  - **ldapssl**: (deprecated) configure le chiffrement des connexions au serveur LDAP
+- **services**: (toujours joué, quel que soit le tag demandé) assure que les
+  services sont dans l'état voulu (par exemple à l'arrêt quand on les a
+  explicitement arrêtés alors qu'un autre job du playbook a pu les redémarrer)
+- **cyberwatch**: install les outils de CyberWatch (???)
+  - **run_cyberwatch**: ???
+- **reboot**: (pas joué par défaut) reboot l'ensemble des machines
+
