@@ -1,0 +1,90 @@
+---
+- name: Create ohlala user
+  ansible.builtin.include_role:
+    name: setup_user
+  vars:
+    system_username: ohlala
+  tags: [ohlala, ohlala-api]
+
+- name: Create ohlala database
+  run_once: true
+  community.mysql.mysql_db:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    name: ohlala
+    state: present
+  delegate_to: "{{ groups['sql_master'].0 }}"
+  tags: [ohlala, ohlala-api]
+
+- name: Grant privileges on the api database to ohlala user, on all sql servers
+  run_once: true
+  community.mysql.mysql_user:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    name: ohlala 
+    password: "{{ mysql_ohlala_pwd }}"
+    host: localhost
+    priv: "ohlala.*:ALL"
+    column_case_sensitive: true
+    state: present
+  delegate_to: "{{ db_server }}"
+  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
+  loop_control:
+    loop_var: db_server
+  tags: [ohlala, ohlala-api]
+
+- name: Create table 'accounts' in database 'ohlala'
+  ansible.builtin.include_role:
+    name: setup_db_table
+    apply:
+      tags: [ohlala, ohlala-api]
+  run_once: true
+  vars:
+    db_name: ohlala
+    table_name: accounts
+    create_table_query: |
+      CREATE TABLE `accounts` (
+        `user_name` varchar(128) DEFAULT NULL,
+        `display_name` varchar(128) DEFAULT NULL,
+        `dt_creation` timestamp NULL DEFAULT current_timestamp(),
+        `secondary_email` varchar(128) DEFAULT NULL,
+        `ip_address` int(10) unsigned DEFAULT NULL
+      )
+    updates: []
+  tags: [ohlala, ohlala-api]
+
+- name: Install ohlala-api container
+  ansible.builtin.include_role:
+    name: setup_container
+  vars:
+    username: ohlala
+    container:
+      name: ohlala-api
+      image: registry.mim-libre.fr/dimail/ohlala-api:{{ ohlala_server_container_tag }}
+      state: stopped
+      pull: newer
+      conmon_pidfile: "/home/ohlala/container-ohlala-api.pid" # doc will blow your mind
+      restart_policy: "no" # mandatory "no" string, other values conflicts with generate_systemd.restart_policy
+      env:
+        OHLALA_dimail_user: "{{ api_password[env]['user'] }}"
+        OHLALA_dimail_password: "{{ api_password[env]['password'] }}"
+        OHLALA_dimail_domain: "ohlala-croissant.fr"
+        OHLALA_dimail_endpoint: "api.{{ host_domain.name }}"
+        OHLALA_dimail_scheme: "https"
+        OHLALA_create_period: 1800
+        OHLALA_db_hostname: "{{ hostvars[groups['sql_master'].0].private_ip }}"
+        OHLALA_db_port: 3306
+        OHLALA_db_database: "ohlala"
+        OHLALA_db_user: "ohlala"
+        OHLALA_db_pass: "{{ mysql_ohlala_pwd }}"
+        OHLALA_smtp_host: "smtp.{{ tech_domain.name }}"
+        OHLALA_smtp_port: 465
+        OHLALA_smtp_encrypt: "ssl" # ssl | starttls | no
+        OHLALA_smtp_username: "{{ ohlala_smtp_username }}"
+        OHLALA_smtp_password: "{{ ohlala_smtp_password }}"
+        OHLALA_smtp_sender: "Compte ohlala-croissant.fr <{{ ohlala_smtp_username }}>"
+      publish:
+        - "8001:8000"
+      stop_signal: 9 # SIGKILL
+      hostname: api
+  tags: [ohlala, ohlala-api]
