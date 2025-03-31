@@ -30,7 +30,10 @@ si on lance le playbook sur le tag **check** les tâches portant les tags **chec
 - **system**: déploie la configuration système de base
   - **disk**: assure que tous les filesystems sont formatés et montés
   - **logs**: met en place la configuration de `rsyslog`
-  - **sticky_users**: ???
+  - **sticky_users**: quand une plateforme vierge est déployée en utilisant des volumes
+    qui contiennent déjà des données, détecte et reprend les uid des utilisateurs clefs
+    (`mysql`, `dovenull`, `api`, etc) pour assurer que les services seront déployés avec
+    les bons uid, ce que Debian ne peut pas garantir seul.
   - **repo**: installe les différents dépôts Debian utilisés
   - **force_upgrade**: (n'est pas joué par défaut), fait un `apt upgrade` sur l'ensemble
     des machines
@@ -62,7 +65,7 @@ si on lance le playbook sur le tag **check** les tâches portant les tags **chec
     - **oxadminscripts**: installe les scripts d'administration d'open-xchange (deprecated,
       remplacé par l'API)
   - **amavis**: (deprecated, remplacé par le tag **spam**) installe et configure `amavis` (filtrage anti-virus et anti-spam)
-  - **spam**: installe et confgiure les outils de filtrage de mail (`amavis` et `spamassassin`)
+  - **spam**: installe et configure les outils de filtrage de mail (`amavis` et `spamassassin`)
     sur les machines chargées du filtrage du mail
   - **smtp**: installe et configure la partie transport de la messagerie (`postfix`)
     - **smtpdb**: mise en place des bases de données utilisées par `postfix`
@@ -73,8 +76,8 @@ si on lance le playbook sur le tag **check** les tâches portant les tags **chec
 - **mariadb**: installe et configure le serveur `mariadb` (pour sa partie commune)
   - **replica**: active la réplication entre le serveur master et le serveur slave pour
     la base de données
-- **keycloak**: ??
-  - **keycloak_config**: ???
+- **keycloak**: installe et configure `keycloak` (uniquement utilisé pourcertains tests)
+  - **keycloak_config**: configure `keycloak`
 - **kind**: installe (gentiment) KubeInDocker
 - **test_data**: (pas joué par défaut) crée des comptes de test sur la plateforme, en fonction
   des données présentes dans les variables Ansible
