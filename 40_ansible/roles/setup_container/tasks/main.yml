@@ -1,9 +1,28 @@
 ---
 - name: Install podman
   ansible.builtin.apt:
-    name: podman
-    update_cache: true
+    package:
+      - podman
+      - containers-storage
+    cache_valid_time: 600
     state: latest
+  tags: [always]
+
+- name: Install the storage.conf file
+  ansible.builtin.copy:
+    src: "storage.conf"
+    dest: "/home/{{ username }}/.config/containers/storage.conf"
+    owner: "{{ username }}"
+    group: "{{ username }}"
+    mode: u=rw,g=r,o=r
+  register: copy_storage_conf
+  tags: [always]
+
+- name: Remove libpod db file if too old
+  when: copy_storage_conf.changed
+  ansible.builtin.file:
+    dest: "/home/{{ username }}/.local/share/containers/storage/libpod/bolt_state.db"
+    state: absent
   tags: [always]
 
 - name: Pull the container image "{{ container.image }}"
