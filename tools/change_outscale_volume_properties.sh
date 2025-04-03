@@ -11,9 +11,9 @@ declare SCRIPT_NAME="${0}"
 
 declare -a USAGES=(
   "${SCRIPT_NAME} <nom_du_volume_donné_par_le_tag_terraform> <taille_en_Go> <type_souhaité_du_volume> <nombre_souhaité_d_iops_pour_le_volume>"
-  "${SCRIPT_NAME} volume_datapidb_preprod 5000 io1 3000"
-  "${SCRIPT_NAME} volume_datapidb_preprod 2000 gp2"
-  "${SCRIPT_NAME} volume_datapidb_preprod 1759 standard"
+  "${SCRIPT_NAME} volume_datapidb_preprod 5 io1 3000"
+  "${SCRIPT_NAME} volume_datapidb_preprod 20 gp2"
+  "${SCRIPT_NAME} volume_datapidb_preprod 9 standard"
   )
 
 cleanup() {
@@ -38,10 +38,10 @@ function main() {
   if ! osc-cli --version >/dev/null 2>&1; then
       fatal "osc-cli n'est pas installé. Veuillez installer osc-cli avant d'exécuter ce script."
   fi
-   # Vérifier si osc-cli est installé
-   if ! osc-cli --version >/dev/null 2>&1; then
-       fatal "osc-cli n'est pas installé. Veuillez installer osc-cli avant d'exécuter ce script."
-   fi
+  # Vérifier si  envsubst est installé
+  if ! envsubst --help >/dev/null 2>&1; then
+      fatal "envsubst n'est pas installé. Veuillez installer envsubst avant d'exécuter ce script."
+  fi
 
   osc_config_file=$(configure_osccli)
 
@@ -69,8 +69,20 @@ function main() {
   log "type souhaité du volume           : ${ARG_VOLUME_TYPE}"
   log "nombre souhaité d'IOPS du volume  : ${ARG_VOLUME_IOPS}"
 
-  VOLUME_INFOS=$(fetch_volumes_infos "${osc_config_file}" "${ARG_VOLUME_NAME}")
-
+# trouver le volume
+  case "${ARG_VOLUME_NAME}" in
+	vol-*)
+		log "On recherche le volume d'après son ID"
+		VOLUME=$(find_volume_by_id "${osc_config_file}" "${ARG_VOLUME_NAME}")
+		;;
+	*)
+		log "On recherche le volume d'après son tag 'Name'"
+		VOLUME=$(find_volume_by_name "${osc_config_file}" "${ARG_VOLUME_NAME}")
+		;;
+  esac
+# sélectionner ses caractéristiques
+  VOLUME_INFOS=$(fetch_volumes_infos "${VOLUME}")
+  has_error "Recherche du volume" "${VOLUMES_INFOS}"
   # vérifie qu'il y a bien quelque chose à faire
   VOLUME_SIZE=$(echo  "${VOLUME_INFOS}" | jq --raw-output '.Size')
   VOLUME_TYPE=$(echo  "${VOLUME_INFOS}" | jq --raw-output '.VolumeType')
@@ -113,10 +125,25 @@ function main() {
   rm "${osc_config_file}"
 }
 
+function find_volume_by_name() {
+	osc-cli api ReadVolumes  --config_path="${1}" --Filters '{"Tags": ["Name='"${2}"'", "env='"${DIMAIL_ENV}"'"]}'
+}
+
+function find_volume_by_id() {
+	local filters
+	filters=$(printf '{"VolumeIds": ["%s"], "Tags": ["env=%s"]}' "${2}" ${DIMAIL_ENV})
+	osc-cli api ReadVolumes  --config_path="${1}" --Filters "${filters}"
+} 
+
 function fetch_volumes_infos() {
-  osc-cli api ReadVolumes  --config_path="${1}" \
-      --Filters '{"Tags": ["Name='"${2}"'", "env='"${DIMAIL_ENV}"'"]}' \
-    | jq '.Volumes[] | {Name: .Tags[] | select(.Key == "Name") | .Value, Env: .Tags[] | select(.Key == "env") | .Value, VolumeId, VolumeType, Iops, Size, LinkedVmIds: .LinkedVolumes[].VmId }'
+	local infos
+	infos=${1}
+	nb_volumes=$(echo "${infos}" | jq --raw-output '.Volumes | length')
+  if [[ "${nb_volumes}" != 1 ]]; then
+    printf '{ "error": "0 ou plusieurs volumes ont été trouvés : %d" }' "${nb_volumes}"
+    return
+  fi
+  echo "${infos}" | jq '.Volumes[] | {Name: .Tags[] | select(.Key == "Name") | .Value, Env: .Tags[] | select(.Key == "env") | .Value, VolumeId, VolumeType, Iops, Size, LinkedVmIds: .LinkedVolumes[].VmId }'
 }
 
 function fetch_vm_infos() {
@@ -193,6 +220,16 @@ function sync_tf_state() {
   if [ "${vol_type}" = "io1" ]; then
     log " -> iops    = ${vol_iops}"
   fi
+}
+
+function has_error() {
+	msg=$1
+	local cause
+	cause=$(echo "${VOLUME_INFOS}" | jq --raw-output '.error?')
+	if [ -n "${cause}" ] && [ "${cause}" != "null" ]; then
+		fatal "${msg} : ${cause}"
+		exit 1
+	fi
 }
 
 function configure_osccli() {
