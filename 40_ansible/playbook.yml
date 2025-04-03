@@ -105,6 +105,9 @@
     - ansible.builtin.include_role:
         name: monitor_hosts
       tags: [monitor, monitorhost]
+    - ansible.builtin.include_role:
+        name: setup_stats
+      tags: [stats]
 
 - name: Install web servers and generate certificates
   hosts: cert_manager, cert_user
