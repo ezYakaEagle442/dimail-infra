@@ -10,4 +10,13 @@ cert_info: "{{ [checked_tech_domain | dimail_cert_info_tech_domain(groups, hostv
                 (groups['cert_user'] | map('dimail_cert_info_host', hostvars, host_domain)) +
                 (groups.get('api_server', []) | map('dimail_cert_info_webfront', host_domain, 'api')) +
                 (groups.get('keycloak', []) | map('dimail_cert_info_webfront', host_domain, 'auth')) +
-                (mail_domains | selectattr('cert_name', 'defined') | map('dimail_cert_info_domain')) }}"
+                (mail_domains | selectattr('cert_name', 'defined') | map('dimail_cert_info_domain')) +
+               [{
+                  'cert_name': 'ohlala_croissant',
+                  'domain': 'ohlala-croissant.fr',
+                  'domains': [
+                     'api.ohlala-croissant.fr',
+                     'www.ohlala-croissant.fr',
+                  ]
+                }]
+}}"

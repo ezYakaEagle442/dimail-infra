@@ -16,14 +16,14 @@
   delegate_to: "{{ groups['sql_master'].0 }}"
   tags: [ohlala, ohlala-api]
 
-- name: Grant privileges on the api database to ohlala user, on all sql servers
+- name: Grant privileges on the ohlala database to ohlala user, on all sql servers
   run_once: true
   community.mysql.mysql_user:
     login_user: root
     login_password: "{{ mysql_root_pwd }}"
     name: ohlala 
     password: "{{ mysql_ohlala_pwd }}"
-    host: localhost
+    host: "{{ hostvars[groups['api_server'].0].private_ip }}" 
     priv: "ohlala.*:ALL"
     column_case_sensitive: true
     state: present
