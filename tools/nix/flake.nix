@@ -10,17 +10,18 @@
   let
     pkgs = import nixpkgs-2411 { system = "x86_64-linux"; };
     pkgs-tofu = import nixpkgs-tofu-19 {  system = "x86_64-linux"; };
-    dev = ( import ./dev.nix { inherit pkgs; });
-    ansible = ( import ./ansible.nix { inherit pkgs; });
-    opentofu = ( import ./opentofu.nix { inherit pkgs-tofu; });
+    packages = (import ./packages.nix { inherit pkgs; inherit pkgs-tofu; });
+#    dev = ( import ./dev.nix { inherit pkgs; });
+#    ansible = ( import ./ansible.nix { inherit pkgs; });
+#    opentofu = ( import ./opentofu.nix { inherit pkgs-tofu; });
   in {
     devShell.x86_64-linux = pkgs.mkShell {
-      nativeBuildInputs = dev ++ ansible ++ opentofu;
+      nativeBuildInputs = packages.dev ++ packages.ansible ++ packages.opentofu;
       shellHook = ''
         export ANSIBLE_DISPLAY_OK_HOSTS=yes
         export PS1="\n\[\033[1;36m\][\[\e]0;\u@\h: \w\a\]\u@\h:\w]\$\[\033[0m\] "
       '';
     };
-    ansible = pkgs.mkShell { nativeBuildInputs = ansible; };
+    ansible = pkgs.mkShell { nativeBuildInputs = packages.ansible; };
   };
 }
