@@ -55,3 +55,10 @@
     name: postsrsd
     state: restarted
     enabled: true
+
+- name: Restart policyd
+  ansible.builtin.service:
+    name: policyd-rate-limit
+    state: restarted
+    enabled: true
+

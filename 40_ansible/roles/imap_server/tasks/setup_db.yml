@@ -69,19 +69,19 @@
       )
     updates:
       - name: "Drop 'home' column from table 'users'"
-        need_query: "SELECT count(*) = 1 as update_needed FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'home'"
+        need_query: "SELECT count(*) = 1 as update_needed FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'home' AND table_schema = 'dovecot'"
         update_query: "ALTER TABLE users DROP COLUMN home"
       - name: "Drop 'uid' column from table 'users'"
-        need_query: "SELECT count(*) = 1 as update_needed FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'uid'"
+        need_query: "SELECT count(*) = 1 as update_needed FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'uid' AND table_schema = 'dovecot'"
         update_query: "ALTER TABLE users DROP COLUMN uid"
       - name: "Drop 'gid' column from table 'users'"
-        need_query: "SELECT count(*) = 1 as update_needed FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'gid'"
+        need_query: "SELECT count(*) = 1 as update_needed FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'gid' AND table_schema = 'dovecot'"
         update_query: "ALTER TABLE users DROP COLUMN gid"
       - name: "Add 'proxy' column to table 'users'"
-        need_query: "SELECT count(*) = 0 as update_needed FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'proxy'"
+        need_query: "SELECT count(*) = 0 as update_needed FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'proxy' AND table_schema = 'dovecot'"
         update_query: "ALTER TABLE users ADD COLUMN proxy CHAR(1) NOT NULL DEFAULT 'N'"
       - name: "Add 'rate_limit' column to table 'users'"
-        need_query: "SELECT count(*) = 0 as update_needed FROM informations_schema.columns WHERE table_name = 'users' AND column_name = 'rate_limit'"
+        need_query: "SELECT count(*) = 0 as update_needed FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'rate_limit' AND table_schema = 'dovecot'"
         update_query: "ALTER TABLE users ADD COLUMN rate_limit VARCHAR(40)"
   tags: [imap, imapdb]
 
@@ -102,7 +102,7 @@
       )
     updates:
       - name: "Change column name from pass to password"
-        need_query: "SELECT count(*) = 1 as update_needed FROM information_schema.columns WHERE table_name = 'domain_proxy' AND column_name = 'pass'"
+        need_query: "SELECT count(*) = 1 as update_needed FROM information_schema.columns WHERE table_name = 'domain_proxy' AND column_name = 'pass' AND table_schema = 'dovecot'"
         update_query: "ALTER TABLE domain_proxy RENAME COLUMN `pass` to `password`"
   tags: [imap, imapdb]
 
@@ -135,7 +135,30 @@
       CREATE TABLE rate_limits (
         name VARCHAR(40) NOT NULL,
         limits VARCHAR(256) NOT NULL,
-        PRIMARY KEY(name),
+        PRIMARY KEY(name)
       )
     updates: []
   tags: [imap, imapdb]
+
+- name: Create table 'mail_count' in 'dovecot' database
+  ansible.builtin.include_role:
+    name: setup_db_table
+  run_once: true
+  vars:
+    db_name: dovecot
+    table_name: mail_count
+    create_table_query: |
+      CREATE TABLE `mail_count` (
+        `id` varchar(256) DEFAULT NULL,
+        `date` bigint(20) NOT NULL,
+        `recipient_count` int(11) DEFAULT 1,
+        `instance` varchar(40) NOT NULL,
+        `protocol_state` varchar(10) NOT NULL,
+        KEY `mail_count_index` (`id`,`date`)
+      )
+    updates:
+      - name: "ensure id is varchar(256)"
+        need_query: "SELECT column_type = 'varchar(256)' as update_needed FROM information_schema.columns WHERE table_name = 'mail_count' AND table_schema='dovecot' AND column_name = 'id'"
+        update_query: "ALTER TABLE mail_count MODIFY COLUMN id VARCHAR(256)"
+  tags: [imap, imapdb]
+

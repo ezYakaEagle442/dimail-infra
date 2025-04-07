@@ -125,3 +125,5 @@ smtputf8_enable = no
 parent_domain_matches_subdomains = debug_peer_list
 
 content_filter=smtp-amavis:[spam.priv.{{ host_domain.name }}]:10024
+
+smtpd_data_restrictions = check_policy_service { unix:ratelimit/policy, default_action=DUNNO }

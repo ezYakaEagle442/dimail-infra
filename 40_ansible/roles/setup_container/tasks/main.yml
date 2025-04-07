@@ -8,6 +8,15 @@
     state: latest
   tags: [always]
 
+- name: Create podman container configuration directory
+  ansible.builtin.file:
+    path: "/home/{{ username }}/.config/containers"
+    state: directory
+    mode: u=rwx,g=rx,o=rx
+    owner: "{{ username }}"
+    group: "{{ username }}"
+  tags: [always]
+
 - name: Install the storage.conf file
   ansible.builtin.copy:
     src: "storage.conf"
