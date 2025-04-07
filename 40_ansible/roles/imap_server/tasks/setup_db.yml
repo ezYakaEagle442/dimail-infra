@@ -80,6 +80,9 @@
       - name: "Add 'proxy' column to table 'users'"
         need_query: "SELECT count(*) = 0 as update_needed FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'proxy'"
         update_query: "ALTER TABLE users ADD COLUMN proxy CHAR(1) NOT NULL DEFAULT 'N'"
+      - name: "Add 'rate_limit' column to table 'users'"
+        need_query: "SELECT count(*) = 0 as update_needed FROM informations_schema.columns WHERE table_name = 'users' AND column_name = 'rate_limit'"
+        update_query: "ALTER TABLE users ADD COLUMN rate_limit VARCHAR(40)"
   tags: [imap, imapdb]
 
 - name: Create table 'domain_proxy' in 'dovecot' database
@@ -117,6 +120,22 @@
         master_of VARCHAR(256) NOT NULL,
         PRIMARY KEY(username, domain, master_of),
         INDEX(master_of)
+      )
+    updates: []
+  tags: [imap, imapdb]
+
+- name: Create table 'rate_limits' in 'dovecot' database
+  ansible.builtin.include_role:
+    name: setup_db_table
+  run_once: true
+  vars:
+    db_name: dovecot
+    table_name: rate_limits
+    create_table_query: |
+      CREATE TABLE rate_limits (
+        name VARCHAR(40) NOT NULL,
+        limits VARCHAR(256) NOT NULL,
+        PRIMARY KEY(name),
       )
     updates: []
   tags: [imap, imapdb]

@@ -1,0 +1,2 @@
+imap_enforce_fts: 'yes' # 'yes' or 'no'
+imap_enable_fts: true
