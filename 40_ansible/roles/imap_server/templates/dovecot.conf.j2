@@ -8,7 +8,7 @@ mail_location = maildir:/var/mail/imap_mailboxes/%d/%2n/%n
 mail_privileged_group = mail
 mail_uid = dovenull
 mail_home = /var/mail/sieve/%d/%2n/%n
-mail_plugins = virtual
+mail_plugins = virtual {{ 'fts fts_xapian' if imap_enable_fts }}
 
 default_process_limit = 100
 namespace inbox {
@@ -170,7 +170,17 @@ protocol sieve {
 
 plugin {
   sieve = file:/var/mail/sieve/%d/%2n/%n;active=/var/mail/sieve/%d/%2n/%n/active
-  # sieve_before = file:/etc/dovecot/dovecot.sieve
+
+{% if imap_enable_fts %}
+  fts = xapian
+  fts_xapian = partial=3 full=20 attachments=0 verbose=0
+  
+  fts_autoindex = {{ imap_enforce_fts }} 
+  fts_enforced = {{ imap_enforce_fts }}
+
+  fts_autoindex_exclude = \Trash
+  fts_autoindex_exclude2 = Brouillons
+{% endif %}
 }
 
 {% if groups['api_server'] | length > 0 %}
