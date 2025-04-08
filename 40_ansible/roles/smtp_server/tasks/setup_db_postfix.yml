@@ -111,7 +111,7 @@
         PRIMARY KEY (sender, login)
       )
     updates:
-      - name: "Add 'domain' column to table 'sender_login_map'",
+      - name: "Add 'domain' column to table 'sender_login_map'"
         need_query: >
           SELECT count(*) = 0 as update_needed
           FROM information_schema.columns
@@ -121,7 +121,7 @@
           ADD COLUMN domain VARCHAR(128)
           AFTER login,
           ADD INDEX(domain)
-      - name: "Populate 'domain' column with login domain",
+      - name: "Populate 'domain' column with login domain"
         need_query: >
           SELECT COUNT(*) > 0 AS update_needed
           FROM aliases

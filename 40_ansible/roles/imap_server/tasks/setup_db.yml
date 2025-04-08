@@ -74,7 +74,7 @@
           FROM information_schema.columns
           WHERE table_name = 'users'
             AND column_name = 'home'
-            AND table_schema = 'dovecot'"
+            AND table_schema = 'dovecot'
         update_query: "ALTER TABLE users DROP COLUMN home"
       - name: "Drop 'uid' column from table 'users'"
         need_query: >
@@ -82,7 +82,7 @@
           FROM information_schema.columns
           WHERE table_name = 'users'
             AND column_name = 'uid'
-            AND table_schema = 'dovecot'"
+            AND table_schema = 'dovecot'
         update_query: "ALTER TABLE users DROP COLUMN uid"
       - name: "Drop 'gid' column from table 'users'"
         need_query: >
@@ -90,7 +90,7 @@
           FROM information_schema.columns
           WHERE table_name = 'users'
             AND column_name = 'gid'
-            AND table_schema = 'dovecot'"
+            AND table_schema = 'dovecot'
         update_query: "ALTER TABLE users DROP COLUMN gid"
       - name: "Add 'proxy' column to table 'users'"
         need_query: >
@@ -98,7 +98,7 @@
           FROM information_schema.columns
           WHERE table_name = 'users'
             AND column_name = 'proxy'
-            AND table_schema = 'dovecot'"
+            AND table_schema = 'dovecot'
         update_query: "ALTER TABLE users ADD COLUMN proxy CHAR(1) NOT NULL DEFAULT 'N'"
       - name: "Add 'rate_limit' column to table 'users'"
         need_query: >
@@ -106,7 +106,7 @@
           FROM information_schema.columns
           WHERE table_name = 'users'
             AND column_name = 'rate_limit'
-            AND table_schema = 'dovecot'"
+            AND table_schema = 'dovecot'
         update_query: "ALTER TABLE users ADD COLUMN rate_limit VARCHAR(40)"
   tags: [imap, imapdb]
 
@@ -132,7 +132,7 @@
           FROM information_schema.columns
           WHERE table_name = 'domain_proxy'
             AND column_name = 'pass'
-            AND table_schema = 'dovecot'"
+            AND table_schema = 'dovecot'
         update_query: "ALTER TABLE domain_proxy RENAME COLUMN `pass` to `password`"
   tags: [imap, imapdb]
 
@@ -193,6 +193,6 @@
           FROM information_schema.columns
           WHERE table_name = 'mail_count'
             AND table_schema='dovecot'
-            AND column_name = 'id'"
+            AND column_name = 'id'
         update_query: "ALTER TABLE mail_count MODIFY COLUMN id VARCHAR(256)"
   tags: [imap, imapdb]
