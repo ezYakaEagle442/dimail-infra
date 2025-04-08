@@ -27,7 +27,7 @@
   register: copy_storage_conf
   tags: [always]
 
-- name: Remove libpod db file if too old
+- name: Remove libpod db file if too old # noqa no-handler
   when: copy_storage_conf.changed
   ansible.builtin.file:
     dest: "/home/{{ username }}/.local/share/containers/storage/libpod/bolt_state.db"

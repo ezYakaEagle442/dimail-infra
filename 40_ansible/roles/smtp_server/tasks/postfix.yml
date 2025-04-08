@@ -138,4 +138,3 @@
     group: root
   tags: [smtp]
   notify: Restart policyd
-

@@ -50,7 +50,12 @@
       )
     updates:
       - name: "Add 'domain' column to table 'aliases'"
-        need_query: "SELECT count(*) = 0 as update_needed FROM information_schema.columns WHERE table_name = 'aliases' AND column_name = 'domain' AND table_schema = 'postfix'"
+        need_query: >
+          SELECT count(*) = 0 as update_needed
+          FROM information_schema.columns
+          WHERE table_name = 'aliases'
+            AND column_name = 'domain'
+            AND table_schema = 'postfix'"
         update_query: "ALTER TABLE aliases ADD COLUMN domain VARCHAR(128) AFTER alias, ADD INDEX(domain)"
       - name: "Populate 'domain' column with alias domain"
         need_query: "SELECT COUNT(*) > 0 AS update_needed FROM aliases WHERE domain IS NULL"
