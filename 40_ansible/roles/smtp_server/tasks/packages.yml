@@ -11,3 +11,11 @@
   notify:
     - Restart postfix
   tags: [smtp]
+
+- name: Install policyd-rate-limit package
+  ansible.builtin.apt:
+    deb: https://gitlab.mim-libre.fr/dimail/policyd-rate-limit/-/package_files/4149/download
+    allow_downgrade: true
+    state: present
+  failed_when: false
+  tags: [smtp]

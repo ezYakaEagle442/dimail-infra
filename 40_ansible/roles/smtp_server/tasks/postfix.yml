@@ -128,3 +128,13 @@
     group: root
   tags: [smtp]
   notify: Restart postsrsd
+
+- name: Generate the policyd configuration file
+  ansible.builtin.template:
+    src: "policyd-rate-limit.yaml.j2"
+    dest: "/etc/policyd-rate-limit.yaml"
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  tags: [smtp]
+  notify: Restart policyd

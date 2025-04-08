@@ -8,6 +8,15 @@
     state: latest
   tags: [always]
 
+- name: Create podman container configuration directory
+  ansible.builtin.file:
+    path: "/home/{{ username }}/.config/containers"
+    state: directory
+    mode: u=rwx,g=rx,o=rx
+    owner: "{{ username }}"
+    group: "{{ username }}"
+  tags: [always]
+
 - name: Install the storage.conf file
   ansible.builtin.copy:
     src: "storage.conf"
@@ -18,7 +27,7 @@
   register: copy_storage_conf
   tags: [always]
 
-- name: Remove libpod db file if too old
+- name: Remove libpod db file if too old # noqa no-handler
   when: copy_storage_conf.changed
   ansible.builtin.file:
     dest: "/home/{{ username }}/.local/share/containers/storage/libpod/bolt_state.db"
