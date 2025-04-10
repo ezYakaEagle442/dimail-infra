@@ -93,3 +93,20 @@
   notify:
     - Reload nagios
   tags: [solr, monitor]
+
+- name: Copy Exporter service in systemd
+  ansible.builtin.copy:
+    src: prometheus-solr-exporter.service
+    dest: /etc/systemd/system/solr-exporter.service
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  tags: [solr, monitor]
+
+- name: Start Exporter service
+  ansible.builtin.systemd:
+    name: solr-exporter
+    state: started
+    enabled: true
+    daemon_reload: true
+  tags: [solr, monitor]

@@ -81,3 +81,13 @@ scrape_configs:
 {% for host in groups['mecol'] | sort %}
         - {{ hostvars[host].priv_fqdn }}:9100
 {% endfor %}
+
+  - job_name: "solr"
+    metrics_path: '/metrics'
+    scheme: 'http'
+    static_configs:
+      - targets:
+{% for host in groups['solr'] | sort %}
+        - {{ hostvars[host].priv_fqdn }}:9854
+{% endfor %}
+
