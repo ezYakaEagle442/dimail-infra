@@ -1,0 +1,3011 @@
+{
+  "kind": "Dashboard",
+  "metadata": {
+    "name": "yt5exhbmz5",
+    "createdAt": "2025-04-10T15:15:24.792059373Z",
+    "updatedAt": "2025-04-10T15:15:24.792059373Z",
+    "version": 0,
+    "project": "dimail"
+  },
+  "spec": {
+    "display": {
+      "name": "Solr Dashboard"
+    },
+    "panels": {
+      "0_0": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Number of live nodes"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "solr_collections_live_nodes",
+                    "seriesNameFormat": "Live nodes"
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "count(count by (node_name) (solr_collections_replica_state)) < solr_collections_live_nodes or solr_collections_live_nodes",
+                    "seriesNameFormat": "Total nodes"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "0_1": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Zookeepers"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {
+              "yAxis": {
+                "format": {
+                  "unit": "decimal"
+                }
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "count(solr_zookeeper_nodestatus == 1)",
+                    "seriesNameFormat": "Healthy nodes"
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "solr_zookeeper_ensemble_size",
+                    "seriesNameFormat": "Ensemble size"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "0_2": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Shard leaders"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "solr_collections_shard_leader{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}",
+                    "seriesNameFormat": "{{collection}} {{shard}} {{replica}} ({{node_name}})"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "0_3": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Number of collections"
+          },
+          "plugin": {
+            "kind": "StatChart",
+            "spec": {
+              "calculation": "last-number",
+              "metricLabel": "",
+              "thresholds": {
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": 0
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "count(count by (collection) (solr_collections_replica_state{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}))",
+                    "seriesNameFormat": ""
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "0_4": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Current replica state"
+          },
+          "plugin": {
+            "kind": "GaugeChart",
+            "spec": {
+              "calculation": "last-number",
+              "thresholds": {
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": 0
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "count(solr_collections_replica_state{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"})",
+                    "seriesNameFormat": "Total replicas"
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "count(solr_collections_replica_state{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"} == 1) OR on() vector(0)",
+                    "seriesNameFormat": "Active"
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "count(solr_collections_replica_state{state=\"down\",base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}) OR on() vector(0)",
+                    "seriesNameFormat": "Down"
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "count(solr_collections_replica_state{state=\"recovering\",base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}) OR on() vector(0)",
+                    "seriesNameFormat": "Recovering"
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "count(solr_collections_replica_state{state=\"recovery_failed\",base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}) OR on() vector(0)",
+                    "seriesNameFormat": "Recovery failed"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "0_5": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Replica state history",
+            "description": "Active replicas have value 0. Non-active replicas will show stacked in the graph."
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "1 - solr_collections_replica_state{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}",
+                    "seriesNameFormat": "{{collection}} {{shard}} {{replica}} ({{node_name}})={{state}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "1_0": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Total QPS (by collection)",
+            "description": "Distributed QPS 1-min rate  aggregated by collection, roughly the current QPS across all nodes per collection"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "sum by (collection) (solr_metrics_core_query_1minRate{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\",searchHandler=~\"$searchHandler\"})",
+                    "seriesNameFormat": "{{collection}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "1_1": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Total QPS (by node)",
+            "description": "Distributed QPS 1-min rate aggregated by base_url (Solr node)"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "sum by (base_url) (solr_metrics_core_query_1minRate{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\",searchHandler=~\"$searchHandler\"})",
+                    "seriesNameFormat": "{{base_url}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "1_10": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Query Client Errors per Core (1-min rate)"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "solr_metrics_core_query_client_errors_1minRate{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\",searchHandler=~\"$searchHandler\"}",
+                    "seriesNameFormat": "{{base_url}}  {{core}}  {{searchHandler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "1_11": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Query Errors per Core (1-min rate)"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "solr_metrics_core_query_errors_1minRate{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\",searchHandler=~\"$searchHandler\"}",
+                    "seriesNameFormat": "{{base_url}}  {{core}}  {{searchHandler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "1_2": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Distributed Query Time per Core (p95 ms)"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "solr_metrics_core_query_p95_ms{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\",searchHandler=~\"$searchHandler\"}",
+                    "seriesNameFormat": "{{base_url}}  {{core}}  {{searchHandler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "1_3": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Distributed QPS per Core (5-min rate)"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "solr_metrics_core_query_5minRate{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\",searchHandler=~\"$searchHandler\"}",
+                    "seriesNameFormat": "{{base_url}}  {{core}}  {{searchHandler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "1_4": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Distributed Query Time per Core (p99 ms)"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "solr_metrics_core_query_p99_ms{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\",searchHandler=~\"$searchHandler\"}",
+                    "seriesNameFormat": "{{base_url}}  {{core}}  {{searchHandler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "1_5": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Distributed QPS per Core (1-min rate)"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "solr_metrics_core_query_1minRate{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\",searchHandler=~\"$searchHandler\"}",
+                    "seriesNameFormat": "{{base_url}}  {{core}}  {{searchHandler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "1_6": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Distributed Query Time per Core (p75 ms)"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "solr_metrics_core_query_p75_ms{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\",searchHandler=~\"$searchHandler\"}",
+                    "seriesNameFormat": "{{base_url}}  {{core}}  {{searchHandler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "1_7": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Local Query Count per Core",
+            "description": "Helps identify if a core is receiving more traffic than other cores, possibly indicating unbalanced load."
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "increase(solr_metrics_core_query_local_count{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\",searchHandler=~\"$searchHandler\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}}{{searchHandler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "1_8": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Local QPS per Core (1-min rate)"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "solr_metrics_core_query_local_1minRate{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\",searchHandler=~\"$searchHandler\"}",
+                    "seriesNameFormat": "{{base_url}}/{{core}}{{searchHandler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "1_9": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Local Query Time per Core (p95 ms)"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "solr_metrics_core_query_local_p95_ms{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\",searchHandler=~\"$searchHandler\"}",
+                    "seriesNameFormat": "{{base_url}}/{{core}}{{searchHandler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "2_0": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Requests"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_jetty_requests_total{base_url=~\"$base_url\"}[1m])",
+                    "seriesNameFormat": "{{base_url}} {{method}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "2_1": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Response"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_jetty_response_total{base_url=~\"$base_url\"}[1m])",
+                    "seriesNameFormat": "{{base_url}} {{status}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "2_2": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Dispatches"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_jetty_dispatches_total{base_url=~\"$base_url\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "3_0": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Buffers"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "solr_metrics_jvm_buffers{base_url=~\"$base_url\"}",
+                    "seriesNameFormat": "{{base_url}} {{pool}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "3_1": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Buffer Size"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "solr_metrics_jvm_buffers_bytes{base_url=~\"$base_url\"}",
+                    "seriesNameFormat": "{{base_url}} {{pool}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "3_2": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "GC Count"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_jvm_gc_total{base_url=~\"$base_url\"}[1m])",
+                    "seriesNameFormat": "{{base_url}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "3_3": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "GC Time"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_jvm_gc_seconds_total{base_url=~\"$base_url\"}[1m])",
+                    "seriesNameFormat": "{{base_url}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "3_4": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Heap Size"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "solr_metrics_jvm_memory_heap_bytes{base_url=~\"$base_url\"}",
+                    "seriesNameFormat": "{{base_url}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "3_5": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Non-Heap Size"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "solr_metrics_jvm_memory_non_heap_bytes{base_url=~\"$base_url\"}",
+                    "seriesNameFormat": "{{base_url}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "3_6": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Pool Size"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "solr_metrics_jvm_memory_pools_bytes{base_url=~\"$base_url\"}",
+                    "seriesNameFormat": "{{base_url}} {{space}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "3_7": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Memory Size"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "solr_metrics_jvm_memory_bytes{base_url=~\"$base_url\"}",
+                    "seriesNameFormat": "{{base_url}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "3_8": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Threads"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "solr_metrics_jvm_threads{base_url=~\"$base_url\"}",
+                    "seriesNameFormat": "{{base_url}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "4_0": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Memory Size"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "solr_metrics_jvm_os_memory_bytes{base_url=~\"$base_url\"}",
+                    "seriesNameFormat": "{{base_url}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "4_1": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "File Descriptors"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "solr_metrics_jvm_os_file_descriptors{base_url=~\"$base_url\"}",
+                    "seriesNameFormat": "{{base_url}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "4_2": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "CPU Load"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "solr_metrics_jvm_os_cpu_load{base_url=~\"$base_url\"}",
+                    "seriesNameFormat": "{{base_url}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "4_3": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "CPU Time"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "increase(solr_metrics_jvm_os_cpu_time_seconds{base_url=~\"$base_url\"}[1m])",
+                    "seriesNameFormat": "{{base_url}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "4_4": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Load Average"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "solr_metrics_jvm_os_load_average{base_url=~\"$base_url\"}",
+                    "seriesNameFormat": "{{base_url}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "5_0": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Requests"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "solr_metrics_node_requests_total{base_url=~\"$base_url\"}",
+                    "seriesNameFormat": "{{base_url}} {{handler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "5_1": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Request Time"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "increase(solr_metrics_node_time_seconds_total{base_url=~\"$base_url\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}{{handler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "5_10": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Thread Pool Running"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "solr_metrics_node_thread_pool_running{base_url=~\"$base_url\"}",
+                    "seriesNameFormat": "{{base_url}} {{handler}} {{executor}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "5_11": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Connections"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "solr_metrics_node_connections{base_url=~\"$base_url\"}",
+                    "seriesNameFormat": "{{base_url}} {{handler}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "5_12": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Leader Count (by node)",
+            "description": "Number of leaders on each node"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "sum by (base_url) (solr_collections_shard_leader{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"})",
+                    "seriesNameFormat": "{{base_url}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "5_2": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Client Errors"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "increase(solr_metrics_node_client_errors_total{base_url=~\"$base_url\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}{{handler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "5_3": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Server Errors"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_node_server_errors_total{base_url=~\"$base_url\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}{{handler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "5_4": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Errors"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_node_errors_total{base_url=~\"$base_url\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}{{handler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "5_5": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Timeouts"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_node_timeouts_total{base_url=~\"$base_url\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}{{handler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "5_6": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Cores"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "solr_metrics_node_cores{base_url=~\"$base_url\"}",
+                    "seriesNameFormat": "{{base_url}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "5_7": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Core Root File System"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "solr_metrics_node_core_root_fs_bytes{base_url=~\"$base_url\"}",
+                    "seriesNameFormat": "{{base_url}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "5_8": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Thread Pool Completed"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "solr_metrics_node_thread_pool_completed_total{base_url=~\"$base_url\"}",
+                    "seriesNameFormat": "{{base_url}} {{handler}} {{executor}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "5_9": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Thread Pool Submitted"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "solr_metrics_node_thread_pool_submitted_total{base_url=~\"$base_url\"}",
+                    "seriesNameFormat": "{{base_url}} {{handler}} {{executor}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_0": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Requests"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "increase(solr_metrics_core_requests_total{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}}{{handler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_1": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Request Time"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "increase(solr_metrics_core_time_seconds_total{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}}{{handler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_10": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "File System"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "solr_metrics_core_fs_bytes{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}",
+                    "seriesNameFormat": "{{base_url}}/{{core}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_11": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Index Size"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "solr_metrics_core_index_size_bytes{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}",
+                    "seriesNameFormat": "{{base_url}}/{{core}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_12": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Searcher Documents"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "solr_metrics_core_searcher_documents{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}",
+                    "seriesNameFormat": "{{base_url}}/{{core}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_13": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Update Handler Adds (cumulative)"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "increase(solr_metrics_core_update_handler_adds_total{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_14": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Pending Docs"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "solr_metrics_core_update_handler_pending_docs{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}",
+                    "seriesNameFormat": "{{base_url}}/{{core}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_15": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Update Handler Deletes By ID"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_core_update_handler_deletes_by_id_total{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_16": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Update Handler Deletes By Query"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_core_update_handler_deletes_by_query_total{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_17": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Update Handler Expunge Deletes"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_core_update_handler_expunge_deletes_total{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_18": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Update Handler Merges"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_core_update_handler_merges_total{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_19": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Update Handler Splits"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_core_update_handler_splits_total{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_2": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Client Errors"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_core_client_errors_total{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}}{{handler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_20": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Update Handler Optimizes"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_core_update_handler_optimizes_total{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_21": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Update Handler Rollbacks"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_core_update_handler_rollbacks_total{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_22": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Update Handler Soft Auto Commits"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "increase(solr_metrics_core_update_handler_soft_auto_commits_total{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_23": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Update Handler Auto Commits"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "increase(solr_metrics_core_update_handler_auto_commits_total{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_24": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Update Handler Commits"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "increase(solr_metrics_core_update_handler_commits_total{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_25": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Update Handler Errors"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "increase(solr_metrics_core_update_handler_errors_total{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_3": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Server Errors"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_core_server_errors_total{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}}{{handler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_4": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Errors"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_core_errors_total{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}}{{handler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_5": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Timeouts"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_core_timeouts_total{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}}{{handler}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_6": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Searcher Cache Hit Ratio"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "solr_metrics_core_searcher_cache_ratio{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}",
+                    "seriesNameFormat": "{{base_url}}/{{core}} {{type}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_7": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Searcher Cache"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "minStep": "",
+                    "query": "solr_metrics_core_searcher_cache{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}",
+                    "seriesNameFormat": "{{base_url}}/{{core}} {{type}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_8": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Searcher Warm Up Time"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "solr_metrics_core_searcher_warmup_time_seconds{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}",
+                    "seriesNameFormat": "{{base_url}}/{{core}} {{type}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "6_9": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Searcher Cumulative Cache"
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {}
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "increase(solr_metrics_core_searcher_cumulative_cache_total{base_url=~\"$base_url\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\",core=~\"$core\"}[1m])",
+                    "seriesNameFormat": "{{base_url}}/{{core}} {{type}} {{item}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "layouts": [
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Solr Cluster",
+            "collapse": {
+              "open": true
+            }
+          },
+          "items": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/0_0"
+              }
+            },
+            {
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/0_1"
+              }
+            },
+            {
+              "x": 12,
+              "y": 0,
+              "width": 12,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/0_2"
+              }
+            },
+            {
+              "x": 0,
+              "y": 8,
+              "width": 3,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/0_3"
+              }
+            },
+            {
+              "x": 3,
+              "y": 8,
+              "width": 9,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/0_4"
+              }
+            },
+            {
+              "x": 12,
+              "y": 8,
+              "width": 12,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/0_5"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Query Metrics",
+            "collapse": {
+              "open": false
+            }
+          },
+          "items": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 8,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/1_0"
+              }
+            },
+            {
+              "x": 8,
+              "y": 0,
+              "width": 8,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/1_1"
+              }
+            },
+            {
+              "x": 16,
+              "y": 0,
+              "width": 8,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/1_2"
+              }
+            },
+            {
+              "x": 0,
+              "y": 7,
+              "width": 8,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/1_3"
+              }
+            },
+            {
+              "x": 8,
+              "y": 7,
+              "width": 8,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/1_4"
+              }
+            },
+            {
+              "x": 16,
+              "y": 7,
+              "width": 8,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/1_5"
+              }
+            },
+            {
+              "x": 0,
+              "y": 14,
+              "width": 8,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/1_6"
+              }
+            },
+            {
+              "x": 8,
+              "y": 14,
+              "width": 8,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/1_7"
+              }
+            },
+            {
+              "x": 16,
+              "y": 14,
+              "width": 8,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/1_8"
+              }
+            },
+            {
+              "x": 0,
+              "y": 21,
+              "width": 8,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/1_9"
+              }
+            },
+            {
+              "x": 8,
+              "y": 21,
+              "width": 8,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/1_10"
+              }
+            },
+            {
+              "x": 16,
+              "y": 21,
+              "width": 8,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/1_11"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Jetty Metrics",
+            "collapse": {
+              "open": false
+            }
+          },
+          "items": [
+            {
+              "x": 0,
+              "y": 19,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/2_0"
+              }
+            },
+            {
+              "x": 12,
+              "y": 19,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/2_1"
+              }
+            },
+            {
+              "x": 0,
+              "y": 26,
+              "width": 24,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/2_2"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "JVM Metrics",
+            "collapse": {
+              "open": false
+            }
+          },
+          "items": [
+            {
+              "x": 0,
+              "y": 20,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/3_0"
+              }
+            },
+            {
+              "x": 12,
+              "y": 20,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/3_1"
+              }
+            },
+            {
+              "x": 0,
+              "y": 27,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/3_2"
+              }
+            },
+            {
+              "x": 12,
+              "y": 27,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/3_3"
+              }
+            },
+            {
+              "x": 0,
+              "y": 34,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/3_4"
+              }
+            },
+            {
+              "x": 12,
+              "y": 34,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/3_5"
+              }
+            },
+            {
+              "x": 0,
+              "y": 41,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/3_6"
+              }
+            },
+            {
+              "x": 12,
+              "y": 41,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/3_7"
+              }
+            },
+            {
+              "x": 0,
+              "y": 48,
+              "width": 24,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/3_8"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "OS Metrics",
+            "collapse": {
+              "open": false
+            }
+          },
+          "items": [
+            {
+              "x": 0,
+              "y": 21,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/4_0"
+              }
+            },
+            {
+              "x": 12,
+              "y": 21,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/4_1"
+              }
+            },
+            {
+              "x": 0,
+              "y": 28,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/4_2"
+              }
+            },
+            {
+              "x": 12,
+              "y": 28,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/4_3"
+              }
+            },
+            {
+              "x": 0,
+              "y": 35,
+              "width": 24,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/4_4"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Node Metrics",
+            "collapse": {
+              "open": false
+            }
+          },
+          "items": [
+            {
+              "x": 0,
+              "y": 22,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/5_0"
+              }
+            },
+            {
+              "x": 12,
+              "y": 22,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/5_1"
+              }
+            },
+            {
+              "x": 0,
+              "y": 29,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/5_2"
+              }
+            },
+            {
+              "x": 12,
+              "y": 29,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/5_3"
+              }
+            },
+            {
+              "x": 0,
+              "y": 36,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/5_4"
+              }
+            },
+            {
+              "x": 12,
+              "y": 36,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/5_5"
+              }
+            },
+            {
+              "x": 0,
+              "y": 43,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/5_6"
+              }
+            },
+            {
+              "x": 12,
+              "y": 43,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/5_7"
+              }
+            },
+            {
+              "x": 0,
+              "y": 50,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/5_8"
+              }
+            },
+            {
+              "x": 12,
+              "y": 50,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/5_9"
+              }
+            },
+            {
+              "x": 0,
+              "y": 57,
+              "width": 24,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/5_10"
+              }
+            },
+            {
+              "x": 0,
+              "y": 64,
+              "width": 16,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/5_11"
+              }
+            },
+            {
+              "x": 16,
+              "y": 64,
+              "width": 8,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/5_12"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Core Metrics",
+            "collapse": {
+              "open": false
+            }
+          },
+          "items": [
+            {
+              "x": 0,
+              "y": 23,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_0"
+              }
+            },
+            {
+              "x": 12,
+              "y": 23,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_1"
+              }
+            },
+            {
+              "x": 0,
+              "y": 30,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_2"
+              }
+            },
+            {
+              "x": 12,
+              "y": 30,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_3"
+              }
+            },
+            {
+              "x": 0,
+              "y": 37,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_4"
+              }
+            },
+            {
+              "x": 12,
+              "y": 37,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_5"
+              }
+            },
+            {
+              "x": 0,
+              "y": 44,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_6"
+              }
+            },
+            {
+              "x": 12,
+              "y": 44,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_7"
+              }
+            },
+            {
+              "x": 0,
+              "y": 51,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_8"
+              }
+            },
+            {
+              "x": 12,
+              "y": 51,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_9"
+              }
+            },
+            {
+              "x": 0,
+              "y": 58,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_10"
+              }
+            },
+            {
+              "x": 12,
+              "y": 58,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_11"
+              }
+            },
+            {
+              "x": 0,
+              "y": 65,
+              "width": 24,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_12"
+              }
+            },
+            {
+              "x": 0,
+              "y": 72,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_13"
+              }
+            },
+            {
+              "x": 12,
+              "y": 72,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_14"
+              }
+            },
+            {
+              "x": 0,
+              "y": 79,
+              "width": 8,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_15"
+              }
+            },
+            {
+              "x": 8,
+              "y": 79,
+              "width": 8,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_16"
+              }
+            },
+            {
+              "x": 16,
+              "y": 79,
+              "width": 8,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_17"
+              }
+            },
+            {
+              "x": 0,
+              "y": 86,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_18"
+              }
+            },
+            {
+              "x": 12,
+              "y": 86,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_19"
+              }
+            },
+            {
+              "x": 0,
+              "y": 93,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_20"
+              }
+            },
+            {
+              "x": 12,
+              "y": 93,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_21"
+              }
+            },
+            {
+              "x": 0,
+              "y": 100,
+              "width": 8,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_22"
+              }
+            },
+            {
+              "x": 8,
+              "y": 100,
+              "width": 8,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_23"
+              }
+            },
+            {
+              "x": 16,
+              "y": 100,
+              "width": 8,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_24"
+              }
+            },
+            {
+              "x": 0,
+              "y": 107,
+              "width": 24,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/6_25"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "variables": [
+      {
+        "kind": "ListVariable",
+        "spec": {
+          "display": {
+            "hidden": false
+          },
+          "allowAllValue": true,
+          "allowMultiple": true,
+          "customAllValue": ".*",
+          "sort": "alphabetical-asc",
+          "plugin": {
+            "kind": "PrometheusLabelValuesVariable",
+            "spec": {
+              "labelName": "zk_host",
+              "matchers": [
+                "solr_ping{zk_host=~\".+\"}"
+              ]
+            }
+          },
+          "name": "zk_host"
+        }
+      },
+      {
+        "kind": "ListVariable",
+        "spec": {
+          "display": {
+            "hidden": false
+          },
+          "allowAllValue": true,
+          "allowMultiple": true,
+          "customAllValue": ".*",
+          "sort": "alphabetical-asc",
+          "plugin": {
+            "kind": "PrometheusLabelValuesVariable",
+            "spec": {
+              "labelName": "base_url",
+              "matchers": [
+                "solr_ping{base_url=~\".+\"}"
+              ]
+            }
+          },
+          "name": "base_url"
+        }
+      },
+      {
+        "kind": "ListVariable",
+        "spec": {
+          "display": {
+            "hidden": false
+          },
+          "allowAllValue": true,
+          "allowMultiple": true,
+          "customAllValue": ".*",
+          "sort": "alphabetical-asc",
+          "plugin": {
+            "kind": "PrometheusLabelValuesVariable",
+            "spec": {
+              "labelName": "collection",
+              "matchers": [
+                "solr_collections_shard_state{zk_host=~\"$zk_host\",collection=~\".+\"}"
+              ]
+            }
+          },
+          "name": "collection"
+        }
+      },
+      {
+        "kind": "ListVariable",
+        "spec": {
+          "display": {
+            "hidden": false
+          },
+          "allowAllValue": true,
+          "allowMultiple": true,
+          "customAllValue": ".*",
+          "sort": "alphabetical-asc",
+          "plugin": {
+            "kind": "PrometheusLabelValuesVariable",
+            "spec": {
+              "labelName": "shard",
+              "matchers": [
+                "solr_collections_shard_state{zk_host=~\"$zk_host\",collection=~\"$collection\",shard=~\".+\"}"
+              ]
+            }
+          },
+          "name": "shard"
+        }
+      },
+      {
+        "kind": "ListVariable",
+        "spec": {
+          "display": {
+            "hidden": false
+          },
+          "allowAllValue": true,
+          "allowMultiple": true,
+          "customAllValue": ".*",
+          "sort": "alphabetical-asc",
+          "plugin": {
+            "kind": "PrometheusLabelValuesVariable",
+            "spec": {
+              "labelName": "replica",
+              "matchers": [
+                "solr_collections_replica_state{zk_host=~\"$zk_host\",collection=~\"$collection\",shard=~\"$shard\",replica=~\".+\"}"
+              ]
+            }
+          },
+          "name": "replica"
+        }
+      },
+      {
+        "kind": "ListVariable",
+        "spec": {
+          "display": {
+            "hidden": false
+          },
+          "allowAllValue": true,
+          "allowMultiple": true,
+          "customAllValue": ".*",
+          "sort": "alphabetical-asc",
+          "plugin": {
+            "kind": "PrometheusLabelValuesVariable",
+            "spec": {
+              "labelName": "core",
+              "matchers": [
+                "solr_collections_replica_state{zk_host=~\"$zk_host\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\"}"
+              ]
+            }
+          },
+          "name": "core"
+        }
+      },
+      {
+        "kind": "ListVariable",
+        "spec": {
+          "display": {
+            "hidden": false
+          },
+          "allowAllValue": true,
+          "allowMultiple": true,
+          "customAllValue": ".*",
+          "sort": "alphabetical-asc",
+          "plugin": {
+            "kind": "PrometheusLabelValuesVariable",
+            "spec": {
+              "labelName": "searchHandler",
+              "matchers": [
+                "solr_metrics_core_query_errors_1minRate{zk_host=~\"$zk_host\",collection=~\"$collection\",shard=~\"$shard\",replica=~\"$replica\"}"
+              ]
+            }
+          },
+          "name": "searchHandler"
+        }
+      }
+    ],
+    "duration": "1h",
+    "refreshInterval": "0s"
+  }
+}
