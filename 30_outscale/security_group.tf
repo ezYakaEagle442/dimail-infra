@@ -112,6 +112,7 @@ locals {
     "solr" = [
       { name = "solr", proto = "tcp", from = "imap_master", port = "8983" },
       { name = "monitoring_solr", proto = "tcp", from = "monitor", port = "8983" },
+      { name = "solr_prom", proto = "tcp", from = "monitor", port = "9854" },
     ]
   }
 
