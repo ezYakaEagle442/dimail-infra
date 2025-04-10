@@ -3,3 +3,9 @@
     name: solr
     state: restarted
     enabled: true
+
+- name: Reload nagios
+  ansible.builtin.systemd:
+    name: nagios
+    state: reloaded
+    enabled: true
