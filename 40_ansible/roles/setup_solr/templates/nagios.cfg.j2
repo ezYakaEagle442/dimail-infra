@@ -5,9 +5,9 @@ define hostgroup {
 }
 
 define service {
-	use	solr-service
+	use			dimail-service
 	service_description	Solr Service
 	hostgroup_name		solr-servers
-	check_command		check_http!'-p 8983 -u /solr/dovecot/admin/ping -s <str name="status">OK</str>'
+	check_command		check_http!'-p 8983 -u /solr/dovecot/admin/ping -s OK'
 }
 
