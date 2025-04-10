@@ -57,7 +57,7 @@
     username: perses
     container:
       name: perses
-      image: docker.io/persesdev/perses
+      image: docker.io/persesdev/perses:v0.50.1
       command: --config=/etc/perses/config.yaml --log.level debug
       volumes:
         - perses_data:/perses
