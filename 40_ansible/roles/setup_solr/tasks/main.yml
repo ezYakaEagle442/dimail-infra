@@ -1,9 +1,9 @@
 ---
-- name: Check solr archive 
+- name: Check solr archive
   ansible.builtin.stat:
     path: /root/solr-8.9.0.tgz
   register: solr_source_tgz
-  tags: [imap, solr] 
+  tags: [imap, solr]
 
 - name: Check solr install script
   ansible.builtin.stat:
@@ -18,12 +18,12 @@
     mode: u=rw,g=r,o=r
     owner: root
     group: root
-  when: solr_source_tgz.stat.exists == false or solr_source_tgz.stat.checksum != '48fc59e2beb9df2a66214876e702ba105d0dfb3a'
+  when: not solr_source_tgz.stat.exists or solr_source_tgz.stat.checksum != '48fc59e2beb9df2a66214876e702ba105d0dfb3a'
   tags: [imap, solr]
 
-- name: Extract install script
-  ansible.builtin.shell: tar xvf /root/solr-8.9.0.tgz -C /root --strip-components=2 solr-8.9.0/bin/install_solr_service.sh
-  when: solr_install_script.stat.exists == false or solr_install_script.stat.checksum != 'a444dba57c25c3f1d20b3c05c3b888b0c8587dab'
+- name: Extract install script # noqa command-instead-of-module
+  ansible.builtin.command: tar xvf /root/solr-8.9.0.tgz -C /root --strip-components=2 solr-8.9.0/bin/install_solr_service.sh
+  when: not solr_install_script.stat.exists or solr_install_script.stat.checksum != 'a444dba57c25c3f1d20b3c05c3b888b0c8587dab'
   changed_when: true
   tags: [imap, solr]
 
@@ -38,8 +38,9 @@
   tags: [imap, solr]
 
 - name: Install solr
-  ansible.builtin.shell: /root/install_solr_service.sh /root/solr-8.9.0.tgz
+  ansible.builtin.command: /root/install_solr_service.sh /root/solr-8.9.0.tgz
   when: "'solr.service' not in ansible_facts.services"
+  changed_when: true
   tags: [imap, solr]
 
 - name: Enable solr service
@@ -50,9 +51,11 @@
   tags: [imap, solr]
 
 - name: Init dovecot index for god sake
-  ansible.builtin.shell: "/opt/solr/bin/solr create -c dovecot"
+  ansible.builtin.command: "/opt/solr/bin/solr create -c dovecot"
   become_user: solr
+  become: true
   when: not solr_index.stat.exists
+  changed_when: true
   tags: [imap, solr]
 
 - name: Configure dovecot index
@@ -62,15 +65,15 @@
     owner: solr
     group: solr
     mode: u=rw,g=r,o=
-  with_items: 
-    - file: "solrconfig.xml" 
+  with_items:
+    - file: "solrconfig.xml"
       url: "https://raw.githubusercontent.com/dovecot/core/main/doc/solr-config-7.7.0.xml"
     - file: "schema.xml"
       url: "https://raw.githubusercontent.com/dovecot/core/main/doc/solr-schema-7.7.0.xml"
   tags: [imap, solr]
   notify: Restart solr
-   
-- name: link schema file
+
+- name: Link schema file
   ansible.builtin.file:
     dest: /var/solr/data/dovecot/conf/managed-schema
     src: /var/solr/data/dovecot/conf/schema.xml

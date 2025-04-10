@@ -13,7 +13,7 @@
     cache_valid_time: 600
   notify:
     - Restart dovecot
-  tags: [imaap, solr]
+  tags: [imap, solr]
 
 - name: Install dovecot-ldap
   when: "'ldap_server' in groups and groups['ldap_server'] | length > 0"
@@ -24,4 +24,3 @@
   notify:
     - Restart dovecot
   tags: [imap]
-
