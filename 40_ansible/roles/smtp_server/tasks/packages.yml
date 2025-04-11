@@ -7,6 +7,7 @@
       - postfix-mysql
       - postsrsd
       - spamc
+      - python3-mysqldb
     state: latest
   notify:
     - Restart postfix
