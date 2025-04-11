@@ -246,6 +246,22 @@
         name: services_status
       tags: [always, services]
 
+- name: Deploy Ohlala-croissant.fr API
+  hosts: api_server
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: setup_ohlala_api
+      tags: [ohlala, ohlala-api]
+
+- name: Deplay Ohlala-croissant.fr UI
+  hosts: webfront
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: setup_ohlala_ui
+      tags: [ohlala, ohlala-ui]
+
 - name: Install Cyberwatch scripts
   hosts: mecol
   become: true
