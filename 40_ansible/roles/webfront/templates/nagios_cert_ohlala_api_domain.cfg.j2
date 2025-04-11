@@ -1,0 +1,15 @@
+
+define service {
+	use			dimail-service
+	service_description	HTTP API service over SSL
+	hostgroup_name		webfront-servers
+	check_command		check_https!'--sni -H api.ohlala-croissant.fr -u /docs -s SwaggerUIBundle'
+}
+
+define service {
+	use			dimail-service
+	service_description	HTTPs cert for api.ohlala-croissant.fr
+	hostgroup_name		webfront-servers
+	check_command		check_ssl_cert!'-P https -m api.ohlala-croissant.fr --sni api.ohlala-croissant.fr --ignore-host-cn'
+}
+

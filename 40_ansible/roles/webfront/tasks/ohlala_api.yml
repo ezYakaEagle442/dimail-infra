@@ -1,0 +1,21 @@
+---
+- name: Test if certificate exists for api.ohlala-croissant.fr
+  ansible.builtin.stat:
+    path: /etc/letsencrypt/live/ohlala_croissant/privkey.pem
+  register: ohlala_api_ssl_certificate
+  tags: [ohlala, ohlala-api, webfront]
+
+- name: Generate nginx config file for server and TLS for api.ohlala_croisant.fr
+  ansible.builtin.template:
+    src: ohlala-croissant-api.conf.j2
+    dest: /etc/nginx/webfront/ohlala-croissant-api.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Reload nginx
+  tags: [ohlala, ohlala-api, webfront]
+
+- name: Ensure Nginx is reloaded now
+  ansible.builtin.meta: flush_handlers
+  tags: [ohlala, ohlala-api, webfront]

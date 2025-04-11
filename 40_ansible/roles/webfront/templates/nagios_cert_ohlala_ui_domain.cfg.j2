@@ -1,0 +1,14 @@
+define service {
+	use			dimail-service
+	service_description	HTTPs cert for www.ohlala-croissant.fr
+	hostgroup_name		webfront-servers
+	check_command		check_ssl_cert!'-P https -m www.ohlala-croissant.fr --sni www.ohlala-croissant.fr --ignore-host-cn'
+}
+
+#define service {
+#	use			dimail-service
+#	service_description	HTTPs cert for ohlala-croissant.fr
+#	hostgroup_name		webfront-servers
+#	check_command		check_ssl_cert!'-P https -m ohlala-croissant.fr --sni ohlala-croissant.fr --ignore-host-cn'
+#}
+

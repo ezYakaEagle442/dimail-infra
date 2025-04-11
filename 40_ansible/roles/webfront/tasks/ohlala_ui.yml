@@ -1,0 +1,29 @@
+---
+- name: Install ohlala-ui package
+  ansible.builtin.apt:
+    deb: "{{ ohlala_ui_package_url }}"
+    allow_downgrade: true
+    state: present
+  failed_when: false
+  tags: [ohlala, ohlala-ui, webfront]
+
+- name: Test if certificate exists for ohlala-croissant.fr
+  ansible.builtin.stat:
+    path: /etc/letsencrypt/live/ohlala_croissant/privkey.pem
+  register: ohlala_ui_ssl_certificate
+  tags: [ohlala, ohlala-ui, webfront]
+
+- name: Generate nginx config file for server and TLS for ohlala_croisant.fr
+  ansible.builtin.template:
+    src: ohlala-croissant-ui.conf.j2
+    dest: /etc/nginx/webfront/ohlala-croissant-ui.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Reload nginx
+  tags: [ohlala, ohlala-ui, webfront]
+
+- name: Ensure Nginx is reloaded now
+  ansible.builtin.meta: flush_handlers
+  tags: [ohlala, ohlala-ui, webfront]

@@ -116,7 +116,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: webfront
-      tags: [api, keycloak, monitor, monitorcert, ox, oxplugins, webfront]
+      tags: [api, ohlala, ohlala-api, ohlala-ui, keycloak, monitor, monitorcert, ox, oxplugins, webfront]
 
 - name: Install MariaDB on the sql servers
   hosts: sql_master, sql_slave
@@ -253,14 +253,6 @@
     - ansible.builtin.include_role:
         name: setup_ohlala_api
       tags: [ohlala, ohlala-api]
-
-- name: Deplay Ohlala-croissant.fr UI
-  hosts: webfront
-  become: true
-  tasks:
-    - ansible.builtin.include_role:
-        name: setup_ohlala_ui
-      tags: [ohlala, ohlala-ui]
 
 - name: Install Cyberwatch scripts
   hosts: mecol

@@ -88,3 +88,4 @@
       stop_signal: 9 # SIGKILL
       hostname: api
   tags: [ohlala, ohlala-api]
+

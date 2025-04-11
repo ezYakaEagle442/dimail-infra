@@ -18,6 +18,28 @@
       ansible.builtin.include_tasks: monitor_api.yml
       tags: [webfront, api, monitor, monitorcert]
 
+- name: Setup webfront for the Ohlala-API
+  when: "'api_server' in groups and groups['api_server'] | length > 0"
+  tags: [webfront, ohlala, ohlala-api, monitor, monitorcert]
+  block:
+    - name: Setup nginx for the Ohlala-API
+      ansible.builtin.include_tasks: ohlala_api.yml
+      tags: [webfront, ohlala, ohlala-api]
+    - name: Setup nagios http cert checks for Ohlala-API domain
+      ansible.builtin.include_tasks: monitor_ohlala_api.yml
+      tags: [webfront, ohlala, ohlala-api, monitor, monitorcert]
+
+- name: Setup webfront for the Ohlala-UI
+  #when: Something smart to be defined
+  tags: [webfront, ohlala, ohlala-ui, monitor, monitorcert]
+  block:
+    - name: Setup nginx for the Ohlala-UI
+      ansible.builtin.include_tasks: ohlala_ui.yml
+      tags: [webfront, ohlala, ohlala-ui]
+    - name: Setup nagios http cert checks for Ohlala-UI domain
+      ansible.builtin.include_tasks: monitor_ohlala_ui.yml
+      tags: [webfront, ohlala, ohlala-ui, monitor, monitorcert]
+
 - name: Setup webfront for Keycloack
   when: "'keycloak' in groups and groups['keycloak'] | length > 0"
   tags: [webfront, keycloak, monitor, monitorcert]
@@ -51,6 +73,8 @@
       - 'api.conf'
       - 'keycloak.conf'
       - 'ox-upstream.conf'
+      - 'ohlala-croissant-api.conf'
+      - 'ohlala-croissant-ui.conf'
     may_notify:
       - Reload nginx
-  tags: [webfront, api, monitor, ox, keycloak, monitorcert]
+  tags: [webfront, api, ohlala, ohlala-api, ohlala-ui, monitor, ox, keycloak, monitorcert]
