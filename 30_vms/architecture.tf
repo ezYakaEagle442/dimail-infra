@@ -291,5 +291,6 @@ locals {
     mail_filter = local.rules_mail_filter
     backup_role = local.rules_ox
     ox = []
+    solr = []
   }
 }

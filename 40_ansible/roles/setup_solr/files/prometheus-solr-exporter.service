@@ -1,0 +1,14 @@
+[Unit]
+Description=Prometheus Solr Exporter
+After=network-online.target
+
+[Service]
+User=solr
+Restart=on-failure
+
+#Change this line if you download the
+#Prometheus on different path user
+ExecStart=bash /opt/solr/contrib/prometheus-exporter/bin/solr-exporter -p 9854 -f /opt/solr/contrib/prometheus-exporter/conf/solr-exporter-config.xml 
+
+[Install]
+WantedBy=multi-user.target

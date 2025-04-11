@@ -140,7 +140,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: keycloak_server
-      tags: [keycloak, keycloak_config]
+      tags: [keycloak, keycloak_config, never]
 
 - name: Install Open-Xchange on the OX servers
   hosts: ox
@@ -174,13 +174,21 @@
         name: mail_filter
       tags: [spam]
 
+- name: Install solr indexation server
+  hosts: solr
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: setup_solr
+      tags: [imap, solr]
+
 - name: Install dovecot on imap master and imap slave
   hosts: imap_master, imap_slave
   become: true
   tasks:
     - ansible.builtin.include_role:
         name: imap_server
-      tags: [imap, imapdb, monitor, monitorimap]
+      tags: [imap, imapdb, monitor, monitorimap, solr]
 
 - name: Setup the main server as imap master
   hosts: imap_master

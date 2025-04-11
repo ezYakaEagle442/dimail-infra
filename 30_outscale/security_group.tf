@@ -109,6 +109,11 @@ locals {
       { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
     ],
     "backup_role" = [],
+    "solr" = [
+      { name = "solr", proto = "tcp", from = "imap_master", port = "8983" },
+      { name = "monitoring_solr", proto = "tcp", from = "monitor", port = "8983" },
+      { name = "solr_prom", proto = "tcp", from = "monitor", port = "9854" },
+    ]
   }
 
   # On merge les security groups génériques avec les global_security_groups

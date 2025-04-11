@@ -8,11 +8,12 @@
       - dovecot-lmtpd
       - dovecot-sieve
       - dovecot-managesieved
+      - dovecot-solr
     state: latest
     cache_valid_time: 600
   notify:
     - Restart dovecot
-  tags: [imap]
+  tags: [imap, solr]
 
 - name: Install dovecot-ldap
   when: "'ldap_server' in groups and groups['ldap_server'] | length > 0"
