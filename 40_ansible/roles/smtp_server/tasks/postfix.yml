@@ -97,6 +97,7 @@
     - alias_domains_mysql.cf
     - mailbox_domains_mysql.cf
     - mailbox_maps_mysql.cf
+    - nosrs_mysql.cf
     - relay_domains_mysql.cf
     - sender_login_map_mysql.cf
     - transport

@@ -116,7 +116,7 @@ message_size_limit = 20000000
 # Required to avoid conflicts between alias and SPF
 # cf. https://github.com/roehling/postsrsd#configuration
 
-sender_canonical_maps = tcp:localhost:10001
+sender_canonical_maps = mysql:/etc/postfix/nosrs_mysql.cf, tcp:localhost:10001
 sender_canonical_classes = envelope_sender
 recipient_canonical_maps = tcp:localhost:10002
 recipient_canonical_classes= envelope_recipient,header_recipient
