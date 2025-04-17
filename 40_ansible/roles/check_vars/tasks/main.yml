@@ -9,8 +9,7 @@
     - { name: masters }
     - { name: client_contexts }
     - { name: ox_server_docs_url, schema: string }
-    #    - { name: prometheus }
-    #    - { name: api_jwt_secret, schema: password,
+    - { name: rate_limiting_policy_report_recipients, schema: list_of_emails }
     - { name: api_jwt_secret, schema: string,
         when: "{{ 'api_server' in groups and groups['api_server'] | length > 0 | bool }}" }
   loop_control:

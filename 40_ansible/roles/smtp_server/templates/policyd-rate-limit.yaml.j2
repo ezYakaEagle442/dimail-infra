@@ -103,7 +103,7 @@ report_from: Postmaster <postmaster@system.{{ host_domain.name }}>
 #     - foo@example.com
 #     - bar@example.com
 report_to:
-{% for recipient in rate_limiting_policy_report_recipient %}
+{% for recipient in rate_limiting_policy_report_recipients %}
   - {{ recipient }}
 {% endfor %}
 
