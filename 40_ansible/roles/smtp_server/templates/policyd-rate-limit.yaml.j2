@@ -103,8 +103,9 @@ report_from: Postmaster <postmaster@system.{{ host_domain.name }}>
 #     - foo@example.com
 #     - bar@example.com
 report_to:
-  - christophe.ninucci@numerique.gouv.fr
-  - benjamin.bayart@numerique.gouv.fr
+{% for recipient in rate_limiting_policy_report_recipient %}
+  - {{ recipient }}
+{% endfor %}
 
 # Subject of the report email
 report_subject: "policyd-rate-limit report"
