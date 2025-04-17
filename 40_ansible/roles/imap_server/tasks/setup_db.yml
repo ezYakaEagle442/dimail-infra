@@ -219,5 +219,5 @@
           WHERE table_name = 'limit_report'
             AND table_schema='dovecot'
             AND column_name = 'id'
-        update_query: "ALTER TABLE mail_count MODIFY COLUMN id VARCHAR(256)"
+        update_query: "ALTER TABLE limit_report MODIFY COLUMN id VARCHAR(256)"
   tags: [imap, imapdb]
