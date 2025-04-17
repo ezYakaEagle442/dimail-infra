@@ -30,7 +30,7 @@
       tags: [webfront, ohlala, ohlala-api, monitor, monitorcert]
 
 - name: Setup webfront for the Ohlala-UI
-  #when: Something smart to be defined
+  # when: Something smart to be defined
   tags: [webfront, ohlala, ohlala-ui, monitor, monitorcert]
   block:
     - name: Setup nginx for the Ohlala-UI

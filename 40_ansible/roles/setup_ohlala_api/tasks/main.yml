@@ -21,9 +21,9 @@
   community.mysql.mysql_user:
     login_user: root
     login_password: "{{ mysql_root_pwd }}"
-    name: ohlala 
+    name: ohlala
     password: "{{ mysql_ohlala_pwd }}"
-    host: "{{ hostvars[groups['api_server'].0].private_ip }}" 
+    host: "{{ hostvars[groups['api_server'].0].private_ip }}"
     priv: "ohlala.*:ALL"
     column_case_sensitive: true
     state: present
@@ -88,4 +88,3 @@
       stop_signal: 9 # SIGKILL
       hostname: api
   tags: [ohlala, ohlala-api]
-

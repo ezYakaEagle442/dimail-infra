@@ -1,4 +1,4 @@
 ---
 dependencies:
   - role: temurin
-  - role: nagios_services 
+  - role: nagios_services
