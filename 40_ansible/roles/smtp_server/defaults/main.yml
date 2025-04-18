@@ -1,2 +1,2 @@
 ---
-debug : "{{ rate_limiting_policy_debug | default(false) }}"
+debug: "{{ rate_limiting_policy_debug | default(false) }}"
