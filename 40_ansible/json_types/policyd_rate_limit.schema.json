@@ -1,0 +1,38 @@
+{
+  "$id": "file://{{ playbook_dir }}/json_types/policyd_rate_limit.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "la config de rate_limiting d'envoi de mail",
+  "type": "object",
+  "properties": {
+    "debug": {
+      "type": "boolean"
+    },
+    "default_limits": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "minItems": 1
+    },
+    "report_recipients": {
+      "$ref": "./list_of_emails.schema.json"
+    },
+    "report_limits": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 1
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "debug", "default_limits", "report_recipients", "report_limits"
+  ]
+}
+

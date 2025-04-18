@@ -110,7 +110,7 @@ report_to:
 # Subject of the report email
 report_subject: "policyd-rate-limit report"
 # List of number of seconds from the limits list for which you want to be reported.
-report_limits: [60]
+report_limits: {{ policyd_rate_limit.report_limits }}
 # Only send a report if some users have reach a reported limit.
 # Otherwise, empty reports may be sent.
 report_only_if_needed: True

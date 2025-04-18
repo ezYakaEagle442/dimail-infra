@@ -168,6 +168,7 @@
         PRIMARY KEY(name)
       )
     updates: []
+  when: features.use_policyd_rate_limit
   tags: [imap, imapdb]
 
 - name: Create table 'mail_count' in 'dovecot' database
@@ -195,6 +196,7 @@
             AND table_schema='dovecot'
             AND column_name = 'id'
         update_query: "ALTER TABLE mail_count MODIFY COLUMN id VARCHAR(256)"
+  when: features.use_policyd_rate_limit
   tags: [imap, imapdb]
 
 - name: Create table 'limit_report' in 'dovecot' database
@@ -220,4 +222,5 @@
             AND table_schema='dovecot'
             AND column_name = 'id'
         update_query: "ALTER TABLE limit_report MODIFY COLUMN id VARCHAR(256)"
+  when: features.use_policyd_rate_limit
   tags: [imap, imapdb]
