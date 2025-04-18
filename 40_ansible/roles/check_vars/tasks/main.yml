@@ -8,9 +8,9 @@
     - { name: certbot_register_email, schema: email }
     - { name: masters }
     - { name: client_contexts }
+    - { name: policyd_rate_limit,
+        when: "{{ features.use_policyd_rate_limit }}" }
     - { name: ox_server_docs_url, schema: string }
-    #    - { name: prometheus }
-    #    - { name: api_jwt_secret, schema: password,
     - { name: api_jwt_secret, schema: string,
         when: "{{ 'api_server' in groups and groups['api_server'] | length > 0 | bool }}" }
   loop_control:

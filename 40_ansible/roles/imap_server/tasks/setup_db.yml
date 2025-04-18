@@ -168,6 +168,7 @@
         PRIMARY KEY(name)
       )
     updates: []
+  when: features.use_policyd_rate_limit
   tags: [imap, imapdb]
 
 - name: Create table 'mail_count' in 'dovecot' database
@@ -189,10 +190,37 @@
     updates:
       - name: "ensure id is varchar(256)"
         need_query: >
-          SELECT column_type = 'varchar(256)' as update_needed
+          SELECT column_type != 'varchar(256)' as update_needed
           FROM information_schema.columns
           WHERE table_name = 'mail_count'
             AND table_schema='dovecot'
             AND column_name = 'id'
         update_query: "ALTER TABLE mail_count MODIFY COLUMN id VARCHAR(256)"
+  when: features.use_policyd_rate_limit
+  tags: [imap, imapdb]
+
+- name: Create table 'limit_report' in 'dovecot' database
+  ansible.builtin.include_role:
+    name: setup_db_table
+  run_once: true
+  vars:
+    db_name: dovecot
+    table_name: limit_report
+    create_table_query: |
+      CREATE TABLE `limit_report` (
+        `id` varchar(256) NOT NULL,
+        `delta` int(11) NOT NULL,
+        `hit` int(11) NOT NULL DEFAULT 0,
+        UNIQUE KEY `limit_report_index` (`id`,`delta`)
+      )
+    updates:
+      - name: "ensure id is varchar(256)"
+        need_query: >
+          SELECT column_type != 'varchar(256)' as update_needed
+          FROM information_schema.columns
+          WHERE table_name = 'limit_report'
+            AND table_schema='dovecot'
+            AND column_name = 'id'
+        update_query: "ALTER TABLE limit_report MODIFY COLUMN id VARCHAR(256)"
+  when: features.use_policyd_rate_limit
   tags: [imap, imapdb]

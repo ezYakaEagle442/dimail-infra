@@ -23,7 +23,7 @@ datadir                 = /var/mysql/data
 log_output = FILE
 general_log = 0
 general_log_file = /var/log/mysql/mysql.log
-
+max_connections = 300
 
 # Broken reverse DNS slows down connections considerably and name resolve is
 # safe to skip if there are no "host by domain name" access grants

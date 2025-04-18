@@ -19,4 +19,5 @@
     allow_downgrade: true
     state: present
   failed_when: false
+  when: features.use_policyd_rate_limit
   tags: [smtp]

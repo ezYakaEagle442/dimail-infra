@@ -138,4 +138,5 @@
     owner: root
     group: root
   tags: [smtp]
+  when: features.use_policyd_rate_limit
   notify: Restart policyd
