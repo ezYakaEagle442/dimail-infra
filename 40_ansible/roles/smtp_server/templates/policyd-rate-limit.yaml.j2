@@ -1,5 +1,5 @@
 # Make policyd-rate-limit output logs to stderr
-debug: {{ debug }}
+debug: {{ policyd_rate_limit.debug }}
 
 # The user policyd-rate-limit will use to drop privileges.
 user: "policyd-rate-limit"
@@ -41,9 +41,9 @@ socket_permission: 0666
 # exeeded (more than 'number of emails' on 'number of seconds' for an ip address or an sasl
 # username), postfix will return a temporary failure.
 limits:
-    - [100, 60] # limit to 100 mails by minutes
-    - [3000, 3600] # limit to 3000 mails by hour
-    - [5000, 86400] # limit to 5000 mail per 24h
+{% for limit in policyd_rate_limit.default_limits %}
+  - {{ limit }}
+{% endfor %}
 
 # dict of id -> limit list. Used to override limits and use custom limits for
 # a particular id. Use an empty list for no limits for a particular id.
@@ -103,7 +103,7 @@ report_from: Postmaster <postmaster@system.{{ host_domain.name }}>
 #     - foo@example.com
 #     - bar@example.com
 report_to:
-{% for recipient in rate_limiting_policy_report_recipients %}
+{% for recipient in policyd_rate_limit.report_recipients %}
   - {{ recipient }}
 {% endfor %}
 
