@@ -8,7 +8,10 @@ mail_location = maildir:/var/mail/imap_mailboxes/%d/%2n/%n
 mail_privileged_group = mail
 mail_uid = dovenull
 mail_home = /var/mail/sieve/%d/%2n/%n
-mail_plugins = virtual {{ 'fts fts_solr' if imap_enable_fts }}
+mail_plugins = virtual
+{% if groups['solr'] | length > 0 %}
+mail_plugins = $mail_plugins fts fts_solr
+{% endif %}
 
 default_process_limit = 100
 namespace inbox {
@@ -171,9 +174,9 @@ protocol sieve {
 plugin {
   sieve = file:/var/mail/sieve/%d/%2n/%n;active=/var/mail/sieve/%d/%2n/%n/active
 
-{% if imap_enable_fts %}
+{% if groups['solr'] | length > 0 %}
   fts = solr
-  fts_solr = url=http://{{ hostvars[groups['solr'].0].priv_fqdn }}:8983/solr/dovecot/ debug
+  fts_solr = url=http://{{ hostvars[groups['solr'].0].priv_fqdn }}:8983/solr/dovecot/
   fts_autoindex = yes 
   fts_autoindex_exclude = \Trash
   fts_autoindex_exclude2 = Brouillons
