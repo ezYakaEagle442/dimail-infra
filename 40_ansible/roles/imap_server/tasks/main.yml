@@ -21,9 +21,3 @@
   notify:
     - Reload nagios
 
-- name: Improve 'max_user_instances' limit
-  ansible.posix.sysctl:
-    name: fs.inotify.max_user_instances
-    value: 256
-    sysctl_set: true
-  tags: [imap]

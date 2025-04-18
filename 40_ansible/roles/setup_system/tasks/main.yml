@@ -6,6 +6,7 @@
     - bashrc.yml
     - vimrc.yml
     - upgrade.yml
+    - sysctl.yml
   tags: [system, home]
 
 - name: Install the local dns resolver
