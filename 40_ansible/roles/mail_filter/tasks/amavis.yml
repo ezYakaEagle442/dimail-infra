@@ -15,4 +15,6 @@
     job: /usr/bin/systemctl restart amavis
     weekday: 0 # le dimanche
     user: root
+    hour: 1
+    minute: 11
   tags: [spam]
