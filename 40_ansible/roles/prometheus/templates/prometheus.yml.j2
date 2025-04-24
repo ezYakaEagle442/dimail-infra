@@ -82,6 +82,7 @@ scrape_configs:
         - {{ hostvars[host].priv_fqdn }}:9100
 {% endfor %}
 
+{% if 'solr' in groups %}
   - job_name: "solr"
     metrics_path: '/metrics'
     scheme: 'http'
@@ -90,4 +91,4 @@ scrape_configs:
 {% for host in groups['solr'] | sort %}
         - {{ hostvars[host].priv_fqdn }}:9854
 {% endfor %}
-
+{% endif %}
