@@ -21,6 +21,9 @@
     },
     "use_rclone_for_backup": {
       "type": "boolean"
+    },
+    "use_dimail_plugins": {
+      "type": "boolean"
     }
   },
   "required": [

@@ -4,7 +4,7 @@ DIRNAME="$1"
 TASKNAME="$2"
 USERNAME="$3"
 
-if [ "$USERNAME" != `id -u -n` ]; then
+if [ "$USERNAME" != `id -u -n` ]; then
 	echo Tu as mélangé des choses.
 	echo Je suis `id -u -n`.
 	echo Tu me dis de faire des backups pour $USERNAME.
