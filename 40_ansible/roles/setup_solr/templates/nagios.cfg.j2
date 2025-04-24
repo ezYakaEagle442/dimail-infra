@@ -1,6 +1,6 @@
 define hostgroup {
 	hostgroup_name	solr-servers
-	Alias		Solr servers
+	alias		Solr servers
 	members		{{ groups['solr'] | map ('extract', hostvars, ['hostname']) | product(['priv']) | map('join', '_') | join(', ') }}
 }
 
