@@ -16,7 +16,7 @@
     cron_file: backup-mail
     user: root
     name: backup mails
-    minute: 0
+    minute: 30
     hour: 0
     job: /usr/bin/rclone --config /etc/rclone.conf sync /var/mail/ {{ rclone.profile }}:{{ rclone.bucket_name }}
   when: features.use_rclone_for_backup

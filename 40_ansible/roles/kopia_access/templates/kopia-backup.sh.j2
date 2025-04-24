@@ -1,0 +1,33 @@
+#!/bin/bash
+
+DIRNAME="$1"
+TASKNAME="$2"
+USERNAME="$3"
+
+if [ "$USERNAME" != `id -u -n` ]; then
+	echo Tu as mélangé des choses.
+	echo Je suis `id -u -n`.
+	echo Tu me dis de faire des backups pour $USERNAME.
+	exit 1
+fi
+
+if [ ! -d "$DIRNAME" ]; then
+	echo Tu me demandes de backuper le répertoire "$DIRNAME" qui n\'existe pas.
+	exit 1
+fi
+
+{% for key,value in kopia_env.items() %}
+export "{{ key }}"="{{ value }}"
+{% endfor %}
+
+/usr/bin/kopia repository connect s3 \
+	--endpoint "{{ kopia.s3_credentials.endpoint | urlsplit('hostname') }}" \
+	--bucket "{{ kopia.bucket_name }}" \
+	--access-key "{{ kopia.s3_credentials.access_key }}" \
+	--secret-access-key "{{ kopia.s3_credentials.secret_key }}" \
+	--override-hostname "{{ priv_fqdn }}" \
+	--override-username "$USERNAME"
+
+/usr/bin/kopia snapshot create $DIRNAME --description="backup $TASKNAME for {{ env_name }}"
+
+

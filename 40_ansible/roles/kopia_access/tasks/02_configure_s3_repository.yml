@@ -53,26 +53,11 @@
       become: true
       become_user: "{{ backup_username }}"
 
-    - name: Programme une connexion au repo régulière
-      ansible.builtin.cron:
-        name: Connecte Kopia au repository
-        minute: "1"
-        hour: "0-8,18-23"
-        job: /usr/bin/kopia repository connect s3
-          --endpoint "{{ kopia.s3_credentials.endpoint | urlsplit('hostname') }}"
-          --bucket "{{ le_seau_s3.name }}"
-          --access-key "{{ kopia.s3_credentials.access_key }}"
-          --secret-access-key "{{ kopia.s3_credentials.secret_key }}"
-          --override-hostname "{{ priv_fqdn }}"
-          --override-username "{{ backup_username }}"
-        cron_file: "kopia_{{ backup_task }}"
-        user: "{{ backup_username }}"
+    - name: Install the kopia backup script
+      ansible.builtin.template:
+        src: kopia-backup.sh.j2
+        dest: /usr/bin/kopia-backup.sh
+        owner: root
+        group: root
+        mode: u=rwx
 
-    - name: Ajoute l'env du fichier cron
-      ansible.builtin.cron:
-        cron_file: "kopia_{{ backup_task }}"
-        user: "{{ backup_username }}"
-        env: true
-        name: "{{ item.key }}"
-        job: "{{ item.value }}"
-      loop: "{{ kopia_env | dict2items }}"

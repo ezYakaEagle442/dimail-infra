@@ -18,4 +18,4 @@
     name: kopia create snapshot
     minute: "{{ backup_minute | default(5) }}"
     hour: "{{ backup_hour | default(0) }}"
-    job: "/usr/bin/kopia snapshot create {{ backup_directory }} --description='backup {{ backup_task }} for {{ env_name }}'"
+    job: "/usr/bin/kopia-backup.sh '{{ backup_directory }}' '{{ backup_task }}' '{{ backup_username }}'"

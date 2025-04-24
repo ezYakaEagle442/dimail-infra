@@ -22,8 +22,8 @@
     cron_file: backup-mariadb
     user: backup
     name: backup mariadb databases
-    minute: "0"
-    hour: "0"
+    minute: "30"
+    hour: "2"
     job: "{{ db_server_mariadb_backup_tmp_dir }}/backup-mariadb.sh"
   tags: [mariadb]
 
@@ -33,14 +33,15 @@
     user: backup
     name: store mariadb databases backup in bucket
     minute: 15
-    hour: 0
+    hour: 4
     job: /usr/bin/rclone --config /etc/rclone.conf copy
       {{ db_server_mariadb_backup_tmp_dir }}
       {{ rclone.profile }}:{{ rclone.bucket_name }}/mariadb-backup
       --ignore-existing
+  when: features.use_rclone_for_backup
   tags: [mariadb]
 
-- name: Configure les backups
+- name: Configure les backups avec kopia
   ansible.builtin.include_role:
     name: kopia_access
     apply:
@@ -49,8 +50,8 @@
     backup_username: backup
     backup_task: sauvegarde_mariadb
     backup_directory: "{{ db_server_mariadb_backup_tmp_dir }}"
-    backup_minute: "30"
-    backup_hour: "0"
+    backup_minute: "0"
+    backup_hour: "4"
     backup_ignore:
       - backup-mariadb-*
   when: features.use_kopia_for_backup
