@@ -1,0 +1,21 @@
+---
+- name: Configure Kopia ignore files
+  when: backup_ignore is defined and backup_ignore | length > 0
+  ansible.builtin.copy:
+    dest: "{{ backup_directory }}/.kopiaignore"
+    owner: "{{ backup_username }}"
+    group: "{{ backup_username }}"
+    mode: u=rx,g=r,o=r
+    content: |
+      {% for file in backup_ignore %}
+      {{ file }}
+      {% endfor %}
+
+- name: Configure cron Kopia to backup /var/mail directory
+  ansible.builtin.cron:
+    cron_file: "kopia_{{ backup_task }}"
+    user: "{{ backup_username }}"
+    name: kopia create snapshot
+    minute: "{{ backup_minute | default(5) }}"
+    hour: "{{ backup_hour | default(0) }}"
+    job: "/usr/bin/kopia snapshot create {{ backup_directory }} --description='backup {{ backup_task }} for {{ env_name }}'"

@@ -8,34 +8,50 @@
     mode: u=rwx,g=rx,o=rx
   tags: [mariadb]
 
+- name: Create mariadb backup script
+  ansible.builtin.template:
+    src: backup-mariadb.sh.j2
+    dest: "{{ db_server_mariadb_backup_tmp_dir }}/backup-mariadb.sh"
+    mode: u=rwx,g=r,o=r
+    owner: backup
+    group: backup
+  tags: [mariadb]
+
 - name: Configure cron that backup MariaDB databases
   ansible.builtin.cron:
     cron_file: backup-mariadb
     user: backup
     name: backup mariadb databases
-    minute: 0
-    hour: 0
-    job: >-
-      /usr/bin/mysqldump
-      --single-transaction
-      --host={{ db_server_mariadb_backup_host }}
-      --port={{ db_server_mariadb_backup_port }}
-      --user={{ db_server_mariadb_backup_user }}
-      --password={{ db_server_mariadb_backup_password }}
-      --databases {{ db_server_mariadb_backup_databases | join(' ') }}
-      > {{ db_server_mariadb_backup_tmp_dir }}/backup-mariadb-`date +\%Y\%m\%dT\%H\%M\%S`.sql
+    minute: "0"
+    hour: "0"
+    job: "{{ db_server_mariadb_backup_tmp_dir }}/backup-mariadb.sh"
   tags: [mariadb]
 
-- name: Configure cron that store MariaDB backup to bucket
+- name: Configure cron Rclone that store MariaDB backup to bucket
   ansible.builtin.cron:
     cron_file: store-mariadb-backup-in-bucket
     user: backup
     name: store mariadb databases backup in bucket
     minute: 15
     hour: 0
-    job: >-
-      /usr/bin/rclone --config /etc/rclone.conf copy
+    job: /usr/bin/rclone --config /etc/rclone.conf copy
       {{ db_server_mariadb_backup_tmp_dir }}
-      {{ rclone_profile }}:{{ bucket_name }}/mariadb-backup
+      {{ rclone.profile }}:{{ rclone.bucket_name }}/mariadb-backup
       --ignore-existing
+  tags: [mariadb]
+
+- name: Configure les backups
+  ansible.builtin.include_role:
+    name: kopia_access
+    apply:
+      tags: [mariadb]
+  vars:
+    backup_username: backup
+    backup_task: sauvegarde_mariadb
+    backup_directory: "{{ db_server_mariadb_backup_tmp_dir }}"
+    backup_minute: "30"
+    backup_hour: "0"
+    backup_ignore:
+      - backup-mariadb-*
+  when: features.use_kopia_for_backup
   tags: [mariadb]

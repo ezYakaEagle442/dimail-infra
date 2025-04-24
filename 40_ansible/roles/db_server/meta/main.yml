@@ -1,4 +1,5 @@
 ---
 dependencies:
   - role: rclone_access
+    when: features.use_rclone_for_backup or features.use_s3_for_replication
   - role: nagios_services

@@ -94,7 +94,7 @@
       ansible.builtin.command: >
         rclone --config /etc/rclone.conf copy
           /tmp/dump.sql
-          {{ rclone_profile }}:{{ bucket_name }}/replica
+          {{ rclone.profile }}:{{ rclone.bucket_name }}/replica
       delegate_to: "{{ groups['sql_master'].0 }}"
       changed_when: true
 
@@ -110,7 +110,7 @@
       when: features.use_s3_for_replication
       ansible.builtin.command: >
         rclone --config /etc/rclone.conf copy
-          {{ rclone_profile }}:{{ bucket_name }}/replica/dump.sql
+          {{ rclone.profile }}:{{ rclone.bucket_name }}/replica/dump.sql
           /tmp
       changed_when: true
 

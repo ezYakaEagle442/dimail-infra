@@ -1,0 +1,3 @@
+kopia_cache_directory: "/var/kopia/{{ backup_username }}/{{ backup_task }}/cache"
+kopia_log_directory: "/var/kopia/{{ backup_username }}/{{ backup_task }}/log"
+kopia_config_path: "/var/kopia/{{ backup_username }}/{{ backup_task }}/repository.config"

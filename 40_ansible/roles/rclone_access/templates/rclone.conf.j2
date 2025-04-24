@@ -1,10 +1,10 @@
-[{{ rclone_profile }}]
+[{{ rclone.profile }}]
 type = s3
 provider = Other
 env_auth = false
-access_key_id = {{ rclone_s3_access_key }}
-secret_access_key = {{ rclone_s3_secret_access_key }}
-endpoint = {{ rclone_endpoint }}
+access_key_id = {{ rclone.s3_credentials.access_key }}
+secret_access_key = {{ rclone.s3_credentials.secret_key }}
+endpoint = {{ rclone.s3_credentials.endpoint }}
 acl = private
-region = {{ rclone_region }}
-location_constraint = {{ rclone_region }}
+region = {{ rclone.s3_credentials.region }}
+location_constraint = {{ rclone.s3_credentials.region }}

@@ -1,0 +1,23 @@
+---
+- name: Installe Kopia et configure les backups
+  when: features.use_kopia_for_backup
+  block:
+    - name: Vérifie que les variables nécessaires sont bien définies
+      ansible.builtin.assert:
+        that:
+          - backup_username is defined
+          - backup_username | length > 0
+          - backup_task is defined
+          - backup_task | length > 0
+          - backup_directory is defined
+          - backup_directory | length > 0
+        fail_msg: "Les variables nécessaires ne sont pas renseignées"
+
+    - name: Installe Kopia
+      ansible.builtin.include_tasks: 01_install_binary.yml
+
+    - name: Configure Kopia S3 repository
+      ansible.builtin.include_tasks: 02_configure_s3_repository.yml
+
+    - name: Configure Kopia snapshots
+      ansible.builtin.include_tasks: 03_configure_snapshots.yml

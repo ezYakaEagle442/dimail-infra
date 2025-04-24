@@ -8,11 +8,21 @@
       - dovecot-lmtpd
       - dovecot-sieve
       - dovecot-managesieved
+    state: latest
+    cache_valid_time: 600
+  notify:
+    - Restart dovecot
+  tags: [imap, solr]
+
+- name: Install dovecot-solr
+  ansible.builtin.apt:
+    package:
       - dovecot-solr
     state: latest
     cache_valid_time: 600
   notify:
     - Restart dovecot
+  when: "'solr' in groups and groups['solr'] | length > 0"
   tags: [imap, solr]
 
 - name: Install dovecot-ldap

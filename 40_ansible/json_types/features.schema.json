@@ -1,0 +1,34 @@
+{
+  "$id": "file://{{ playbook_dir }}/json_types/features.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "description des features de déploiement",
+  "type": "object",
+  "properties": {
+    "use_local_resolver": {
+      "type": "boolean"
+    },
+    "use_custom_sshd_config": {
+      "type": "boolean"
+    },
+    "use_s3_for_replication": {
+      "type": "boolean"
+    },
+    "use_kopia_for_backup": {
+      "type": "boolean"
+    },
+    "use_policyd_rate_limit": {
+      "type": "boolean"
+    },
+    "use_rclone_for_backup": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "use_local_resolver",
+    "use_custom_sshd_config",
+    "use_s3_for_replication",
+    "use_kopia_for_backup",
+    "use_policyd_rate_limit"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,30 @@
+---
+- name: Add Kopia repo key to trusted.gpg
+  ansible.builtin.apt_key:
+    url: https://kopia.io/signing-key
+    id: 7FB99DFD47809F0D5339D7D92273699AFD56A556
+    state: present
+
+- name: Add Kopia to source list
+  ansible.builtin.apt_repository:
+    repo: deb http://packages.kopia.io/apt/ stable main
+    state: present
+    filename: kopia
+    update_cache: true
+
+- name: Install Kopia
+  ansible.builtin.apt:
+    name: kopia
+    state: latest
+    update_cache: true
+
+- name: Create Kopia directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: u=rwx,g=rx,o=rx
+    owner: "{{ backup_username }}"
+    group: "{{ backup_username }}"
+  loop:
+    - "{{ kopia_cache_directory }}"
+    - "{{ kopia_log_directory }}"

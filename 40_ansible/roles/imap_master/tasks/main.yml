@@ -11,17 +11,41 @@
     - Restart rsync
   tags: [imap, imap_master]
 
-- name: Configure cron job for debian user to launch backup sync to s3 bucket
+- name: Configure cron job backup (rclone)
   ansible.builtin.cron:
     cron_file: backup-mail
     user: root
     name: backup mails
     minute: 0
     hour: 0
-    job: /usr/bin/rclone --config /etc/rclone.conf sync /var/mail/ {{ rclone_profile }}:{{ bucket_name }}
+    job: /usr/bin/rclone --config /etc/rclone.conf sync /var/mail/ {{ rclone.profile }}:{{ rclone.bucket_name }}
+  when: features.use_rclone_for_backup
   tags: [imap, imap_master]
 
 # C'est le user ROOT qui fait lance la commande RCLONE - J'ai essayé avec le user Dovenull
 # (qui possède les droits sur les fichiers de mail), mais il n'a pas l'air d'avoir accès à Rclone
 # J'ai essayé en rajoutant le user debian au groupe Dovenull mais il y a des fichiers auxquels il ne peut accéder
 # Et qui ne sont accessibles que par Dovenull.
+
+# - name: Add dovenull user to backup group
+#   ansible.builtin.user:
+#     name: dovenull
+#     groups: backup
+#   tags: [imap, imap_master]
+
+- name: Configure les backups (kopia)
+  ansible.builtin.include_role:
+    name: kopia_access
+    apply:
+      tags: [imap, imap_master]
+  vars:
+    backup_username: dovenull
+    backup_task: sauvegarde_des_mails
+    backup_directory: /var/mail
+    backup_minute: "3"
+    backup_hour: "7,20"
+    backup_ignore:
+      - "/lost+found"
+      - "# un commentaire pour rigoler un peu"
+  when: features.use_kopia_for_backup
+  tags: [imap, imap_master]

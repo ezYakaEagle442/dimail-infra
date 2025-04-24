@@ -1,0 +1,23 @@
+{
+  "$id": "file://{{ playbook_dir }}/json_types/rclone.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "définition de la config de rclone",
+  "type": "object",
+  "properties": {
+    "bucket_name": {
+      "type": "string"
+    },
+    "s3_credentials": {
+      "$ref": "./s3credential.schema.json"
+    },
+    "profile": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "bucket_name",
+    "s3_credentials",
+    "profile"
+  ],
+  "additionalProperties": false
+}

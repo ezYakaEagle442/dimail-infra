@@ -53,5 +53,7 @@ vaultpasswd_file
 .idea/
 .vscode/
 
+**/.DS_Store
+
 /40_ansible_single/.venv/
 /40_ansible_single/venv/

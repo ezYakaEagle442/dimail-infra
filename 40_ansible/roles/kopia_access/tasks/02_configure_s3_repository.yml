@@ -1,0 +1,78 @@
+---
+- name: S'assure de la présence d'un seau de backups
+  vars:
+    kopia_env:
+      KOPIA_CHECK_FOR_UPDATES: false
+      KOPIA_PASSWORD: "{{ kopia.password }}"
+      KOPIA_CONFIG_PATH: "{{ kopia_config_path }}"
+      KOPIA_LOG_DIR: "{{ kopia_log_directory }}"
+      KOPIA_CACHE_DIRECTORY: "{{ kopia_cache_directory }}"
+  run_once: true
+  environment: "{{ kopia_env }}"
+  block:
+    - name: Crée un seau S3
+      amazon.aws.s3_bucket:
+        name: "{{ kopia.bucket_name }}"
+        access_key: "{{ kopia.s3_credentials.access_key }}"
+        secret_key: "{{ kopia.s3_credentials.secret_key }}"
+        endpoint_url: "{{ kopia.s3_credentials.endpoint }}"
+        state: present
+        versioning: true
+        encryption: "none"
+        tags:
+          env_name: "{{ env_name }}"
+          env_type: "{{ env_type }}"
+      register: le_seau_s3
+      check_mode: false
+
+    - name: Se connecte au repo
+      ansible.builtin.command: kopia repository connect s3
+        --endpoint "{{ kopia.s3_credentials.endpoint | urlsplit('hostname') }}"
+        --bucket "{{ le_seau_s3.name }}"
+        --access-key "{{ kopia.s3_credentials.access_key }}"
+        --secret-access-key "{{ kopia.s3_credentials.secret_key }}"
+        --override-hostname "{{ priv_fqdn }}"
+        --override-username "{{ backup_username }}"
+      register: connect_kopia_repo
+      failed_when: connect_kopia_repo.rc == 1 and 'repository not initialized in the provided storage' not in connect_kopia_repo.stderr
+      changed_when: false
+      become: true
+      become_user: "{{ backup_username }}"
+
+    - name: Crée le repo
+      ansible.builtin.command: kopia repository create s3
+        --endpoint "{{ kopia.s3_credentials.endpoint | urlsplit('hostname') }}"
+        --bucket "{{ le_seau_s3.name }}"
+        --access-key "{{ kopia.s3_credentials.access_key }}"
+        --secret-access-key "{{ kopia.s3_credentials.secret_key }}"
+        --override-hostname "{{ priv_fqdn }}"
+        --override-username "{{ backup_username }}"
+        --description="un seau de sauvegarde"
+      when: connect_kopia_repo.rc == 1
+      changed_when: true
+      become: true
+      become_user: "{{ backup_username }}"
+
+    - name: Programme une connexion au repo régulière
+      ansible.builtin.cron:
+        name: Connecte Kopia au repository
+        minute: "1"
+        hour: "0-8,18-23"
+        job: /usr/bin/kopia repository connect s3
+          --endpoint "{{ kopia.s3_credentials.endpoint | urlsplit('hostname') }}"
+          --bucket "{{ le_seau_s3.name }}"
+          --access-key "{{ kopia.s3_credentials.access_key }}"
+          --secret-access-key "{{ kopia.s3_credentials.secret_key }}"
+          --override-hostname "{{ priv_fqdn }}"
+          --override-username "{{ backup_username }}"
+        cron_file: "kopia_{{ backup_task }}"
+        user: "{{ backup_username }}"
+
+    - name: Ajoute l'env du fichier cron
+      ansible.builtin.cron:
+        cron_file: "kopia_{{ backup_task }}"
+        user: "{{ backup_username }}"
+        env: true
+        name: "{{ item.key }}"
+        job: "{{ item.value }}"
+      loop: "{{ kopia_env | dict2items }}"

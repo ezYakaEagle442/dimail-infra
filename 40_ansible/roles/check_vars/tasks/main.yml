@@ -11,45 +11,28 @@
     - { name: policyd_rate_limit,
         when: "{{ features.use_policyd_rate_limit }}" }
     - { name: ox_server_docs_url, schema: string }
+    - { name: features }
+    - { name: s3_credentials }
     - { name: api_jwt_secret, schema: string,
         when: "{{ 'api_server' in groups and groups['api_server'] | length > 0 | bool }}" }
-  loop_control:
-    loop_var: var
-    label: "Variable {{ var.name }}"
-  tags: [check, check_vars, always]
-
-- name: Vérifie les variables OIDC/Keycloak si nécessaire
-  ansible.builtin.include_tasks: ./check_var.yml
-  loop:
-    - { name: oidc }
-    - { name: keycloak }
-  loop_control:
-    loop_var: var
-    label: "Variable {{ var.name }}"
-  tags: [check, check_vars, always]
-  when: "'keycloak' in groups and groups['keycloak'] | length > 0"
-
-- name: Vérifie les variables rclone pour les sauvegardes S3
-  ansible.builtin.include_tasks: ./check_var.yml
-  loop:
-    - { name: rclone_endpoint, schema: url }
-    - { name: rclone_profile, schema: string }
-    - { name: rclone_s3_access_key, schema: s3key }
-    - { name: rclone_s3_secret_access_key, schema: s3key }
-    - { name: rclone_region, schema: string }
-    - { name: bucket_name, schema: string }
+    - { name: kopia,
+        when: "{{ features.use_kopia_for_backup }}" }
+    - { name: rclone,
+        when: "{{ features.use_s3_for_replication or features.use_rclone_for_backup }}" }
+    - { name: oidc,
+        when: "{{ 'keycloak' in groups and groups['keycloak'] | length > 0 | bool }}" }
+    - { name: keycloak,
+        when: "{{ 'keycloak' in groups and groups['keycloak'] | length > 0 | bool }}" }
   loop_control:
     loop_var: var
     label: "Variable {{ var.name }}"
   tags: [check, check_vars, always]
 
 - name: Vérifie les credentials de l'API
+  ansible.builtin.assert:
+    that:
+      - "env_name in api_password"
+      - "api_password[env_name].user is defined"
+      - "api_password[env_name].password is defined"
+    fail_msg: "Les credentials de l'API pour '{{ env_name }}' ne sont pas où sont incorrectement définis dans api_password !"
   tags: [check, check_vars, always]
-  block:
-    - name: "Vérifie la présence des credentials API pour l'environnement '{{ env_name }}'"
-      ansible.builtin.assert:
-        that:
-          - "env_name in api_password"
-          - "api_password[env_name].user is defined"
-          - "api_password[env_name].password is defined"
-        fail_msg: "Les credentials de l'API pour '{{ env_name }}' ne sont pas où sont incorrectement définis dans api_password !"
