@@ -60,8 +60,7 @@ limits_by_id: {}
 # You should set for your users a rate_limit id to map users <-> rate_limits tables. 
 # sql_limits_by_id: "SELECT `limits` FROM `rate_limits` WHERE `id` IN (SELECT `rate_limit`  FROM `virtual_users` WHERE `email`=%s)"
 #
-sql_limits_by_id: >
-   WITH param AS (SELECT %s AS email)
+sql_limits_by_id: WITH param AS (SELECT %s AS email)
    SELECT r.limits
    FROM users u
    INNER JOIN rate_limits r ON r.name = u.rate_limit 
