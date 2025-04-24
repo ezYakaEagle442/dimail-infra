@@ -16,9 +16,12 @@ if [ ! -d "$DIRNAME" ]; then
 	exit 1
 fi
 
-{% for key,value in kopia_env.items() %}
-export "{{ key }}"="{{ value }}"
-{% endfor %}
+export KOPIA_CHECK_FOR_UPDATES=false
+export KOPIA_PASSWORD="{{ kopia.password }}"
+export KOPIA_CONFIG_PATH="/var/kopia/$USERNAME/$TASKNAME/repository.config"
+export KOPIA_LOG_DIR="/var/kopia/$USERNAME/$TASKNAME/log"
+export KOPIA_CACHE_DIRECTORY="/var/kopia/$USERNAME/$TASKNAME/cache"
+
 
 /usr/bin/kopia repository connect s3 \
 	--endpoint "{{ kopia.s3_credentials.endpoint | urlsplit('hostname') }}" \
