@@ -204,7 +204,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: imap_slave
-      tags: [imap]
+      tags: [imap, monitor, monitorrsync]
 
 - name: Setup the API server
   hosts: api_server

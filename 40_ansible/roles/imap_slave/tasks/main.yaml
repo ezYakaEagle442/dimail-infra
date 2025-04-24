@@ -8,6 +8,52 @@
     cache_valid_time: 600 # = 10 minutes
   tags: [imap]
 
+- name: Install the canary directory
+  ansible.builtin.file:
+    path: /var/mail/zzz-check
+    state: directory
+    mode: u=rwx,g=rx,o=rx
+    owner: dovenull
+    group: dovenull
+  tags: [monitor, monitorrsync]
+  delegate_to: "{{ groups['imap_master'].0 }}"
+
+- name: Touch the canary file every five minutes
+  ansible.builtin.cron:
+    name: canary file
+    month: "*"
+    day: "*"
+    hour: "*"
+    minute: "*/5"
+    job: /usr/bin/touch /var/mail/zzz-check/canary-mail
+    cron_file: canary-mail
+    user: dovenull
+  tags: [monitor, monitorrsync]
+  delegate_to: "{{ groups['imap_master'].0 }}"
+
+- name: Make nrpe aware of the check_canary
+  ansible.builtin.copy:
+    src: nrpe_check_canary.cfg
+    dest: /etc/nagios/nrpe.d/check_canary.cfg
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  tags: [monitor, monitorrsync]
+  notify:
+    - Reload nrpe
+
+- name: Make nagios check on the canary file
+  ansible.builtin.template:
+    src: nagios_rsync_canary.cfg.j2
+    dest: /etc/nagios4/conf.d/services/rsync_canary.cfg
+    mode: u=rw,g=r,o=r
+    owner: nagios
+    group: nagios
+  delegate_to: "{{ groups['monitor'].0 }}"
+  tags: [monitor, monitorrsync]
+  notify:
+    - Reload nagios
+
 - name: Periodicaly update the mail storage using rsync
   ansible.builtin.cron:
     name: rsync mail
@@ -19,3 +65,4 @@
     cron_file: rsync-mail
     user: root
   tags: [imap]
+
