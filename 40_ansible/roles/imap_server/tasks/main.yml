@@ -20,4 +20,3 @@
   tags: [monitor, monitorimap]
   notify:
     - Reload nagios
-
