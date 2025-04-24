@@ -261,6 +261,7 @@
     - ansible.builtin.include_role:
         name: setup_ohlala_api
       tags: [ohlala, ohlala-api]
+      when: features.use_dimail_plugins and 'ohlala' in plugins.web
 
 - name: Install Cyberwatch scripts
   hosts: mecol

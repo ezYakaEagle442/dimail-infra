@@ -19,7 +19,10 @@
       tags: [webfront, api, monitor, monitorcert]
 
 - name: Setup webfront for the Ohlala-API
-  when: "'api_server' in groups and groups['api_server'] | length > 0"
+  when: features.use_dimail_plugins and 
+    'ohlala' in plugins.web and
+    'api_server' in groups and 
+    groups['api_server'] | length > 0
   tags: [webfront, ohlala, ohlala-api, monitor, monitorcert]
   block:
     - name: Setup nginx for the Ohlala-API
@@ -31,6 +34,7 @@
 
 - name: Setup webfront for the Ohlala-UI
   # when: Something smart to be defined
+  when: features.use_dimail_plugins and 'ohlala' in plugins.web
   tags: [webfront, ohlala, ohlala-ui, monitor, monitorcert]
   block:
     - name: Setup nginx for the Ohlala-UI
