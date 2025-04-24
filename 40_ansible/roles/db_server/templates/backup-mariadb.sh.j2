@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+
+# Répertoire où les dumps sont stockés
+DUMP_DIR="{{ db_server_mariadb_backup_tmp_dir }}"
+
+CURRENT_DUMP="{{ db_server_mariadb_backup_tmp_dir }}/backup-mariadb-`date +\%Y\%m\%dT\%H\%M\%S`.sql"
+
+# Crée le dump MySQL
+/usr/bin/mysqldump \
+      --single-transaction \
+      --host={{ db_server_mariadb_backup_host }} \
+      --port={{ db_server_mariadb_backup_port }} \
+      --user={{ db_server_mariadb_backup_user }} \
+      --password={{ db_server_mariadb_backup_password }} \
+      --databases {{ db_server_mariadb_backup_databases | join(' ') }} \
+      > "${CURRENT_DUMP}"
+
+# Chemin du lien symbolique
+LATEST_PATH="$DUMP_DIR/latest-backup-mariadb.sql"
+
+# Créer ou mettre à jour le lien symbolique
+ln --force "$CURRENT_DUMP" "$LATEST_PATH"
+

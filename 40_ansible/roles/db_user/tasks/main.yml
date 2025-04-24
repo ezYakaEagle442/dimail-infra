@@ -8,6 +8,7 @@
     password: "{{ mysql_root_pwd }}"
     priv: "*.*:ALL,GRANT"
     state: present
+    column_case_sensitive: false # default value will change in community.mysql 4.0.0
   delegate_to: "{{ db_server }}"
   with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
   loop_control:

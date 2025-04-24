@@ -1,0 +1,23 @@
+{
+  "$id": "file://{{ playbook_dir }}/json_types/kopia.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "définition de la config de kopia",
+  "type": "object",
+  "properties": {
+    "bucket_name": {
+      "type": "string"
+    },
+    "s3_credentials": {
+      "$ref": "./s3credential.schema.json"
+    },
+    "password": {
+      "$ref": "./password.schema.json"
+    }
+  },
+  "required": [
+    "bucket_name",
+    "s3_credentials",
+    "password"
+  ],
+  "additionalProperties": false
+}

@@ -9,7 +9,7 @@ mail_privileged_group = mail
 mail_uid = dovenull
 mail_home = /var/mail/sieve/%d/%2n/%n
 mail_plugins = virtual
-{% if groups['solr'] | length > 0 %}
+{% if 'solr' in groups and groups['solr'] | length > 0 %}
 mail_plugins = $mail_plugins fts fts_solr
 {% endif %}
 
@@ -174,7 +174,7 @@ protocol sieve {
 plugin {
   sieve = file:/var/mail/sieve/%d/%2n/%n;active=/var/mail/sieve/%d/%2n/%n/active
 
-{% if groups['solr'] | length > 0 %}
+{% if 'solr' in groups and groups['solr'] | length > 0 %}
   fts = solr
   fts_solr = url=http://{{ hostvars[groups['solr'].0].priv_fqdn }}:8983/solr/dovecot/
   fts_autoindex = yes 
@@ -183,7 +183,7 @@ plugin {
 {% endif %}
 }
 
-{% if groups['api_server'] | length > 0 %}
+{% if 'api_server' in groups and groups['api_server'] | length > 0 %}
 !include_try /opt/certs/config/dovecot/*/{{ hostname }}.cfg
 {% endif %}
 !include /etc/dovecot/dovecot-metrics.conf
