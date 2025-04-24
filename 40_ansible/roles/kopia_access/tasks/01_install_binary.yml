@@ -4,6 +4,7 @@
     url: https://kopia.io/signing-key
     id: 7FB99DFD47809F0D5339D7D92273699AFD56A556
     state: present
+  check_mode: false
 
 - name: Add Kopia to source list
   ansible.builtin.apt_repository:
@@ -11,6 +12,7 @@
     state: present
     filename: kopia
     update_cache: true
+  check_mode: false
 
 - name: Install Kopia
   ansible.builtin.apt:
