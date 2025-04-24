@@ -26,6 +26,7 @@
     owner: root
     group: root
   tags: [dkim]
+  notify: Restart OpenDKIM
 
 - name: Ensure /etc/opendkim directory exists
   ansible.builtin.file:
