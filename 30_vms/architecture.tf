@@ -13,7 +13,8 @@ locals {
     "ox-app"  = data.openstack_networking_floatingip_v2.main_ip.address
     "backup"  = data.openstack_networking_floatingip_v2.backup_ip.address
     "monitor" = data.openstack_networking_floatingip_v2.monitor_ip.address
-    "ldap"    = data.openstack_networking_floatingip_v2.ldap_ip.address
+    "backup2" = data.openstack_networking_floatingip_v2.backup2_ip.address
+    "other"   = data.openstack_networking_floatingip_v2.other_ip.address
   }
 
   servers = {
@@ -91,6 +92,8 @@ locals {
     { # rsync
       port        = 873
       ip_protocol = "tcp"
+      # Should be... the IP address (public?) of machines with roles "imap_slave", "backup_mail"
+      # AND the IP adress (public!) of the other platforms for moving mailboxes
       cidr        = "0.0.0.0/0"
     }
   ]
@@ -172,6 +175,12 @@ locals {
       # Should be the list of the public IPs of all the servers having the role "sqlslave"
       cidr = "${local.servers["backup"].public_ip}/32"
     },
+    {
+      port        = 3306
+      ip_protocol = "tcp"
+      # Should be the list of the public IPs of all the servers having the role "backup_sql"
+      cidr        = "${local.servers["backup2"].public_ip}/32"
+    },
     { # for monitoring
       port        = 3306
       ip_protocol = "tcp"
@@ -191,6 +200,18 @@ locals {
     },
     { # mysql prom exporter
       port        = 9306
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+  ]
+  rules_backup_sql = [
+    { # for monitoring
+      port        = "3306-3326"
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+    { # mysql prom exporter
+      port        = "9306-9326"
       ip_protocol = "tcp"
       cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
     },
@@ -275,22 +296,41 @@ locals {
       cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
     },
   ]
+  rules_solr = [
+    {
+      port        = 8983,
+      ip_protocol = "tcp",
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+    {
+      port        = 9854,
+      ip_protocol = "tcp",
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+  ]
   vm_secgroup_rules = {
+    # Les roles
     icmp      = local.rules_icmp
+    bastion   = local.rules_ssh
     smtp      = local.rules_smtp
     imap      = local.rules_imap
-    main      = local.rules_ox
-    bastion   = local.rules_ssh
     certs     = local.rules_rsync
+    ldap      = local.rules_ldap
     sql_master = local.rules_sqlmaster
     sql_slave  = local.rules_sqlslave
     monitor   = local.rules_monitor
-    ldap      = local.rules_ldap
     webfront  = local.rules_webfront
     api       = local.rules_api
     mail_filter = local.rules_mail_filter
     backup_role = local.rules_ox
-    ox = []
-    solr = []
+    main        = local.rules_ox
+    ox          = []
+    mailfront   = []
+    solr        = local.rules_solr
+    backup_sql  = local.rules_backup_sql
+    backup_mail = []
   }
+  roles = toset([
+    for name, rules in local.vm_secgroup_rules : name
+  ])
 }
