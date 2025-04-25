@@ -1,4 +1,5 @@
 ---
+# Nagios tourne sur le serveur monitor
 - name: Reload nagios
   ansible.builtin.service:
     name: nagios4
@@ -12,3 +13,17 @@
     state: restarted
     enabled: true
   delegate_to: "{{ groups['monitor'].0 }}"
+
+# NRPE tourne en local sur la machine
+- name: Reload nrpe
+  ansible.builtin.systemd:
+    name: nagios-nrpe-server
+    state: restarted
+    enabled: true
+
+- name: Restart nrpe
+  ansible.builtin.systemd:
+    name: nagios-nrpe-server
+    state: restarted
+    enabled: true
+
