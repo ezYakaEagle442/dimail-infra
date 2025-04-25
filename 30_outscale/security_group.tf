@@ -20,6 +20,11 @@ locals {
       { name = "api", proto = "tcp", from = "webfront", port = "8000" },
       { name = "api", proto = "tcp", from = "monitor", port = "8000" },
     ],
+    "backup_mail" = [],
+    "backup_sql" = [
+      { name = "mysql_monitor", proto = "tcp", from = "monitor", port = "3306-3326" },
+      { name = "mysql_prom", proto = "tcp", from = "monitor", port = "9306-9326" },
+    ],
     "bastion" = [
       { name = "ssh", proto = "tcp", from = "0.0.0.0/0", port = 22 },
     ],
@@ -36,6 +41,7 @@ locals {
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
       { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
     ],
+    "mailfront" = [],
     "imap_master" = [
       { name = "imap", proto = "tcp", from = "0.0.0.0/0", port = "143" },
       { name = "imaps", proto = "tcp", from = "0.0.0.0/0", port = "993" },
@@ -43,6 +49,7 @@ locals {
       { name = "pops", proto = "tcp", from = "0.0.0.0/0", port = "995" },
       { name = "sieve", proto = "tcp", from = "0.0.0.0/0", port = "4190" },
       { name = "rsync", proto = "tcp", from = "imap_slave", port = "873" },
+      { name = "rsync", proto = "tcp", from = "backup_mail", port = "873" },
       { name = "dovecot_prom", proto = "tcp", from = "monitor", port = "9900" },
     ],
     "imap_slave" = [
@@ -95,6 +102,7 @@ locals {
     "sql_master" = concat([
       { name = "mysql_ox", proto = "tcp", from = "ox", port = "3306" },
       { name = "mysql_replica", proto = "tcp", from = "sql_slave", port = "3306" },
+      { name = "mysql_replica", proto = "tcp", from = "backup_sql", port = "3306" },
       { name = "mysql_monitor", proto = "tcp", from = "monitor", port = "3306" },
       { name = "mysql_k8s", proto = "tcp", from = "ox8", port = "3306" },
       { name = "mysql_prom", proto = "tcp", from = "monitor", port = "9306" },
@@ -220,8 +228,8 @@ resource "outscale_security_group_rule" "server_rules" {
   dynamic "rules" {
     for_each = { for idx, rule in each.value : tostring(idx) => rule }
     content {
-      from_port_range = rules.value.port
-      to_port_range   = rules.value.port
+      from_port_range = rules.value.port != "-1" && strcontains(rules.value.port, "-") ? split("-", rules.value.port)[0] : rules.value.port
+      to_port_range   = rules.value.port != "-1" && strcontains(rules.value.port, "-") ? split("-", rules.value.port)[1] : rules.value.port
       ip_protocol     = rules.value.proto
       ip_ranges       = sort(rules.value.ip_ranges)
     }

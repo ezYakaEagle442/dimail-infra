@@ -19,6 +19,8 @@ compose:
   ox_name: ('role-ox' in (openstack.tags|list)) | ternary(openstack.metadata.ox_name,'null')
   ox_store: ('role-ox' in (openstack.tags|list)) | ternary(openstack.metadata.ox_store,'null')
   ox_params: ('role-ox' in (openstack.tags|list)) | ternary(openstack.metadata.ox_params|split(","), 'null')
+  backup_mail_src: ('role-backup_mail' in (openstack.tags|list)) | ternary(openstack.metadata.backup_mail_src|split(",", 'null')
+  backup_sql_src: ('role-backup_sql' in (openstack.tags|list)) | ternary(openstack.metadata.backup_sql_src|split(",", 'null')
 groups:
   ovh: "'archi-mecol' in (openstack.tags|list)"
   mecol: "'archi-mecol' in (openstack.tags|list)"
@@ -42,5 +44,8 @@ groups:
   ox_imap: "'role-smtp' in (openstack.tags|list)"
   ox_ldap: "'role-never' in (openstack.tags|list)"
   webfront: "'role-webfront' in (openstack.tags|list)"
+  mailfront: "'role-mailfront' in (openstack.tags|list)"
   mail_filter: "'role-mail_filter' in (openstack.tags|list)"
   solr: "'role-solr' in (openstack.tags|list)"
+  backup_mail: "'role-backup_mail' in (openstack.tags|list)"
+  backup_sql: "'role-backup_sql' in (openstack.tags|list)"

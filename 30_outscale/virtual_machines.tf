@@ -30,6 +30,12 @@ locals {
           for name, cluster in var.ox8_clusters: 
               "${name}_cidr" => join(",", cluster.sources_cidr)
         } : {},
+        contains(server.roles, "backup_sql") ? {
+          "backup_sql_src" : join(",", server.backup_sql_src),
+        } : {},
+        contains(server.roles, "backup_mail") ? {
+          "backup_mail_src" : join(",", server.backup_mail_src),
+        } : {},
       )
       user_data : base64encode(<<EOF
         #cloud-config

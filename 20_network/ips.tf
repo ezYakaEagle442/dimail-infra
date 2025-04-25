@@ -32,14 +32,24 @@ module "monitor_ip" {
 }
 
 # L'IP de la VM de supervision
-module "ldap_ip" {
+module "backup2_ip" {
+  source = "./modules/floating_ip_with_reverse"
+
+  region    = var.backup_region
+  zone      = var.technical_domain
+  subdomain = "backup2"
+  ttl       = var.ttl
+  tags      = ["role-backup2", "archi-mecol", var.env_type]
+}
+
+module "other_ip" {
   source = "./modules/floating_ip_with_reverse"
 
   region    = var.main_region
   zone      = var.technical_domain
-  subdomain = "ldap"
+  subdomain = "other"
   ttl       = var.ttl
-  tags      = ["role-ldap", "archi-mecol", var.env_type]
+  tags      = ["role-other", "archi-mecol", var.env_type]
 }
 
 ## ATTENTION MEP :

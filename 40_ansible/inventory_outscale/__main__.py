@@ -84,6 +84,14 @@ def build_inventory(instances, volumes):
       if sql_server_id != "" and sql_server_id != None:
         hostvars["sql_server_id"] = sql_server_id
 
+      backup_sql_src = get_tag(instance, "backup_sql_src")
+      if backup_sql_src != "" and backup_sql_src != None:
+        hostvars["backup_sql_src"] = backup_sql_src.split(',')
+
+      backup_mail_src = get_tag(instance, "backup_mail_src")
+      if backup_mail_src != "" and backup_mail_src != None:
+        hostvars["backup_mail_src"] = backup_mail_src.split(',')
+
       # populate env and hostname
       hostvars["env"] = get_tag(instance, "env")
       hostvars["hostname"] = name

@@ -15,8 +15,8 @@ resource "openstack_compute_secgroup_v2" "vm_secgroup" {
   dynamic "rule" {
     for_each = each.value.rules
     content {
-      from_port   = rule.value.port
-      to_port     = rule.value.port
+      from_port   = rule.value.port != -1 && strcontains(rule.value.port, "-") ? split("-", rule.value.port)[0] : rule.value.port
+      to_port     = rule.value.port != -1 && strcontains(rule.value.port, "-") ? split("-", rule.value.port)[1] : rule.value.port
       ip_protocol = rule.value.ip_protocol
       cidr        = try(rule.value.cidr, null)
       self        = try(rule.value.self, null)

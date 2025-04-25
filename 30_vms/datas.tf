@@ -14,9 +14,14 @@ data "openstack_networking_floatingip_v2" "monitor_ip" {
   region = var.regions["main"]
 }
 
-data "openstack_networking_floatingip_v2" "ldap_ip" {
-  tags   = ["role-ldap", "archi-mecol", "${var.env_name}"]
+data "openstack_networking_floatingip_v2" "other_ip" {
+  tags   = ["role-other", "archi-mecol", "${var.env_name}"]
   region = var.regions["main"]
+}
+
+data "openstack_networking_floatingip_v2" "backup2_ip" {
+  tags   = ["role-backup2", "archi-mecol", "${var.env_name}"]
+  region = var.regions["backup"]
 }
 
 data "ovh_domain_zone" "tech_domain" {

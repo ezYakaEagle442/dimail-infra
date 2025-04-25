@@ -43,6 +43,8 @@ variable "servers" {
     roles         = list(string)
     size          = string
     sql_server_id = optional(string)
+    backup_mail_src = optional(list(string))
+    backup_sql_src  = optional(list(string))
     local_volumes = list(object({
       device_name = string,
       size        = number,
