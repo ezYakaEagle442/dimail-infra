@@ -1,0 +1,77 @@
+---
+- name: Install mariadb-client
+  ansible.builtin.apt:
+    package: [mariadb-client]
+    state: latest
+    cache_valid_time: 600
+  tags: [mariadb]
+
+- name: Create backup-sql user
+  ansible.builtin.include_role:
+    name: setup_user
+  vars:
+    system_username: backup-sql
+  tags: [mariadb]
+
+# When /backup/mysql/<master_name> is not a mount point...
+- name: Ensure /backup exists
+  ansible.builtin.file:
+    path: /backup
+    state: directory
+    owner: root
+    group: root
+    mode: u=rwx,g=rx,o=rx
+  tags: [mariadb]
+
+- name: Ensure /backup/mysql exists
+  ansible.builtin.file:
+    path: /backup/mysql
+    state: directory
+    owner: root
+    group: root
+    mode: u=rwx,g=rx,o=rx
+  tags: [mariadb]
+
+- name: Ensure the /backup/mysql/<master_name>/data exists
+  ansible.builtin.include_tasks: make_data_dir.yml
+  with_items: "{{ backup_sql_masters }}"
+  loop_control:
+    loop_var: master_name
+  tags: [mariadb]
+
+- name: Install mariadb container (backup)
+  ansible.builtin.include_role:
+    name: setup_container
+  vars:
+    username: backup-sql
+    container:
+      name: "backup-sql-{{ master_name }}"
+      image: docker.io/mariadb:11.7
+      state: stopped
+      pull: newer
+      conmon_pidfile: "/home/backup-sql/backup-sql-{{ master_name }}.pid" # doc will blow your mind
+      restart_policy: "no" # mandatory "no" string, other values conflicts with generate_systemd.restart_policy
+      env:
+        MYSQL_ROOT_PASSWORD: "{{ mysql_root_pwd }}"
+      command:
+        - "--server-id={{ backup_sql_ids[master_name] }}"
+      publish:
+        - "{{ backup_sql_ports[master_name] }}:3306"
+      volumes:
+        - "/backup/mysql/{{ master_name }}/data:/var/lib/mysql"
+      stop_signal: 9 # SIGKILL
+      hostname: "backup-sql-{{ master_name }}"
+  with_items: "{{ backup_sql_masters }}"
+  loop_control:
+    loop_var: master_name
+  tags: [mariadb]
+
+- name: Setup the replication
+  ansible.builtin.include_role:
+    name: setup_replication
+  vars:
+    master_name: "{{ xmaster_name }}"
+  with_items: "{{ backup_sql_masters }}"
+  loop_control:
+    loop_var: xmaster_name
+  tags: [mariadb, replica]

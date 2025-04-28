@@ -1,4 +1,4 @@
-force_replication: false
+force_replication: true
 mysql_ignore_db:
  - mysql
  - sys

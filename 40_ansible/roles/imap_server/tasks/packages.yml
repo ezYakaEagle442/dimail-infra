@@ -12,9 +12,9 @@
     cache_valid_time: 600
   notify:
     - Restart dovecot
-  tags: [imap, solr]
+  tags: [imap]
 
-- name: Install dovecot-solr
+- name: Install dovecot-solr sur imap_store (si solr)
   ansible.builtin.apt:
     package:
       - dovecot-solr
@@ -22,11 +22,12 @@
     cache_valid_time: 600
   notify:
     - Restart dovecot
-  when: "'solr' in groups and groups['solr'] | length > 0"
+  when: "'imap_store' in group_names and 'solr' in groups and groups['solr'] | length > 0"
   tags: [imap, solr]
 
-- name: Install dovecot-ldap
+- name: Install dovecot-ldap sur mailfront (si ldap)
   when: "('ldap_server' in groups and groups['ldap_server'] | length > 0) or features.use_external_ldap"
+  when: "'mailfront' in group_names and 'ldap_server' in groups and groups['ldap_server'] | length > 0"
   ansible.builtin.apt:
     package: dovecot-ldap
     state: latest

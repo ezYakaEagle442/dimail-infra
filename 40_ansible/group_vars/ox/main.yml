@@ -1,0 +1,6 @@
+
+ox_sql_master: "{{ ox_sql | get_sql_master }}"
+ox_sql_slave: "{{ ox_sql | get_sql_slave }}"
+ox_sql_slave_port: "{{ hostvars[ox_sql_slave].backup_sql_ports[ox_sql_master] if ox_sql_slave != ox_sql_master else 3306}}"
+ox_all_sql_servers: "{{ all_sql_servers[ox_sql_master] }}"
+

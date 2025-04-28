@@ -8,7 +8,17 @@
     state: present
   notify:
     - Restart dovecot
-  delegate_to: "{{ groups['sql_master'].0 }}"
+#  delegate_to: "{{ groups['sql_master'].0 }}"
+  delegate_to: "{{ mailfront_sql_master }}"
+  tags: [imap, imapdb]
+
+- name: Print
+  run_once: true
+  ansible.builtin.debug:
+    msg: "{{ db_server }}"
+  with_items: "{{ mailfront_all_sql_servers }}"
+  loop_control:
+    loop_var: db_server
   tags: [imap, imapdb]
 
 - name: Grant privileges on the dovecot database to dovecot user, on all sql servers
@@ -19,11 +29,12 @@
     name: dovecot
     password: "{{ mysql_dovecot_pwd }}"
     host: localhost
+    login_port: "{{ db_server.port }}"
     priv: "dovecot.*:ALL"
     column_case_sensitive: true
     state: present
-  delegate_to: "{{ db_server }}"
-  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
+  delegate_to: "{{ db_server.name }}"
+  with_items: "{{ mailfront_all_sql_servers }}"
   loop_control:
     loop_var: db_server
   tags: [imap, imapdb]

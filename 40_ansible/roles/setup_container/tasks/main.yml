@@ -44,18 +44,18 @@
   register: image
   tags: [always]
 
-- name: Update the config md5 file
+- name: Update the config yml file
   ansible.builtin.copy:
-    content: "{{ container | combine(mandatory_podman_config) | to_json | md5 }}\n"
-    dest: "/home/{{ username }}/{{ container.name }}.md5"
+    content: "{{ container | combine(mandatory_podman_config) | to_yaml }}\n"
+    dest: "/home/{{ username }}/{{ container.name }}.yml"
     owner: "{{ username }}"
     group: "{{ username }}"
     mode: u=rx,g=x,o=x
   tags: [always]
-  register: config_md5
+  register: config_yml
 
 - name: Install or update container when needed
-  when: config_md5.changed or image.changed
+  when: config_yml.changed or image.changed
   tags: [always]
   block:
     - name: Remove the container only if image is new or config is updated

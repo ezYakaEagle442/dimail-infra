@@ -16,3 +16,4 @@ cert_info: |
     + (mail_domains | selectattr('cert_name', 'defined') | map('dimail_cert_info_domain'))
     + additional_certs
   ) }}
+

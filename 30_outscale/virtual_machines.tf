@@ -36,6 +36,12 @@ locals {
         contains(server.roles, "backup_mail") ? {
           "backup_mail_src" : join(",", server.backup_mail_src),
         } : {},
+        contains(server.roles, "mailfront") ? {
+          "mailfront_sql" : server.mailfront_sql,
+        } : {},
+        contains(local.servers_roles[name].roles, "ox") ? {
+          "ox_sql" : server.ox_sql,
+        } : {},
       )
       user_data : base64encode(<<EOF
         #cloud-config

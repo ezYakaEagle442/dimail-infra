@@ -19,7 +19,7 @@
     column_case_sensitive: true
     state: present
   delegate_to: "{{ db_server }}"
-  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
+  with_items: "{{ groups['sql_master'] }}"
   loop_control:
     loop_var: db_server
   tags: [mariadb, prometheus]
