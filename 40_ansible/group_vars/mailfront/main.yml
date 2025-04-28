@@ -1,0 +1,5 @@
+
+mailfront_sql_master: "{{ mailfront_sql | get_sql_master }}"
+mailfront_sql_slave: "{{ mailfront_sql | get_sql_slave }}"
+mailfront_sql_slave_port: "{{ hostvars[mailfront_sql_slave].backup_sql_ports[mailfront_sql_master] if mailfront_sql_slave != mailfront_sql_master else 3306}}"
+mailfront_all_sql_servers: "{{ all_sql_servers[mailfront_sql_master] }}"

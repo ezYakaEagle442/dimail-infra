@@ -8,6 +8,7 @@
     block: |
       Acquire::AllowReleaseInfoChange::Origin "true";
       Acquire::AllowReleaseInfoChange::Label "true";
+  tags: [system, repo]
 
 # FIXME: Tres dangereux sur les machines 'en vrai', ca upgrade tous les paquets Debian installés sur
 # le system. Mais, sur une machine neuve, l'installation échoue si on ne fait pas ça. Il faut
@@ -22,6 +23,7 @@
 
 - name: Install dependencies
   ansible.builtin.apt:
+    update_cache: true
     package:
       - cron
       - gnupg2
@@ -33,7 +35,7 @@
       - prometheus-node-exporter
     state: latest
     cache_valid_time: 600 # = 10 minutes
-  tags: [repo]
+  tags: [repo, system]
 
 ## Could be usefull some day
 # - name: Install Debian Bullseye backports repo

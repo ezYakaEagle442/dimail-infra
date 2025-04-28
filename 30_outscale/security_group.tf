@@ -20,7 +20,10 @@ locals {
       { name = "api", proto = "tcp", from = "webfront", port = "8000" },
       { name = "api", proto = "tcp", from = "monitor", port = "8000" },
     ],
-    "backup_mail" = [],
+    "backup_mail" = [
+    ],
+    "backup_role" = [ # Deprecated
+    ],
     "backup_sql" = [
       { name = "mysql_monitor", proto = "tcp", from = "monitor", port = "3306-3326" },
       { name = "mysql_prom", proto = "tcp", from = "monitor", port = "9306-9326" },
@@ -41,23 +44,38 @@ locals {
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
       { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
     ],
-    "mailfront" = [],
-    "imap_master" = [
+    "mailfront" = [
+      { name = "imap", proto = "tcp", from = "0.0.0.0/0", port = "143" },
+      { name = "imaps", proto = "tcp", from = "0.0.0.0/0", port = "993" },
+      { name = "pop", proto = "tcp", from = "0.0.0.0/0", port = "110" },
+      { name = "pops", proto = "tcp", from = "0.0.0.0/0", port = "995" },
+      { name = "sieve", proto = "tcp", from = "0.0.0.0/0", port = "4190" },
+      { name = "dovecot_prom", proto = "tcp", from = "monitor", port = "9900" },
+    ],
+    "imap_master" = [ # Deprecated
       { name = "imap", proto = "tcp", from = "0.0.0.0/0", port = "143" },
       { name = "imaps", proto = "tcp", from = "0.0.0.0/0", port = "993" },
       { name = "pop", proto = "tcp", from = "0.0.0.0/0", port = "110" },
       { name = "pops", proto = "tcp", from = "0.0.0.0/0", port = "995" },
       { name = "sieve", proto = "tcp", from = "0.0.0.0/0", port = "4190" },
       { name = "rsync", proto = "tcp", from = "imap_slave", port = "873" },
-      { name = "rsync", proto = "tcp", from = "backup_mail", port = "873" },
       { name = "dovecot_prom", proto = "tcp", from = "monitor", port = "9900" },
     ],
-    "imap_slave" = [
+    "imap_slave" = [ # Deprecated
       { name = "imap", proto = "tcp", from = "0.0.0.0/0", port = "143" },
       { name = "imaps", proto = "tcp", from = "0.0.0.0/0", port = "993" },
       { name = "pop", proto = "tcp", from = "0.0.0.0/0", port = "110" },
       { name = "pops", proto = "tcp", from = "0.0.0.0/0", port = "995" },
       { name = "sieve", proto = "tcp", from = "0.0.0.0/0", port = "4190" },
+      { name = "dovecot_prom", proto = "tcp", from = "monitor", port = "9900" },
+    ],
+    "imap_store" = [
+      { name = "imap", proto = "tcp", from = "mailfront", port = "143" },
+      { name = "imaps", proto = "tcp", from = "mailfront", port = "993" },
+      { name = "pop", proto = "tcp", from = "mailfront", port = "110" },
+      { name = "pops", proto = "tcp", from = "mailfront", port = "995" },
+      { name = "sieve", proto = "tcp", from = "mailfront", port = "4190" },
+      { name = "rsync", proto = "tcp", from = "backup_mail", port = "873" },
       { name = "dovecot_prom", proto = "tcp", from = "monitor", port = "9900" },
     ],
     "ox8" = [
@@ -99,6 +117,11 @@ locals {
       { name = "postfix_prom", proto = "tcp", from = "monitor", port = "9154" },
       { name = "amavis_return", proto = "tcp", from = "mail_filter", port = "10025" },
     ],
+    "solr" = [
+      { name = "solr", proto = "tcp", from = "imap_master", port = "8983" },
+      { name = "monitoring_solr", proto = "tcp", from = "monitor", port = "8983" },
+      { name = "solr_prom", proto = "tcp", from = "monitor", port = "9854" },
+    ],
     "sql_master" = concat([
       { name = "mysql_ox", proto = "tcp", from = "ox", port = "3306" },
       { name = "mysql_replica", proto = "tcp", from = "sql_slave", port = "3306" },
@@ -116,12 +139,6 @@ locals {
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
       { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
     ],
-    "backup_role" = [],
-    "solr" = [
-      { name = "solr", proto = "tcp", from = "imap_master", port = "8983" },
-      { name = "monitoring_solr", proto = "tcp", from = "monitor", port = "8983" },
-      { name = "solr_prom", proto = "tcp", from = "monitor", port = "9854" },
-    ]
   }
 
   ox8_clusters_security_groups = flatten([

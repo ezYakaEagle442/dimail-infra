@@ -1,0 +1,185 @@
+---
+# We need some improvement here :
+# - detect if the replication is configured and needs configuration update
+# - detect if the replication is broken and needs to be re-created from a dump
+# FIXME : if we have several sql_master host, nothing says which master is replicated
+# to which slave. This is a problem.
+
+# Those tasks will run on *every* sql_slave. They will delegate data extraction to *the* sql_master.
+# Hypothesis :
+# - there can be several sql slaves
+# - there can only be one sql master
+- name: Is the replica running ?
+  # Better to have the real replication status in check mode.
+  check_mode: false
+  community.mysql.mysql_replication:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    mode: getreplica
+    login_host: 127.0.0.1
+    login_port: "{{ backup_sql_ports[master_name] }}"
+  register: replica_status
+  tags: [mariadb, replica]
+
+- name: Print status
+  ansible.builtin.debug:
+    msg: "{{ replica_status }}"
+  tags: [mariadb, replica, never]
+
+- name: List the databases to be replicated
+  when: force_replication or replica_status.Is_Replica is defined and
+    (not replica_status.Is_Replica or replica_status.Master_Host != hostvars[master_name].private_ip)
+  tags: [mariadb, replica]
+  delegate_to: "{{ master_name }}"
+  block:
+    - name: List all the databases
+      community.mysql.mysql_info:
+        login_user: root
+        login_password: "{{ mysql_root_pwd }}"
+        filter:
+          - databases
+      register: db_list_full
+      tags: [mariadb, replica]
+
+    - name: Only keep the useful db names
+      ansible.builtin.set_fact:
+        db_list: "{{ db_list_full.databases.keys() | difference(mysql_ignore_db) }}"
+      tags: [mariadb, replica]
+
+    - name: Show the databases names after filtering
+      ansible.builtin.debug:
+        msg: "{{ db_list }}"
+      tags: [mariadb, replica]
+
+
+- name: Configure replication
+  when: force_replication or replica_status.Is_Replica is defined and
+    (not replica_status.Is_Replica or replica_status.Master_Host != hostvars[master_name].private_ip)
+  tags: [mariadb, replica]
+  block:
+    - name: Create a dummy database on the master, if there is no databases already
+      when: db_list | length == 0
+      community.mysql.mysql_db:
+        login_host: localhost
+        login_user: root
+        login_password: "{{ mysql_root_pwd }}"
+        name:
+          - dummy
+        state: present
+      delegate_to: "{{ master_name }}"
+
+    - name: If there is no db already, now there is dummy
+      when: db_list | length == 0
+      ansible.builtin.set_fact:
+        db_list: ['dummy']
+
+    - name: The database list is now...
+      ansible.builtin.debug:
+        msg: "{{ db_list }}"
+
+    - name: Extract master data (with binlog position)
+      community.mysql.mysql_db:
+        login_host: localhost
+        login_user: root
+        login_password: "{{ mysql_root_pwd }}"
+        name: "{{ db_list }}"
+        state: dump
+        target: /tmp/dump_{{ master_name }}.sql
+        master_data: 1
+        force: true
+      delegate_to: "{{ master_name }}"
+
+    - name: Push the dump to S3 from master
+      when: features.use_s3_for_replication
+      ansible.builtin.command: >
+        rclone --config /etc/rclone.conf copy
+          /tmp/dump_{{ master_name }}.sql
+          {{ rclone.profile }}:{{ rclone.bucket_name }}/replica/dump_{{ master_name }}.sql
+      delegate_to: "{{ master_name }}"
+      changed_when: true
+
+    - name: Fetch the dump from master (instead of using S3)
+      when: not features.use_s3_for_replication
+      ansible.builtin.fetch:
+        src: /tmp/dump_{{ master_name }}.sql
+        dest: /tmp/fetched/dump_{{ master_name }}.sql
+        flat: true
+      delegate_to: "{{ master_name }}"
+
+    - name: Pull the dump to replica from S3
+      when: features.use_s3_for_replication
+      ansible.builtin.command: >
+        rclone --config /etc/rclone.conf copy
+          {{ rclone.profile }}:{{ rclone.bucket_name }}/replica/dump_{{ master_name }}.sql
+          /backup/mysql/{{ master_name }}
+      changed_when: true
+
+    - name: Push the dump to slave (instead of using S3)
+      when: not features.use_s3_for_replication
+      ansible.builtin.copy:
+        src: /tmp/fetched/dump_{{ master_name }}.sql
+        dest: /backup/mysql/{{ master_name }}/dump_{{ master_name }}.sql
+        owner: backup-sql
+        group: backup-sql
+        mode: u=rw,g=r,o=r
+
+#    - name: Podman copy the dump file to the container
+#      containers.podman.podman_container_copy:
+#        src: /backup/mysql/{{ master_name }}/dump_{{ master_name }}.sql
+#        dest: /var/lib/mysql/dump.sql
+#        container: "backup-sql-{{ master_name }}"
+#      become_user: backup-sql
+#      become: True
+
+    - name: Stop slave
+      when: replica_status.Is_Replica is defined and replica_status.Is_Replica
+      community.mysql.mysql_replication:
+        login_host: 127.0.0.1
+        login_port: "{{ backup_sql_ports[master_name] }}"
+        login_user: root
+        login_password: '{{ mysql_root_pwd }}'
+        mode: stopreplica
+
+    - name: Configure replication
+      community.mysql.mysql_replication:
+        login_host: 127.0.0.1
+        login_port: "{{ backup_sql_ports[master_name] }}"
+        login_user: root
+        login_password: "{{ mysql_root_pwd }}"
+        mode: changeprimary
+        master_host: "{{ hostvars[master_name].private_ip }}"
+        master_user: replication
+        master_password: "{{ mysql_replication_pwd }}"
+        master_port: 3306
+        master_ssl: false
+
+    - name: Import dump
+      community.mysql.mysql_db:
+        login_host: 127.0.0.1
+        login_port: "{{ backup_sql_ports[master_name] }}"
+        login_user: root
+        login_password: "{{ mysql_root_pwd }}"
+        name: all
+        state: import
+        target: /backup/mysql/{{ master_name }}/dump_{{ master_name }}.sql
+
+    - name: Start slave
+      community.mysql.mysql_replication:
+        login_host: 127.0.0.1
+        login_port: "{{ backup_sql_ports[master_name] }}"
+        login_user: root
+        login_password: "{{ mysql_root_pwd }}"
+        mode: startreplica
+
+  always:
+    - name: Remove local fetched file (when not using S3)
+      when: not features.use_s3_for_replication
+      ansible.builtin.file:
+        path: /tmp/fetched/dump_{{ master_name }}.sql
+        state: absent
+      delegate_to: localhost
+
+    - name: Remove remote dump.sql file
+      ansible.builtin.file:
+        path: "/backup/mysql/{{ master_name }}/data/dump_{{ master_name }}.sql"
+        state: absent

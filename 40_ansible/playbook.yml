@@ -1,4 +1,24 @@
 ---
+- name: Print
+  hosts: mailfront
+  gather_facts: false
+  tasks:
+    - name: Print
+      ansible.builtin.debug:
+       msg:
+        - "mailfront: {{mailfront_sql}} -> {{ mailfront_all_sql_servers }}"
+      tags: [coincoin]
+
+- name: Print
+  hosts: ox
+  gather_facts: false
+  tasks:
+    - name: Print
+      ansible.builtin.debug:
+       msg:
+        - "ox: {{ox_sql}} -> {{ ox_all_sql_servers }}"
+      tags: [coincoin]
+
 - name: Check we can run
   hosts: mecol
   gather_facts: false
@@ -126,14 +146,13 @@
         name: db_server
       tags: [mariadb, imap, prometheus, monitor, monitordb, replica]
 
-# TOBEDEFINED
-#- name: Install MariaDB in podman on the sql backups
-#  hosts: backup_sql
-#  become: true
-#  tasks:
-#    - ansible.builtin.include_role:
-#        name: backup_sql
-#      tags: [mariadb, monitor, monitordb, replica]
+- name: Install MariaDB in podman on the sql backups
+  hosts: backup_sql
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: backup_sql
+      tags: [mariadb, monitor, monitordb, replica]
 
 - name: Allow power users to root db from remote
   hosts: ox
@@ -190,6 +209,14 @@
     - ansible.builtin.include_role:
         name: setup_solr
       tags: [imap, solr]
+
+- name: Install dovecot on mailfront and imap_store
+  hosts: mailfront, imap_store
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: imap_server
+      tags: [imap, imapdb, monitor, monitorimap, solr]
 
 - name: Install dovecot on imap master
   hosts: imap_master

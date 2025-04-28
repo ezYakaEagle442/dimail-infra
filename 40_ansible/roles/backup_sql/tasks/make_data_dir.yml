@@ -1,0 +1,48 @@
+---
+- name: Get stats on /backup/mysql/<master_name>/data, if it exists
+  ansible.builtin.stat:
+    path: "/backup/mysql/{{ master_name }}/data"
+  register: data_directory_stats
+  tags: [mariadb]
+
+# When /backup/mysql/<master_name> is not a mount point...
+- name: Ensure /backup exists
+  when: not data_directory_stats.stat.exists
+  ansible.builtin.file:
+    path: /backup
+    state: directory
+    owner: root
+    group: root
+    mode: u=rwx,g=rx,o=rx
+  tags: [mariadb]
+
+- name: Ensure /backup/mysql exists
+  when: not data_directory_stats.stat.exists
+  ansible.builtin.file:
+    path: /backup/mysql
+    state: directory
+    owner: root
+    group: root
+    mode: u=rwx,g=rx,o=rx
+  tags: [mariadb]
+
+- name: Ensure /backup/mysql/<master_name> exists
+  when: not data_directory_stats.stat.exists
+  ansible.builtin.file:
+    path: "/backup/mysql/{{ master_name }}"
+    state: directory
+    owner: root
+    group: root
+    mode: u=rwx,g=rx,o=rx
+  tags: [mariadb]
+
+- name: Ensure /backup/mysql/<master_name>/data exists
+  when: not data_directory_stats.stat.exists
+  ansible.builtin.file:
+    path: "/backup/mysql/{{ master_name }}/data"
+    state: directory
+    owner: backup-sql
+    group: backup-sql
+    mode: u=rwx,g=rx,o=rx
+  tags: [mariadb]
+
