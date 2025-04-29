@@ -1,13 +1,13 @@
 define hostgroup {
-	hostgroup_name	mysql-servers
-	alias		MySql servers
-	members		{{ [ groups['sql_master'], groups['sql_slave'] ] | flatten | map('extract', hostvars, ['hostname']) | product(['_priv']) | map('join') | list | join(', ') }}
+	hostgroup_name	mysql-masters
+	alias		MySql master
+	members		{{ groups['sql_master'] | map('extract', hostvars, ['hostname']) | product(['_priv']) | map('join') | list | join(', ') }}
 }
 
 define service {
 	use			dimail-service
 	service_description	MySql server
-	hostgroup_name		mysql-servers
+	hostgroup_name		mysql-masters
 	check_command		check_mysql!'-u monitor -p {{ mysql_monitor_pwd }}'
 }
 

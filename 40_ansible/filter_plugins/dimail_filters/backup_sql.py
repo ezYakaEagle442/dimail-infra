@@ -7,6 +7,7 @@ class FilterModule(object):
             'get_all_sql_servers': self.get_all_sql_servers,
             'get_all_slaves': self.get_all_slaves,
             'get_backup_sql_masters': self.get_backup_sql_masters,
+            'get_backup_sql_slaves': self.get_backup_sql_slaves,
             'get_backup_sql_ids': self.get_backup_sql_ids,
             'get_backup_sql_ports': self.get_backup_sql_ports,
             'get_backup_sql_promports': self.get_backup_sql_promports,
@@ -19,6 +20,15 @@ class FilterModule(object):
         for source in backup_sql_src:
             sql_master, sql_id = source.split(":")
             result.append(sql_master)
+        return result
+
+    def get_backup_sql_slaves(self, hostname, backup_sql_src):
+        result = []
+        port = 3307
+        for source in backup_sql_src:
+            sql_master, sql_id = source.split(":")
+            result.append({ "name": hostname, "port": port, "id": sql_id })
+            port += 1
         return result
 
     def get_backup_sql_ports(self, useless, backup_sql_src):

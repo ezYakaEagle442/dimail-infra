@@ -1,19 +1,13 @@
 ---
-- name: Ensure the monitoring user exists, on all sql servers
-  run_once: true
-  community.mysql.mysql_user:
-    login_user: root
-    login_password: "{{ mysql_root_pwd }}"
-    name: monitor
-    password: "{{ mysql_monitor_pwd }}"
-    priv: "*.*:ALL"
-    host: "{{ hostvars[groups['monitor'].0].private_ip }}"
-    column_case_sensitive: true
-    state: present
-  delegate_to: "{{ db_server }}"
-  with_items: "{{ groups['sql_master'] }}"
-  loop_control:
-    loop_var: db_server
+- name: Ensure the monitoring user exists
+  ansible.builtin.include_role:
+    name: db_user
+  vars:
+    user_name: monitor
+    user_pass: "{{ mysql_monitor_pwd }}"
+    user_priv: "*.*:ALL"
+    user_from: "{{ hostvars[groups['monitor'].0].private_ip }}"
+    db_servers: "{{ sql_server_master }}"
   tags: [mariadb, monitordb, monitor]
 
 - name: Copy the nagios service config file
@@ -29,15 +23,3 @@
   notify:
     - Reload nagios
 
-- name: Copy the nagios service config file for slaves
-  run_once: true
-  ansible.builtin.template:
-    src: nagios_mysql_slave.cfg.j2
-    dest: /etc/nagios4/conf.d/services/mysql_slave.cfg
-    mode: u=rw,g=r,o=r
-    owner: nagios
-    group: nagios
-  delegate_to: "{{ groups['monitor'].0 }}"
-  tags: [monitor, monitordb]
-  notify:
-    - Reload nagios

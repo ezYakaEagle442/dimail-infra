@@ -1,0 +1,9 @@
+{% for db_server in db_servers %}
+define service {
+	use			dimail-service
+	service_description	MySql slave {{ db_server.name }}
+	host_name		{{ hostname }}_priv
+	check_command		check_mysql!'-u monitor -P {{ db_server.port }} -p {{ mysql_monitor_pwd }}'
+}
+
+{% endfor %}

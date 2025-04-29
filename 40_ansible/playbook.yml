@@ -160,6 +160,12 @@
   tasks:
     - ansible.builtin.include_role:
         name: db_user
+      vars:
+        user_name: root
+        user_pass: "{{ mysql_root_pwd }}"
+        user_from: "{{ private_ip }}"
+        user_priv: "*.*:ALL,GRANT"
+        db_servers: "{{ ox_all_sql_servers }}"
       tags: [mariadb, ox]
 
 - name: Install Keycloak

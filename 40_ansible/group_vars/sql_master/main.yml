@@ -1,3 +1,8 @@
 ---
 sql_server_id: "{{ openstack.metadata.sql_server_id }}"
+sql_server_master:
+ - name: "{{ hostname }}"
+   port: 3306
+   id: "{{ sql_server_id }}"
+
 
