@@ -13,14 +13,14 @@ Canonicalization        relaxed/simple
 # Lookup user@host.dom.tld, puis host.dom.tld, puis user@.dom.tld, puis user@.tld, puis .host.dom.tld, puis user@*, puis *
 # Donne une clef intermédiaire qui sera cherchée dans KeyTable (pour nous, le noms de domain)
 # SigningTable          refile:/etc/opendkim/signing.table
-SigningTable            dsn:mysql://opendkim:{{ mysql_opendkim_pwd }}@3306+{{ hostvars[groups['sql_master'].0].private_ip }}/opendkim/table=domains?keycol=name?datacol=name
+SigningTable            dsn:mysql://opendkim:{{ mysql_opendkim_pwd }}@{{ smtp_sql_slave_port }}+{{ hostvars[smtp_sql_slave].private_ip }}/opendkim/table=domains?keycol=name?datacol=name
 
 # Lookup ce qui est sorti de SigningTable, remonte 3 valeurs :
 # - le nom de domaine
 # - le sélecteur DKIM
 # - la clef privée
 # KeyTable              refile:/etc/opendkim/key.table
-KeyTable                dsn:mysql://opendkim:{{ mysql_opendkim_pwd }}@3306+{{ hostvars[groups['sql_master'].0].private_ip }}/opendkim/table=domains?keycol=name?datacol=name,selector,private
+KeyTable                dsn:mysql://opendkim:{{ mysql_opendkim_pwd }}@{{ smtp_sql_slave_port }}+{{ hostvars[smtp_sql_slave].private_ip }}/opendkim/table=domains?keycol=name?datacol=name,selector,private
 
 Mode                    sv
 PidFile                 /var/run/opendkim/opendkim.pid

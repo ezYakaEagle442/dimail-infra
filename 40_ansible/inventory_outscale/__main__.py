@@ -107,11 +107,16 @@ def build_inventory(instances, volumes):
                 if sql_server_id == "" or sql_server_id is None:
                     raise Exception(f"Pour les sql_master, il faut un sql_server_id (failed: {name})")
                 hostvars["sql_server_id"] = sql_server_id
-            if "mailfront" in roles:
-                mailfront_sql = get_tag(instance, "mailfront_sql")
-                if mailfront_sql == "" or mailfront_sql is None:
-                    raise Exception(f"Pour les mailfront, il faut un mailfront_sql (failed: {name})")
-                hostvars["mailfront_sql"] = mailfront_sql
+            if "imap_front" in roles:
+                imap_sql = get_tag(instance, "imap_sql")
+                if imap_sql == "" or imap_sql is None:
+                    raise Exception(f"Pour les imap_front, il faut un imap_sql (failed: {name})")
+                hostvars["imap_sql"] = imap_sql
+            if "smtp" in roles or "mx" in roles:
+                smtp_sql = get_tag(instance, "smtp_sql")
+                if smtp_sql == "" or smtp_sql is None:
+                    raise Exception(f"Pour les smtp et les mx, il faut un smtp_sql (failed: {name})")
+                hostvars["smtp_sql"] = smtp_sql
             # FIXME Pour OX, c'est plus compliqué :)
             ox_sql = get_tag(instance, "ox_sql")
             if ox_sql != "" and ox_sql != None:

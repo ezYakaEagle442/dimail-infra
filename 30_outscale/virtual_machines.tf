@@ -36,8 +36,11 @@ locals {
         contains(server.roles, "backup_mail") ? {
           "backup_mail_src" : join(",", server.backup_mail_src),
         } : {},
-        contains(server.roles, "mailfront") ? {
-          "mailfront_sql" : server.mailfront_sql,
+        contains(server.roles, "smtp") || contains(server.roles, "mx") ? {
+          "smtp_sql" : server.smtp_sql,
+        } : {},
+        contains(server.roles, "imap_front") ? {
+          "imap_sql" : server.imap_sql,
         } : {},
         contains(local.servers_roles[name].roles, "ox") ? {
           "ox_sql" : server.ox_sql,

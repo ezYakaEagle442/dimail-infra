@@ -131,6 +131,7 @@
   notify: Restart postsrsd
 
 - name: Generate the policyd configuration file
+  when: "features.use_policyd_rate_limit and 'smtp' in group_names"
   ansible.builtin.template:
     src: "policyd-rate-limit.yaml.j2"
     dest: "/etc/policyd-rate-limit.yaml"
@@ -138,5 +139,4 @@
     owner: root
     group: root
   tags: [smtp]
-  when: features.use_policyd_rate_limit
   notify: Restart policyd

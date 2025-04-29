@@ -1,6 +1,8 @@
+{% if 'smtp' in group_names %}
 {% for domain in mail_domains | selectattr('features','contains','mailbox') %}
 {{ domain.smtp_domain }} /etc/letsencrypt/live/{{ domain.cert_name }}/privkey.pem /etc/letsencrypt/live/{{ domain.cert_name }}/fullchain.pem
 {% endfor %}
+{% endif %}
 {% for subdomain in [ 'imap', 'mail', 'smtp', 'mx' ] %}
 {{ subdomain }}.{{ tech_domain.name }} /etc/letsencrypt/live/{{ tech_domain.cert_name }}/privkey.pem /etc/letsencrypt/live/{{ tech_domain.cert_name }}/fullchain.pem
 {% endfor %}
