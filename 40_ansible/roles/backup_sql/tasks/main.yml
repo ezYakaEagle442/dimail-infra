@@ -13,25 +13,6 @@
     system_username: backup-sql
   tags: [mariadb]
 
-# When /backup/mysql/<master_name> is not a mount point...
-- name: Ensure /backup exists
-  ansible.builtin.file:
-    path: /backup
-    state: directory
-    owner: root
-    group: root
-    mode: u=rwx,g=rx,o=rx
-  tags: [mariadb]
-
-- name: Ensure /backup/mysql exists
-  ansible.builtin.file:
-    path: /backup/mysql
-    state: directory
-    owner: root
-    group: root
-    mode: u=rwx,g=rx,o=rx
-  tags: [mariadb]
-
 - name: Ensure the /backup/mysql/<master_name>/data exists
   ansible.builtin.include_tasks: make_data_dir.yml
   with_items: "{{ backup_sql_masters }}"
@@ -75,3 +56,42 @@
   loop_control:
     loop_var: xmaster_name
   tags: [mariadb, replica]
+
+- name: Ensure the monitoring user exists
+  ansible.builtin.include_role:
+    name: db_user
+  vars:
+    user_name: monitor
+    user_pass: "{{ mysql_monitor_pwd }}"
+    user_priv: "*.*:ALL"
+    user_from: "{{ hostvars[groups['monitor'].0].private_ip }}"
+    db_servers: "{{ backup_sql_servers }}"
+  tags: [mariadb, monitordb, monitor]
+
+- name: Copy the nagios hostgroup config file
+  run_once: true
+  ansible.builtin.template:
+    src: nagios_hostgroup.cfg.j2
+    dest: /etc/nagios4/conf.d/hosts/group_sql_slaves.cfg
+    mode: u=rw,g=r,o=r
+    owner: nagios
+    group: nagios
+  delegate_to: "{{ groups['monitor'].0 }}"
+  tags: [monitor, monitordb]
+  notify:
+    - Reload nagios
+
+- name: Copy the nagios service config file for slaves
+  ansible.builtin.template:
+    src: nagios_services.cfg.j2
+    dest: /etc/nagios4/conf.d/services/mysql_slave_{{ hostname }}.cfg
+    mode: u=rw,g=r,o=r
+    owner: nagios
+    group: nagios
+  vars:
+    db_servers: "{{ backup_sql_servers }}"
+  delegate_to: "{{ groups['monitor'].0 }}"
+  tags: [monitor, monitordb]
+  notify:
+    - Reload nagios
+
