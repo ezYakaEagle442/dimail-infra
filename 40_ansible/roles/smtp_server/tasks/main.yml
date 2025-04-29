@@ -5,10 +5,16 @@
     - packages.yml
     - setup_db_postfix.yml
     - postfix.yml
+    - prometheus.yml
+  tags: [smtp, amavis, smtpdb, monitor]
+
+- name: Install and configure OpenDKIM, when 'smtp' role
+  when: "'smtp' in group_names"
+  ansible.builtin.include_tasks: "{{ item }}"
+  loop:
     - setup_db_dkim.yml
     - dkim.yml
-    - prometheus.yml
-  tags: [smtp, amavis, smtpdb, dkim, monitor]
+  tags: [smtp, dkim]
 
 - name: Copy the nagios service config file
   run_once: true

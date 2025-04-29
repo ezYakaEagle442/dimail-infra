@@ -4,29 +4,39 @@ define hostgroup {
 	members		{{ groups['smtp'] | map('extract', hostvars, ['hostname']) | sort | join(', ') }}
 }
 
+define hostgroup {
+	hostgroup_name	mx-servers
+	alias		MX servers
+	members		{{ groups['mx'] | map('extract', hostvars, ['hostname']) | sort | join(', ') }}
+}
+
 define service {
 	use			dimail-service
 	service_description	SMTP service
-	hostgroup_name		smtp-servers
+	hostgroup_name		smtp-servers, mx-servers
 	check_command		check_smtp
 }
 
 define service {
 	use			dimail-service
 	service_description	SMTP service over SSL
-	hostgroup_name		smtp-servers
+	hostgroup_name		smtp-servers, mx-servers
 	check_command		check_ssmtp
 }
 
-{% for subdomain in [ 'smtp', 'mx' ] %}
+define service {
+	use			dimail-service
+	service_description	SMTP cert - Tech - smtp.{{ tech_domain.name }}
+	hostgroup_name		smtp-servers
+	check_command		check_ssl_cert!'-P smtp -m smtp.{{ tech_domain.name }} --sni smtp.{{ tech_domain.name }} --ignore-host-cn'
+}
 
 define service {
 	use			dimail-service
-	service_description	SMTP cert - Tech - {{ subdomain }}.{{ tech_domain.name }}
-	hostgroup_name		smtp-servers
-	check_command		check_ssl_cert!'-P smtp -m {{ subdomain }}.{{ tech_domain.name }} --sni {{ subdomain }}.{{ tech_domain.name }} --ignore-host-cn'
+	service_description	SMTP cert - Tech - mx.{{ tech_domain.name }}
+	hostgroup_name		mx-servers
+	check_command		check_ssl_cert!'-P smtp -m mx.{{ tech_domain.name }} --sni mx.{{ tech_domain.name }} --ignore-host-cn'
 }
-{% endfor %}
 
 {% for domain in mail_domains | selectattr('features','contains','mailbox') %}
 define service {

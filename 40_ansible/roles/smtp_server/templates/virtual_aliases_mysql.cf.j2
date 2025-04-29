@@ -1,4 +1,4 @@
-hosts = 127.0.0.1
+hosts = {{ hostvars[smtp_sql_slave].private_ip }}:{{ smtp_sql_slave_port }}
 user = postfix
 password = {{ mysql_postfix_pwd }}
 dbname = postfix

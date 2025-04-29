@@ -44,7 +44,7 @@ locals {
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
       { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
     ],
-    "mailfront" = [
+    "imap_front" = [
       { name = "imap", proto = "tcp", from = "0.0.0.0/0", port = "143" },
       { name = "imaps", proto = "tcp", from = "0.0.0.0/0", port = "993" },
       { name = "pop", proto = "tcp", from = "0.0.0.0/0", port = "110" },
@@ -102,6 +102,13 @@ locals {
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
       { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
+    ],
+    "mx" = [
+      { name = "smtp", proto = "tcp", from = "0.0.0.0/0", port = "25" },
+      { name = "submission", proto = "tcp", from = "0.0.0.0/0", port = "465" },
+      { name = "starttls", proto = "tcp", from = "0.0.0.0/0", port = "587" },
+      { name = "postfix_prom", proto = "tcp", from = "monitor", port = "9154" },
+      { name = "amavis_return", proto = "tcp", from = "mail_filter", port = "10025" },
     ],
     "ox" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },

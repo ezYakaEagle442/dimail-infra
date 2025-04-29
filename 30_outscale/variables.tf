@@ -45,7 +45,8 @@ variable "servers" {
     sql_server_id = optional(string)
     backup_mail_src = optional(list(string))
     backup_sql_src  = optional(list(string))
-    mailfront_sql   = optional(string)
+    imap_sql   = optional(string)
+    smtp_sql   = optional(string)
     ox_sql   = optional(string)
     local_volumes = list(object({
       device_name = string,

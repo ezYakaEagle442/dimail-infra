@@ -6,7 +6,7 @@
     login_db: "{{ db_name }}"
     query: SHOW TABLES LIKE '{{ table_name }}'
   register: table_check_result
-  delegate_to: "{{ groups['sql_master'].0}}"
+  delegate_to: "{{ db_server }}"
   tags: [always]
 
 - name: "Create table {{ table_name }} in {{ db_name }} database"
@@ -17,7 +17,7 @@
     login_password: "{{ mysql_root_pwd }}"
     login_db: "{{ db_name }}"
     query: "{{ create_table_query }}"
-  delegate_to: "{{ groups['sql_master'].0}}"
+  delegate_to: "{{ db_server }}"
   tags: [always]
 
 - name: "Check if we need to do some updates on table {{ table_name }} in {{ db_name }} database"

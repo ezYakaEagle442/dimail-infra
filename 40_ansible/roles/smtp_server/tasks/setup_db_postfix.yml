@@ -8,24 +8,18 @@
     state: present
   notify:
     - Restart postfix
-  delegate_to: "{{ groups['sql_master'].0 }}"
+  delegate_to: "{{ smtp_sql_master }}"
   tags: [smtp, smtpdb]
 
 - name: Grant privileges on the postfix database to postfix user, on all sql servers
-  run_once: true
-  community.mysql.mysql_user:
-    login_user: root
-    login_password: "{{ mysql_root_pwd }}"
-    name: postfix
-    password: "{{ mysql_postfix_pwd }}"
-    host: localhost
-    priv: "postfix.*:ALL"
-    column_case_sensitive: true
-    state: present
-  delegate_to: "{{ db_server }}"
-  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
-  loop_control:
-    loop_var: db_server
+  ansible.builtin.include_role:
+    name: db_user
+  vars:
+    user_name: postfix
+    user_from: "{{ private_ip }}"
+    user_pass: "{{ mysql_postfix_pwd }}"
+    user_priv: "postfix.*:ALL"
+    db_servers: "{{ smtp_all_sql_servers }}"
   tags: [smtp, smtpdb]
 
 # The 'need_query' is a query that does return a single line with a single column named
@@ -34,11 +28,9 @@
 - name: Create table 'aliases' in database 'postfix'
   ansible.builtin.include_role:
     name: setup_db_table
-    apply:
-      tags: [smtp, smtpdb]
-  run_once: true
   vars:
     db_name: postfix
+    db_server: "{{ smtp_sql_master }}"
     table_name: aliases
     create_table_query: |
       CREATE TABLE aliases (
@@ -68,11 +60,9 @@
 - name: Create table 'domains' in database 'postfix'
   ansible.builtin.include_role:
     name: setup_db_table
-    apply:
-      tags: [smtp, smtpdb]
-  run_once: true
   vars:
     db_name: postfix
+    db_server: "{{ smtp_sql_master }}"
     table_name: domains
     create_table_query: |
       CREATE TABLE domains (
@@ -95,14 +85,14 @@
           FROM information_schema.tables
           WHERE table_schema = 'postfix' AND table_name = 'alias_domains'
         update_query: "DROP TABLE alias_domains"
+  tags: [smtp, smtpdb]
 
 - name: Create table 'sender_login_map' in database 'postfix'
   ansible.builtin.include_role:
     name: setup_db_table
-    apply:
-      tags: [smtp, smtpdb]
   vars:
     db_name: postfix
+    db_server: "{{ smtp_sql_master }}"
     table_name: sender_login_map
     create_table_query: |
       CREATE TABLE sender_login_map (

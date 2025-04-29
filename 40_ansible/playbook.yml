@@ -1,24 +1,4 @@
 ---
-- name: Print
-  hosts: mailfront
-  gather_facts: false
-  tasks:
-    - name: Print
-      ansible.builtin.debug:
-       msg:
-        - "mailfront: {{mailfront_sql}} -> {{ mailfront_all_sql_servers }}"
-      tags: [coincoin]
-
-- name: Print
-  hosts: ox
-  gather_facts: false
-  tasks:
-    - name: Print
-      ansible.builtin.debug:
-       msg:
-        - "ox: {{ox_sql}} -> {{ ox_all_sql_servers }}"
-      tags: [coincoin]
-
 - name: Check we can run
   hosts: mecol
   gather_facts: false
@@ -193,7 +173,7 @@
       tags: [kind, never]
 
 - name: Install postfix on the smtp servers
-  hosts: smtp
+  hosts: smtp, mx
   become: true
   tasks:
     - ansible.builtin.include_role:
@@ -217,15 +197,7 @@
       tags: [imap, solr]
 
 - name: Install dovecot on mailfront and imap_store
-  hosts: mailfront, imap_store
-  become: true
-  tasks:
-    - ansible.builtin.include_role:
-        name: imap_server
-      tags: [imap, imapdb, monitor, monitorimap, solr]
-
-- name: Install dovecot on imap master
-  hosts: imap_master
+  hosts: imap_front, imap_store, imap_master
   become: true
   tasks:
     - ansible.builtin.include_role:
