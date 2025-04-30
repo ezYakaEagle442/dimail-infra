@@ -2,4 +2,5 @@ hosts = {{ hostvars[smtp_sql_slave].private_ip }}:{{ smtp_sql_slave_port }}
 user = dovecot
 password = {{ mysql_dovecot_pwd }}
 dbname = dovecot
-query = SELECT 'lmtp:inet:127.0.0.1:25025' FROM users WHERE username = '%u' AND domain = '%d' AND active = 'Y' AND proxy = 'N'
+# query = SELECT 'lmtp:inet:127.0.0.1:25025' FROM users WHERE username = '%u' AND domain = '%d' AND active = 'Y' AND proxy = 'N'
+query = SELECT coalesce(store.transport, 'lmtp:inet:127.0.0.1:25025') FROM users LEFT JOIN store ON store.name = users.store_name WHERE username = '%u' AND domain = '%d' AND active = 'Y' AND proxy = 'N'

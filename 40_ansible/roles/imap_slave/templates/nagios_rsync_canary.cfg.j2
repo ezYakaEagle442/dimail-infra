@@ -1,7 +1,0 @@
-define service {
-        use                     dimail-service
-        host_name               {{ hostname }}
-        service_description     Check rsync canary for /var/mail on {{ hostname }}
-        check_command           check_nrpe!check_canary
-}
-

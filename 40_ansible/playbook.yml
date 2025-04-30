@@ -196,7 +196,7 @@
         name: setup_solr
       tags: [imap, solr]
 
-- name: Install dovecot on mailfront and imap_store
+- name: Install dovecot on imap_front and imap_store (and deprecated imap_master)
   hosts: imap_front, imap_store, imap_master
   become: true
   tasks:
@@ -204,20 +204,12 @@
         name: imap_server
       tags: [imap, imapdb, monitor, monitorimap, solr]
 
-- name: Setup the main server as imap master
-  hosts: imap_master
+- name: Setup mail mirroring on backup_mail
+  hosts: backup_mail
   become: true
   tasks:
     - ansible.builtin.include_role:
-        name: imap_master
-      tags: [imap, imap_master]
-
-- name: Setup the backup server as imap slave
-  hosts: imap_slave
-  become: true
-  tasks:
-    - ansible.builtin.include_role:
-        name: imap_slave
+        name: backup_mail
       tags: [imap, monitor, monitorrsync]
 
 - name: Setup the API server

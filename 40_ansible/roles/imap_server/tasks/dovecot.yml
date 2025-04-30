@@ -1,5 +1,6 @@
 ---
 - name: Create imap_mailboxes directory
+  when: "'imap_store' in group_names"
   ansible.builtin.file:
     path: "{{ dir }}"
     state: directory
@@ -16,6 +17,7 @@
   tags: [imap]
 
 - name: Create virtual namespace directory
+  when: "'imap_store' in group_names"
   ansible.builtin.file:
     path: "{{ dir }}"
     state: directory
@@ -31,7 +33,21 @@
     - Restart dovecot
   tags: [imap]
 
+- name: Copy the All virtual folder definition
+  when: "'imap_store' in group_names"
+  ansible.builtin.copy:
+    src: dovecot-virtual
+    dest: /var/mail/virtual/All/dovecot-virtual
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Restart dovecot
+  tags: [imap]
+
+
 - name: Generate the sql passdb dovecot conf file
+  when: "'imap_front' in group_names"
   ansible.builtin.template:
     src: dovecot-sql.conf.ext.j2
     dest: /etc/dovecot/dovecot-sql.conf.ext
@@ -43,6 +59,7 @@
   tags: [imap]
 
 - name: Generate the sql master passdb dovecot conf file
+  when: "'imap_front' in group_names"
   ansible.builtin.template:
     src: dovecot-sqlmaster.conf.ext.j2
     dest: /etc/dovecot/dovecot-sqlmaster.conf.ext
@@ -54,6 +71,7 @@
   tags: [imap]
 
 - name: Generate the oauth2 passdb dovecot conf file
+  when: "'imap_front' in group_names"
   ansible.builtin.template:
     src: dovecot-oauth2.conf.ext.j2
     dest: /etc/dovecot/dovecot-oauth2.conf.ext
@@ -64,6 +82,8 @@
     - Restart dovecot
   tags: [imap]
 
+# Utilisé par imap_front : il accepte les plateformes remote en master (migration)
+# Utilisé par imap_store : il accepte imap_front comme master (proxy)
 - name: Generate the masters file
   ansible.builtin.template:
     src: masters.j2
@@ -86,31 +106,6 @@
     - Restart dovecot
   tags: [imap]
 
-- name: Create virtual namespace directory
-  ansible.builtin.file:
-    path: "{{ dir }}"
-    state: directory
-    mode: u=rwx,g=r,o=r
-    owner: dovenull
-    group: dovenull
-  with_items:
-    - /var/mail/virtual
-    - /var/mail/virtual/All
-  loop_control:
-    loop_var: dir
-  tags: [imap]
-
-- name: Copy the All virtual folder definition
-  ansible.builtin.copy:
-    src: dovecot-virtual
-    dest: /var/mail/virtual/All/dovecot-virtual
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  notify:
-    - Restart dovecot
-  tags: [imap]
-
 - name: Generate the main dovecot conf file
   ansible.builtin.template:
     src: dovecot.conf.j2
@@ -123,6 +118,7 @@
     - Restart dovecot
   tags: [imap]
 
+# FIXME: C'est utile sur imap_front ou sur imap_store, ou sur les deux ?
 - name: Copy the dovecot.sieve file for spam
   ansible.builtin.copy:
     src: dovecot.sieve
@@ -135,6 +131,7 @@
   tags: [imap]
 
 - name: Generate the ldap.conf.ext files
+  when: using_role.ldap_server
   ansible.builtin.template:
     src: dovecot-ldap.conf.ext.j2
     dest: /etc/dovecot/dovecot-ldap.{{ domain }}.conf.ext
@@ -149,6 +146,7 @@
   tags: [imap]
 
 - name: Reload dovecot, every monday at 8am (cert renewal at 7am)
+  when: "'imap_front' in group_names"
   ansible.builtin.cron:
     name: reload the dovecot config
     weekday: 1
@@ -167,6 +165,7 @@
   tags: [imap]
 
 - name: Ensure fail2ban definition for IMAP is installed
+  when: "'imap_front' in group_names"
   ansible.builtin.copy:
     src: fail2ban-dovecot-pop3imap.conf
     dest: /etc/fail2ban/filter.d/dovecot-pop3imap.local
@@ -178,6 +177,7 @@
   tags: [imap]
 
 - name: Ensure fail2ban jail for IMAP is installed
+  when: "'imap_front' in group_names"
   ansible.builtin.copy:
     src: jail-dovecot-pop3imap.conf
     dest: /etc/fail2ban/jail.d/dovecot-pop3imap.local

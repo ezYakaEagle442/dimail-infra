@@ -1,5 +1,7 @@
 ---
 dependencies:
   - role: rclone_access
-    when: features.use_rclone_for_backup
+    when: features.use_rclone_for_backup and 'imap_store' in group_names
+  - role: rsync_server
+    when: "'imap_store' in group_names"
   - role: nagios_services
