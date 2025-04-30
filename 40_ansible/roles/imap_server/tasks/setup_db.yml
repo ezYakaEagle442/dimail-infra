@@ -8,57 +8,39 @@
     state: present
   notify:
     - Restart dovecot
-#  delegate_to: "{{ groups['sql_master'].0 }}"
-  delegate_to: "{{ mailfront_sql_master }}"
+  delegate_to: "{{ imap_sql_master }}"
   tags: [imap, imapdb]
 
-- name: Print
-  run_once: true
-  ansible.builtin.debug:
-    msg: "{{ db_server }}"
-  with_items: "{{ mailfront_all_sql_servers }}"
-  loop_control:
-    loop_var: db_server
+- name: Grant dovecot user on dovecot db from imap_front servers
+  when: "'imap_front' in group_names"
+  ansible.builtin.include_role:
+    name: db_user
+  vars:
+    user_name: dovecot
+    user_pass: "{{ mysql_dovecot_pwd }}"
+    user_priv: "dovecot.*:ALL"
+    user_from: "{{ private_ip }}"
+    db_servers: "{{ imap_all_sql_servers }}"
   tags: [imap, imapdb]
 
-- name: Grant privileges on the dovecot database to dovecot user, on all sql servers
+# FIXME Faut-il déplacer ça dans le rôle ox ?
+- name: Grant dovecot user on dovecot db from ox servers
   run_once: true
-  community.mysql.mysql_user:
-    login_user: root
-    login_password: "{{ mysql_root_pwd }}"
-    name: dovecot
-    password: "{{ mysql_dovecot_pwd }}"
-    host: localhost
-    login_port: "{{ db_server.port }}"
-    priv: "dovecot.*:ALL"
-    column_case_sensitive: true
-    state: present
-  delegate_to: "{{ db_server.name }}"
-  with_items: "{{ mailfront_all_sql_servers }}"
-  loop_control:
-    loop_var: db_server
+  ansible.builtin.include_role:
+    name: db_user
+  vars:
+    user_name: dovecot
+    user_pass: "{{ mysql_dovecot_pwd }}"
+    user_priv: "dovecot.*:ALL"
+    user_from: "{{ hostvars[ox_server].private_ip }}"
+    db_servers: "{{ imap_all_sql_servers }}"
   tags: [imap, imapdb]
-
-- name: Grant privileges on the dovecot database to dovecot user, on all sql servers, from ox servers
-  run_once: true
-  community.mysql.mysql_user:
-    login_user: root
-    login_password: "{{ mysql_root_pwd }}"
-    name: dovecot
-    password: "{{ mysql_dovecot_pwd }}"
-    host: "{{ hostvars[server[1]].private_ip }}"
-    priv: "dovecot.*:ALL"
-    column_case_sensitive: true
-    state: present
-  with_nested:
-    - "{{ groups['sql_master'] + groups['sql_slave'] }}"
-    - "{{ groups['ox'] }}"
-  delegate_to: "{{ server[0] }}"
+  with_items: "{{ groups['ox'] }}"
   loop_control:
-    loop_var: server
-  tags: [imap, imapdb]
+    loop_var: ox_server
 
 - name: Create table 'users' in 'dovecot' database
+  when: "'imap_front' in group_names"
   ansible.builtin.include_role:
     name: setup_db_table
     apply:
@@ -66,6 +48,7 @@
   run_once: true
   vars:
     db_name: dovecot
+    db_server: "{{ imap_sql_master }}"
     table_name: users
     create_table_query: |
       CREATE TABLE users (
@@ -119,14 +102,91 @@
             AND column_name = 'rate_limit'
             AND table_schema = 'dovecot'
         update_query: "ALTER TABLE users ADD COLUMN rate_limit VARCHAR(40)"
+      - name: "Add 'store_name' column to table 'users'"
+        need_query: >
+          SELECT count(*) = 0 as update_needed
+          FROM information_schema.columns
+          WHERE table_name = 'users'
+            AND column_name = 'store_name'
+            AND table_schema = 'dovecot'
+        update_query: "ALTER TABLE users ADD COLUMN store_name VARCHAR(40)"
   tags: [imap, imapdb]
 
-- name: Create table 'domain_proxy' in 'dovecot' database
+# The 'need_query' is a query that does return a single line with a single column named
+# 'update_needed' which must be a boolean.
+# Enjoy SQL :)
+- name: First, we have an empty request list
+  when: "'imap_front' in group_names"
+  ansible.builtin.set_fact:
+    store_updates: '{{ [] }}'
+  tags: [imap, imapdb]
+
+- name: Write the sql to insert all imap_store in database
+  when: "'imap_front' in group_names"
+  ansible.builtin.set_fact:
+    store_updates:
+      - "{{ store_updates | flatten }}"
+      - name: "Add line for imap_store {{ store_name }}"
+        need_query: >
+          SELECT count(*) = 0 AS update_needed FROM store WHERE name = '{{ store_name }}'
+        update_query: >
+          INSERT INTO store (name, transport, host)
+          VALUES ( '{{ store_name }}', 'lmtp:inet:{{ hostvars[store_name].private_ip }}:25025', '{{ hostvars[store_name].tech_fqdn }}')
+      - name: "Update transport for imap_store {{ store_name }}"
+        need_query: >
+          SELECT count(*) = 0 AS update_needed FROM store WHERE name = '{{ store_name }}' AND transport = 'lmtp:inet:{{ hostvars[store_name].private_ip }}:25025'
+        update_query: >
+          UPDATE store SET transport = 'lmtp:inet:{{ hostvars[store_name].private_ip }}:25025' WHERE name = '{{ store_name }}'
+      - name: "Update transport for imap_store {{ store_name }}"
+        need_query: >
+          SELECT count(*) = 0 AS update_needed FROM store WHERE name = '{{ store_name }}' AND host = '{{ hostvars[store_name].tech_fqdn }}'
+        update_query: >
+          UPDATE store SET host = '{{ hostvars[store_name].tech_fqdn }}' WHERE name = '{{ store_name }}'
+  with_items: "{{ groups['imap_store'] }}"
+  loop_control:
+    loop_var: store_name
+  tags: [imap, imapdb]
+
+- name: Flatten the list of updates
+  when: "'imap_front' in group_names"
+  ansible.builtin.set_fact:
+    store_updates: "{{ store_updates | flatten }}"
+  tags: [imap, imapdb]
+
+- name: Print the list of updates
+  when: "'imap_front' in group_names"
+  ansible.builtin.debug:
+    msg:
+     - "{{ store_updates }}"
+  tags: [imap, imapdb]
+
+- name: Create table 'store' in 'dovecot' database
+  when: "'imap_front' in group_names"
   ansible.builtin.include_role:
     name: setup_db_table
   run_once: true
   vars:
     db_name: dovecot
+    db_server: "{{ imap_sql_master }}"
+    table_name: store
+    create_table_query: |
+      CREATE TABLE store (
+        name VARCHAR(40),
+        transport VARCHAR(100) NOT NULL,
+        host VARCHAR(100) NOT NULL,
+        PRIMARY KEY (name)
+      )
+    updates: "{{ store_updates }}"
+  tags: [imap, imapdb]
+
+- name: Create table 'domain_proxy' in 'dovecot' database
+  when: "'imap_front' in group_names"
+  ansible.builtin.include_role:
+    name: setup_db_table
+  run_once: true
+  vars:
+    db_name: dovecot
+    db_server: "{{ imap_sql_master }}"
     table_name: domain_proxy
     create_table_query: |
       CREATE TABLE domain_proxy (
@@ -148,11 +208,13 @@
   tags: [imap, imapdb]
 
 - name: Create table 'masters' in 'dovecot' database
+  when: "'imap_front' in group_names"
   ansible.builtin.include_role:
     name: setup_db_table
   run_once: true
   vars:
     db_name: dovecot
+    db_server: "{{ imap_sql_master }}"
     table_name: masters
     create_table_query: |
       CREATE TABLE masters (
@@ -165,12 +227,15 @@
     updates: []
   tags: [imap, imapdb]
 
+# Utilisé sur les serveurs smtp
 - name: Create table 'rate_limits' in 'dovecot' database
+  when: "'imap_front' in group_names"
   ansible.builtin.include_role:
     name: setup_db_table
   run_once: true
   vars:
     db_name: dovecot
+    db_server: "{{ imap_sql_master }}"
     table_name: rate_limits
     create_table_query: |
       CREATE TABLE rate_limits (
@@ -183,11 +248,13 @@
   tags: [imap, imapdb]
 
 - name: Create table 'mail_count' in 'dovecot' database
+  when: "'imap_front' in group_names"
   ansible.builtin.include_role:
     name: setup_db_table
   run_once: true
   vars:
     db_name: dovecot
+    db_server: "{{ imap_sql_master }}"
     table_name: mail_count
     create_table_query: |
       CREATE TABLE `mail_count` (
@@ -211,11 +278,13 @@
   tags: [imap, imapdb]
 
 - name: Create table 'limit_report' in 'dovecot' database
+  when: "'imap_front' in group_names"
   ansible.builtin.include_role:
     name: setup_db_table
   run_once: true
   vars:
     db_name: dovecot
+    db_server: "{{ imap_sql_master }}"
     table_name: limit_report
     create_table_query: |
       CREATE TABLE `limit_report` (

@@ -4,12 +4,14 @@
 # Hostname: ox-app-single-dev
 first_valid_uid = 100
 mail_gid = dovenull
+{% if 'imap_store' in group_names %}
 mail_location = maildir:/var/mail/imap_mailboxes/%d/%2n/%n
+mail_home = /var/mail/sieve/%d/%2n/%n
+{% endif %}
 mail_privileged_group = mail
 mail_uid = dovenull
-mail_home = /var/mail/sieve/%d/%2n/%n
 mail_plugins = virtual
-{% if 'solr' in groups and groups['solr'] | length > 0 %}
+{% if 'imap_store' in group_names and using_role.solr %}
 mail_plugins = $mail_plugins fts fts_solr
 {% endif %}
 
@@ -35,6 +37,7 @@ namespace inbox {
   prefix =
 }
 
+{% if 'imap_store' in group_names %}
 namespace Virtual {
   prefix = Virtual/
   separator = /
@@ -43,6 +46,7 @@ namespace Virtual {
   subscriptions = no
   location = virtual:/var/mail/virtual:INDEX=/var/mail/imap_mailboxes/%d/%2n/%n/virtual
 }
+{% endif %}
 
 auth_master_user_separator = *
 auth_proxy_self = {{ tech_fqdn }}
@@ -55,6 +59,7 @@ passdb {
   pass = yes
 }
 
+{% if 'imap_front' in group_names %}
 passdb {
   driver = oauth2
   mechanisms = oauthbearer
@@ -99,6 +104,7 @@ userdb {
   args = /etc/dovecot/dovecot-sql.conf.ext
   driver = sql
 }
+{% endif %}
 
 protocols = "pop3 imap lmtp sieve"
 service auth {
@@ -123,7 +129,7 @@ service anvil {
 
 service lmtp {
   inet_listener lmtp {
-    address = 127.0.0.1
+    # address = 127.0.0.1
     port = 25025
   }
 }
@@ -136,19 +142,17 @@ ssl_cert = </etc/letsencrypt/live/{{ tech_domain.cert_name }}/fullchain.pem
 ssl_key = </etc/letsencrypt/live/{{ tech_domain.cert_name }}/privkey.pem
 
 # Certificate for the clients domains
+{% if 'imap_front' in group_names %}
 {% for domain in mail_domains | selectattr('features','contains','mailbox') %}
 local_name {{ domain.imap_domain }} {
   ssl_cert = </etc/letsencrypt/live/{{ domain.cert_name }}/fullchain.pem
   ssl_key = </etc/letsencrypt/live/{{ domain.cert_name }}/privkey.pem
 }
 {% endfor %}
+{% endif %}
 
 # Implicite pour tous les services
 default_process_limit = 100
-
-service imap-login {
-  process_limit = 2000
-}
 
 protocol imap {
   imap_capability = +XDOVECOT
@@ -185,7 +189,7 @@ protocol sieve {
 plugin {
   sieve = file:/var/mail/sieve/%d/%2n/%n;active=/var/mail/sieve/%d/%2n/%n/active
 
-{% if 'solr' in groups and groups['solr'] | length > 0 %}
+{% if using_role.solr %}
   fts = solr
   fts_solr = url=http://{{ hostvars[groups['solr'].0].priv_fqdn }}:8983/solr/dovecot/
   fts_autoindex = yes 
@@ -194,7 +198,9 @@ plugin {
 {% endif %}
 }
 
-{% if 'api_server' in groups and groups['api_server'] | length > 0 %}
+{% if 'imap_front' in group_names %}
+{% if using_role.api_server %}
 !include_try /opt/certs/config/dovecot/*/{{ hostname }}.cfg
+{% endif %}
 {% endif %}
 !include /etc/dovecot/dovecot-metrics.conf
