@@ -2,13 +2,13 @@
 # We need some improvement here :
 # - detect if the replication is configured and needs configuration update
 # - detect if the replication is broken and needs to be re-created from a dump
-# FIXME : if we have several sql_master host, nothing says which master is replicated
-# to which slave. This is a problem.
 
-# Those tasks will run on *every* sql_slave. They will delegate data extraction to *the* sql_master.
+# Those tasks will run on *every* slave. They will delegate data extraction to *the* master.
 # Hypothesis :
 # - there can be several sql slaves
 # - there can only be one sql master
+# - the sql master is {{ master_name }}
+# - the current host is a slave
 - name: Is the replica running ?
   # Better to have the real replication status in check mode.
   check_mode: false
@@ -122,14 +122,6 @@
         owner: backup-sql
         group: backup-sql
         mode: u=rw,g=r,o=r
-
-#    - name: Podman copy the dump file to the container
-#      containers.podman.podman_container_copy:
-#        src: /backup/mysql/{{ master_name }}/dump_{{ master_name }}.sql
-#        dest: /var/lib/mysql/dump.sql
-#        container: "backup-sql-{{ master_name }}"
-#      become_user: backup-sql
-#      become: True
 
     - name: Stop slave
       when: replica_status.Is_Replica is defined and replica_status.Is_Replica

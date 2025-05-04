@@ -6,90 +6,50 @@
     login_password: "{{ mysql_root_pwd }}"
     name: api
     state: present
-  delegate_to: "{{ groups['sql_master'].0 }}"
+  delegate_to: "{{ api_sql_master }}"
   tags: [api, apidb]
 
-- name: Grant privileges on the api database to api user, on all sql servers
-  run_once: true
-  community.mysql.mysql_user:
-    login_user: root
-    login_password: "{{ mysql_root_pwd }}"
-    name: api
-    password: "{{ mysql_api_pwd }}"
-    host: localhost
-    priv: "api.*:ALL"
-    column_case_sensitive: true
-    state: present
-  delegate_to: "{{ db_server }}"
-  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
-  loop_control:
-    loop_var: db_server
+- name: Grant api user on api db, from api_server
+  ansible.builtin.include_role:
+    name: db_user
+  vars:
+    user_name: api
+    user_pass: "{{ mysql_api_pwd }}"
+    user_priv: "api.*:ALL"
+    user_from: "{{ private_ip }}"
+    db_servers: "{{ api_all_sql_servers }}"
   tags: [api, apidb]
 
-- name: Grant privileges on the api database to api user, on all sql servers, from podman containers
-  run_once: true
-  community.mysql.mysql_user:
-    login_user: root
-    login_password: "{{ mysql_root_pwd }}"
-    name: api
-    password: "{{ mysql_api_pwd }}"
-    host: "{{ hostvars[groups['api_server'].0].private_ip }}"
-    priv: "api.*:ALL"
-    column_case_sensitive: true
-    state: present
-  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
-  delegate_to: "{{ db_server }}"
-  loop_control:
-    loop_var: db_server
+- name: Grant postfix user on postfix db, from api_server
+  ansible.builtin.include_role:
+    name: db_user
+  vars:
+    user_name: postfix
+    user_pass: "{{ mysql_postfix_pwd }}"
+    user_priv: "postfix.*:ALL"
+    user_from: "{{ private_ip }}"
+    db_servers: "{{ api_all_sql_servers }}"
   tags: [api, apidb]
 
-- name: Grant privileges on the postfix database to postfix user, on all sql servers, from podman containers
-  run_once: true
-  community.mysql.mysql_user:
-    login_user: root
-    login_password: "{{ mysql_root_pwd }}"
-    name: postfix
-    password: "{{ mysql_postfix_pwd }}"
-    host: "{{ hostvars[groups['api_server'].0].private_ip }}"
-    priv: "postfix.*:ALL"
-    column_case_sensitive: true
-    state: present
-  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
-  delegate_to: "{{ db_server }}"
-  loop_control:
-    loop_var: db_server
+- name: Grant dovecot user on dovecot db, from api_server
+  ansible.builtin.include_role:
+    name: db_user
+  vars:
+    user_name: dovecot
+    user_pass: "{{ mysql_dovecot_pwd }}"
+    user_priv: "dovecot.*:ALL"
+    user_from: "{{ private_ip }}"
+    db_servers: "{{ api_all_sql_servers }}"
   tags: [api, apidb]
 
-- name: Grant privileges on the dovecot database to dovecot user, on all sql servers, from podman containers
-  run_once: true
-  community.mysql.mysql_user:
-    login_user: root
-    login_password: "{{ mysql_root_pwd }}"
-    name: dovecot
-    password: "{{ mysql_dovecot_pwd }}"
-    host: "{{ hostvars[groups['api_server'].0].private_ip }}"
-    priv: "dovecot.*:ALL"
-    column_case_sensitive: true
-    state: present
-  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
-  delegate_to: "{{ db_server }}"
-  loop_control:
-    loop_var: db_server
+- name: Grant opendkim user on opendkim db, from api_server
+  ansible.builtin.include_role:
+    name: db_user
+  vars:
+    user_name: opendkim
+    user_pass: "{{ mysql_opendkim_pwd }}"
+    user_priv: "opendkim.*:ALL"
+    user_from: "{{ private_ip }}"
+    db_servers: "{{ api_all_sql_servers }}"
   tags: [api, apidb]
 
-- name: Grant privileges on the opendkim database to opendkim user, on all sql servers, from podman containers
-  run_once: true
-  community.mysql.mysql_user:
-    login_user: root
-    login_password: "{{ mysql_root_pwd }}"
-    name: opendkim
-    password: "{{ mysql_opendkim_pwd }}"
-    host: "{{ hostvars[groups['api_server'].0].private_ip }}"
-    priv: "opendkim.*:ALL"
-    column_case_sensitive: true
-    state: present
-  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
-  delegate_to: "{{ db_server }}"
-  loop_control:
-    loop_var: db_server
-  tags: [api, apidb]

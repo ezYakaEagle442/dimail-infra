@@ -7,7 +7,7 @@
   ansible.builtin.shell: >
     mysql -u root -p{{ mysql_root_pwd }} -B -N -e "SELECT COUNT(*) FROM {{ dbconfig_name }}.server WHERE name = '{{ ox_name }}';"
   register: check_srv_registration
-  delegate_to: "{{ groups['sql_master'].0 }}"
+  delegate_to: "{{ ox_sql_master }}"
   changed_when: false
   tags: [ox]
 

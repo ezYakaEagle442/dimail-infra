@@ -3,7 +3,7 @@
   ansible.builtin.shell: >
     mysql -u root -p{{ mysql_root_pwd }} -B -N -e "SELECT COUNT(*) FROM {{ dbconfig_name }}.db_pool WHERE name = '{{ oxdb_name }}';"
   register: check_db_registration
-  delegate_to: "{{ groups['sql_master'].0 }}"
+  delegate_to: "{{ ox_sql_master }}"
   changed_when: false
   tags: [ox]
 
@@ -17,25 +17,29 @@
     --name {{ oxdb_name }}
     --dbuser {{ configdb_user }}
     --dbpasswd {{ configdb_pwd }}
-    --hostname {{ hostvars[groups['sql_master'].0].private_ip }}
+    --hostname {{ hostvars[ox_sql_master].private_ip }}
     --master true
   register: registerdatabase_output
   changed_when: registerdatabase_output.rc == 0
   tags: [ox]
   # --master : Set this if the registered database is the master -- pour du singleserver (me semble-t-il)
 
+# FIXME Ca semble débile...
+# C'est une redondance superfétatoire et pléonastique avec la tache d'après...
 - name: Check if ox needs restart because of outdated mysql url
   ansible.builtin.shell: >
      mysql -u root -p{{ mysql_root_pwd }} {{ dbconfig_name }} -B -N -e
-     "SELECT count(*) > 0 FROM db_pool where url != 'jdbc:mysql://{{ hostvars[groups['sql_master'].0].tech_fqdn }}'"
+     "SELECT count(*) > 0 FROM db_pool where url != 'jdbc:mysql://{{ hostvars[ox_sql_master].tech_fqdn }}'"
   register: configdb_check_result
   changed_when: configdb_check_result.stdout == "1"
   run_once: false # test will be executed for each ox serveur, thus we might want to restart them all
   check_mode: false
-  delegate_to: "{{ groups['sql_master'].0 }}"
+  delegate_to: "{{ ox_sql_master }}"
   notify: Restart ox
   tags: [ox]
 
+# FIXME Ca semble débile...
+# On met "private_ip" where != "tech_fqdn".... Ca va converger un jour, ça ?
 - name: Update registered mysql url if needed
   ansible.builtin.include_role:
     name: setup_db_table
@@ -44,14 +48,15 @@
   run_once: true
   vars:
     db_name: "{{ dbconfig_name }}"
+    db_server: "{{ ox_master_sql }}"
     table_name: db_pool
     updates:
       - name: "Update db_pool mysql url"
         need_query: >
           SELECT count(*) > 0 as update_needed
           FROM db_pool
-          WHERE url != "jdbc:mysql://{{ hostvars[groups['sql_master'].0].tech_fqdn }}"
+          WHERE url != "jdbc:mysql://{{ hostvars[ox_sql_master].tech_fqdn }}"
         update_query: >
-          UPDATE db_pool set url = "jdbc:mysql://{{ hostvars[groups['sql_master'].0].private_ip }}"
-          WHERE url != "jdbc:mysql://{{ hostvars[groups['sql_master'].0].tech_fqdn }}"
+          UPDATE db_pool set url = "jdbc:mysql://{{ hostvars[ox_sql_master].private_ip }}"
+          WHERE url != "jdbc:mysql://{{ hostvars[ox_sql_master].tech_fqdn }}"
   tags: [ox]

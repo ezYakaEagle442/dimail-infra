@@ -7,21 +7,15 @@
     group: prometheus
   tags: [mariadb, prometheus]
 
-- name: Grant mysql permissions to prometheus
-  run_once: true
-  community.mysql.mysql_user:
-    login_user: root
-    login_password: "{{ mysql_root_pwd }}"
-    name: prometheus
-    password: "{{ mysql_prometheus_pwd }}"
-    host: localhost
-    priv: "*.*:PROCESS, REPLICATION CLIENT, SELECT, SLAVE MONITOR"
-    column_case_sensitive: true
-    state: present
-  delegate_to: "{{ db_server }}"
-  with_items: "{{ groups['sql_master'] }}"
-  loop_control:
-    loop_var: db_server
+- name: Grant user prometheus permissions
+  ansible.builtin.include_role:
+    name: db_user
+  vars:
+    user_name: prometheus
+    user_pass: "{{ mysql_prometheus_pwd }}"
+    user_priv: "*.*:PROCESS, REPLICATION CLIENT, SELECT, SLAVE MONITOR"
+    user_from: localhost
+    db_servers: "{{ sql_server_master }}"
   tags: [mariadb, prometheus]
 
 # On pousse les creds et la config en premier, pour que le start n'échoue pas.
