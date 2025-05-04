@@ -3,7 +3,7 @@
   run_once: true
   ansible.builtin.debug:
     msg: "{{ mail_domains }}"
-  tags: [vars, always]
+  tags: [vars, never]
 
 - name: Check and show the platforms
   run_once: true

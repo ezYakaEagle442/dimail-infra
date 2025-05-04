@@ -117,6 +117,12 @@ def build_inventory(instances, volumes):
                 if smtp_sql == "" or smtp_sql is None:
                     raise Exception(f"Pour les smtp et les mx, il faut un smtp_sql (failed: {name})")
                 hostvars["smtp_sql"] = smtp_sql
+            if "api_server" in roles:
+                api_sql = get_tag(instance, "api_sql")
+                if api_sql == "" or api_sql is None:
+                    raise Exception(f"Pour les api_server, il faut un api_sql (failed: {name})")
+                hostvars["api_sql"] = api_sql
+
             # FIXME Pour OX, c'est plus compliqué :)
             ox_sql = get_tag(instance, "ox_sql")
             if ox_sql != "" and ox_sql != None:

@@ -20,6 +20,24 @@
     loop_var: master_name
   tags: [mariadb]
 
+- name: Compute the mariadb_args list (empty list)
+  ansible.builtin.set_fact:
+    mariadb_args: '{{ [] }}'
+  tags: [mariadb]
+
+- name: Compute the mariadb_args list (add ignored db)
+  ansible.builtin.set_fact:
+    mariadb_args:
+      - "{{ mariadb_args | flatten }}"
+      - "--replicate-ignore-db={{ item }}"
+  with_items: "{{ mysql_ignore_db }}"
+  tags: [mariadb]
+
+- name: Compute the mariadb_args list (flatten the resulting list)
+  ansible.builtin.set_fact:
+    mariadb_args: "{{ mariadb_args | flatten }}"
+  tags: [mariadb]
+
 - name: Install mariadb container (backup)
   ansible.builtin.include_role:
     name: setup_container
@@ -34,8 +52,7 @@
       restart_policy: "no" # mandatory "no" string, other values conflicts with generate_systemd.restart_policy
       env:
         MYSQL_ROOT_PASSWORD: "{{ mysql_root_pwd }}"
-      command:
-        - "--server-id={{ backup_sql_ids[master_name] }}"
+      command: "{{ mariadb_args + [ '--server-id='+backup_sql_ids[master_name] ] | flatten }}"
       publish:
         - "{{ backup_sql_ports[master_name] }}:3306"
       volumes:

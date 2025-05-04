@@ -13,24 +13,18 @@
     login_password: "{{ mysql_root_pwd }}"
     name: ohlala
     state: present
-  delegate_to: "{{ groups['sql_master'].0 }}"
+  delegate_to: "{{ api_sql_master }}"
   tags: [ohlala, ohlala-api]
 
-- name: Grant privileges on the ohlala database to ohlala user, on all sql servers
-  run_once: true
-  community.mysql.mysql_user:
-    login_user: root
-    login_password: "{{ mysql_root_pwd }}"
-    name: ohlala
-    password: "{{ mysql_ohlala_pwd }}"
-    host: "{{ hostvars[groups['api_server'].0].private_ip }}"
-    priv: "ohlala.*:ALL"
-    column_case_sensitive: true
-    state: present
-  delegate_to: "{{ db_server }}"
-  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
-  loop_control:
-    loop_var: db_server
+- name: Grant ohlala user on ohlala db
+  ansible.builtin.include_role:
+    name: db_user
+  vars:
+    user_name: ohlala
+    user_pass: "{{ mysql_ohlala_pwd }}"
+    user_priv: "ohlala.*:ALL"
+    user_from: "{{ private_ip }}"
+    db_servers: "{{ api_all_sql_servers }}"
   tags: [ohlala, ohlala-api]
 
 - name: Create table 'accounts' in database 'ohlala'
@@ -41,6 +35,7 @@
   run_once: true
   vars:
     db_name: ohlala
+    db_server: "{{ api_sql_master }}"
     table_name: accounts
     create_table_query: |
       CREATE TABLE `accounts` (
@@ -72,8 +67,8 @@
         OHLALA_dimail_endpoint: "api.{{ host_domain.name }}"
         OHLALA_dimail_scheme: "https"
         OHLALA_create_period: 1800
-        OHLALA_db_hostname: "{{ hostvars[groups['sql_master'].0].private_ip }}"
-        OHLALA_db_port: 3306
+        OHLALA_db_hostname: "{{ hostvars[api_sql_slave].private_ip }}"
+        OHLALA_db_port: "{{ api_sql_slave_port }}"
         OHLALA_db_database: "ohlala"
         OHLALA_db_user: "ohlala"
         OHLALA_db_pass: "{{ mysql_ohlala_pwd }}"

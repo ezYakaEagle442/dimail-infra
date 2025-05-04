@@ -26,7 +26,7 @@
   ansible.builtin.shell: >
     mysql -u root -p'{{ mysql_root_pwd }}' -B -N -e "SELECT COUNT(*) FROM {{ dbconfig_name }}.filestore WHERE uri = '{{ ox_storage_path }}';"
   register: check_filestore_registration
-  delegate_to: "{{ groups['sql_master'].0 }}"
+  delegate_to: "{{ ox_sql_master }}"
   changed_when: false
   tags: [ox]
 

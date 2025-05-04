@@ -118,8 +118,8 @@
         name: webfront
       tags: [api, ohlala, ohlala-api, ohlala-ui, keycloak, monitor, monitorcert, ox, oxplugins, webfront]
 
-- name: Install MariaDB on the sql servers
-  hosts: sql_master, sql_slave
+- name: Install MariaDB on the sql servers (masters)
+  hosts: sql_master 
   become: true
   tasks:
     - ansible.builtin.include_role:
@@ -221,7 +221,7 @@
       tags: [api, apidb, monitor, apislave, apivars]
 
 - name: Setup API user on servers
-  hosts: imap_master, imap_slave, smtp, ox, monitor, webfront
+  hosts: imap_front, smtp, ox, monitor, webfront, cert_user 
   become: true
   tasks:
     - ansible.builtin.include_role:
@@ -253,7 +253,7 @@
       tags: [ldap, ldapssl, monitor, monitorldap]
 
 - name: Apply services status (tag=services)
-  hosts: imap_master, imap_slave, smtp, ox
+  hosts: imap_front, imap_store, smtp, mx, ox
   become: true
   tasks:
     - ansible.builtin.include_role:

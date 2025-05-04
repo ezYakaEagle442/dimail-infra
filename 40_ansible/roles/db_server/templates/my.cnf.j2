@@ -45,15 +45,11 @@ log_slow_verbosity     = query_plan,explain
 {% endif %}
 
 server-id              = {{ sql_server_id }}
-{% if 'sql_master' in group_names %}
 log_bin                = /var/mysql/binlogs/mysql-bin.log
 max_binlog_size        = 100M
-{% endif %}
-{% if 'sql_slave' in group_names %}
 {% for db in mysql_ignore_db %}
-replicate-ignore-db = {{ db }}
+binlog_ignore_db = {{ db }}
 {% endfor %}
-{% endif %}
 expire_logs_days       = 10
 
 # For documentation, please read

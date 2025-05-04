@@ -29,24 +29,18 @@
   register: database_check_result
   changed_when: false
   check_mode: false
-  delegate_to: "{{ groups['sql_master'].0 }}"
+  delegate_to: "{{ ox_sql_master }}"
   tags: [ox]
 
-- name: "Grant {{ configdb_user }} on configdb and ox* databases"
-  community.mysql.mysql_user:
-    name: "{{ configdb_user }}"
-    password: "{{ configdb_pwd }}"
-    host: "%"
-    priv: "`ox%`.*:ALL/configdb.*:ALL"
-    login_user: root
-    login_password: "{{ mysql_root_pwd }}"
-    column_case_sensitive: true
-    state: present
-  delegate_to: "{{ db_server }}"
-  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
-  loop_control:
-    loop_var: db_server
-  run_once: true
+- name: "Grant {{ configdb_user }} on configdb and ox* databases, from remote"
+  ansible.builtin.include_role:
+    name: db_user
+  vars:
+    user_name: "{{ configdb_user }}"
+    user_pass: "{{ configdb_pwd }}"
+    user_priv: "`ox%`.*:ALL/configdb.*:ALL"
+    user_from: "%"
+    db_servers: "{{ ox_all_sql_servers }}"
   tags: [ox]
 
 - name: Do we need initconfigdb ?
@@ -60,7 +54,7 @@
   when: "database_check_result.stdout != dbconfig_name"
   ansible.builtin.shell: >
     /opt/open-xchange/sbin/initconfigdb
-    --configdb-host={{ hostvars[groups['sql_master'].0].private_ip }}
+    --configdb-host={{ hostvars[ox_sql_master].private_ip }}
     --configdb-dbname={{ dbconfig_name }}
     --configdb-pass='{{ configdb_pwd }}'
     --configdb-user={{ configdb_user }}
@@ -91,8 +85,9 @@
     /opt/open-xchange/sbin/oxinstaller --no-license
     --servername={{ ox_name }}
     --configdb-user={{ configdb_user }}
-    --configdb-readhost={{ hostvars[groups['sql_master'].0].private_ip }}
-    --configdb-writehost={{ hostvars[groups['sql_master'].0].private_ip }}
+    --configdb-readhost={{ hostvars[ox_sql_slave].private_ip }}
+    --configdb-readport={{ ox_sql_slave_port }}
+    --configdb-writehost={{ hostvars[ox_sql_master].private_ip }}
     --configdb-pass='{{ configdb_pwd }}'
     --configdb-dbname={{ dbconfig_name }}
     --master-user={{ ox_master_username }}
