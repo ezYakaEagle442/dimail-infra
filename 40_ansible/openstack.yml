@@ -16,37 +16,36 @@ compose:
   ansible_ssh_host: ('ssh' in openstack.metadata) | ternary(openstack.metadata.ssh,'null')
   tech_fqdn: ('ssh' in openstack.metadata) | ternary(openstack.metadata.ssh,'null')
   hostname: ('hostname' in openstack.metadata) | ternary(openstack.metadata.hostname,'null')
-  ox_name: ('role-ox' in (openstack.tags|list)) | ternary(openstack.metadata.ox_name,'null')
-  ox_store: ('role-ox' in (openstack.tags|list)) | ternary(openstack.metadata.ox_store,'null')
-  ox_params: ('role-ox' in (openstack.tags|list)) | ternary(openstack.metadata.ox_params|split(","), 'null')
-  backup_mail_src: ('role-backup_mail' in (openstack.tags|list)) | ternary(openstack.metadata.backup_mail_src|split(",", 'null')
-  backup_sql_src: ('role-backup_sql' in (openstack.tags|list)) | ternary(openstack.metadata.backup_sql_src|split(",", 'null')
+  ox_name: ('rle-ox' in (openstack.tags|list)) | ternary(openstack.metadata.ox_name,'null')
+  ox_store: ('rle-ox' in (openstack.tags|list)) | ternary(openstack.metadata.ox_store,'null')
+  ox_params: ('rle-ox' in (openstack.tags|list)) | ternary(openstack.metadata.ox_params|split(","), 'null')
+  backup_mail_src: ('rle-backup_mail' in (openstack.tags|list)) | ternary(openstack.metadata.backup_mail_src|split(","), 'null')
+  backup_sql_src: ('rle-backup_sql' in (openstack.tags|list)) | ternary(openstack.metadata.backup_sql_src|split(","), 'null')
+  api_sql: ('rle-api' in (openstack.tags|list)) | ternary(openstack.metadata.api_sql, 'null')
+  imap_sql: ('rle-imap_front' in (openstack.tags|list)) | ternary(openstack.metadata.imap_sql, 'null')
+  smtp_sql: ('rle-smtp' in (openstack.tags|list)) | ternary(openstack.metadata.smtp_sql, 'null')
+  ox_sql: ('rle-ox' in (openstack.tags|list)) | ternary(openstack.metadata.ox_sql, 'null')
 groups:
   ovh: "'archi-mecol' in (openstack.tags|list)"
   mecol: "'archi-mecol' in (openstack.tags|list)"
   ovhdev: "'env-dev'  in (openstack.tags|list)"
   ovhprod: "'env-prod' in (openstack.tags|list)"
-  cert_manager: "'role-certs' in (openstack.tags|list)"
-  cert_user: "'role-certs' not in (openstack.tags|list)"
-  sql_master: "'role-sql_master' in (openstack.tags|list)"
-  sql_slave: "'role-sql_slave'  in (openstack.tags|list)"
-  main: "'role-main' in (openstack.tags|list)"
-  backup_role: "'role-backup_role' in (openstack.tags|list)"
-  monitor: "'role-monitor' in (openstack.tags|list)"
-  imap_master: "'role-main' in (openstack.tags|list)"
-  imap_slave: "'role-backup_role' in (openstack.tags|list)"
-  smtp: "'role-smtp' in (openstack.tags|list)"
-  api_server: "'role-api' in (openstack.tags|list)"
-  imap_server: "'role-imap' in (openstack.tags|list)"
-  ldap_server: "'role-ldap' in (openstack.tags|list)"
-  mysql_server: "'role-sql_master' in (openstack.tags|list) or 'role-sql_slave'  in (openstack.tags|list)"
-  mx: "'role-mx' in (openstack.tags|list)"
-  ox: "'role-ox' in (openstack.tags|list)"
-  ox_imap: "'role-smtp' in (openstack.tags|list)"
-  ox_ldap: "'role-never' in (openstack.tags|list)"
-  webfront: "'role-webfront' in (openstack.tags|list)"
-  imap_front: "'role-imap_front' in (openstack.tags|list)"
-  mail_filter: "'role-mail_filter' in (openstack.tags|list)"
-  solr: "'role-solr' in (openstack.tags|list)"
-  backup_mail: "'role-backup_mail' in (openstack.tags|list)"
-  backup_sql: "'role-backup_sql' in (openstack.tags|list)"
+  cert_manager: "'rle-certs' in (openstack.tags|list)"
+  cert_user: "'rle-certs' not in (openstack.tags|list)"
+  sql_master: "'rle-sql_master' in (openstack.tags|list)"
+#  main: "'role-main' in (openstack.tags|list)"
+  monitor: "'rle-monitor' in (openstack.tags|list)"
+  smtp: "'rle-smtp' in (openstack.tags|list)"
+  api_server: "'rle-api' in (openstack.tags|list)"
+  imap_server: "'rle-imap' in (openstack.tags|list)"
+  ldap_server: "'rle-ldap' in (openstack.tags|list)"
+  mx: "'rle-mx' in (openstack.tags|list)"
+  ox: "'rle-ox' in (openstack.tags|list)"
+  ox_ldap: "'rle-never' in (openstack.tags|list)"
+  webfront: "'rle-webfront' in (openstack.tags|list)"
+  imap_front: "'rle-imap_front' in (openstack.tags|list)"
+  imap_store: "'rle-imap_store' in (openstack.tags|list)"
+  mail_filter: "'rle-mail_filter' in (openstack.tags|list)"
+  solr: "'rle-solr' in (openstack.tags|list)"
+  backup_mail: "'rle-backup_mail' in (openstack.tags|list)"
+  backup_sql: "'rle-backup_sql' in (openstack.tags|list)"

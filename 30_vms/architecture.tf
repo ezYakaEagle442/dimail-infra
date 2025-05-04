@@ -15,6 +15,7 @@ locals {
     "monitor" = data.openstack_networking_floatingip_v2.monitor_ip.address
     "backup2" = data.openstack_networking_floatingip_v2.backup2_ip.address
     "other"   = data.openstack_networking_floatingip_v2.other_ip.address
+    "mailfront" = data.openstack_networking_floatingip_v2.mailfront_ip.address
   }
 
   servers = {
@@ -24,6 +25,12 @@ locals {
       dimensionnement = server.dimensionnement
       public_ip = local.public_ips[name]
       sql_server_id = can(server.sql_server_id) ? server.sql_server_id : ""
+      api_sql = can(server.api_sql) ? server.api_sql : ""
+      imap_sql = can(server.imap_sql) ? server.imap_sql : ""
+      smtp_sql = can(server.smtp_sql) ? server.smtp_sql : ""
+      ox_sql = can(server.ox_sql) ? server.ox_sql : ""
+      backup_sql_src = can(server.backup_sql_src) ? server.backup_sql_src : []
+      backup_mail_src = can(server.backup_mail_src) ? server.backup_mail_src : []
       ox_name = can(server.ox_name) ? server.ox_name : ""
       ox_store = can(server.ox_store) ? server.ox_store : ""
       ox_params = can(server.ox_params) ? server.ox_params : []
@@ -114,7 +121,7 @@ locals {
       cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
     },
   ]
-  rules_imap = [
+  rules_imap_front = [
     { # imap
       port        = 143
       ip_protocol = "tcp"
@@ -139,6 +146,38 @@ locals {
       port        = 4190
       ip_protocol = "tcp"
       cidr        = "0.0.0.0/0"
+    },
+    { # dovecot prom exporter
+      port        = 9900
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+  ]
+  rules_imap_store = [
+    { # imap  
+      port        = 143
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+    { # imaps 
+      port        = 993
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+    { # pop3  
+      port        = 110
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+    { # pop3s
+      port        = 995
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+    { # manage sieve
+      port        = 4190
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
     },
     { # dovecot prom exporter
       port        = 9900
@@ -313,7 +352,7 @@ locals {
     icmp      = local.rules_icmp
     bastion   = local.rules_ssh
     smtp      = local.rules_smtp
-    imap      = local.rules_imap
+    imap_store = local.rules_imap_store
     certs     = local.rules_rsync
     ldap      = local.rules_ldap
     sql_master = local.rules_sqlmaster
@@ -325,10 +364,13 @@ locals {
     backup_role = local.rules_ox
     main        = local.rules_ox
     ox          = []
-    mailfront   = []
+    # Le security-group imap devrait être supprimé, mais opentofu ne veut pas, alors je le laisse...
+    imap        = local.rules_imap_front
+    imap_front  = local.rules_imap_front
     solr        = local.rules_solr
     backup_sql  = local.rules_backup_sql
     backup_mail = []
+    mx          = []
   }
   roles = toset([
     for name, rules in local.vm_secgroup_rules : name

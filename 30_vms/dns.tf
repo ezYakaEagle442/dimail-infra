@@ -63,7 +63,7 @@ resource "ovh_domain_zone_record" "priv_host_A" {
 locals {
   servers_by_role = {
     for role in local.roles:
-       role => toset([for name, server in openstack_compute_instance_v2.vm: name if contains(server.tags, "role-${role}")])
+       role => toset([for name, server in openstack_compute_instance_v2.vm: name if contains(server.tags, "rle-${role}")])
   }
 }
 
@@ -71,7 +71,7 @@ resource "ovh_domain_zone_record" "priv_smtp_A" {
 #  for_each  = toset([ for server_name in  (can(local.servers_by_role["smtp"]) ? local.servers_by_role["smtp"] : []): 
 #    server_name if !contains(can(local.servers_by_role["backup_role"]) ? local.servers_by_role["backup_role"] : [], server_name) 
 #  ])
-  for_each  = local.servers_by_role["mailfront"]
+  for_each  = local.servers_by_role["imap_front"]
   zone      = data.ovh_domain_zone.host_domain.name
   subdomain = "smtp.priv"
   fieldtype = "A"
@@ -104,9 +104,8 @@ resource "ovh_domain_zone_record" "priv_spam_A" {
 
 locals {
   tech_names_per_role = {
-#    "smtp"       = ["smtp","mx"]
-#    "imap"       = ["imap"]
-    "mailfront"  = ["smtp", "mx", "imap"]
+    "smtp"       = ["smtp","mx"]
+    "imap_front" = ["imap"]
     "webfront"   = ["webmail"]
   }
   records_per_server_tech = flatten([
