@@ -42,6 +42,9 @@ locals {
         contains(server.roles, "imap_front") ? {
           "imap_sql" : server.imap_sql,
         } : {},
+        contains(server.roles, "api_server") ? {
+          "api_sql" : server.api_sql,
+        } : {},
         contains(local.servers_roles[name].roles, "ox") ? {
           "ox_sql" : server.ox_sql,
         } : {},

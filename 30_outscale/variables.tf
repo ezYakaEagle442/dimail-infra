@@ -45,6 +45,7 @@ variable "servers" {
     sql_server_id = optional(string)
     backup_mail_src = optional(list(string))
     backup_sql_src  = optional(list(string))
+    api_sql    = optional(string)
     imap_sql   = optional(string)
     smtp_sql   = optional(string)
     ox_sql   = optional(string)
