@@ -1,4 +1,5 @@
 /var/log/debug
+/var/log/messages
 /var/log/syslog
 /var/log/daemon.log
 /var/log/mail.log
