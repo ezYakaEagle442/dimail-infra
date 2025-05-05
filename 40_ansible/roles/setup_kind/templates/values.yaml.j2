@@ -99,7 +99,7 @@ core-mw:
     ## MAILFILTER
     #com.openexchange.mail.filter.passwordSource: global
     #com.openexchange.mail.filter.credentialSource: session
-    #com.openexchange.mail.filter.server: "{{ hostvars[groups['imap_master'].0].priv_fqdn }}"
+    #com.openexchange.mail.filter.server: "{{ hostvars[groups['imap_front'].0].priv_fqdn }}"
     #com.openexchange.mail.filter.port: "4190"
     ## Disable TLS for connections to our lab Dovecot
     #com.openexchange.imap.requireTls: "true"

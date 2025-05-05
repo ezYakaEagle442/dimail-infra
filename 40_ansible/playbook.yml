@@ -196,8 +196,8 @@
         name: setup_solr
       tags: [imap, solr]
 
-- name: Install dovecot on imap_front and imap_store (and deprecated imap_master)
-  hosts: imap_front, imap_store, imap_master
+- name: Install dovecot on imap_front and imap_store
+  hosts: imap_front, imap_store
   become: true
   tasks:
     - ansible.builtin.include_role:

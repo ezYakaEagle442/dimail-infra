@@ -10,7 +10,7 @@
     group: root
   notify:
     - Restart rsync
-  tags: [imap, imap_master]
+  tags: [imap]
 
 # C'est le user ROOT qui fait lance la commande RCLONE - J'ai essayé avec le user Dovenull
 # (qui possède les droits sur les fichiers de mail), mais il n'a pas l'air d'avoir accès à Rclone
@@ -25,14 +25,14 @@
     minute: 30
     hour: 0
     job: /usr/bin/rclone --config /etc/rclone.conf sync /var/mail/ {{ rclone.profile }}:{{ rclone.bucket_name }}
-  tags: [imap, imap_master]
+  tags: [imap]
 
 - name: Configure les backups (kopia)
   when: features.use_kopia_for_backup and 'imap_store' in group_names
   ansible.builtin.include_role:
     name: kopia_access
     apply:
-      tags: [imap, imap_master]
+      tags: [imap]
   vars:
     backup_username: dovenull
     backup_task: sauvegarde_des_mails
@@ -42,4 +42,4 @@
     backup_ignore:
       - "/lost+found"
       - "# un commentaire pour rigoler un peu"
-  tags: [imap, imap_master]
+  tags: [imap]

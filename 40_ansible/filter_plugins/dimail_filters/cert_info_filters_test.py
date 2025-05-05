@@ -95,7 +95,7 @@ def cert_user_group():
 
 @pytest.fixture
 def groups():
-    return ['imap_master', 'smtp']
+    return ['imap_front', 'smtp', 'mx']
 
 def test_cert_info_tech_domain(checked_tech_domain, groups, hostvars):
     # test without oidc

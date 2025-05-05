@@ -137,7 +137,7 @@
           SELECT count(*) = 0 AS update_needed FROM store WHERE name = '{{ store_name }}' AND transport = 'lmtp:inet:{{ hostvars[store_name].private_ip }}:25025'
         update_query: >
           UPDATE store SET transport = 'lmtp:inet:{{ hostvars[store_name].private_ip }}:25025' WHERE name = '{{ store_name }}'
-      - name: "Update transport for imap_store {{ store_name }}"
+      - name: "Update host for imap_store {{ store_name }}"
         need_query: >
           SELECT count(*) = 0 AS update_needed FROM store WHERE name = '{{ store_name }}' AND host = '{{ hostvars[store_name].tech_fqdn }}'
         update_query: >

@@ -1,9 +1,9 @@
 # imap server ip or fqdn
 # DIMAIL
 # Possible values :
-# - L'IP privee du serveur IMAP master {{ hostvars[groups['imap_master'].0].private_ip }}
+# - L'IP privee du serveur IMAP master {{ hostvars[groups['imap_front'].0].private_ip }}
 #   ==> plus rapide, passe pas par l'exterieur, pas de lookup dns
-# - Le FQDN public {{ hostvars[groups['imap_master'].0].tech_fqdn }}
+# - Le FQDN public {{ hostvars[groups['imap_front'].0].tech_fqdn }}
 #   ==> bof bof
 # - Le nom externe imap.{{ tech_domain.name }}
 #   ==> le jour ou il y a un proxy IMAP et *plusieurs* IMAP master, ce chemin est bon
