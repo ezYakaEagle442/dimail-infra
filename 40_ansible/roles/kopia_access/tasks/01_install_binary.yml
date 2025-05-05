@@ -14,9 +14,12 @@
     update_cache: true
   check_mode: false
 
-- name: Install Kopia
+- name: Install Kopia and dependencies
   ansible.builtin.apt:
-    name: kopia
+    package:
+     - kopia
+     - python3-boto3
+     - python3-botocore
     state: latest
     update_cache: true
 

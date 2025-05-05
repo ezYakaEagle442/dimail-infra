@@ -78,7 +78,7 @@
     cmd: doveadm pw -s ARGON2ID -p "{{ user.password }}"
   changed_when: false
   register: encrypted_password
-  delegate_to: "{{ groups['imap_master'].0 }}"
+  delegate_to: "{{ groups['imap_front'].0 }}"
   tags: [test_data]
 
 - name: "Insert or update user in dovecot database : {{ user_email }}"

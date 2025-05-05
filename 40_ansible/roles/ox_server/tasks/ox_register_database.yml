@@ -48,7 +48,7 @@
   run_once: true
   vars:
     db_name: "{{ dbconfig_name }}"
-    db_server: "{{ ox_master_sql }}"
+    db_server: "{{ ox_sql_master }}"
     table_name: db_pool
     updates:
       - name: "Update db_pool mysql url"

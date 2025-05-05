@@ -98,6 +98,15 @@
   notify:
     - Reload nagios
 
+- name: Ensure the old nagios config file is removed
+  ansible.builtin.file:
+    path: /etc/nagios4/conf.d/services/mysql_slave.cfg
+    state: absent
+  delegate_to: "{{ groups['monitor'].0 }}"
+  tags: [monitor, monitordb]
+  notify:
+    - Reload nagios
+
 - name: Copy the nagios service config file for slaves
   ansible.builtin.template:
     src: nagios_services.cfg.j2

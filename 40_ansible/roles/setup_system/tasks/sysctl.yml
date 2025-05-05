@@ -1,6 +1,6 @@
 ---
 - name: Change 'fs.inotify.max_user_watches' limit
-  when: "'imap_master' in group_names"
+  when: "'imap_store' in group_names"
   ansible.posix.sysctl:
     name: fs.inotify.max_user_watches
     value: 65536
@@ -8,7 +8,7 @@
   tags: [system]
 
 - name: Change 'fs.inotify.max_user_instances' limit
-  when: "'imap_master' in group_names"
+  when: "'imap_store' in group_names"
   ansible.posix.sysctl:
     name: fs.inotify.max_user_instances
     value: 65536
