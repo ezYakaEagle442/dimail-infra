@@ -77,6 +77,16 @@ locals {
       ip_protocol = "tcp"
       cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
     },
+    { # http (open for all, for certbot, should be on role cert_user)
+      port        = 80
+      ip_protocol = "tcp"
+      cidr        = "0.0.0.0/0"
+    },
+    { # https (open for all, for certbot, should be on role cert_user)
+      port        = 443
+      ip_protocol = "tcp"
+      cidr        = "0.0.0.0/0"
+    },
   ]
   rules_ssh = [
     { # ssh
