@@ -1,27 +1,25 @@
 ---
 - name: Ajoute les stats IMAP
-  when: '"imap_master" in group_names'
+  when: '"imap_master" in group_names and stats_data_gouv is defined'
   tags: [stats, imap, imap_master]
   block:
-  - name: Add stat extractor Perl script
-    ansible.builtin.copy:
-      src: extract_stats.pl
-      dest: "/home/{{ default_user }}/extract_stats.pl"
-      owner: root
-      group: root
-      mode: u=rw,g=r,o=r
- 
-  - name: ajoute le header
-    ansible.builtin.lineinfile:
-      line: "date,quotidien,hebdomadaire,mensuel"
-      #search_string: "date,quotidien,hebdomadaire,mensuel"
-      path: "/home/{{ default_user }}/imap_stats.csv"
-      insertbefore: BOF
-      create: true
-      state: present
-      owner: root
-      group: root
-      mode: u=rw,g=r,o=r
+  - name: Install api container
+    ansible.builtin.include_role:
+      name: setup_container
+    vars:
+      container:
+      name: dimail-stats
+      image: "{{ stats_data_gouv.container_image }}"
+      state: stopped
+      pull: newer
+      env:
+        API_URL: "{{ stats_data_gouv.api_url }}"
+        API_KEY: "{{ stats_data_gouv.api_key }}"
+        RESOURCE_ID: "{{ stats_data_gouv.resource_id }}"
+        DATASET_ID: "{{ stats_data_gouv.dataset_id }}"
+      volume:
+        - "/var/log/mail:/var/log/mail"
+        
 
   - name: Ritualise l'exécution des stats
     ansible.builtin.cron:
@@ -29,6 +27,6 @@
       name: compute IMAP stats
       minute: 10
       hour: 0
-      job: "/usr/bin/perl /home/{{ default_user }}/extract_stats.pl >> /home/{{ default_user }}/imap_stats.csv"    
+      job: "systemctl start container-dimail-stats"    
       user: root
 
