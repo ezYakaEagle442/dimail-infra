@@ -28,6 +28,15 @@
   register: copy_storage_conf
   tags: [always]
 
+- name: Install the containers.conf file
+  ansible.builtin.copy:
+    src: "containers.conf"
+    dest: "/home/{{ username }}/.config/containers/containers.conf"
+    owner: "{{ username }}"
+    group: "{{ username }}"
+    mode: u=rw,g=r,o=r
+  tags: [always]
+
 - name: Remove libpod db file if too old # noqa no-handler
   when: copy_storage_conf.changed
   ansible.builtin.file:

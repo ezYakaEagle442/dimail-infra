@@ -162,6 +162,11 @@ locals {
       ip_protocol = "tcp"
       cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
     },
+    { # retour d'amavis vers smtp.priv
+      port        = 10025
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
   ]
   rules_imap_store = [
     { # imap  
@@ -181,6 +186,11 @@ locals {
     },
     { # pop3s
       port        = 995
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+    { # lmtp for delivery
+      port        = 25025
       ip_protocol = "tcp"
       cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
     },
@@ -334,7 +344,7 @@ locals {
     },
   ]
   rules_mail_filter = [
-    {
+    { # spamassassin
       port        = 783
       ip_protocol = "tcp"
       cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr

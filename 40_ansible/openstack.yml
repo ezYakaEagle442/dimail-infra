@@ -22,7 +22,7 @@ compose:
   backup_mail_src: ('rle-backup_mail' in (openstack.tags|list)) | ternary(openstack.metadata.backup_mail_src|split(","), 'null')
   backup_sql_src: ('rle-backup_sql' in (openstack.tags|list)) | ternary(openstack.metadata.backup_sql_src|split(","), 'null')
   api_sql: ('rle-api' in (openstack.tags|list)) | ternary(openstack.metadata.api_sql, 'null')
-  imap_sql: ('rle-imap_front' in (openstack.tags|list)) | ternary(openstack.metadata.imap_sql, 'null')
+  imap_sql: ('rle-imap_front' in (openstack.tags|list) or 'rle-imap_store' in (openstack.tags|list)) | ternary(openstack.metadata.imap_sql, 'null')
   smtp_sql: ('rle-smtp' in (openstack.tags|list)) | ternary(openstack.metadata.smtp_sql, 'null')
   ox_sql: ('rle-ox' in (openstack.tags|list)) | ternary(openstack.metadata.ox_sql, 'null')
 groups:

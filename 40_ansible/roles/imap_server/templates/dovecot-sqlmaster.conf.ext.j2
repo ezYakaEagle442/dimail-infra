@@ -1,5 +1,5 @@
 driver = mysql
-connect = host=localhost dbname=dovecot user=dovecot password={{ mysql_dovecot_pwd }}
+connect = host={{ hostvars[imap_sql_slave].private_ip }} port={{ imap_sql_slave_port }} dbname=dovecot user=dovecot password={{ mysql_dovecot_pwd }}
 default_pass_scheme = MD5-CRYPT
 
 password_query = \
