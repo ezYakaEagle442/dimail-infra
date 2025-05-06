@@ -47,7 +47,7 @@
 
 
 - name: Generate the sql passdb dovecot conf file
-  when: "'imap_front' in group_names"
+#  when: "'imap_front' in group_names"
   ansible.builtin.template:
     src: dovecot-sql.conf.ext.j2
     dest: /etc/dovecot/dovecot-sql.conf.ext
@@ -59,7 +59,7 @@
   tags: [imap]
 
 - name: Generate the sql master passdb dovecot conf file
-  when: "'imap_front' in group_names"
+#  when: "'imap_front' in group_names"
   ansible.builtin.template:
     src: dovecot-sqlmaster.conf.ext.j2
     dest: /etc/dovecot/dovecot-sqlmaster.conf.ext
@@ -71,7 +71,7 @@
   tags: [imap]
 
 - name: Generate the oauth2 passdb dovecot conf file
-  when: "'imap_front' in group_names"
+#  when: "'imap_front' in group_names"
   ansible.builtin.template:
     src: dovecot-oauth2.conf.ext.j2
     dest: /etc/dovecot/dovecot-oauth2.conf.ext

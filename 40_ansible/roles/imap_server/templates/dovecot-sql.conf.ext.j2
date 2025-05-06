@@ -1,5 +1,5 @@
 driver = mysql
-connect = host=localhost dbname=dovecot user=dovecot password={{ mysql_dovecot_pwd }}
+connect = host={{ hostvars[imap_sql_slave].private_ip }} port={{ imap_sql_slave_port }} dbname=dovecot user=dovecot password={{ mysql_dovecot_pwd }}
 default_pass_scheme = MD5-CRYPT
 
 password_query = \
@@ -39,25 +39,6 @@ password_query = \
   LEFT JOIN masters m ON CONCAT(m.username,'@',m.domain) = '%{auth_user}' AND m.master_of = '%u' \
   LEFT JOIN domain_proxy d ON d.domain = u.domain \
   LEFT JOIN store s ON s.name = u.store_name \
-  WHERE u.username = '%n' \
-    AND u.domain = '%d' \
-    AND u.active = 'Y' \
-    AND ('%{auth_user}' = '%u' OR m.username IS NOT NULL OR '%{auth_user}' = '{{ master.master }}')
-
-password_query = \
-  SELECT \
-    u.username AS username, \
-    u.domain AS domain, \
-    CASE WHEN u.proxy!='W' THEN u.password END AS password, \
-    u.proxy AS proxy_maybe, \
-    CASE WHEN u.proxy='Y' THEN 'any-cert' END AS starttls, \
-    CASE WHEN u.proxy='Y' AND d.host IS NOT NULL THEN d.host ELSE '{{ tech_fqdn }}' END AS host, \
-    CASE WHEN u.proxy='Y' THEN 'smtp' END AS `protocol`, \
-    CASE WHEN u.proxy='Y' THEN d.master END AS master, \
-    CASE WHEN u.proxy='Y' THEN d.password END AS pass \
-  FROM users u \
-  LEFT JOIN masters m ON CONCAT(m.username,'@',m.domain) = '%{auth_user}' AND m.master_of = '%u' \
-  LEFT JOIN domain_proxy d ON d.domain = u.domain \
   WHERE u.username = '%n' \
     AND u.domain = '%d' \
     AND u.active = 'Y' \

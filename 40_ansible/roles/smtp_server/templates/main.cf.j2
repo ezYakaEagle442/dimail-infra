@@ -79,7 +79,8 @@ virtual_mailbox_maps = mysql:/etc/postfix/mailbox_maps_mysql.cf
 # Si on est également imap_store, on peut délivrer sur lmtp:inet:127.0.0.1:25025
 # Si on n'est pas imap_store, mais qu'il n'y en a qu'un seul lmtp:inet:{{ hostvars[groups['imap_store'].0].private_ip }}:25025
 # S'il y a plusieurs imap_store, il faut choisir sur lequel balancer la sauce, ce qui n'est PAS possible avec virtual_transport
-# virtual_transport = lmtp:inet:127.0.0.1:25025
+# Il faut absolument donner un virtual_transport, sinon virtual ne démarre pas.
+virtual_transport = lmtp:inet:127.0.0.1:25025
 
 {% if alias_domains | length > 0 %}
 virtual_alias_domains = {{ alias_domains | map(attribute='name') | join(', ') }}, mysql:/etc/postfix/alias_domains_mysql.cf

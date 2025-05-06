@@ -131,7 +131,7 @@
           SELECT count(*) = 0 AS update_needed FROM store WHERE name = '{{ store_name }}'
         update_query: >
           INSERT INTO store (name, transport, host)
-          VALUES ( '{{ store_name }}', 'lmtp:inet:{{ hostvars[store_name].private_ip }}:25025', '{{ hostvars[store_name].tech_fqdn }}')
+          VALUES ( '{{ store_name }}', 'lmtp:inet:{{ hostvars[store_name].private_ip }}:25025', '{{ hostvars[store_name].priv_fqdn }}')
       - name: "Update transport for imap_store {{ store_name }}"
         need_query: >
           SELECT count(*) = 0 AS update_needed FROM store WHERE name = '{{ store_name }}' AND transport = 'lmtp:inet:{{ hostvars[store_name].private_ip }}:25025'
@@ -139,9 +139,9 @@
           UPDATE store SET transport = 'lmtp:inet:{{ hostvars[store_name].private_ip }}:25025' WHERE name = '{{ store_name }}'
       - name: "Update host for imap_store {{ store_name }}"
         need_query: >
-          SELECT count(*) = 0 AS update_needed FROM store WHERE name = '{{ store_name }}' AND host = '{{ hostvars[store_name].tech_fqdn }}'
+          SELECT count(*) = 0 AS update_needed FROM store WHERE name = '{{ store_name }}' AND host = '{{ hostvars[store_name].priv_fqdn }}'
         update_query: >
-          UPDATE store SET host = '{{ hostvars[store_name].tech_fqdn }}' WHERE name = '{{ store_name }}'
+          UPDATE store SET host = '{{ hostvars[store_name].priv_fqdn }}' WHERE name = '{{ store_name }}'
   with_items: "{{ groups['imap_store'] }}"
   loop_control:
     loop_var: store_name
@@ -229,7 +229,7 @@
 
 # Utilisé sur les serveurs smtp
 - name: Create table 'rate_limits' in 'dovecot' database
-  when: "'imap_front' in group_names"
+  when: features.use_policyd_rate_limit and 'imap_front' in group_names
   ansible.builtin.include_role:
     name: setup_db_table
   run_once: true
@@ -244,11 +244,10 @@
         PRIMARY KEY(name)
       )
     updates: []
-  when: features.use_policyd_rate_limit
   tags: [imap, imapdb]
 
 - name: Create table 'mail_count' in 'dovecot' database
-  when: "'imap_front' in group_names"
+  when: features.use_policyd_rate_limit and 'imap_front' in group_names
   ansible.builtin.include_role:
     name: setup_db_table
   run_once: true
@@ -274,11 +273,10 @@
             AND table_schema='dovecot'
             AND column_name = 'id'
         update_query: "ALTER TABLE mail_count MODIFY COLUMN id VARCHAR(256)"
-  when: features.use_policyd_rate_limit
   tags: [imap, imapdb]
 
 - name: Create table 'limit_report' in 'dovecot' database
-  when: "'imap_front' in group_names"
+  when: features.use_policyd_rate_limit and 'imap_front' in group_names
   ansible.builtin.include_role:
     name: setup_db_table
   run_once: true
@@ -302,5 +300,4 @@
             AND table_schema='dovecot'
             AND column_name = 'id'
         update_query: "ALTER TABLE limit_report MODIFY COLUMN id VARCHAR(256)"
-  when: features.use_policyd_rate_limit
   tags: [imap, imapdb]
