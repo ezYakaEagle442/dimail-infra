@@ -27,6 +27,16 @@
     job: "{{ db_server_mariadb_backup_tmp_dir }}/backup-mariadb.sh"
   tags: [mariadb]
 
+- name: Configure cron to clean old backups
+  ansible.builtin.cron:
+    cron_file: backup-mariadb-clean
+    user: backup
+    name: remove old backups
+    minute: "15"
+    hour: "2"
+    job: "/usr/bin/find {{ db_server_mariadb_backup_tmp_dir }} -name '*.sql' -type f -mtime +50 -exec /bin/rm '{}' ';'"
+  tags: [mariadb]
+
 - name: Configure cron Rclone that store MariaDB backup to bucket
   ansible.builtin.cron:
     cron_file: store-mariadb-backup-in-bucket
