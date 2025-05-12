@@ -379,7 +379,7 @@ locals {
     sql_slave  = local.rules_sqlslave
     monitor   = local.rules_monitor
     webfront  = local.rules_webfront
-    api       = local.rules_api
+    api_server = local.rules_api
     mail_filter = local.rules_mail_filter
     backup_role = local.rules_ox
     main        = local.rules_ox

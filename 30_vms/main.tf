@@ -9,9 +9,10 @@ resource "openstack_compute_instance_v2" "vm" {
 
   metadata = {
     "hostname"             = "${each.value.hostname}"
-    ssh                    = "${each.value.hostname}.${var.host_domain}"
+    "ssh"                  = "${each.value.hostname}.${var.host_domain}"
     "priv_fqdn"            = "${each.value.hostname}.priv.${var.host_domain}"
     "ovh-monthly-instance" = "${var.env_name}" == "prod" ? 1 : 0
+    "roles"                = join(",",each.value.roles)
     "sql_server_id"        = can(each.value.sql_server_id) ? each.value.sql_server_id : null
     "api_sql"              = can(each.value.api_sql) ? each.value.api_sql : null
     "imap_sql"             = can(each.value.imap_sql) ? each.value.imap_sql : null
