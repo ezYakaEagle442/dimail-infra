@@ -39,7 +39,7 @@ locals {
         contains(server.roles, "smtp") || contains(server.roles, "mx") ? {
           "smtp_sql" : server.smtp_sql,
         } : {},
-        contains(server.roles, "imap_front") ? {
+        contains(server.roles, "imap_front") || contains(server.roles, "imap_store") ? {
           "imap_sql" : server.imap_sql,
         } : {},
         contains(server.roles, "api_server") ? {
