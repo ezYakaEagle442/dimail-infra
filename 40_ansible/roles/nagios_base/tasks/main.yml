@@ -57,6 +57,16 @@
     - Reload nagios
   tags: [monitor, nagios]
 
+- name: Clean nagios scories from tmp (cron)
+  ansible.builtin.cron:
+    cron_file: nagios-tmp-clean
+    user: nagios
+    name: remove scories
+    minute: "15"
+    hour: "23"
+    job: "/usr/bin/find /tmp -name '??????' -type f -mtime +1 -user nagios -delete"
+  tags: [monitor, nagios]
+
 - name: Ensure nagios service is started at boot
   ansible.builtin.systemd:
     name: nagios4
