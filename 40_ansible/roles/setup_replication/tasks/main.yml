@@ -87,6 +87,7 @@
         target: /tmp/dump_{{ master_name }}.sql
         master_data: 1
         force: true
+        dump_extra_args: --databases # if only 1 database is replicated, forces `CREATE/USE DATABASE` statement
       delegate_to: "{{ master_name }}"
 
     - name: Push the dump to S3 from master
