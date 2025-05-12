@@ -107,7 +107,7 @@ def build_inventory(instances, volumes):
                 if sql_server_id == "" or sql_server_id is None:
                     raise Exception(f"Pour les sql_master, il faut un sql_server_id (failed: {name})")
                 hostvars["sql_server_id"] = sql_server_id
-            if "imap_front" in roles:
+            if "imap_front" in roles or "imap_store" in roles:
                 imap_sql = get_tag(instance, "imap_sql")
                 if imap_sql == "" or imap_sql is None:
                     raise Exception(f"Pour les imap_front, il faut un imap_sql (failed: {name})")
