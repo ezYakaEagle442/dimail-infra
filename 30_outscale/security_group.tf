@@ -25,6 +25,8 @@ locals {
     "backup_role" = [ # Deprecated
     ],
     "backup_sql" = [
+      { name = "imap_read", proto = "tcp", from = "imap_front", port = "3306-3326" },
+      { name = "imap_read", proto = "tcp", from = "imap_store", port = "3306-3326" },
       { name = "mx_read", proto = "tcp", from = "mx", port = "3306-3326" },
       { name = "mysql_monitor", proto = "tcp", from = "monitor", port = "3306-3326" },
       { name = "mysql_prom", proto = "tcp", from = "monitor", port = "9306-9326" },
