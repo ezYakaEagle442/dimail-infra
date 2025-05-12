@@ -25,8 +25,12 @@ locals {
     "backup_role" = [ # Deprecated
     ],
     "backup_sql" = [
+      { name = "mx_read", proto = "tcp", from = "mx", port = "3306-3326" },
       { name = "mysql_monitor", proto = "tcp", from = "monitor", port = "3306-3326" },
       { name = "mysql_prom", proto = "tcp", from = "monitor", port = "9306-9326" },
+      { name = "ox_read", proto = "tcp", from = "ox", port = "3306-3326" },
+      { name = "ox8_read", proto = "tcp", from = "ox8", port = "3306-3326" }, 
+      { name = "smtp_read", proto = "tcp", from = "smtp", port = "3306-3326" },
     ],
     "bastion" = [
       { name = "ssh", proto = "tcp", from = "0.0.0.0/0", port = 22 },
