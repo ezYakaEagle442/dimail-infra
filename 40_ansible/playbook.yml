@@ -2,13 +2,18 @@
 - name: Check we can run
   hosts: mecol
   gather_facts: false
-  run_once: true
   tasks:
     - name: Check the global inventory
+      run_once: true
       ansible.builtin.include_role:
         name: check_env
       tags: [check, check_env]
+    - name: Check the sql attributes
+      ansible.builtin.include_role:
+        name: check_sql
+      tags: [check, check_sql]
     - name: Check the variables
+      run_once: true
       ansible.builtin.include_role:
         name: check_vars
       tags: [check, check_vars]

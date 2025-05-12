@@ -1,4 +1,17 @@
 ---
+- name: Check mandatory roles
+  ansible.builtin.assert:
+    quiet: true
+    fail_msg: "Vérifier les rôles obligatoires dans votre inventaire"
+    that:
+      - '"sql_master" in groups and groups["sql_master"]|length > 0'
+      - '"imap_front" in groups and groups["imap_front"]|length > 0'
+      - '"imap_store" in groups and groups["imap_store"]|length > 0'
+      - '"smtp" in groups and groups["smtp"]|length > 0'
+      - '"mx" in groups and groups["mx"]|length > 0'
+      - '"monitor" in groups and groups["monitor"]|length == 1'
+  tags: [check, check_env]
+
 - name: Check the mandatory roles (webfront needed for ox)
   ansible.builtin.assert:
     quiet: true

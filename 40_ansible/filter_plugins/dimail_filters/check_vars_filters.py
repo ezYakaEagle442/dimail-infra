@@ -7,7 +7,26 @@ class FilterModule(object):
             'dimail_check_tech_domain': self.check_tech_domain,
             'dimail_check_client_domain': self.check_client_domain,
             'dimail_check_platforms': self.check_platforms,
+            'check_sql': self.check_sql,
         }
+
+    def check_sql(self, attr_val, hostvars):
+        master = attr_val
+        slave  = attr_val
+        if " on " in attr_val:
+            master, slave = attr_val.split(" on ",2)
+        if not master in hostvars:
+            raise Exception(f"The host {master} is not a known host in inventory")
+        if not slave in hostvars:
+            raise Exception(f"The host {slave} is not a known host in inventory")
+        if not "sql_master" in hostvars[master]["group_names"]:
+            raise Exception(f"The host {master} does not have the mandaroy role 'sql_server'")
+        if not master == slave:
+            if not "backup_sql" in hostvars[slave]["group_names"]:
+                raise Exception(f"The host {slave} does not have the mandatory role 'backup_sql'")
+            if not master in hostvars[slave]["backup_sql_masters"]:
+                raise Exception(f"The host {slave} is not a slave of {master}. Check your configuration.")
+        return "OK"
 
     def check_client_domain_properties(self, client_domain):
         if "name" not in client_domain:
