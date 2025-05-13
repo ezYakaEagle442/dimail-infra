@@ -1,15 +1,19 @@
 ---
-- name: Check if groupware database registration has ran
+- name: Check if ox_sql_master is missing in configdb
   ansible.builtin.shell: >
-    mysql -u root -p'{{ mysql_root_pwd }}' -B -N -e "SELECT COUNT(*) FROM {{ dbconfig_name }}.db_pool WHERE name = '{{ oxdb_name }}';"
-  register: check_db_registration
+    mysql -u root -p'{{ mysql_root_pwd }}' {{ dbconfig_name }} -B -N -e
+    "SELECT count(*) = 1 FROM db_pool where url = 'jdbc:mysql://{{ hostvars[ox_sql_master].private_ip }}'"
+  register: configdb_master
+  changed_when: configdb_master.stdout == "0"
+  run_once: false # On fait le check sur toutes les machines, pour faire le restart OX sur toutes
+  check_mode: false # On le fait en vrai, même en check
   delegate_to: "{{ ox_sql_master }}"
-  changed_when: false
   tags: [ox]
 
-- name: Registration of groupwaredb
-  run_once: true
-  when: "check_db_registration.stdout == '0'"
+- name: Register the master database
+  run_once: true # On fait le registerdatabase une seule fois
+  #when: "check_db_registration.stdout == '0'"
+  when: "configdb_master.stdout == '0'"
   ansible.builtin.shell: >
     /opt/open-xchange/sbin/registerdatabase
     --adminuser {{ ox_master_username }}
@@ -19,44 +23,143 @@
     --dbpasswd '{{ configdb_pwd }}'
     --hostname {{ hostvars[ox_sql_master].private_ip }}
     --master true
-  register: registerdatabase_output
-  changed_when: registerdatabase_output.rc == 0
+  #register: registerdatabase_output
+  #changed_when: registerdatabase_output.rc == 0
   tags: [ox]
-  # --master : Set this if the registered database is the master -- pour du singleserver (me semble-t-il)
 
-# FIXME Ca semble débile...
-# C'est une redondance superfétatoire et pléonastique avec la tache d'après...
-- name: Check if ox needs restart because of outdated mysql url
+- name: Get the id of the master db
+  run_once: false # On en a besoin dans le check, donc sur toutes les machines
   ansible.builtin.shell: >
-     mysql -u root -p'{{ mysql_root_pwd }}' {{ dbconfig_name }} -B -N -e
-     "SELECT count(*) > 0 FROM db_pool where url != 'jdbc:mysql://{{ hostvars[ox_sql_master].tech_fqdn }}'"
-  register: configdb_check_result
-  changed_when: configdb_check_result.stdout == "1"
-  run_once: false # test will be executed for each ox serveur, thus we might want to restart them all
-  check_mode: false
+    mysql -u root -p'{{ mysql_root_pwd }}' {{ dbconfig_name }} -B -N -e
+    "SELECT db_pool_id FROM db_pool where url = 'jdbc:mysql://{{ hostvars[ox_sql_master].private_ip }}'"
+  register: configdb_master_id
+  check_mode: false # On le fait pour de vrai, même en check
   delegate_to: "{{ ox_sql_master }}"
+  changed_when: false
+  tags: [ox]
+
+# On vérifie la présence du slave *après* avoir register le master, parce que
+# si ça se trouve, c'est le même, et que donc maintenant il est enregistré !
+- name: Check if ox_sql_slave is missing in configdb
+  ansible.builtin.shell: >
+    mysql -u root -p{{ mysql_root_pwd }} {{ dbconfig_name }} -B -N -e
+    "SELECT count(*) = 1 FROM db_pool where url = 'jdbc:mysql://{{ hostvars[ox_sql_slave].private_ip }}:{{ ox_sql_slave_port }}' or url = 'jdbc:mysql://{{ hostvars[ox_sql_slave].private_ip }}'"
+  register: configdb_slave
+  changed_when: configdb_slave.stdout == "0"
+  run_once: false # On fait le check sur toutes les machines, pour faire le restart OX partout à la fin
+  check_mode: false # On le fait pour de vrai, même en check
+  delegate_to: "{{ ox_sql_master }}"
+  tags: [ox]
+
+- name: Register the slave database
+  run_once: true # On ne fait le registerdatabase qu'une seule fois
+  when: "configdb_slave.stdout == '0'"
+  ansible.builtin.shell: >
+    /opt/open-xchange/sbin/registerdatabase
+    --adminuser {{ ox_master_username }}
+    --adminpass {{ ox_master_password }}
+    --name {{ oxdb_name }}
+    --dbuser {{ configdb_user }}
+    --dbpasswd {{ configdb_pwd }}
+    --hostname {{ hostvars[ox_sql_slave].private_ip }}:{{ ox_sql_slave_port }}
+    --master false
+    --masterid {{ configdb_master_id.stdout }}
+  tags: [ox]
+
+- name: Get the id of the slave db
+  run_once: false # On va en avoir besoin pour le check, donc sur toutes les machines
+  ansible.builtin.shell: >
+    mysql -u root -p{{ mysql_root_pwd }} {{ dbconfig_name }} -B -N -e
+    "SELECT db_pool_id FROM db_pool where url = 'jdbc:mysql://{{ hostvars[ox_sql_slave].private_ip }}:{{ ox_sql_slave_port }}' or url = 'jdbc:mysql://{{ hostvars[ox_sql_slave].private_ip }}'"
+  register: configdb_slave_id
+  check_mode: false # On le fait pour de vrai, même en check
+  delegate_to: "{{ ox_sql_master }}"
+  changed_when: false
+  tags: [ox]
+
+- name: Check context coherence, side A
+  run_once: false # On fait le check sur toutes les machines, pour qu'elles soient en echec si ça casse
+  ansible.builtin.shell: mysql -u root -p{{ mysql_root_pwd }} {{ dbconfig_name }} -B -N -e
+    "SELECT count(*) = 0 
+    FROM context_server2db_pool AS c
+    JOIN server AS s ON c.server_id = s.server_id
+    WHERE s.name = '{{ ox_name }}' 
+      AND c.write_db_pool_id = '{{ configdb_master_id.stdout }}' 
+      AND c.read_db_pool_id != '{{ configdb_slave_id.stdout }}'"
+  register: configdb_coherent_sideA
+  failed_when: configdb_coherent_sideA.stdout != "1"
+  check_mode: false # On le fait en vrai, même en check.
+  changed_when: false
+  tags: [ox]
+
+- name: Check context coherence, side B
+  run_once: false # On fait le check sur toutes les machines, pour qu'elles soient en echec si ça casse
+  ansible.builtin.shell: mysql -u root -p{{ mysql_root_pwd }} {{ dbconfig_name }} -B -N -e
+    "SELECT count(*) = 0 
+    FROM context_server2db_pool AS c
+    JOIN server AS s ON c.server_id = s.server_id
+    WHERE s.name = '{{ ox_name }}' 
+      AND c.read_db_pool_id = '{{ configdb_slave_id.stdout }}'
+      AND c.write_db_pool_id != '{{ configdb_master_id.stdout }}'"
+  register: configdb_coherent_sideB
+  failed_when: configdb_coherent_sideB.stdout != "1"
+  check_mode: false # On le fait en vrai, même en check.
+  changed_when: false
+  tags: [ox]
+
+- name: Etat des lieux (avant correction)
+  ansible.builtin.debug:
+    msg:
+     - "configdb_master.stdout = {{ configdb_master.stdout }} (should be 1)"
+     - "configdb_master_id.stdout = {{ configdb_master_id.stdout }}"
+     - "configdb_slave.stdout = {{ configdb_slave.stdout }} (should be 1)"
+     - "configdb_slave_id.stdout = {{ configdb_slave_id.stdout }}"
+     - "configdb_coherent_sideA.stdout = {{ configdb_coherent_sideA.stdout }} (should be 1)"
+     - "configdb_coherent_sideB.stdout = {{ configdb_coherent_sideB.stdout }} (should be 1)"
+  tags: [ox]
+
+- name: We will restart OX if a db_pool was missing
+  # Si une des bases manque dans configdb...
+  run_once: false # On restart OX sur tous les serveurs OX si une base manquait.
+  when: "configdb_slave.stdout == '0' or configdb_master.stdout == '0'"
+  ansible.builtin.debug:
+    msg: "We are restarting OX"
   notify: Restart ox
   tags: [ox]
 
-# FIXME Ca semble débile...
-# On met "private_ip" where != "tech_fqdn".... Ca va converger un jour, ça ?
-- name: Update registered mysql url if needed
-  ansible.builtin.include_role:
-    name: setup_db_table
-    apply:
-      tags: [ox]
-  run_once: true
-  vars:
-    db_name: "{{ dbconfig_name }}"
-    db_server: "{{ ox_sql_master }}"
-    table_name: db_pool
-    updates:
-      - name: "Update db_pool mysql url"
-        need_query: >
-          SELECT count(*) > 0 as update_needed
-          FROM db_pool
-          WHERE url != "jdbc:mysql://{{ hostvars[ox_sql_master].tech_fqdn }}"
-        update_query: >
-          UPDATE db_pool set url = "jdbc:mysql://{{ hostvars[ox_sql_master].private_ip }}"
-          WHERE url != "jdbc:mysql://{{ hostvars[ox_sql_master].tech_fqdn }}"
-  tags: [ox]
+### # FIXME Ca semble débile...
+### # C'est une redondance superfétatoire et pléonastique avec la tache d'après...
+### - name: Check if ox needs restart because of outdated mysql url
+###   ansible.builtin.shell: >
+###      mysql -u root -p{{ mysql_root_pwd }} {{ dbconfig_name }} -B -N -e
+###      "SELECT count(*) > 0 FROM db_pool where url != 'jdbc:mysql://{{ hostvars[ox_sql_master].tech_fqdn }}'"
+###   register: configdb_check_result
+###   changed_when: configdb_check_result.stdout == "1"
+###   run_once: false # test will be executed for each ox serveur, thus we might want to restart them all
+###   check_mode: false
+###   delegate_to: "{{ ox_sql_master }}"
+###   notify: Restart ox
+###   tags: [ox]
+### 
+### # FIXME Ca semble débile...
+### # On met "private_ip" where != "tech_fqdn".... Ca va converger un jour, ça ?
+### - name: Update registered mysql url if needed
+###   ansible.builtin.include_role:
+###     name: setup_db_table
+###     apply:
+###       tags: [ox]
+###   run_once: true
+###   vars:
+###     db_name: "{{ dbconfig_name }}"
+###     db_server: "{{ ox_sql_master }}"
+###     table_name: db_pool
+###     updates:
+###       - name: "Update db_pool mysql url"
+###         need_query: >
+###           SELECT count(*) > 0 as update_needed
+###           FROM db_pool
+###           WHERE url != "jdbc:mysql://{{ hostvars[ox_sql_master].tech_fqdn }}"
+###         update_query: >
+###           UPDATE db_pool set url = "jdbc:mysql://{{ hostvars[ox_sql_master].private_ip }}"
+###           WHERE url != "jdbc:mysql://{{ hostvars[ox_sql_master].tech_fqdn }}"
+###   tags: [ox]
