@@ -3,7 +3,7 @@
   ansible.builtin.stat:
     path: /etc/letsencrypt/live/{{ domain.cert_name }}/privkey.pem
   register: ox_ssl_certificate
-  tags: [webfront, ox]
+  tags: [webfront, ox, oxfront]
 
 - name: Configure nginx for OX on domain {{ domain.name }}
   ansible.builtin.template:
@@ -14,4 +14,4 @@
     group: root
   notify:
     - Reload nginx
-  tags: [webfront, ox]
+  tags: [webfront, ox, oxfront]
