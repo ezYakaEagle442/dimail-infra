@@ -57,14 +57,14 @@
 
 - name: Setup webfront for OX
   when: "'ox' in groups and groups['ox'] | length > 0"
-  tags: [webfront, ox, monitor, monitorcert, oxplugins]
+  tags: [webfront, ox, oxfront, monitor, monitorcert, oxplugins]
   block:
     - name: Setup nginx for Webmail
       ansible.builtin.include_tasks: ox.yml
-      tags: [webfront, ox]
+      tags: [webfront, ox, oxfront]
     - name: Setup nagios http cert checks for client domains
       ansible.builtin.include_tasks: monitor_clients.yml
-      tags: [webfront, monitor, monitorcert, ox, oxplugins]
+      tags: [webfront, monitor, monitorcert, ox, oxfront, oxplugins]
 
 - name: Clean directory '/etc/nginx/webfront'
   ansible.builtin.include_role:
@@ -81,4 +81,4 @@
       - 'ohlala-croissant-ui.conf'
     may_notify:
       - Reload nginx
-  tags: [webfront, api, ohlala, ohlala-api, ohlala-ui, monitor, ox, keycloak, monitorcert]
+  tags: [webfront, api, ohlala, ohlala-api, ohlala-ui, monitor, ox, oxfront, keycloak, monitorcert]

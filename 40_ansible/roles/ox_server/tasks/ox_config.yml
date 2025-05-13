@@ -18,7 +18,7 @@
   loop_control:
     loop_var: file
   notify: Restart ox
-  tags: [ox]
+  tags: [ox, oxconfig]
 
 - name: Ensure OX customized config files are present (reloadable)
   ansible.builtin.template:
@@ -40,7 +40,7 @@
   loop_control:
     loop_var: file
   notify: Reload ox
-  tags: [ox, oxplugins]
+  tags: [ox, oxconfig, oxplugins]
 
 - name: Ensure OX customized config files are present (reloadable)
   ansible.builtin.template:
@@ -55,7 +55,7 @@
     loop_var: file
   when: ox_store == "s3"
   notify: Reload ox
-  tags: [ox, oxplugins]
+  tags: [ox, oxconfig, oxplugins]
 
 - name: Ensure OX customized config files are present (IMAP auth)
   when: "'imap' in ox_params"
@@ -70,8 +70,8 @@
   loop_control:
     loop_var: file
   notify: Reload ox
-  tags: [ox]
+  tags: [ox, oxconfig]
 
 - name: Flush handlers (restart OX if needed)
   ansible.builtin.meta: flush_handlers
-  tags: [ox]
+  tags: [ox, oxconfig, oxinit, oxplugins]

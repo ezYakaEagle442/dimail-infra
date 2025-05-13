@@ -12,7 +12,7 @@
     owner: root
     group: root
   notify: Reload nginx
-  tags: [webfront, ox]
+  tags: [webfront, ox, oxfront]
 
 - name: Generate the ox-8.conf file for external clusters
   tags: [webfront, ox]
@@ -35,7 +35,7 @@
       changed_when: false
 
 - name: Generate the ox-7.conf config file 
-  tags: [webfront, ox]
+  tags: [webfront, ox, oxfront]
   block:
     - ansible.builtin.template:
         src: ox-server-generic.conf.j2
@@ -51,7 +51,7 @@
       changed_when: false
 
 - name: Generate the ox-7-oidc.conf config file
-  tags: [webfront, ox]
+  tags: [webfront, ox, oxfront]
   when: platform_has_oidc
   block:
     - ansible.builtin.template:
@@ -89,7 +89,7 @@
     files_expected: []
     may_notify:
       - Reload nginx
-  tags: [webfront, ox]
+  tags: [webfront, ox, oxfront]
 
 - name: Clean entries in '/etc/nginx/webmail'
   ansible.builtin.include_role:
@@ -109,7 +109,7 @@
   loop_control:
     loop_var: domain
     label: "{{ domain.name }}"
-  tags: [webfront, ox]
+  tags: [webfront, ox, oxfront]
 
 - name: Configure oidc-auth domain for OX
   ansible.builtin.include_tasks: ox_domain.yml
@@ -120,7 +120,7 @@
       name: "oidc.{{ tech_domain.name }}"
       cert_name: "{{ tech_domain.cert_name }}"
   when: platform_has_oidc
-  tags: [webfront, ox]
+  tags: [webfront, ox, oxfront]
 
 - name: Delete oidc-auth domain for OX
   ansible.builtin.file:
@@ -137,7 +137,7 @@
     owner: root
     group: root
     mode: u=rw,g=r,o=r
-  tags: [webfront, ox]
+  tags: [webfront, ox, oxfront]
 
 
 - name: Install dimail-ui package
@@ -152,4 +152,4 @@
 
 - name: Ensure Nginx is reloaded now
   ansible.builtin.meta: flush_handlers
-  tags: [webfront, ox]
+  tags: [webfront, ox, oxfront]

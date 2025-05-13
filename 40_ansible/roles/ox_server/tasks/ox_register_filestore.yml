@@ -8,27 +8,27 @@
     mode: u=rwx,g=rxs,o=rx
     owner: open-xchange
     group: open-xchange
-  tags: [ox]
+  tags: [ox, oxinit]
 
 - name: Set the filestore path if OX storage is file
   when: ox_store == 'file'
   ansible.builtin.set_fact:
     ox_storage_path: file:/var/mail/filestore
-  tags: [ox]
+  tags: [ox, oxinit]
 
 - name: Set the filestore path if OX storage is s3
   when: ox_store == 's3'
   ansible.builtin.set_fact:
     ox_storage_path: s3://{{ hosting }}
-  tags: [ox]
+  tags: [ox, oxinit]
 
 - name: Check if filestore registration is already ok
   ansible.builtin.shell: >
-    mysql -u root -p{{ mysql_root_pwd }} -B -N -e "SELECT COUNT(*) FROM {{ dbconfig_name }}.filestore WHERE uri = '{{ ox_storage_path }}';"
+    mysql -u root -p{{ mysql_root_pwd }} -B -N -e "SELECT COUNT(*) FROM {{ ox_configdb_name }}.filestore WHERE uri = '{{ ox_storage_path }}';"
   register: check_filestore_registration
   delegate_to: "{{ ox_sql_master }}"
   changed_when: false
-  tags: [ox]
+  tags: [ox, oxinit]
 
 - name: Registration of the filestore
   run_once: true
@@ -41,4 +41,4 @@
     --storesize 5000
   register: registerfilestore_output
   changed_when: registerfilestore_output.rc == 0
-  tags: [ox]
+  tags: [ox, oxinit]

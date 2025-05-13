@@ -1,3 +1,6 @@
+---
+ox_configdb_name: "configdb"
+ox_database_name: "oxdatabase"
 
 ox_sql_master: "{{ ox_sql | get_sql_master }}"
 ox_sql_slave: "{{ ox_sql | get_sql_slave }}"

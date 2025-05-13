@@ -8,6 +8,6 @@
     owner: nagios
     group: nagios
   delegate_to: "{{ groups['monitor'].0 }}"
-  tags: [monitor, monitorcert]
+  tags: [webfront, monitor, monitorcert, ox, oxfront, oxplugins]
   notify:
     - Reload nagios

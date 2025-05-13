@@ -1,7 +1,7 @@
 ---
 - name: Install packages
   ansible.builtin.include_tasks: packages.yml
-  tags: [ox, oxplugins]
+  tags: [ox, oxinit, oxdb, oxplugins]
 
 - name: Copy admin scripts on ox_imap servers
   ansible.builtin.include_tasks: admin_scripts.yml
@@ -19,4 +19,4 @@
     - monitor.yml
   loop_control:
     loop_var: ox_task
-  tags: [ox, keycloak, monitor, monitorox, oxplugins]
+  tags: [ox, oxdb, oxinit, oxconfig, keycloak, monitor, monitorox, oxplugins]
