@@ -242,7 +242,7 @@ Il faut:
 
 ### Autres éléments de documentation
 
-- [Description des rôles Ansible](./ROLES.md)
+- [Description des groupes Ansible (rôles des machines)](./ROLES.md)
 - [Description des tags Ansible](./TAGS.md)
 
 ### Liens pratiques pour l'infra :

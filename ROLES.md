@@ -1,4 +1,100 @@
-## Rôles ansible
+## Sur les serveurs sql
+
+Les variables **smtp_sql**, **imap_sql**, **api_sql** et **ox_sql** permettent de dire
+sur quel serveur sql doivent se connecter les services concernés.
+
+Syntaxes possibles:
+- **master**: La machine **master** doit avoir le rôle **sql_master**, le service s'y
+  connectera pour ses écritures et pour ses lectures
+- **master on slave**: La machine **master** doit avoir le rôle **sql_master**, la machine
+  **slave** doit avoir le rôle **backup_sql** et doit lister **master** dans les machines
+  qu'elle réplique. Le service se connectera sur le conteneur slave pour ses lectures et
+  sur le serveur master pour ses écritures (quand ça a du sens).
+
+## Rôles des machines (groupes dans l'inventaire)
+
+- **mecol**: regroupe toutes les machines
+- **monitor**: groupe obligatoire, contient une seule machine, qui fait la supervision
+- **cert_manager**: la machine qui produit les certificats
+- **cert_user**: les machines qui utilisent les certificats
+- **webfront**: les machines qui font le frontal web, s'il y en a plusieurs (pas bien
+  géré pour le moment) elles sont en load-balancing
+- **sql_master**: un serveur sql, variables obligatoires:
+  - **sql_server_id**: d'habitude, pour un master, c'est 1
+- **backup_sql**: un serveur qui fera tourner des slaves sql dans des conteneurs, variables
+  obligatoires:
+  - **backup_sql_src**: liste des masters à répliquer ['machin:4', 'truc:8'] lancera deux
+    conteneurs, l'un pour répliquer les bases du serveur 'machin', le slave aura le sql_server_id 4,
+    l'autre pour répliquer les bases du serveur 'truc'. Les deux machines machin et truc doivent
+    être à l'inventaire, et doivent avoir le rôle **sql_master**
+- **ox**: un serveur open-xchange, variables obligatoires:
+  - **ox_sql**: les serveurs sql à utiliser pour OX
+  - **ox_name**: le nom du serveur openxchange (la ligne de la table **server** dans la base
+    **configdb**)
+  - **ox_store**: le mode de gestion du filestore, soit **file**, soit **s3**
+  - **ox_params**: liste de
+    - **imap** pour dire que l'authent se fait en imap, ou (exclusivement)
+    - **oidc** pour dire que l'authent se fait en OIDC,
+    - **prov** pour dire que c'est sur cette machine que l'API va appeler les commandes de
+      manipulation des comptes OX
+- **smtp**: le serveur frontal SMTP, qui répond à smtp.domaine.client.com (gère l'envoie de mail
+  par des users authentifiés), il peut y en avoir plusieurs (en load balancing), il doit avoir
+  les certificats, variables obligatoires:
+  - **smtp_sql**: serveurs sql à utiliser pour postfix
+- **mx**: le serveur frontal MX, variables obligatoires:
+  - **smtp_sql**: serveurs sql à utiliser pour postfix
+- **imap_front**: le serveur IMAP frontal (qui prend les connexions des utilisateurs), variables
+  obligatoires:
+  - **imap_sql**: serverus sql à utiliser pour dovecot
+- **imap_store**: les serveurs qui vont stocker les mails
+- **mail_filter**: les serveurs qui font le filtrage de contenu (amavis), s'il y en a plusieurs
+  ce sera en load balancing, doit répondre au nom spam.domain.technique.fr
+- **solr**: ce serveur fera de l'indexation des mails, pas clair qu'il puisse y en avoir
+  plusieurs...
+- **backup_mail**: ce serveur fera une copie des mails d'un ou plusieurs **imap_store** en rsync,
+  variables obligatoires:
+  - **backup_mail_src**: liste des machines (au sens de l'inventaire), qui ont le rôle **imap_store**,
+  et dont on copie les mails en rsync
+- **api_server**: c'est sur cette machine que tournera le conteneur avec l'API, le domaine
+  api.domaine.technique.fr doit pointer ici
+
+Règles de gestion identifiées:
+- une machine peut avoir presque tous les rôles, sauf cas aberrants, ainsi...
+- **imap_store** et **backup_mail** doivent être sur des machines différentes
+- **sql_master** et **backup_sql** doivent être sur des machines différentes
+- **smtp** et **mx** sont probablement séparables en machines distinctes, mais on n'a pas testé
+- une machine **ox** peut aussi être **backup_sql**, et se connecter à elle-même pour
+  les lectures SQL, c'est une nette amélioration des performances (surtout si le master est
+  un peu loin sur le réseau), mais toutes les machines
+  utilisant la même configuration vont utiliser le même slave en lecture...
+
+Dans la configuration la plus simple, il y a une seule machine, donc pas de backup
+externe, et pas de supervision (elle pourrait peut-être prendre le rôle **monitor**
+mais on n'a pas trop testé et ça n'a pas beaucoup de sens), elle prend les rôles:
+- **cert_manager**
+- **webfront**
+- **sql_master**
+- **ox**
+- **imap_front**
+- **imap_store**
+- **smtp**
+- **mx**
+- (**mail_filter**, optionnel)
+- (**solr**, optionnel)
+- (**api_server**, optionnel)
+
+Le trajet d'un mail entrant est le suivant (un peu aberrant pour le moment):
+- **mx**: reçoit le mail, fait filtrer (antispam, avec spamc) par...
+- **mail_filter**: fait tourner spamassassin sur le mail,
+- **mx** reprend la main (à la fin de spamc, réinjecte le mail par un appel à sendmail),
+  forward le mail vers amavis sur...
+- **mail_filter**: fait tourner amavis, fait suivre le mail vers...
+- **smtp**: prend le résultat d'amavis, lookup du user pour délivrer en LMTP vers...
+- **imap_store**: reçoit le mail en LMTP et le stock dans la boîte, le fait
+  indexer par...
+- **solr**: fait l'indexation du nouveau mail
+
+## Rôles ansible (pas à jour)
 
 ### cert_http
 
