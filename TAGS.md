@@ -20,6 +20,9 @@ si on lance le playbook sur le tag **check** les tâches portant les tags **chec
   une plateforme
   - **check_env**: vérifie l'environnement
   - **check_vars**: vérifie les variables Ansible déclarées dans l'inventaire
+  - **check_sql**: vérifie la cohérence des rôles entre **sql_master** et **backup_sql**
+    (on ne peut pas être le réplica d'un master qui n'existe pas, si un service utilise
+    `master on slave` alors **slave** est bien un réplicat de **master**, etc).
 - **vars**: (toujours joué, quel que soit le tag demandé) construit dynamiquement
   certaines variables (en cours de suppression pour migrer vers du calcul en
   python moins complexe à débugger)
