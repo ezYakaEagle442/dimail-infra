@@ -1,20 +1,16 @@
 ---
 - name: Setup repo for {{ name_service }}
   ansible.builtin.include_tasks: repo.yml
-  tags:
-    - repo
+  tags: [repo]
 
 - name: Launch all tasks to install {{ name_service }}
   ansible.builtin.include_tasks: install.yml
-  tags:
-    - install
+  tags: [install]
 
 - name: Launch all tasks to configure {{ name_service }}
   ansible.builtin.include_tasks: configure.yml
-  tags:
-    - configure
+  tags: [configure]
 
 - name: Launch all tasks to update data in {{ name_service }}
   ansible.builtin.include_tasks: data.yml
-  tags:
-    - data
+  tags: [data]

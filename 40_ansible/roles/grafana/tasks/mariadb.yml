@@ -9,9 +9,7 @@
     state: present
   register: mysql_root_pwd_change
   failed_when: mysql_root_pwd_change.changed is false and 'Access denied' not in mysql_root_pwd_change.msg
-  tags:
-    - install
-    - database
+  tags: [install, database]
 
 - name: Create database to {{ name_service }}
   community.mysql.mysql_db:
@@ -19,9 +17,7 @@
     login_password: "{{ mysql_root_pwd }}"
     name: "{{ name_service }} | lower"
     state: present
-  tags:
-    - install
-    - database
+  tags: [install, database]
 
 - name: Grant privileges on the database to user {{ name_service }}
   community.mysql.mysql_user:
@@ -33,6 +29,4 @@
     priv: "{{ name_service }}.*:ALL"
     column_case_sensitive: true
     state: present
-  tags:
-    - install
-    - database
+  tags: [install, database]
