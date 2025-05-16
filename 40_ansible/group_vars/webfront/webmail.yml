@@ -1,0 +1,6 @@
+available_webmails: >
+ {{
+   ([ 'ox7' ] if 'ox' in groups else []) +
+   ([ 'ox8' ] if 'ox8' in groups else []) +
+   (ox8_clusters | list)
+ }}

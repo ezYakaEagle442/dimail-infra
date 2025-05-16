@@ -71,7 +71,7 @@
 - name: Link the default cluster to ox-server-generic.conf
   ansible.builtin.file:
     state: link
-    src: /etc/nginx/webmail/opi-ox8-imap.conf
+    src: "/etc/nginx/webmail/{{ default_webmail }}.conf"
     dest: /etc/nginx/snippets/ox-server-generic.conf
     force: true 
   notify: Reload nginx

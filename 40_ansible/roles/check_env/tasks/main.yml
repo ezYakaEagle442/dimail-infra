@@ -16,3 +16,13 @@
       - "'webfront' in groups and groups['webfront'] | length > 0"
   when: "'api_server' in groups and groups['api_server'] | length > 0"
   tags: [check, check_env]
+
+- name: Check the default webmail is available
+  when: "'webfront' in groups and groups['webfront'] | length > 0"
+  ansible.builtin.assert:
+    quiet: true
+    fail_msg: "La variable 'default_webmail' (= '{{ default_webmail }}') doit citer un webmail qui est disponible parmi {{ available_webmails }}."
+    that:
+      - "default_webmail in available_webmails"
+  delegate_to: "{{ groups['webfront'].0 }}"
+  tags: [check, check_env]
