@@ -21,6 +21,7 @@
     - ldapadmin
     - keycloak
     - webfront
+    - webmail
     - webmail-clients
   tags: [always]
 

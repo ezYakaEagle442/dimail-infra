@@ -1,4 +1,9 @@
 ---
+- name: Init the known webmail list
+  ansible.builtin.set_fact:
+    known_webmail_list: []
+  tags: [webfront, ox]
+
 - name: Generate the ox-upstream.conf config file
   ansible.builtin.template:
     src: ox-upstream.conf.j2
@@ -10,47 +15,65 @@
   tags: [webfront, ox]
 
 - name: Generate the ox-8.conf file for external clusters
-  ansible.builtin.template:
-    src: ox-8.conf.j2
-    dest: /etc/nginx/webmail/{{ cluster }}.conf
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  loop: "{{ ox8_clusters }}"
-  loop_control:
-    loop_var: cluster
-  notify: Reload nginx
   tags: [webfront, ox]
+  block:
+    - ansible.builtin.template:
+        src: ox-8.conf.j2
+        dest: /etc/nginx/webmail/{{ cluster }}.conf
+        mode: u=rw,g=r,o=r
+        owner: root
+        group: root
+      loop: "{{ ox8_clusters }}"
+      loop_control:
+        loop_var: cluster
+      notify: Reload nginx
+    - ansible.builtin.set_fact:
+        known_webmail_list: "{{ known_webmail_list + [ cluster + '.conf' ] }}"
+      loop: "{{ ox8_clusters }}"
+      loop_control:
+        loop_var: cluster
+      changed_when: false
 
-- name: Generate the ox-7.conf config file
-  ansible.builtin.template:
-    src: ox-server-generic.conf.j2
-    dest: /etc/nginx/webmail/ox-7.conf
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  vars:
-    upstream: oxcluster
-  notify: Reload nginx
+- name: Generate the ox-7.conf config file 
   tags: [webfront, ox]
+  block:
+    - ansible.builtin.template:
+        src: ox-server-generic.conf.j2
+        dest: /etc/nginx/webmail/ox-7.conf
+        mode: u=rw,g=r,o=r
+        owner: root
+        group: root
+      vars:
+        upstream: oxcluster
+      notify: Reload nginx
+    - ansible.builtin.set_fact:
+        known_webmail_list: "{{ known_webmail_list + [ 'ox-7.conf' ] }}"
+      changed_when: false
 
 - name: Generate the ox-7-oidc.conf config file
-  ansible.builtin.template:
-    src: ox-server-generic.conf.j2
-    dest: /etc/nginx/webmail/ox-7-oidc.conf
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  vars:
-    upstream: oxcluster-oidc
-  notify: Reload nginx
   tags: [webfront, ox]
+  when: platform_has_oidc
+  block:
+    - ansible.builtin.template:
+      ansible.builtin.template:
+        src: ox-server-generic.conf.j2
+        dest: /etc/nginx/webmail/ox-7-oidc.conf
+        mode: u=rw,g=r,o=r
+        owner: root
+        group: root
+      vars:
+        upstream: oxcluster-oidc
+      notify: Reload nginx
+    - ansible.builtin.set_fact:
+        known_webmail_list: "{{ known_webmail_list + [ 'ox-7-oidc.conf' ] }}"
+      changed_when: false
 
 - name: Link the default cluster to ox-server-generic.conf
   ansible.builtin.file:
     state: link
-    src: /etc/nginx/webmail/opi_ox8_imap.conf
+    src: /etc/nginx/webmail/opi-ox8-imap.conf
     dest: /etc/nginx/snippets/ox-server-generic.conf
+    force: true 
   notify: Reload nginx
   tags: [webfront, ox]
 
@@ -64,6 +87,16 @@
   vars:
     dir_name: '/etc/nginx/conf.d/'
     files_expected: []
+    may_notify:
+      - Reload nginx
+  tags: [webfront, ox]
+
+- name: Clean entries in '/etc/nginx/webmail'
+  ansible.builtin.include_role:
+    name: clean_dir
+  vars:
+    dir_name: '/etc/nginx/webmail/'
+    files_expected: '{{ known_webmail_list }}'
     may_notify:
       - Reload nginx
   tags: [webfront, ox]
@@ -89,6 +122,13 @@
   when: platform_has_oidc
   tags: [webfront, ox]
 
+- name: Delete oidc-auth domain for OX
+  ansible.builtin.file:
+    name: "/etc/nginx/webmail-clients/oidc.{{ tech_domain.name }}.conf"
+    state: absent
+  when: not platform_has_oidc
+  tags: [webfront, ox]
+  notify: Reload nginx 
 
 - name: Copy Logo and Favicon
   ansible.builtin.copy:
