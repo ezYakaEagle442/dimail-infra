@@ -34,8 +34,7 @@
   when: using_role.webfront
   ansible.builtin.assert:
     quiet: true
-    fail_msg: "La variable 'default_webmail' (= '{{ default_webmail }}') doit citer un webmail qui est disponible parmi {{ available_webmails }}."
+    fail_msg: "La variable 'default_webmail' (= '{{ default_webmail }}') doit citer un webmail qui est disponible parmi {{ hostvars[groups['webfront'].0]['available_webmails'] }}."
     that:
-      - "default_webmail in available_webmails"
-  delegate_to: "{{ groups['webfront'].0 }}"
+      - "default_webmail in hostvars[groups['webfront'].0]['available_webmails']"
   tags: [check, check_env]
