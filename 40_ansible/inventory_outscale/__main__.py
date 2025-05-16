@@ -163,7 +163,11 @@ def build_inventory(instances, volumes):
                 })
 
             if "webfront" in roles:
-                ox8_clusters = get_tag(instance, "ox8_clusters").split(',')
+                ox8_clusters = get_tag(instance, "ox8_clusters")
+                if ox8_clusters == "":
+                    ox8_clusters = []
+                else:
+                    ox8_clusters = ox8_clusters.split(',')
                 hostvars["ox8_clusters"] = ox8_clusters
                 hostvars["ox8_cidrs"] = {}
                 for cluster in ox8_clusters:
