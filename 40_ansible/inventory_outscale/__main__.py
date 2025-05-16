@@ -127,6 +127,13 @@ def build_inventory(instances, volumes):
           "mount": mount_point,
         })
 
+      if "webfront" in roles:
+          ox8_clusters = get_tag(instance, "ox8_clusters").split(',')
+          hostvars["ox8_clusters"] = ox8_clusters
+          hostvars["ox8_cidrs"] = {}
+          for cluster in ox8_clusters:
+              hostvars["ox8_cidrs"][cluster] = get_tag(instance, f"{cluster}_cidr").split(",")
+
       inventory.inventory["_meta"]["hostvars"][name] = hostvars
   return inventory
 

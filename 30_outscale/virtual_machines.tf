@@ -23,6 +23,13 @@ locals {
         server.sql_server_id != null ? {
           "sql_server_id" : server.sql_server_id,
         } : {},
+        contains(server.roles, "webfront") ? {
+          "ox8_clusters" :  join(",", [for name, cluster in var.ox8_clusters: name]),
+        } : {},
+        contains(server.roles, "webfront") ? {
+          for name, cluster in var.ox8_clusters: 
+              "${name}_cidr" => join(",", cluster.sources_cidr)
+        } : {},
       )
       user_data : base64encode(<<EOF
         #cloud-config

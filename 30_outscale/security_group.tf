@@ -92,13 +92,13 @@ locals {
       { name = "postfix_prom", proto = "tcp", from = "monitor", port = "9154" },
       { name = "amavis_return", proto = "tcp", from = "mail_filter", port = "10025" },
     ],
-    "sql_master" = [
+    "sql_master" = concat([
       { name = "mysql_ox", proto = "tcp", from = "ox", port = "3306" },
       { name = "mysql_replica", proto = "tcp", from = "sql_slave", port = "3306" },
       { name = "mysql_monitor", proto = "tcp", from = "monitor", port = "3306" },
       { name = "mysql_k8s", proto = "tcp", from = "ox8", port = "3306" },
       { name = "mysql_prom", proto = "tcp", from = "monitor", port = "9306" },
-    ],
+    ], local.ox8_clusters_security_groups),
     "sql_slave" = [
       { name = "mysql_monitor", proto = "tcp", from = "monitor", port = "3306" },
       { name = "mysql_prom", proto = "tcp", from = "monitor", port = "9306" },
@@ -116,6 +116,19 @@ locals {
     ]
   }
 
+  ox8_clusters_security_groups = flatten([
+    for name, cluster in var.ox8_clusters: 
+    [
+      for cidr in cluster.sources_cidr: {
+        name = name, 
+        proto = "tcp", 
+        from = cidr,
+        port = "3306"
+      }
+    ]
+  ])
+
+  
   # On merge les security groups génériques avec les global_security_groups
   merged_security_groups = {
     for role, rules in local.security_groups :

@@ -9,10 +9,23 @@
   notify: Reload nginx
   tags: [webfront, ox]
 
-- name: Generate the ox-server-generic.conf config file
+- name: Generate the ox-8.conf file for external clusters
+  ansible.builtin.template:
+    src: ox-8.conf.j2
+    dest: /etc/nginx/webmail/{{ cluster }}.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  loop: "{{ ox8_clusters }}"
+  loop_control:
+    loop_var: cluster
+  notify: Reload nginx
+  tags: [webfront, ox]
+
+- name: Generate the ox-7.conf config file
   ansible.builtin.template:
     src: ox-server-generic.conf.j2
-    dest: /etc/nginx/snippets/ox-server-generic.conf
+    dest: /etc/nginx/webmail/ox-7.conf
     mode: u=rw,g=r,o=r
     owner: root
     group: root
@@ -21,15 +34,23 @@
   notify: Reload nginx
   tags: [webfront, ox]
 
-- name: Generate the ox-server-oidc.conf config file
+- name: Generate the ox-7-oidc.conf config file
   ansible.builtin.template:
     src: ox-server-generic.conf.j2
-    dest: /etc/nginx/snippets/ox-server-oidc.conf
+    dest: /etc/nginx/webmail/ox-7-oidc.conf
     mode: u=rw,g=r,o=r
     owner: root
     group: root
   vars:
     upstream: oxcluster-oidc
+  notify: Reload nginx
+  tags: [webfront, ox]
+
+- name: Link the default cluster to ox-server-generic.conf
+  ansible.builtin.file:
+    state: link
+    src: /etc/nginx/webmail/opi_ox8_imap.conf
+    dest: /etc/nginx/snippets/ox-server-generic.conf
   notify: Reload nginx
   tags: [webfront, ox]
 

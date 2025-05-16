@@ -104,3 +104,6 @@ variable "inbound_peerings" {
   default = {}
 }
 
+variable "ox8_clusters" {
+  default = {}
+}
