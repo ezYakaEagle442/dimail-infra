@@ -15,7 +15,7 @@
   tags: [webfront, ox, oxfront]
 
 - name: Generate the ox-8.conf file for external clusters
-  tags: [webfront, ox]
+  tags: [webfront, ox, oxfront]
   block:
     - ansible.builtin.template:
         src: ox-8.conf.j2
@@ -75,7 +75,7 @@
     dest: /etc/nginx/snippets/ox-server-generic.conf
     force: true 
   notify: Reload nginx
-  tags: [webfront, ox]
+  tags: [webfront, ox, oxfront]
 
 # Le fichier upstream.conf était autrefoid dans conf.d, il n'a plus de
 # raison d'y être.
