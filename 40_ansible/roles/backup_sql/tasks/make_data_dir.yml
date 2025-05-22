@@ -46,3 +46,17 @@
     mode: u=rwx,g=rx,o=rx
   tags: [mariadb]
 
+- name: Chown old files, if needed
+  ansible.builtin.shell: |
+    grep backup-sql /etc/subuid | awk -F':' {print $2, $2+$3} | read id_min id_max
+    id=`stat -c '%u' "/backup/mysql/{{ master_name }}/data"`
+    if [ $id -lt $id_min -i $id -gt $id_max ]; then
+      echo Change
+    else
+      echo OK
+    fi
+  register: chown_old_files
+  failed_when: chown_old_files.rc != 0
+  changed_when: chown_old_files.stdout == "Change\n"
+  tags: [mariadb, debugsql]
+
