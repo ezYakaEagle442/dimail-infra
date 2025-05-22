@@ -4,6 +4,7 @@
     package:
       - podman
       - containers-storage
+      - acl
     cache_valid_time: 600
     state: latest
   tags: [always]
