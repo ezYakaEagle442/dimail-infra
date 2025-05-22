@@ -66,7 +66,7 @@ passdb {
 }
 
 {% if features.use_external_ldap %}
-{% for domain in ldap_domains %}
+{% for domain in external_ldap_domains %}
 passdb {
   args = /etc/dovecot/dovecot-ldap-external.{{ domain.domain_name }}.conf.ext
   driver = ldap

@@ -26,7 +26,7 @@
   tags: [imap, solr]
 
 - name: Install dovecot-ldap
-  when: "'ldap_server' in groups and groups['ldap_server'] | length > 0"
+  when: "('ldap_server' in groups and groups['ldap_server'] | length > 0) or features.use_external_ldap"
   ansible.builtin.apt:
     package: dovecot-ldap
     state: latest
