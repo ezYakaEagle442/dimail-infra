@@ -135,6 +135,22 @@ locals {
     role => concat(rules, contains(keys(var.global_security_groups), role) ? var.global_security_groups[role] : [])
   }
 
+  # Map un role vers la liste des machines (on remplace 'from = "role"' en from = [ machines ]
+  rules_with_names = {
+    for role, rules in local.merged_security_groups :
+    role => [
+      for rule in rules : {
+        port  = rule.port
+        proto = rule.proto
+        ip_ranges = can(regex("\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}/\\d{1,2}", rule.from)) ? [rule.from] : flatten([
+          for name, server in var.servers :
+          contains(local.servers_roles[name].roles, rule.from) ?
+            [name] : []
+        ])
+      }
+    ]
+  }
+
   # Map un role vers la liste des rules, comme au dessus, on a remplace 'from = "role"' en from = [ ips ]
   rules_with_ip = {
     for role, rules in local.merged_security_groups :
@@ -178,6 +194,10 @@ locals {
       }
     ])
   }
+}
+
+output "security_group_rules" {
+  value = local.rules_with_names
 }
 
 resource "outscale_security_group" "sg_server" {
