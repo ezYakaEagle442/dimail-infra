@@ -58,23 +58,6 @@ locals {
       { name = "sieve", proto = "tcp", from = "0.0.0.0/0", port = "4190" },
       { name = "dovecot_prom", proto = "tcp", from = "monitor", port = "9900" },
     ],
-    "imap_master" = [ # Deprecated
-      { name = "imap", proto = "tcp", from = "0.0.0.0/0", port = "143" },
-      { name = "imaps", proto = "tcp", from = "0.0.0.0/0", port = "993" },
-      { name = "pop", proto = "tcp", from = "0.0.0.0/0", port = "110" },
-      { name = "pops", proto = "tcp", from = "0.0.0.0/0", port = "995" },
-      { name = "sieve", proto = "tcp", from = "0.0.0.0/0", port = "4190" },
-      { name = "rsync", proto = "tcp", from = "imap_slave", port = "873" },
-      { name = "dovecot_prom", proto = "tcp", from = "monitor", port = "9900" },
-    ],
-    "imap_slave" = [ # Deprecated
-      { name = "imap", proto = "tcp", from = "0.0.0.0/0", port = "143" },
-      { name = "imaps", proto = "tcp", from = "0.0.0.0/0", port = "993" },
-      { name = "pop", proto = "tcp", from = "0.0.0.0/0", port = "110" },
-      { name = "pops", proto = "tcp", from = "0.0.0.0/0", port = "995" },
-      { name = "sieve", proto = "tcp", from = "0.0.0.0/0", port = "4190" },
-      { name = "dovecot_prom", proto = "tcp", from = "monitor", port = "9900" },
-    ],
     "imap_store" = [
       { name = "imap", proto = "tcp", from = "imap_front", port = "143" },
       { name = "imaps", proto = "tcp", from = "imap_front", port = "993" },
@@ -131,7 +114,7 @@ locals {
       { name = "amavis_return", proto = "tcp", from = "mail_filter", port = "10025" },
     ],
     "solr" = [
-      { name = "solr", proto = "tcp", from = "imap_master", port = "8983" },
+      { name = "solr", proto = "tcp", from = "imap_store", port = "8983" },
       { name = "monitoring_solr", proto = "tcp", from = "monitor", port = "8983" },
       { name = "solr_prom", proto = "tcp", from = "monitor", port = "9854" },
     ],
