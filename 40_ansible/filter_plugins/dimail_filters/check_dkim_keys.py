@@ -49,7 +49,7 @@ class FilterModule(object):
             lines = file.readlines()
             head = lines[0]
             body = lines[1:-1]
-            if head != '$ANSIBLE_VAULT;1.1;AES256\n':
+            if '$ANSIBLE_VAULT' not in head:
                 raise AnsibleFilterError(f"!!! DANGER !!! key {self.keyfilename()} is not an ansible-vault file (bad header)")
             for line in body:
                 if len(line) != 81:
