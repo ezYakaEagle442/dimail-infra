@@ -1,0 +1,10 @@
+uris = {{ domain.ldap_url }}
+dn = {{ domain.dn }}
+dnpass = {{ domain.dnpass }}
+auth_bind = yes
+base = {{ domain.base }}
+scope = subtree
+user_filter = (mail=%u)
+pass_attrs = {{ domain.pass_attr }}=password
+pass_filter = (mail=%u)
+

@@ -70,6 +70,17 @@ passdb {
   result_internalfail = return-fail
 }
 
+{% if features.use_external_ldap %}
+{% for domain in ldap_domains %}
+passdb {
+  args = /etc/dovecot/dovecot-ldap-external.{{ domain.domain_name }}.conf.ext
+  driver = ldap
+  username_filter = *@{{ domain.domain_name }}
+}
+{% endfor %}
+{% endif %}
+
+
 passdb {
   driver = sql
   args = /etc/dovecot/dovecot-sqlmaster.conf.ext
@@ -189,6 +200,7 @@ plugin {
   fts_autoindex_exclude2 = Brouillons
 {% endif %}
 }
+
 
 {% if 'imap_front' in group_names %}
 {% if using_role.api_server %}
