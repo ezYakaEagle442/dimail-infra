@@ -12,7 +12,8 @@
         when: "{{ features.use_policyd_rate_limit }}" }
     - { name: ox_server_docs_url, schema: string }
     - { name: features }
-    - { name: s3_credentials }
+    - { name: s3_credentials,
+        when: "{{ features.use_s3_for_replication }}" }
     - { name: api_jwt_secret, schema: string,
         when: "{{ 'api_server' in groups and groups['api_server'] | length > 0 | bool }}" }
     - { name: kopia,
