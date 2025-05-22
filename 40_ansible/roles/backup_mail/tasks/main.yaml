@@ -71,7 +71,6 @@
     cron_file: rsync-mail
     user: root
   tags: [imap]
-  delegate_to: "{{ imap_server }}"
   with_items: "{{ backup_mail_src }}"
   loop_control:
     loop_var: imap_server
