@@ -148,6 +148,21 @@
     - Restart dovecot
   tags: [imap]
 
+- name: Generate the ldap.conf.ext files for external_ldap domains
+  when: features.use_external_ldap
+  ansible.builtin.template:
+    src: dovecot-ldap-external.conf.ext.j2
+    dest: /etc/dovecot/dovecot-ldap-external.{{ domain.domain_name }}.conf.ext
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  with_items: "{{ external_ldap_domains }}"
+  loop_control:
+    loop_var: domain
+  notify:
+    - Restart dovecot
+  tags: [imap]
+
 - name: Reload dovecot, every monday at 8am (cert renewal at 7am)
   ansible.builtin.cron:
     name: reload the dovecot config
