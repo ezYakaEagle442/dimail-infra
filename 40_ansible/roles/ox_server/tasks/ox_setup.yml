@@ -25,7 +25,7 @@
 
 - name: Check if database {{ dbconfig_name + " already exists for OX cluster " + ox_name }}
   ansible.builtin.shell: >
-    mysql -u root -p{{ mysql_root_pwd }} -B -N -e "SHOW DATABASES LIKE '{{ dbconfig_name }}';"
+    mysql -u root -p'{{ mysql_root_pwd }}' -B -N -e "SHOW DATABASES LIKE '{{ dbconfig_name }}';"
   register: database_check_result
   changed_when: false
   check_mode: false
@@ -62,9 +62,9 @@
     /opt/open-xchange/sbin/initconfigdb
     --configdb-host={{ hostvars[groups['sql_master'].0].private_ip }}
     --configdb-dbname={{ dbconfig_name }}
-    --configdb-pass={{ configdb_pwd }}
+    --configdb-pass='{{ configdb_pwd }}'
     --configdb-user={{ configdb_user }}
-    --mysql-root-passwd={{ mysql_root_pwd }}
+    --mysql-root-passwd='{{ mysql_root_pwd }}'
   register: initconfigdb_output
   changed_when: initconfigdb_output.rc == 0
   notify: Restart ox
@@ -93,10 +93,10 @@
     --configdb-user={{ configdb_user }}
     --configdb-readhost={{ hostvars[groups['sql_master'].0].private_ip }}
     --configdb-writehost={{ hostvars[groups['sql_master'].0].private_ip }}
-    --configdb-pass={{ configdb_pwd }}
+    --configdb-pass='{{ configdb_pwd }}'
     --configdb-dbname={{ dbconfig_name }}
     --master-user={{ ox_master_username }}
-    --master-pass={{ ox_master_password }}
+    --master-pass='{{ ox_master_password }}'
     --network-listener-host=localhost
     --servermemory 2048
   register: oxinstaller_output
