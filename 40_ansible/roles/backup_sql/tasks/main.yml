@@ -18,7 +18,7 @@
   with_items: "{{ backup_sql_masters }}"
   loop_control:
     loop_var: master_name
-  tags: [mariadb]
+  tags: [mariadb, debugsql]
 
 - name: Compute the mariadb_args list (empty list)
   ansible.builtin.set_fact:
