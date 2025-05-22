@@ -24,7 +24,7 @@
 
 - name: Check if filestore registration is already ok
   ansible.builtin.shell: >
-    mysql -u root -p{{ mysql_root_pwd }} -B -N -e "SELECT COUNT(*) FROM {{ dbconfig_name }}.filestore WHERE uri = '{{ ox_storage_path }}';"
+    mysql -u root -p'{{ mysql_root_pwd }}' -B -N -e "SELECT COUNT(*) FROM {{ dbconfig_name }}.filestore WHERE uri = '{{ ox_storage_path }}';"
   register: check_filestore_registration
   delegate_to: "{{ groups['sql_master'].0 }}"
   changed_when: false
@@ -36,7 +36,7 @@
   ansible.builtin.shell: >
     /opt/open-xchange/sbin/registerfilestore
     --adminuser {{ ox_master_username }}
-    --adminpass {{ ox_master_password }}
+    --adminpass '{{ ox_master_password }}'
     --storepath {{ ox_storage_path }}
     --storesize 5000
   register: registerfilestore_output
