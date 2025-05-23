@@ -2,7 +2,7 @@ define hostgroup {
 	hostgroup_name	imap-servers
 	alias		Imap servers
 	# IMAP is disabled on the slave servers
-	members		{{ ( groups['imap_front'] + groups['imap_store'] ) | map('extract', hostvars, ['hostname']) | join(', ') }}
+	members		{{ ( groups['imap_front'] + groups['imap_store'] ) | map('extract', hostvars, ['hostname']) | sort | unique | join(', ') }}
 }
 
 define hostgroup {
