@@ -13,7 +13,30 @@ class FilterModule(object):
             'get_backup_sql_promports': self.get_backup_sql_promports,
             'get_sql_master': self.get_sql_master,
             'get_sql_slave': self.get_sql_slave,
+            'get_backup_useless_containers': self.get_backup_useless_containers
         }
+
+    def get_backup_useless_containers(self, containers, backup_sql_ports):
+        unwanted_containers = []
+        for container in containers['containers']:
+            if not container['State']['Running']:
+                # Ca ne tourne pas, ça ne m'intéresse pas
+                continue
+            name = container['Config']['Hostname']
+            if not name.startswith("backup-sql-"):
+                # C'est pas un de mes conteneurs
+                continue
+            master = name.split('-')[2]
+            if 'PortBindings' not in container['HostConfig']:
+                # Ce machin ne fait pas de réseau, pas pour moi
+                continue
+            if '3306/tcp' not in container['HostConfig']['PortBindings']:
+                # Ce machin ne touche pas au port 3306, pas pour moi
+                continue
+            port = container['HostConfig']['PortBindings']['3306/tcp'][0]['HostPort']
+            if backup_sql_ports.get(master) != int(port):
+                unwanted_containers.append(name)
+        return unwanted_containers
 
     def get_backup_sql_masters(self, useless, backup_sql_src):
         result = []

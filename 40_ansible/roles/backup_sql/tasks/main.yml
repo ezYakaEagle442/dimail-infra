@@ -38,6 +38,24 @@
     mariadb_args: "{{ mariadb_args | flatten }}"
   tags: [mariadb]
 
+- name: Get backup-sql running containers
+  containers.podman.podman_container_info:
+  register: backup_sql_podman_container_info
+  become_user: backup-sql
+  tags: [mariadb, debugsql]
+
+- name: Stop the now useless containers
+  ansible.builtin.systemd_service:
+    name: "container-{{ container_name }}"
+    state: stopped
+    enabled: false
+    scope: user
+  become_user: backup-sql
+  with_items: "{{ backup_sql_podman_container_info | get_backup_useless_containers(backup_sql_ports) }}"
+  loop_control:
+    loop_var: container_name
+  tags: [mariadb, debugsql]
+
 - name: Install mariadb container (backup)
   ansible.builtin.include_role:
     name: setup_container
