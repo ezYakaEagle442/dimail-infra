@@ -20,6 +20,9 @@ si on lance le playbook sur le tag **check** les tâches portant les tags **chec
   une plateforme
   - **check_env**: vérifie l'environnement
   - **check_vars**: vérifie les variables Ansible déclarées dans l'inventaire
+  - **check_sql**: vérifie la cohérence des rôles entre **sql_master** et **backup_sql**
+    (on ne peut pas être le réplica d'un master qui n'existe pas, si un service utilise
+    `master on slave` alors **slave** est bien un réplicat de **master**, etc).
 - **vars**: (toujours joué, quel que soit le tag demandé) construit dynamiquement
   certaines variables (en cours de suppression pour migrer vers du calcul en
   python moins complexe à débugger)
@@ -61,7 +64,11 @@ si on lance le playbook sur le tag **check** les tâches portant les tags **chec
   - **apiadmin**: création du premier admin dans l'API, pour assurer sa sécurisation
 - Services de messageries:
   - **ox**: installe et configure le webmail `open-xchange`
+    - **oxinit**: installation de base d'OX (packages, setup initial, création des bases centrales)
+    - **oxfront**: installe la partie front (sur la machine ayant le rôle **webfront**)
     - **oxplugins**: installe et configure les plugins écrits par la DINUM
+    - **oxdb**: configuration des bases de données de service pour OX
+    - **oxconfig**: mise à jour des fichiers de configuration d'OX
     - **oxadminscripts**: installe les scripts d'administration d'open-xchange (deprecated,
       remplacé par l'API)
   - **amavis**: (deprecated, remplacé par le tag **spam**) installe et configure `amavis` (filtrage anti-virus et anti-spam)

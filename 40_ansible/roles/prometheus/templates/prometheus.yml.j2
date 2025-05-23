@@ -42,7 +42,7 @@ scrape_configs:
     scheme: 'http'
     static_configs:
       - targets:
-{% for host in ( ( groups['imap_master'] + groups['imap_slave'] ) | sort ) %}
+{% for host in ( ( groups['imap_front'] + groups['imap_store'] ) | sort ) %}
         - {{ hostvars[host].priv_fqdn }}:9900
 {% endfor %}
 
@@ -69,8 +69,13 @@ scrape_configs:
     scheme: 'http'
     static_configs:
       - targets:
-{% for host in (groups['sql_master'] + groups['sql_slave']) | sort %}
+{% for host in groups['sql_master'] | sort %}
         - {{ hostvars[host].priv_fqdn }}:9306
+{% endfor %}
+{% for host in groups['backup_sql'] | sort %}
+{% for master in hostvars[host].backup_sql_masters %}
+        - {{ hostvars[host].priv_fqdn }}:{{ hostvars[host].backup_sql_promports[master] }}
+{% endfor %}
 {% endfor %}
 
   - job_name: "node"

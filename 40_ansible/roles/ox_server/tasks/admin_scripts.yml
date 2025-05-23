@@ -1,16 +1,4 @@
 ---
-- name: Copy the admin scripts
-  when: default_user is defined
-  ansible.builtin.template:
-    src: "admin_scripts/{{ script_name }}"
-    dest: "/home/{{ default_user }}/{{ script_name }}"
-    mode: u=rwx,g=,o=
-  loop:
-    - resetpassword.sh
-  loop_control:
-    loop_var: script_name
-  tags: [ox, oxadminscripts]
-
 - name: Prepare folder variable
   ansible.builtin.file:
     state: directory

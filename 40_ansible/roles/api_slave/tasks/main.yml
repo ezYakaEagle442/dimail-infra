@@ -35,7 +35,7 @@
     mode: u=rw,g=r,o=r
   tags: [api, apislave]
 
-- name: Install the api update script on server
+- name: Install the api scripts on server
   ansible.builtin.template:
     src: "{{ item }}.j2"
     dest: "/usr/bin/{{ item }}"

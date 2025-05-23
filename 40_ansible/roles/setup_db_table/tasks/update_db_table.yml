@@ -5,7 +5,7 @@
     login_db: "{{ db }}"
     query: "{{ need_query }}"
   register: result_of_need
-  delegate_to: "{{ groups['sql_master'].0}}"
+  delegate_to: "{{ db_server }}"
   tags: [always]
 
 - name: "Run the update {{ update_name }} on table {{ table_name }} in db {{ db }}"
@@ -16,5 +16,5 @@
     login_password: "{{ mysql_root_pwd }}"
     login_db: "{{ db }}"
     query: "{{ update_query }}"
-  delegate_to: "{{ groups['sql_master'].0}}"
+  delegate_to: "{{ db_server }}"
   tags: [always]

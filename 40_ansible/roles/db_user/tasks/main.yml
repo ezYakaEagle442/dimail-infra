@@ -1,16 +1,18 @@
 ---
-- name: Grant root access from remote hosts
+- name: "Grant {{ user_name }} access from {{ user_from }} to {{ user_priv }}"
   community.mysql.mysql_user:
     login_user: root
     login_password: "{{ mysql_root_pwd }}"
-    name: root
-    host: "{{ private_ip }}"
-    password: "{{ mysql_root_pwd }}"
-    priv: "*.*:ALL,GRANT"
+    login_host: 127.0.0.1
+    login_port: "{{ db_server.port }}"
+    name: "{{ user_name }}"
+    host: "{{ user_from }}"
+    password: "{{ user_pass }}"
+    priv: "{{ user_priv }}"
     state: present
     column_case_sensitive: false # default value will change in community.mysql 4.0.0
-  delegate_to: "{{ db_server }}"
-  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
+  delegate_to: "{{ db_server.name }}"
+  with_items: "{{ db_servers }}"
   loop_control:
     loop_var: db_server
-  tags: [mariadb, ox]
+  tags: [always]

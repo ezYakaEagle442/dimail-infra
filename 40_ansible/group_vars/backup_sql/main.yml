@@ -1,0 +1,6 @@
+---
+backup_sql_masters: "{{ 'plop' | get_backup_sql_masters(backup_sql_src) }}"
+backup_sql_servers: "{{ inventory_hostname | get_backup_sql_slaves(backup_sql_src) }}"
+backup_sql_ports: "{{ 'plop' | get_backup_sql_ports(backup_sql_src) }}"
+backup_sql_promports: "{{ 'plop' | get_backup_sql_promports(backup_sql_src) }}"
+backup_sql_ids: "{{ 'plop' | get_backup_sql_ids(backup_sql_src) }}"

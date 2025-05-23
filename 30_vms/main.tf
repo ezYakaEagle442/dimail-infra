@@ -9,11 +9,17 @@ resource "openstack_compute_instance_v2" "vm" {
 
   metadata = {
     "hostname"             = "${each.value.hostname}"
-    ssh                    = "${each.value.hostname}.${var.host_domain}"
+    "ssh"                  = "${each.value.hostname}.${var.host_domain}"
     "priv_fqdn"            = "${each.value.hostname}.priv.${var.host_domain}"
     "ovh-monthly-instance" = "${var.env_name}" == "prod" ? 1 : 0
+    "roles"                = join(",",each.value.roles)
     "sql_server_id"        = can(each.value.sql_server_id) ? each.value.sql_server_id : null
-    "sql_master"           = can(each.value.sql_master) ? each.value.sql_master : null
+    "api_sql"              = can(each.value.api_sql) ? each.value.api_sql : null
+    "imap_sql"             = can(each.value.imap_sql) ? each.value.imap_sql : null
+    "smtp_sql"             = can(each.value.smtp_sql) ? each.value.smtp_sql : null
+    "ox_sql"               = can(each.value.ox_sql) ? each.value.ox_sql : null
+    "backup_sql_src"       = can(each.value.backup_sql_src) ? join(",",each.value.backup_sql_src) : null
+    "backup_mail_src"      = can(each.value.backup_mail_src) ? join(",",each.value.backup_mail_src) : null
     "ox_name"              = can(each.value.ox_name) ? each.value.ox_name : null
     "ox_store"             = can(each.value.ox_store) ? each.value.ox_store : null
     "ox_params"            = can(each.value.ox_params) ? join(",",each.value.ox_params) : null
@@ -31,7 +37,7 @@ ssh_authorized_keys:%{for name, ssh_public_key in local.ssh_authorized_keys}
 
 EOF
 
-  tags = concat([for r in each.value.roles : "role-${r}"], ["archi-${local.architecture}", "env-${var.env_name}"])
+  tags = concat([for r in each.value.roles : "rle-${r}"], ["archi-${local.architecture}", "env-${var.env_name}"])
   network {
     port = openstack_networking_port_v2.frontnet[each.key].id
   }

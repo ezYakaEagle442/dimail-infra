@@ -14,7 +14,7 @@ class FilterModule(object):
         if '__dimail_check' not in tech_domain:
             raise AnsibleFilterError("error: tech_domain has not been filtered with dimail_check_tech_domain")
         subdomains = []
-        if 'imap_master' in groups or 'imap_slave' in groups or 'imap_server' in groups:
+        if 'imap_front' in groups:
             subdomains.append('imap')
         if 'smtp' in groups:
             subdomains.append('smtp')

@@ -30,6 +30,24 @@ locals {
           for name, cluster in var.ox8_clusters: 
               "${name}_cidr" => join(",", cluster.sources_cidr)
         } : {},
+        contains(server.roles, "backup_sql") ? {
+          "backup_sql_src" : join(",", server.backup_sql_src),
+        } : {},
+        contains(server.roles, "backup_mail") ? {
+          "backup_mail_src" : join(",", server.backup_mail_src),
+        } : {},
+        contains(server.roles, "smtp") || contains(server.roles, "mx") ? {
+          "smtp_sql" : server.smtp_sql,
+        } : {},
+        contains(server.roles, "imap_front") || contains(server.roles, "imap_store") ? {
+          "imap_sql" : server.imap_sql,
+        } : {},
+        contains(server.roles, "api_server") ? {
+          "api_sql" : server.api_sql,
+        } : {},
+        contains(local.servers_roles[name].roles, "ox") ? {
+          "ox_sql" : server.ox_sql,
+        } : {},
       )
       user_data : base64encode(<<EOF
         #cloud-config

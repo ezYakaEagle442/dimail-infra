@@ -6,7 +6,8 @@
     - setup_db.yml
     - dovecot.yml
     - support_user.yml
-  tags: [imap, imapdb]
+    - backup.yml
+  tags: [imap, solr, imapdb]
 
 - name: Copy the nagios service config file
   run_once: true

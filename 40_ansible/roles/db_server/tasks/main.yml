@@ -6,40 +6,16 @@
     cache_valid_time: 600
   tags: [mariadb]
 
-- name: Launch tasks to configure MariaDB service
+- name: Setup a MariaDB master server
   ansible.builtin.include_tasks: "{{ mdb_task }}"
   loop:
     - init_config.yml
     - secure_config.yml
     - prometheus.yml
-  loop_control:
-    loop_var: mdb_task
-  tags: [mariadb, prometheus]
-
-- name: Launch tasks to configure MariaDB primary
-  ansible.builtin.include_tasks: "{{ mdb_task }}"
-  when: "'sql_master' in group_names"
-  loop:
     - backup.yml
     - replica_user.yml
-  loop_control:
-    loop_var: mdb_task
-  tags: [mariadb, replica]
-
-- name: Launch tasks to configure MariaDB replica
-  ansible.builtin.include_tasks: "{{ sdb_task }}"
-  when: "'sql_slave' in group_names"
-  loop:
-    - get_master_data.yml
-  loop_control:
-    loop_var: sdb_task
-  tags: [mariadb, replica]
-
-- name: Launch tasks to setup monitor of MariaDB servers
-  ansible.builtin.include_tasks: "{{ db_task }}"
-  when: "'sql_master' in group_names"
-  loop:
     - monitor.yml
   loop_control:
-    loop_var: db_task
-  tags: [mariadb, monitor, monitordb]
+    loop_var: mdb_task
+  tags: [mariadb, replica, prometheus, monitor, monitordb]
+

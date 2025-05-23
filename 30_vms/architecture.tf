@@ -13,7 +13,9 @@ locals {
     "ox-app"  = data.openstack_networking_floatingip_v2.main_ip.address
     "backup"  = data.openstack_networking_floatingip_v2.backup_ip.address
     "monitor" = data.openstack_networking_floatingip_v2.monitor_ip.address
-    "ldap"    = data.openstack_networking_floatingip_v2.ldap_ip.address
+    "backup2" = data.openstack_networking_floatingip_v2.backup2_ip.address
+    "other"   = data.openstack_networking_floatingip_v2.other_ip.address
+    "mailfront" = data.openstack_networking_floatingip_v2.mailfront_ip.address
   }
 
   servers = {
@@ -23,6 +25,12 @@ locals {
       dimensionnement = server.dimensionnement
       public_ip = local.public_ips[name]
       sql_server_id = can(server.sql_server_id) ? server.sql_server_id : ""
+      api_sql = can(server.api_sql) ? server.api_sql : ""
+      imap_sql = can(server.imap_sql) ? server.imap_sql : ""
+      smtp_sql = can(server.smtp_sql) ? server.smtp_sql : ""
+      ox_sql = can(server.ox_sql) ? server.ox_sql : ""
+      backup_sql_src = can(server.backup_sql_src) ? server.backup_sql_src : []
+      backup_mail_src = can(server.backup_mail_src) ? server.backup_mail_src : []
       ox_name = can(server.ox_name) ? server.ox_name : ""
       ox_store = can(server.ox_store) ? server.ox_store : ""
       ox_params = can(server.ox_params) ? server.ox_params : []
@@ -69,6 +77,16 @@ locals {
       ip_protocol = "tcp"
       cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
     },
+    { # http (open for all, for certbot, should be on role cert_user)
+      port        = 80
+      ip_protocol = "tcp"
+      cidr        = "0.0.0.0/0"
+    },
+    { # https (open for all, for certbot, should be on role cert_user)
+      port        = 443
+      ip_protocol = "tcp"
+      cidr        = "0.0.0.0/0"
+    },
   ]
   rules_ssh = [
     { # ssh
@@ -91,6 +109,8 @@ locals {
     { # rsync
       port        = 873
       ip_protocol = "tcp"
+      # Should be... the IP address (public?) of machines with roles "imap_slave", "backup_mail"
+      # AND the IP adress (public!) of the other platforms for moving mailboxes
       cidr        = "0.0.0.0/0"
     }
   ]
@@ -111,7 +131,7 @@ locals {
       cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
     },
   ]
-  rules_imap = [
+  rules_imap_front = [
     { # imap
       port        = 143
       ip_protocol = "tcp"
@@ -136,6 +156,48 @@ locals {
       port        = 4190
       ip_protocol = "tcp"
       cidr        = "0.0.0.0/0"
+    },
+    { # dovecot prom exporter
+      port        = 9900
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+    { # retour d'amavis vers smtp.priv
+      port        = 10025
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+  ]
+  rules_imap_store = [
+    { # imap  
+      port        = 143
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+    { # imaps 
+      port        = 993
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+    { # pop3  
+      port        = 110
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+    { # pop3s
+      port        = 995
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+    { # lmtp for delivery
+      port        = 25025
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+    { # manage sieve
+      port        = 4190
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
     },
     { # dovecot prom exporter
       port        = 9900
@@ -172,6 +234,12 @@ locals {
       # Should be the list of the public IPs of all the servers having the role "sqlslave"
       cidr = "${local.servers["backup"].public_ip}/32"
     },
+    {
+      port        = 3306
+      ip_protocol = "tcp"
+      # Should be the list of the public IPs of all the servers having the role "backup_sql"
+      cidr        = "${local.servers["backup2"].public_ip}/32"
+    },
     { # for monitoring
       port        = 3306
       ip_protocol = "tcp"
@@ -191,6 +259,18 @@ locals {
     },
     { # mysql prom exporter
       port        = 9306
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+  ]
+  rules_backup_sql = [
+    { # for monitoring
+      port        = "3306-3326"
+      ip_protocol = "tcp"
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+    { # mysql prom exporter
+      port        = "9306-9326"
       ip_protocol = "tcp"
       cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
     },
@@ -264,7 +344,7 @@ locals {
     },
   ]
   rules_mail_filter = [
-    {
+    { # spamassassin
       port        = 783
       ip_protocol = "tcp"
       cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
@@ -275,22 +355,44 @@ locals {
       cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
     },
   ]
+  rules_solr = [
+    {
+      port        = 8983,
+      ip_protocol = "tcp",
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+    {
+      port        = 9854,
+      ip_protocol = "tcp",
+      cidr        = data.openstack_networking_subnet_v2.backnet[var.regions["main"]].cidr
+    },
+  ]
   vm_secgroup_rules = {
+    # Les roles
     icmp      = local.rules_icmp
-    smtp      = local.rules_smtp
-    imap      = local.rules_imap
-    main      = local.rules_ox
     bastion   = local.rules_ssh
+    smtp      = local.rules_smtp
+    imap_store = local.rules_imap_store
     certs     = local.rules_rsync
+    ldap      = local.rules_ldap
     sql_master = local.rules_sqlmaster
     sql_slave  = local.rules_sqlslave
     monitor   = local.rules_monitor
-    ldap      = local.rules_ldap
     webfront  = local.rules_webfront
-    api       = local.rules_api
+    api_server = local.rules_api
     mail_filter = local.rules_mail_filter
     backup_role = local.rules_ox
-    ox = []
-    solr = []
+    main        = local.rules_ox
+    ox          = []
+    # Le security-group imap devrait être supprimé, mais opentofu ne veut pas, alors je le laisse...
+    imap        = local.rules_imap_front
+    imap_front  = local.rules_imap_front
+    solr        = local.rules_solr
+    backup_sql  = local.rules_backup_sql
+    backup_mail = []
+    mx          = []
   }
+  roles = toset([
+    for name, rules in local.vm_secgroup_rules : name
+  ])
 }

@@ -6,7 +6,7 @@
     mode: u=rw,g=r,o=r
     owner: root
     group: root
-  tags: [ox]
+  tags: [ox, oxinit]
 
 - name: Ensure logs folder is present
   ansible.builtin.file:
@@ -15,60 +15,48 @@
     mode: u=rwx,g=rx,o=rx
     owner: open-xchange
     group: open-xchange
-  tags: [ox]
+  tags: [ox, oxinit]
 
-- name: Naming the objects (backward compat)
-  ansible.builtin.set_fact:
-    dbconfig_name: configdb
-    oxdb_name: oxdatabase
-  tags: [ox]
-
-- name: Check if database {{ dbconfig_name + " already exists for OX cluster " + ox_name }}
+- name: Check if database {{ ox_configdb_name + " already exists for OX cluster " + ox_name }}
   ansible.builtin.shell: >
-    mysql -u root -p'{{ mysql_root_pwd }}' -B -N -e "SHOW DATABASES LIKE '{{ dbconfig_name }}';"
+    mysql -u root -p'{{ mysql_root_pwd }}' -B -N -e "SHOW DATABASES LIKE '{{ ox_configdb_name }}';"
   register: database_check_result
   changed_when: false
   check_mode: false
-  delegate_to: "{{ groups['sql_master'].0 }}"
-  tags: [ox]
+  delegate_to: "{{ ox_sql_master }}"
+  tags: [ox, oxinit]
 
-- name: "Grant {{ configdb_user }} on configdb and ox* databases"
-  community.mysql.mysql_user:
-    name: "{{ configdb_user }}"
-    password: "{{ configdb_pwd }}"
-    host: "%"
-    priv: "`ox%`.*:ALL/configdb.*:ALL"
-    login_user: root
-    login_password: "{{ mysql_root_pwd }}"
-    column_case_sensitive: true
-    state: present
-  delegate_to: "{{ db_server }}"
-  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
-  loop_control:
-    loop_var: db_server
-  run_once: true
-  tags: [ox]
+- name: "Grant {{ configdb_user }} on configdb and ox* databases, from remote"
+  ansible.builtin.include_role:
+    name: db_user
+  vars:
+    user_name: "{{ configdb_user }}"
+    user_pass: "{{ configdb_pwd }}"
+    user_priv: "`ox%`.*:ALL/configdb.*:ALL"
+    user_from: "%"
+    db_servers: "{{ ox_all_sql_servers }}"
+  tags: [ox, oxinit]
 
 - name: Do we need initconfigdb ?
-  when: "database_check_result.stdout != dbconfig_name"
+  when: "database_check_result.stdout != ox_configdb_name"
   ansible.builtin.debug:
     msg: "We need to run initconfigdb, stdout is '{{ database_check_result.stdout }}'"
-  tags: [ox]
+  tags: [ox, oxinit]
 
 - name: Launch the initconfigdb script
   run_once: true
-  when: "database_check_result.stdout != dbconfig_name"
+  when: "database_check_result.stdout != ox_configdb_name"
   ansible.builtin.shell: >
     /opt/open-xchange/sbin/initconfigdb
-    --configdb-host={{ hostvars[groups['sql_master'].0].private_ip }}
-    --configdb-dbname={{ dbconfig_name }}
+    --configdb-host={{ hostvars[ox_sql_master].private_ip }}
+    --configdb-dbname={{ ox_configdb_name }}
     --configdb-pass='{{ configdb_pwd }}'
     --configdb-user={{ configdb_user }}
     --mysql-root-passwd='{{ mysql_root_pwd }}'
   register: initconfigdb_output
   changed_when: initconfigdb_output.rc == 0
   notify: Restart ox
-  tags: [ox]
+  tags: [ox, oxinit]
 
 - name: Check if the installer has already ran
   ansible.builtin.shell: >
@@ -77,13 +65,13 @@
   check_mode: false
   failed_when: false
   changed_when: false
-  tags: [ox]
+  tags: [ox, oxinit]
 
 - name: Do we need to run oxinstaller ?
   when: check_installer.stdout == ""
   ansible.builtin.debug:
     msg: "We need to run oxinstaller, the name of the server is not the right one"
-  tags: [ox]
+  tags: [ox, oxinit]
 
 - name: Launch the OX Installer
   when: check_installer.stdout == ""
@@ -91,10 +79,11 @@
     /opt/open-xchange/sbin/oxinstaller --no-license
     --servername={{ ox_name }}
     --configdb-user={{ configdb_user }}
-    --configdb-readhost={{ hostvars[groups['sql_master'].0].private_ip }}
-    --configdb-writehost={{ hostvars[groups['sql_master'].0].private_ip }}
+    --configdb-readhost={{ hostvars[ox_sql_slave].private_ip }}
+    --configdb-readport={{ ox_sql_slave_port }}
+    --configdb-writehost={{ hostvars[ox_sql_master].private_ip }}
     --configdb-pass='{{ configdb_pwd }}'
-    --configdb-dbname={{ dbconfig_name }}
+    --configdb-dbname={{ ox_configdb_name }}
     --master-user={{ ox_master_username }}
     --master-pass='{{ ox_master_password }}'
     --network-listener-host=localhost
@@ -102,4 +91,4 @@
   register: oxinstaller_output
   changed_when: oxinstaller_output.rc == 0
   notify: Restart ox
-  tags: [ox]
+  tags: [ox, oxinit]

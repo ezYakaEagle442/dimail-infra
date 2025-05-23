@@ -6,7 +6,17 @@ module "main_ip" {
   zone      = var.technical_domain
   subdomain = "smtp"
   ttl       = var.ttl
-  tags      = ["role-main_server", "archi-mecol", var.env_type]
+  tags      = ["srv-main_server", "archi-mecol", var.env_type]
+}
+
+module "mailfront_ip" {
+  source = "./modules/floating_ip_with_reverse"
+
+  region    = var.main_region
+  zone      = var.technical_domain
+  subdomain = "mailfront"
+  ttl       = var.ttl
+  tags      = ["srv-mailfront", "archi-mecol", var.env_type]
 }
 
 # L'IP de la VM de backup
@@ -17,7 +27,7 @@ module "backup_ip" {
   zone      = var.technical_domain
   subdomain = "backup"
   ttl       = var.ttl
-  tags      = ["role-backup_server", "archi-mecol", var.env_type]
+  tags      = ["srv-backup_server", "archi-mecol", var.env_type]
 }
 
 # L'IP de la VM de supervision
@@ -28,18 +38,28 @@ module "monitor_ip" {
   zone      = var.technical_domain
   subdomain = "monitor"
   ttl       = var.ttl
-  tags      = ["role-monitor", "archi-mecol", var.env_type]
+  tags      = ["srv-monitor", "archi-mecol", var.env_type]
 }
 
 # L'IP de la VM de supervision
-module "ldap_ip" {
+module "backup2_ip" {
+  source = "./modules/floating_ip_with_reverse"
+
+  region    = var.backup_region
+  zone      = var.technical_domain
+  subdomain = "backup2"
+  ttl       = var.ttl
+  tags      = ["srv-backup2", "archi-mecol", var.env_type]
+}
+
+module "other_ip" {
   source = "./modules/floating_ip_with_reverse"
 
   region    = var.main_region
   zone      = var.technical_domain
-  subdomain = "ldap"
+  subdomain = "other"
   ttl       = var.ttl
-  tags      = ["role-ldap", "archi-mecol", var.env_type]
+  tags      = ["srv-other", "archi-mecol", var.env_type]
 }
 
 ## ATTENTION MEP :

@@ -2,14 +2,14 @@
   ansible.builtin.service:
     name: dovecot
     state: "{{ services_state }}"
-  when: "'imap_slave' in group_names or 'imap_master' in group_names"
+  when: "'imap_store' in group_names or 'imap_front' in group_names"
   tags: [always]
 
 - name: Ensure the postfix service state is '{{ services_state }}'
   ansible.builtin.service:
     name: postfix
     state: "{{ services_state }}"
-  when: "'smtp' in group_names"
+  when: "'smtp' in group_names or 'mx' in group_names"
   tags: [always]
 
 - name: Ensure the open-exchange service state is '{{ services_state }}'

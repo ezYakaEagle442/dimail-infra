@@ -8,42 +8,30 @@
     state: present
   notify:
     - Restart OpenDKIM
-  delegate_to: "{{ groups['sql_master'].0 }}"
-  tags: [dkim]
+  delegate_to: "{{ smtp_sql_master }}"
+  tags: [smtp, dkim]
 
 - name: Grant privileges on the opendkim database to opendkim user, on all sql servers
-  run_once: true
-  community.mysql.mysql_user:
-    login_user: root
-    login_password: "{{ mysql_root_pwd }}"
-    name: opendkim
-    password: "{{ mysql_opendkim_pwd }}"
-    host: localhost
-    priv: "opendkim.*:ALL"
-    column_case_sensitive: true
-    state: present
-  delegate_to: "{{ db_server }}"
-  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
-  loop_control:
-    loop_var: db_server
-  tags: [dkim]
+  ansible.builtin.include_role:
+    name: db_user
+  vars:
+    user_name: opendkim
+    user_pass: "{{ mysql_opendkim_pwd }}"
+    user_from: localhost
+    user_priv: "opendkim.*:ALL"
+    db_servers: "{{ smtp_all_sql_servers }}"
+  tags: [smtp, dkim]
 
 - name: Grant privileges on the opendkim database to opendkim user, on all sql servers, from remote
-  run_once: true
-  community.mysql.mysql_user:
-    login_user: root
-    login_password: "{{ mysql_root_pwd }}"
-    name: opendkim
-    password: "{{ mysql_opendkim_pwd }}"
-    host: "%"
-    priv: "opendkim.*:ALL"
-    column_case_sensitive: true
-    state: present
-  delegate_to: "{{ db_server }}"
-  with_items: "{{ groups['sql_master'] + groups['sql_slave'] }}"
-  loop_control:
-    loop_var: db_server
-  tags: [dkim]
+  ansible.builtin.include_role:
+    name: db_user
+  vars:
+    user_name: opendkim
+    user_pass: "{{ mysql_opendkim_pwd }}"
+    user_from: "%"
+    user_priv: "opendkim.*:ALL"
+    db_servers: "{{ smtp_all_sql_servers }}"
+  tags: [smtp, dkim]
 
 # The 'need_query' is a query that does return a single line with a single column named
 # 'update_needed' which must be a boolean.
@@ -51,7 +39,7 @@
 - name: First, we have an empty request list
   ansible.builtin.set_fact:
     dkim_updates: '{{ [] }}'
-  tags: [dkim]
+  tags: [smtp, dkim]
 
 - name: Write the sql to insert all dkim assets in database
   ansible.builtin.set_fact:
@@ -86,21 +74,20 @@
   loop_control:
     loop_var: dkim_domain
     label: "{{ dkim_domain.name }}"
-  tags: [dkim]
+  tags: [smtp, dkim]
 
 - name: Flatten the list of updates
   ansible.builtin.set_fact:
     dkim_updates: "{{ dkim_updates | flatten }}"
-  tags: [dkim]
+  tags: [smtp, dkim]
 
 - name: Create table 'domains' in database 'opendkim'
   ansible.builtin.include_role:
     name: setup_db_table
-    apply:
-      tags: [dkim]
   run_once: true
   vars:
     db_name: opendkim
+    db_server: "{{ smtp_sql_master }}"
     table_name: domains
     create_table_query: |
       CREATE TABLE domains (
@@ -111,4 +98,4 @@
         PRIMARY KEY(name)
       )
     updates: "{{ dkim_updates }}"
-  tags: [dkim]
+  tags: [smtp, dkim]

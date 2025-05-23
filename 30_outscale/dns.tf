@@ -10,8 +10,9 @@ locals {
   has_oidc = anytrue(flatten([ for name, server in var.servers: [for role in server.roles: strcontains(role, "oidc") ]]))
 
   tech_names_per_role = {
-    "smtp"        = ["smtp", "mx"]
-    "imap_master" = ["imap"]
+    "mx"          = ["mx"]
+    "smtp"        = ["smtp"]
+    "imap_front"  = ["imap"]
     "webfront"    = concat(["webmail"], local.has_oidc ? ["oidc"] : [])
   }
 
@@ -97,10 +98,7 @@ resource "ovh_domain_zone_record" "private_record" {
 }
 
 resource "ovh_domain_zone_record" "private_smtp_record" {
-  for_each = toset([
-    for name in(can(local.servers_by_role["smtp"]) ? local.servers_by_role["smtp"] : []) :
-    name if !contains(var.servers[name].roles, "backup_role")
-  ])
+  for_each  = toset(local.servers_by_role["smtp"])
   zone      = data.ovh_domain_zone.host.name
   subdomain = "smtp.priv"
   fieldtype = "A"

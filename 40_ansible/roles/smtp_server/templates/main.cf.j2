@@ -56,7 +56,7 @@ smtp_tls_session_cache_database = btree:${data_directory}/smtp_scache
 # See /usr/share/doc/postfix/TLS_README.gz in the postfix-doc package for
 # information on enabling SSL in the smtp client.
 
-smtpd_relay_restrictions = permit_mynetworks permit_sasl_authenticated defer_unauth_destination
+smtpd_relay_restrictions = permit_mynetworks {% if 'smtp' in group_names %}permit_sasl_authenticated {% endif %}defer_unauth_destination
 alias_maps = hash:/etc/aliases
 alias_database = hash:/etc/aliases
 relayhost =
@@ -76,6 +76,10 @@ virtual_mailbox_domains = {{ virtual_domains | map(attribute='name') | join(', '
 virtual_mailbox_domains = mysql:/etc/postfix/mailbox_domains_mysql.cf
 {% endif %}
 virtual_mailbox_maps = mysql:/etc/postfix/mailbox_maps_mysql.cf
+# Si on est également imap_store, on peut délivrer sur lmtp:inet:127.0.0.1:25025
+# Si on n'est pas imap_store, mais qu'il n'y en a qu'un seul lmtp:inet:{{ hostvars[groups['imap_store'].0].private_ip }}:25025
+# S'il y a plusieurs imap_store, il faut choisir sur lequel balancer la sauce, ce qui n'est PAS possible avec virtual_transport
+# Il faut absolument donner un virtual_transport, sinon virtual ne démarre pas.
 virtual_transport = lmtp:inet:127.0.0.1:25025
 
 {% if alias_domains | length > 0 %}
@@ -92,40 +96,54 @@ relay_domains = mysql:/etc/postfix/relay_domains_mysql.cf
 transport_maps = mysql:/etc/postfix/transport_mysql_user.cf, mysql:/etc/postfix/transport_mysql_wait.cf, mysql:/etc/postfix/transport_mysql_domain.cf
 {% endif %}
 
+{% if 'smtp' in group_names %}
 smtpd_sender_restrictions = reject_authenticated_sender_login_mismatch
 smtpd_sender_login_maps = mysql:/etc/postfix/sender_login_map_mysql.cf
+{% endif %}
 
 virtual_alias_maps = hash:/etc/postfix/virtual_aliases, mysql:/etc/postfix/virtual_aliases_mysql.cf
 
+{% if 'smtp' in group_names %}
 broken_sasl_auth_clients = yes
 smtpd_sasl_type = dovecot
 smtpd_sasl_path = private/auth
 smtpd_sasl_auth_enable = yes
+{% endif %}
 
 # Configuration for Milters
 milter_protocol = 2
 milter_default_action = accept
 
+{% if 'smtp' in group_names %}
 # List of Milters
 # "inet:localhost:12301" is for OpenDKIM
 smtpd_milters = inet:localhost:12301
 non_smtpd_milters = inet:localhost:12301
 message_size_limit = 20000000
+{% endif %}
 
+{% if 'mx' in group_names %}
+# Si je suis smtp : je suis émetteur du mail, je suis dans le SPF, pas besoin de SRS
+# Si je suis mx : je peux renvoyer un mail dont je ne sis pas à l'origine pour un alias,
+# j'ai alors besoin du SRS.
+# 
 # Apply Sender Rewriting Scheme
 # Required to avoid conflicts between alias and SPF
 # cf. https://github.com/roehling/postsrsd#configuration
-
 sender_canonical_maps = mysql:/etc/postfix/nosrs_mysql.cf, tcp:localhost:10001
 sender_canonical_classes = envelope_sender
 recipient_canonical_maps = tcp:localhost:10002
 recipient_canonical_classes= envelope_recipient,header_recipient
+{% endif %}
 
 smtputf8_enable = no
 parent_domain_matches_subdomains = debug_peer_list
 
+# Probablement pas utile en dehors du role 'mx', mais ce n'est pas sur...
 content_filter=smtp-amavis:[spam.priv.{{ host_domain.name }}]:10024
 
 {% if features.use_policyd_rate_limit %}
+{% if 'smtp' in group_names %}
 smtpd_data_restrictions = check_policy_service { unix:ratelimit/policy, default_action=DUNNO }
+{% endif %}
 {% endif %}

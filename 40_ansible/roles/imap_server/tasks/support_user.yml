@@ -1,21 +1,18 @@
 ---
-- name: Grant privileges on the dovecot database to support user, on all sql servers, from ox_imap servers
-  run_once: true
-  community.mysql.mysql_user:
-    login_user: root
-    login_password: "{{ mysql_root_pwd }}"
-    name: support
-    password: "{{ mysql_support_pwd }}"
-    host: "{{ hostvars[server[1]].private_ip }}"
-    priv:
+- name: Grant support user on dovecot db, from ox servers
+  when: using_role.ox and 'imap_front' in group_names
+  ansible.builtin.include_role:
+    name: db_user
+  vars:
+    user_name: support
+    user_pass: "{{ mysql_support_pwd }}"
+    user_priv:
       "*.*": SELECT
       dovecot.users: INSERT,UPDATE,DELETE
-    column_case_sensitive: true
-    state: present
-  with_nested:
-    - "{{ groups['sql_master'] + groups['sql_slave'] }}"
-    - "{{ groups['ox'] }}"
-  delegate_to: "{{ server[0] }}"
-  loop_control:
-    loop_var: server
+    user_from: "{{ hostvars[ox_server].private_ip }}"
+    db_servers: "{{ imap_all_sql_servers }}"
   tags: [imap, imapdb]
+  with_items: "{{ groups['ox'] }}"
+  loop_control:
+    loop_var: ox_server
+

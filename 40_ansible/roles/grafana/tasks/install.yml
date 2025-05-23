@@ -5,8 +5,7 @@
     name: "{{ grafana_group }}"
     state: present
     system: true
-  tags:
-    - install
+  tags: [install]
 
 - name: Create Grafana system user
   become: true
@@ -17,8 +16,7 @@
     shell: /sbin/nologin
     system: true
     create_home: false
-  tags:
-    - install
+  tags: [install]
 
 - name: Install Grafana
   ansible.builtin.apt:

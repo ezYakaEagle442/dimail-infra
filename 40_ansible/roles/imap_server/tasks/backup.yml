@@ -1,5 +1,6 @@
 ---
 - name: Install the rsync config for [mail]
+  when: "'imap_store' in group_names"
   ansible.builtin.template:
     dest: /etc/rsyncd.conf.d/mail.conf
     src: rsyncd.conf.j2
@@ -9,9 +10,14 @@
     group: root
   notify:
     - Restart rsync
-  tags: [imap, imap_master]
+  tags: [imap]
 
+# C'est le user ROOT qui fait lance la commande RCLONE - J'ai essayé avec le user Dovenull
+# (qui possède les droits sur les fichiers de mail), mais il n'a pas l'air d'avoir accès à Rclone
+# J'ai essayé en rajoutant le user debian au groupe Dovenull mais il y a des fichiers auxquels il ne peut accéder
+# Et qui ne sont accessibles que par Dovenull.
 - name: Configure cron job backup (rclone)
+  when: features.use_rclone_for_backup and 'imap_store' in group_names
   ansible.builtin.cron:
     cron_file: backup-mail
     user: root
@@ -19,25 +25,14 @@
     minute: 30
     hour: 0
     job: /usr/bin/rclone --config /etc/rclone.conf sync /var/mail/ {{ rclone.profile }}:{{ rclone.bucket_name }}
-  when: features.use_rclone_for_backup
-  tags: [imap, imap_master]
-
-# C'est le user ROOT qui fait lance la commande RCLONE - J'ai essayé avec le user Dovenull
-# (qui possède les droits sur les fichiers de mail), mais il n'a pas l'air d'avoir accès à Rclone
-# J'ai essayé en rajoutant le user debian au groupe Dovenull mais il y a des fichiers auxquels il ne peut accéder
-# Et qui ne sont accessibles que par Dovenull.
-
-# - name: Add dovenull user to backup group
-#   ansible.builtin.user:
-#     name: dovenull
-#     groups: backup
-#   tags: [imap, imap_master]
+  tags: [imap]
 
 - name: Configure les backups (kopia)
+  when: features.use_kopia_for_backup and 'imap_store' in group_names
   ansible.builtin.include_role:
     name: kopia_access
     apply:
-      tags: [imap, imap_master]
+      tags: [imap]
   vars:
     backup_username: dovenull
     backup_task: sauvegarde_des_mails
@@ -47,5 +42,4 @@
     backup_ignore:
       - "/lost+found"
       - "# un commentaire pour rigoler un peu"
-  when: features.use_kopia_for_backup
-  tags: [imap, imap_master]
+  tags: [imap]

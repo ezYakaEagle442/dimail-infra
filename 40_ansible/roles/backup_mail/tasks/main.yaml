@@ -16,24 +16,30 @@
     owner: dovenull
     group: dovenull
   tags: [monitor, monitorrsync]
-  delegate_to: "{{ groups['imap_master'].0 }}"
+  delegate_to: "{{ imap_server }}"
+  with_items: "{{ backup_mail_src }}"
+  loop_control:
+    loop_var: imap_server
 
 - name: Touch the canary file every five minutes
   ansible.builtin.cron:
-    name: canary file
+    name: "canary file for {{ hostname }}"
     month: "*"
     day: "*"
     hour: "*"
     minute: "*/5"
-    job: /usr/bin/touch /var/mail/zzz-check/canary-mail
+    job: "/usr/bin/touch /var/mail/zzz-check/canary-{{ hostname }}"
     cron_file: canary-mail
     user: dovenull
   tags: [monitor, monitorrsync]
-  delegate_to: "{{ groups['imap_master'].0 }}"
+  delegate_to: "{{ imap_server }}"
+  with_items: "{{ backup_mail_src }}"
+  loop_control:
+    loop_var: imap_server
 
 - name: Make nrpe aware of the check_canary
-  ansible.builtin.copy:
-    src: nrpe_check_canary.cfg
+  ansible.builtin.template:
+    src: nrpe_check_canary.cfg.j2
     dest: /etc/nagios/nrpe.d/check_canary.cfg
     mode: u=rw,g=r,o=r
     owner: root
@@ -45,7 +51,7 @@
 - name: Make nagios check on the canary file
   ansible.builtin.template:
     src: nagios_rsync_canary.cfg.j2
-    dest: /etc/nagios4/conf.d/services/rsync_canary.cfg
+    dest: "/etc/nagios4/conf.d/services/rsync_canary_{{ hostname }}.cfg"
     mode: u=rw,g=r,o=r
     owner: nagios
     group: nagios
@@ -56,13 +62,16 @@
 
 - name: Periodicaly update the mail storage using rsync
   ansible.builtin.cron:
-    name: rsync mail
+    name: "rsync mail from {{ imap_server }}"
     month: "*"
     day: "*"
     hour: "*"
     minute: 5,35
-    job: /usr/bin/rsync -av --delete {{ hostvars[groups['imap_master'].0].priv_fqdn }}::mail /var/mail/
+    job: "/usr/bin/rsync -av --delete {{ hostvars[imap_server].priv_fqdn }}::mail /backup/mail/{{ imap_server }}"
     cron_file: rsync-mail
     user: root
   tags: [imap]
+  with_items: "{{ backup_mail_src }}"
+  loop_control:
+    loop_var: imap_server
 

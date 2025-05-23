@@ -35,7 +35,7 @@
   tags: [smtp]
 
 - name: Install the postfix-ldap package
-  when: "'ldap_server' in groups and groups['ldap_server'] | length > 0"
+  when: using_role.ldap_server
   ansible.builtin.apt:
     package: postfix-ldap
     state: latest
@@ -44,7 +44,7 @@
   tags: [smtp]
 
 - name: Generate the ldap.cf file
-  when: "'ldap_server' in groups and groups['ldap_server'] | length > 0"
+  when: using_role.ldap_server
   ansible.builtin.template:
     src: ldap.cf.j2
     dest: /etc/postfix/ldap.{{ domain }}.cf
@@ -131,6 +131,7 @@
   notify: Restart postsrsd
 
 - name: Generate the policyd configuration file
+  when: "features.use_policyd_rate_limit and 'smtp' in group_names"
   ansible.builtin.template:
     src: "policyd-rate-limit.yaml.j2"
     dest: "/etc/policyd-rate-limit.yaml"
@@ -138,5 +139,4 @@
     owner: root
     group: root
   tags: [smtp]
-  when: features.use_policyd_rate_limit
   notify: Restart policyd

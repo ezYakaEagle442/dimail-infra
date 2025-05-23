@@ -1,22 +1,32 @@
 
 data "openstack_networking_floatingip_v2" "main_ip" {
-  tags   = ["role-main_server", "archi-mecol", "${var.env_name}"]
+  tags   = ["srv-main_server", "archi-mecol", "${var.env_name}"]
   region = var.regions["main"]
 }
 
 data "openstack_networking_floatingip_v2" "backup_ip" {
-  tags   = ["role-backup_server", "archi-mecol", "${var.env_name}"]
+  tags   = ["srv-backup_server", "archi-mecol", "${var.env_name}"]
   region = var.regions["backup"]
 }
 
 data "openstack_networking_floatingip_v2" "monitor_ip" {
-  tags   = ["role-monitor", "archi-mecol", "${var.env_name}"]
+  tags   = ["srv-monitor", "archi-mecol", "${var.env_name}"]
   region = var.regions["main"]
 }
 
-data "openstack_networking_floatingip_v2" "ldap_ip" {
-  tags   = ["role-ldap", "archi-mecol", "${var.env_name}"]
+data "openstack_networking_floatingip_v2" "other_ip" {
+  tags   = ["srv-other", "archi-mecol", "${var.env_name}"]
   region = var.regions["main"]
+}
+
+data "openstack_networking_floatingip_v2" "mailfront_ip" {
+  tags   = ["srv-mailfront", "archi-mecol", "${var.env_name}"]
+  region = var.regions["main"]
+}
+
+data "openstack_networking_floatingip_v2" "backup2_ip" {
+  tags   = ["srv-backup2", "archi-mecol", "${var.env_name}"]
+  region = var.regions["backup"]
 }
 
 data "ovh_domain_zone" "tech_domain" {

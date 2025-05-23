@@ -1,0 +1,159 @@
+---
+# Podman is needed for listing the existing containers *before* the setup
+# of the backup-sql containers, so we need to install it before including
+# the role setup_container
+- name: Install mariadb-client and podman
+  ansible.builtin.apt:
+    package:
+      - mariadb-client
+      - podman
+    state: latest
+    cache_valid_time: 600
+  tags: [mariadb]
+
+- name: Create backup-sql user
+  ansible.builtin.include_role:
+    name: setup_user
+  vars:
+    system_username: backup-sql
+  tags: [mariadb]
+
+- name: Ensure the /backup/mysql/<master_name>/data exists
+  ansible.builtin.include_tasks: make_data_dir.yml
+  with_items: "{{ backup_sql_masters }}"
+  loop_control:
+    loop_var: master_name
+  tags: [mariadb]
+
+- name: Compute the mariadb_args list (empty list)
+  ansible.builtin.set_fact:
+    mariadb_args: '{{ [] }}'
+  tags: [mariadb]
+
+- name: Compute the mariadb_args list (add ignored db)
+  ansible.builtin.set_fact:
+    mariadb_args:
+      - "{{ mariadb_args | flatten }}"
+      - "--replicate-ignore-db={{ item }}"
+  with_items: "{{ mysql_ignore_db }}"
+  tags: [mariadb]
+
+- name: Compute the mariadb_args list (flatten the resulting list)
+  ansible.builtin.set_fact:
+    mariadb_args: "{{ mariadb_args | flatten }}"
+  tags: [mariadb]
+
+- name: Get backup-sql running containers
+  containers.podman.podman_container_info:
+  register: backup_sql_podman_container_info
+  become_user: backup-sql
+  tags: [mariadb, debugsql]
+
+- name: Stop the now useless containers
+  ansible.builtin.systemd_service:
+    name: "container-{{ container_name }}"
+    state: stopped
+    enabled: false
+    scope: user
+  become_user: backup-sql
+  with_items: "{{ backup_sql_podman_container_info | get_backup_useless_containers(backup_sql_ports) }}"
+  loop_control:
+    loop_var: container_name
+  tags: [mariadb, debugsql]
+
+- name: Install mariadb container (backup)
+  ansible.builtin.include_role:
+    name: setup_container
+  vars:
+    username: backup-sql
+    container:
+      name: "backup-sql-{{ master_name }}"
+      image: docker.io/mariadb:11.7
+      state: stopped
+      pull: newer
+      healthcheck: 'mariadb -u root -p"$MYSQL_ROOT_PASSWORD" -e "select 1" -B -N 2>&1 > /dev/null'
+      healthcheck_interval: disable
+      conmon_pidfile: "/home/backup-sql/backup-sql-{{ master_name }}.pid" # doc will blow your mind
+      restart_policy: "no" # mandatory "no" string, other values conflicts with generate_systemd.restart_policy
+      env:
+        MYSQL_ROOT_PASSWORD: "{{ mysql_root_pwd }}"
+        MYSQL_ROOT_HOST: "10.0.2.2"
+      command: "{{ mariadb_args + [ '--server-id='+backup_sql_ids[master_name] ] | flatten }}"
+      publish:
+        - "{{ backup_sql_ports[master_name] }}:3306"
+      volumes:
+        - "/backup/mysql/{{ master_name }}/data:/var/lib/mysql"
+      stop_signal: 9 # SIGKILL
+      hostname: "backup-sql-{{ master_name }}"
+  with_items: "{{ backup_sql_masters }}"
+  loop_control:
+    loop_var: master_name
+  tags: [mariadb]
+
+- name: Wait for podman to be healthy
+  ansible.builtin.shell: |
+    timeout 20 bash -c "until podman healthcheck run backup-sql-{{ master_name }}; do echo Waiting; sleep 1; done"
+  become_user: backup-sql
+  with_items: "{{ backup_sql_masters }}"
+  loop_control:
+    loop_var: master_name
+  tags: [mariadb]
+
+
+- name: Setup the replication
+  ansible.builtin.include_role:
+    name: setup_replication
+  vars:
+    master_name: "{{ xmaster_name }}"
+  with_items: "{{ backup_sql_masters }}"
+  loop_control:
+    loop_var: xmaster_name
+  tags: [mariadb, replica]
+
+- name: Ensure the monitoring user exists
+  ansible.builtin.include_role:
+    name: db_user
+  vars:
+    user_name: monitor
+    user_pass: "{{ mysql_monitor_pwd }}"
+    user_priv: "*.*:ALL"
+    user_from: "{{ hostvars[groups['monitor'].0].private_ip }}"
+    db_servers: "{{ backup_sql_servers }}"
+  tags: [mariadb, monitordb, monitor]
+
+- name: Copy the nagios hostgroup config file
+  run_once: true
+  ansible.builtin.template:
+    src: nagios_hostgroup.cfg.j2
+    dest: /etc/nagios4/conf.d/hosts/group_sql_slaves.cfg
+    mode: u=rw,g=r,o=r
+    owner: nagios
+    group: nagios
+  delegate_to: "{{ groups['monitor'].0 }}"
+  tags: [monitor, monitordb]
+  notify:
+    - Reload nagios
+
+- name: Ensure the old nagios config file is removed
+  ansible.builtin.file:
+    path: /etc/nagios4/conf.d/services/mysql_slave.cfg
+    state: absent
+  delegate_to: "{{ groups['monitor'].0 }}"
+  tags: [monitor, monitordb]
+  notify:
+    - Reload nagios
+
+- name: Copy the nagios service config file for slaves
+  ansible.builtin.template:
+    src: nagios_services.cfg.j2
+    dest: /etc/nagios4/conf.d/services/mysql_slave_{{ hostname }}.cfg
+    mode: u=rw,g=r,o=r
+    owner: nagios
+    group: nagios
+  vars:
+    db_servers: "{{ backup_sql_servers }}"
+  delegate_to: "{{ groups['monitor'].0 }}"
+  tags: [monitor, monitordb]
+  notify:
+    - Reload nagios
+

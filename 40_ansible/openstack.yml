@@ -11,36 +11,34 @@ inventory_hostname: name
 
 compose:
   is_public: true
+  roles: openstack.metadata.roles|split(',')
   private_ip: openstack.addresses["backend-network"][0].addr
-  priv_fqdn: ('priv_fqdn' in openstack.metadata) | ternary(openstack.metadata.priv_fqdn,'null')
-  ansible_ssh_host: ('ssh' in openstack.metadata) | ternary(openstack.metadata.ssh,'null')
-  tech_fqdn: ('ssh' in openstack.metadata) | ternary(openstack.metadata.ssh,'null')
-  hostname: ('hostname' in openstack.metadata) | ternary(openstack.metadata.hostname,'null')
-  ox_name: ('role-ox' in (openstack.tags|list)) | ternary(openstack.metadata.ox_name,'null')
-  ox_store: ('role-ox' in (openstack.tags|list)) | ternary(openstack.metadata.ox_store,'null')
-  ox_params: ('role-ox' in (openstack.tags|list)) | ternary(openstack.metadata.ox_params|split(","), 'null')
+  priv_fqdn: openstack.metadata.priv_fqdn
+  ansible_ssh_host: openstack.metadata.ssh
+  tech_fqdn: openstack.metadata.ssh
+  hostname: openstack.metadata.hostname
+  # OX Parameters
+  ox_name: openstack.metadata.ox_name
+  ox_store: openstack.metadata.ox_store
+  ox_params: openstack.metadata.ox_params|split(",")
+  # Backup sources
+  backup_mail_src: openstack.metadata.backup_mail_src|split(",")
+  backup_sql_src: openstack.metadata.backup_sql_src|split(",")
+  # Sql connexions
+  api_sql: openstack.metadata.api_sql
+  imap_sql: openstack.metadata.imap_sql
+  smtp_sql: openstack.metadata.smtp_sql
+  ox_sql: openstack.metadata.ox_sql
+keyed_groups:
+  - key: roles
+leading_separator: false
 groups:
   ovh: "'archi-mecol' in (openstack.tags|list)"
   mecol: "'archi-mecol' in (openstack.tags|list)"
   ovhdev: "'env-dev'  in (openstack.tags|list)"
   ovhprod: "'env-prod' in (openstack.tags|list)"
-  cert_manager: "'role-certs' in (openstack.tags|list)"
-  cert_user: "'role-certs' not in (openstack.tags|list)"
-  sql_master: "'role-sql_master' in (openstack.tags|list)"
-  sql_slave: "'role-sql_slave'  in (openstack.tags|list)"
-  main: "'role-main' in (openstack.tags|list)"
-  backup_role: "'role-backup_role' in (openstack.tags|list)"
-  monitor: "'role-monitor' in (openstack.tags|list)"
-  imap_master: "'role-main' in (openstack.tags|list)"
-  imap_slave: "'role-backup_role' in (openstack.tags|list)"
-  smtp: "'role-smtp' in (openstack.tags|list)"
-  api_server: "'role-api' in (openstack.tags|list)"
-  imap_server: "'role-imap' in (openstack.tags|list)"
-  ldap_server: "'role-ldap' in (openstack.tags|list)"
-  mysql_server: "'role-sql_master' in (openstack.tags|list) or 'role-sql_slave'  in (openstack.tags|list)"
-  ox: "'role-smtp' in (openstack.tags|list)"
-  ox_imap: "'role-smtp' in (openstack.tags|list)"
-  ox_ldap: "'role-never' in (openstack.tags|list)"
-  webfront: "'role-webfront' in (openstack.tags|list)"
-  mail_filter: "'role-mail_filter' in (openstack.tags|list)"
-  solr: "'role-solr' in (openstack.tags|list)"
+
+  cert_manager: "'certs' in roles"
+  cert_user: "'certs' not in roles"
+###   imap_server: "'imap' in roles"
+###   ldap_server: "'ldap' in roles"

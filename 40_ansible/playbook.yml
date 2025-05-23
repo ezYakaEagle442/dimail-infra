@@ -2,13 +2,18 @@
 - name: Check we can run
   hosts: mecol
   gather_facts: false
-  run_once: true
   tasks:
     - name: Check the global inventory
+      run_once: true
       ansible.builtin.include_role:
         name: check_env
       tags: [check, check_env]
+    - name: Check the sql attributes
+      ansible.builtin.include_role:
+        name: check_sql
+      tags: [check, check_sql]
     - name: Check the variables
+      run_once: true
       ansible.builtin.include_role:
         name: check_vars
       tags: [check, check_vars]
@@ -116,15 +121,23 @@
   tasks:
     - ansible.builtin.include_role:
         name: webfront
-      tags: [api, ohlala, ohlala-api, ohlala-ui, keycloak, monitor, monitorcert, ox, oxplugins, webfront]
+      tags: [api, ohlala, ohlala-api, ohlala-ui, keycloak, monitor, monitorcert, ox, oxfront, oxplugins, webfront]
 
-- name: Install MariaDB on the sql servers
-  hosts: sql_master, sql_slave
+- name: Install MariaDB on the sql servers (masters)
+  hosts: sql_master 
   become: true
   tasks:
     - ansible.builtin.include_role:
         name: db_server
       tags: [mariadb, imap, prometheus, monitor, monitordb, replica]
+
+- name: Install MariaDB in podman on the sql backups
+  hosts: backup_sql
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: backup_sql
+      tags: [mariadb, monitor, monitordb, replica]
 
 - name: Allow power users to root db from remote
   hosts: ox
@@ -132,7 +145,13 @@
   tasks:
     - ansible.builtin.include_role:
         name: db_user
-      tags: [mariadb, ox]
+      vars:
+        user_name: root
+        user_pass: "{{ mysql_root_pwd }}"
+        user_from: "{{ private_ip }}"
+        user_priv: "*.*:ALL,GRANT"
+        db_servers: "{{ ox_all_sql_servers }}"
+      tags: [mariadb, ox, oxdb, oxinit]
 
 - name: Install Keycloak
   hosts: keycloak
@@ -148,7 +167,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: ox_server
-      tags: [ox, oxplugins, oxadminscripts, monitor, monitorox, keycloak]
+      tags: [ox, oxinit, oxdb, oxconfig, oxplugins, oxadminscripts, monitor, monitorox, keycloak]
 
 - name: Install KinD and DK8S
   hosts: ox8
@@ -159,7 +178,7 @@
       tags: [kind, never]
 
 - name: Install postfix on the smtp servers
-  hosts: smtp
+  hosts: smtp, mx
   become: true
   tasks:
     - ansible.builtin.include_role:
@@ -182,28 +201,20 @@
         name: setup_solr
       tags: [imap, solr]
 
-- name: Install dovecot on imap master and imap slave
-  hosts: imap_master, imap_slave
+- name: Install dovecot on imap_front and imap_store
+  hosts: imap_front, imap_store
   become: true
   tasks:
     - ansible.builtin.include_role:
         name: imap_server
       tags: [imap, imapdb, monitor, monitorimap, solr]
 
-- name: Setup the main server as imap master
-  hosts: imap_master
+- name: Setup mail mirroring on backup_mail
+  hosts: backup_mail
   become: true
   tasks:
     - ansible.builtin.include_role:
-        name: imap_master
-      tags: [imap, imap_master]
-
-- name: Setup the backup server as imap slave
-  hosts: imap_slave
-  become: true
-  tasks:
-    - ansible.builtin.include_role:
-        name: imap_slave
+        name: backup_mail
       tags: [imap, monitor, monitorrsync]
 
 - name: Setup the API server
@@ -215,7 +226,7 @@
       tags: [api, apidb, monitor, apislave, apivars]
 
 - name: Setup API user on servers
-  hosts: imap_master, imap_slave, smtp, ox, monitor, webfront
+  hosts: imap_front, smtp, ox, monitor, webfront, cert_user 
   become: true
   tasks:
     - ansible.builtin.include_role:
@@ -247,7 +258,7 @@
       tags: [ldap, ldapssl, monitor, monitorldap]
 
 - name: Apply services status (tag=services)
-  hosts: imap_master, imap_slave, smtp, ox
+  hosts: imap_front, imap_store, smtp, mx, ox
   become: true
   tasks:
     - ansible.builtin.include_role:
