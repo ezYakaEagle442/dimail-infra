@@ -1,7 +1,12 @@
 ---
-- name: Install mariadb-client
+# Podman is needed for listing the existing containers *before* the setup
+# of the backup-sql containers, so we need to install it before including
+# the role setup_container
+- name: Install mariadb-client and podman
   ansible.builtin.apt:
-    package: [mariadb-client]
+    package:
+      - mariadb-client
+      - podman
     state: latest
     cache_valid_time: 600
   tags: [mariadb]
@@ -66,10 +71,13 @@
       image: docker.io/mariadb:11.7
       state: stopped
       pull: newer
+      healthcheck: 'mariadb -u root -p"$MYSQL_ROOT_PASSWORD" -e "select 1" -B -N 2>&1 > /dev/null'
+      healthcheck_interval: disable
       conmon_pidfile: "/home/backup-sql/backup-sql-{{ master_name }}.pid" # doc will blow your mind
       restart_policy: "no" # mandatory "no" string, other values conflicts with generate_systemd.restart_policy
       env:
         MYSQL_ROOT_PASSWORD: "{{ mysql_root_pwd }}"
+        MYSQL_ROOT_HOST: "10.0.2.2"
       command: "{{ mariadb_args + [ '--server-id='+backup_sql_ids[master_name] ] | flatten }}"
       publish:
         - "{{ backup_sql_ports[master_name] }}:3306"
@@ -81,6 +89,16 @@
   loop_control:
     loop_var: master_name
   tags: [mariadb]
+
+- name: Wait for podman to be healthy
+  ansible.builtin.shell: |
+    timeout 20 bash -c "until podman healthcheck run backup-sql-{{ master_name }}; do echo Waiting; sleep 1; done"
+  become_user: backup-sql
+  with_items: "{{ backup_sql_masters }}"
+  loop_control:
+    loop_var: master_name
+  tags: [mariadb]
+
 
 - name: Setup the replication
   ansible.builtin.include_role:
