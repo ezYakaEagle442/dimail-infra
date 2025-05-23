@@ -24,6 +24,9 @@
     },
     "use_dimail_plugins": {
       "type": "boolean"
+    },
+    "use_external_ldap": {
+      "type": "boolean"
     }
   },
   "required": [
@@ -31,7 +34,8 @@
     "use_custom_sshd_config",
     "use_s3_for_replication",
     "use_kopia_for_backup",
-    "use_policyd_rate_limit"
+    "use_policyd_rate_limit",
+    "use_external_ldap"
   ],
   "additionalProperties": false
 }
