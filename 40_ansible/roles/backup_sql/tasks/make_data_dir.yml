@@ -48,15 +48,23 @@
 
 - name: Chown old files, if needed
   ansible.builtin.shell: |
-    grep backup-sql /etc/subuid | awk -F':' {print $2, $2+$3} | read id_min id_max
-    id=`stat -c '%u' "/backup/mysql/{{ master_name }}/data"`
-    if [ $id -lt $id_min -i $id -gt $id_max ]; then
-      echo Change
-    else
-      echo OK
+    if ! grep -q backup-sql /etc/subuid; then
+      echo User backup-sql not found in /etc/subuid
+      exit 1
     fi
+    grep backup-sql /etc/subuid | awk -F':' '{print $2, $2+$3}' | (
+      read id_min id_max;
+      id=`stat -c '%u' "/backup/mysql/{{ master_name }}/data"`
+      uid=`id -u backup-sql`
+      if [ $id -ne $uid -a '(' $id -lt $id_min -o $id -gt $id_max ')' ]; then
+        echo Change
+        chown backup-sql:backup-sql -R "/backup/mysql/{{ master_name }}/data"
+      else
+        echo OK
+      fi
+    )
   register: chown_old_files
   failed_when: chown_old_files.rc != 0
-  changed_when: chown_old_files.stdout == "Change\n"
-  tags: [mariadb, debugsql]
+  changed_when: '"Change" in chown_old_files.stdout_lines'
+  tags: [mariadb]
 

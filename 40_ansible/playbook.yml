@@ -137,7 +137,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: backup_sql
-      tags: [mariadb, monitor, monitordb, replica, debugsql]
+      tags: [mariadb, monitor, monitordb, replica]
 
 - name: Allow power users to root db from remote
   hosts: ox
