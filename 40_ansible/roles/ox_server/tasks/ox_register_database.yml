@@ -119,7 +119,7 @@
 
 - name: Update the url of ox_sql_slave if needed
   when: "ox_sql_slave != ox_sql_master and configdb_slave_url_ok.stdout == '0'"
-  ansible.builtin.shell: mysql -u root -p{{ mysql_root_pwd }} {{ ox_configdb_name }} -B -N -e
+  ansible.builtin.shell: mysql -u root '-p{{ mysql_root_pwd }}' {{ ox_configdb_name }} -B -N -e
     "UPDATE db_pool 
     SET url = 'jdbc:mysql://{{ hostvars[ox_sql_slave].tech_fqdn }}:{{ ox_sql_slave_port }}'
     WHERE name = '{{ ox_database_name }}_replica'
@@ -129,7 +129,7 @@
 
 - name: Check context coherence, side A
   run_once: false # On fait le check sur toutes les machines, pour qu'elles soient en echec si ça casse
-  ansible.builtin.shell: mysql -u root -p{{ mysql_root_pwd }} {{ ox_configdb_name }} -B -N -e
+  ansible.builtin.shell: mysql -u root '-p{{ mysql_root_pwd }}' {{ ox_configdb_name }} -B -N -e
     "SELECT count(*) = 0 
     FROM context_server2db_pool AS c
     JOIN server AS s ON c.server_id = s.server_id
@@ -140,11 +140,12 @@
   failed_when: configdb_coherent_sideA.stdout != "1"
   check_mode: false # On le fait en vrai, même en check.
   changed_when: false
+  delegate_to: "{{ ox_sql_master }}"
   tags: [ox, oxdb]
 
 - name: Check context coherence, side B
   run_once: false # On fait le check sur toutes les machines, pour qu'elles soient en echec si ça casse
-  ansible.builtin.shell: mysql -u root -p{{ mysql_root_pwd }} {{ ox_configdb_name }} -B -N -e
+  ansible.builtin.shell: mysql -u root '-p{{ mysql_root_pwd }}' {{ ox_configdb_name }} -B -N -e
     "SELECT count(*) = 0 
     FROM context_server2db_pool AS c
     JOIN server AS s ON c.server_id = s.server_id
@@ -155,6 +156,7 @@
   failed_when: configdb_coherent_sideB.stdout != "1"
   check_mode: false # On le fait en vrai, même en check.
   changed_when: false
+  delegate_to: "{{ ox_sql_master }}"
   tags: [ox, oxdb]
 
 - name: Etat des lieux (avant correction)
