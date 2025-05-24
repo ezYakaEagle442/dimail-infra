@@ -18,15 +18,16 @@ class FilterModule(object):
 
     def get_backup_useless_containers(self, containers, backup_sql_ports):
         unwanted_containers = []
+        prefix = "backup-sql-"
         for container in containers['containers']:
             if not container['State']['Running']:
                 # Ca ne tourne pas, ça ne m'intéresse pas
                 continue
             name = container['Config']['Hostname']
-            if not name.startswith("backup-sql-"):
+            if not name.startswith(prefix):
                 # C'est pas un de mes conteneurs
                 continue
-            master = name.split('-')[2]
+            master = name[len(prefix):]
             if 'PortBindings' not in container['HostConfig']:
                 # Ce machin ne fait pas de réseau, pas pour moi
                 continue
@@ -35,6 +36,7 @@ class FilterModule(object):
                 continue
             port = container['HostConfig']['PortBindings']['3306/tcp'][0]['HostPort']
             if backup_sql_ports.get(master) != int(port):
+                print(f"The container {name} is now useless port={port}, master={master}")
                 unwanted_containers.append(name)
         return unwanted_containers
 
