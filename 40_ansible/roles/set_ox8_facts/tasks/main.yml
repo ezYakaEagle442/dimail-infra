@@ -1,0 +1,21 @@
+---
+- name: Set facts about ox8_clusters when running on ovh
+  when: "'ovh' in group_names and 'webfront' in group_names"
+  ansible.builtin.set_fact:
+    cidr_names: "{{ ox8_clusters | product(['cidr']) | map('join', '_') }}"
+  tags: [always]
+
+- name: Set facts
+  when: "'ovh' in group_names and 'webfront' in group_names"
+  ansible.builtin.set_fact: "{{ cluster }}_cidr={{ openstack.metadata[cluster + '_cidr'] | split(',') }}"
+  with_items: "{{ ox8_clusters }}"
+  loop_control:
+    loop_var: cluster
+  tags: [always]
+
+- name: Show
+  when: "'ovh' in group_names and 'webfront' in group_names"
+  ansible.builtin.debug:
+    msg: "{{ coincoin_cidr }}"
+  tags: [always]
+

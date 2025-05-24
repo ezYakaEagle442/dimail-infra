@@ -3,6 +3,11 @@
   hosts: mecol
   gather_facts: false
   tasks:
+    - name: Set ox8 facts for ovh
+      when: "'ovh' in groups"
+      ansible.builtin.include_role:
+        name: set_ox8_facts
+      tags: [always]
     - name: Check the global inventory
       run_once: true
       ansible.builtin.include_role:
