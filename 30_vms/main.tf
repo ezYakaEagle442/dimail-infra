@@ -7,7 +7,7 @@ resource "openstack_compute_instance_v2" "vm" {
   key_pair        = [for key in openstack_compute_keypair_v2.authorized_key : key.name if key.region == each.value.region][0]
   security_groups = [for r in each.value.roles : openstack_compute_secgroup_v2.vm_secgroup["${r}-${each.value.region}"].name if length(local.vm_secgroup_rules[r]) != 0]
 
-  metadata = {
+  metadata = merge({
     "hostname"             = "${each.value.hostname}"
     "ssh"                  = "${each.value.hostname}.${var.host_domain}"
     "priv_fqdn"            = "${each.value.hostname}.priv.${var.host_domain}"
@@ -23,7 +23,11 @@ resource "openstack_compute_instance_v2" "vm" {
     "ox_name"              = can(each.value.ox_name) ? each.value.ox_name : null
     "ox_store"             = can(each.value.ox_store) ? each.value.ox_store : null
     "ox_params"            = can(each.value.ox_params) ? join(",",each.value.ox_params) : null
-  }
+    "ox8_clusters"         = contains(each.value.roles,"webfront") ? join(",", [for name, cluster in var.ox8_clusters: name]) : ""
+  }, {
+    for ox8_name, cluster in var.ox8_clusters:
+      "${ox8_name}_cidr" => join(",", cluster.sources_cidr)
+  })
   user_data = <<EOF
 #cloud-config
 ssh_pwauth: false # disable password authentication

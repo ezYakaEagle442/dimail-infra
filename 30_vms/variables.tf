@@ -58,6 +58,10 @@ variable "dns_nameservers" {
 variable "servers" {
 }
 
+variable "ox8_clusters" {
+  default = {}
+}
+
 variable "config_path" {
   type        = string
   description = "absolute path of dimail-infra-config"

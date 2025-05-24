@@ -13,9 +13,9 @@ locals {
     "ox-app"  = data.openstack_networking_floatingip_v2.main_ip.address
     "backup"  = data.openstack_networking_floatingip_v2.backup_ip.address
     "monitor" = data.openstack_networking_floatingip_v2.monitor_ip.address
-    "backup2" = data.openstack_networking_floatingip_v2.backup2_ip.address
-    "other"   = data.openstack_networking_floatingip_v2.other_ip.address
-    "mailfront" = data.openstack_networking_floatingip_v2.mailfront_ip.address
+#    "backup2" = data.openstack_networking_floatingip_v2.backup2_ip.address
+#    "other"   = data.openstack_networking_floatingip_v2.other_ip.address
+#    "mailfront" = data.openstack_networking_floatingip_v2.mailfront_ip.address
   }
 
   servers = {
@@ -38,6 +38,7 @@ locals {
       region = var.regions[server.region]
       roles = server.roles
       volumes = server.volumes
+      ox8_clusters = join(",", [for name, cluster in var.ox8_clusters: name])
     }
   }
 
@@ -234,12 +235,12 @@ locals {
       # Should be the list of the public IPs of all the servers having the role "sqlslave"
       cidr = "${local.servers["backup"].public_ip}/32"
     },
-    {
-      port        = 3306
-      ip_protocol = "tcp"
-      # Should be the list of the public IPs of all the servers having the role "backup_sql"
-      cidr        = "${local.servers["backup2"].public_ip}/32"
-    },
+#    {
+#      port        = 3306
+#      ip_protocol = "tcp"
+#      # Should be the list of the public IPs of all the servers having the role "backup_sql"
+#      cidr        = "${local.servers["backup"].public_ip}/32"
+#    },
     { # for monitoring
       port        = 3306
       ip_protocol = "tcp"
