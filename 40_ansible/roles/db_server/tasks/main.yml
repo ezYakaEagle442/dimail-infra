@@ -18,4 +18,3 @@
   loop_control:
     loop_var: mdb_task
   tags: [mariadb, replica, prometheus, monitor, monitordb]
-

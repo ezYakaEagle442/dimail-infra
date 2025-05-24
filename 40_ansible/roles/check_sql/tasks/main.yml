@@ -34,4 +34,3 @@
     that:
       - ( ox_sql | check_sql(hostvars) ) == "OK"
   tags: [check, check_sql]
-

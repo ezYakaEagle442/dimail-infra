@@ -22,4 +22,3 @@
   tags: [monitor, monitordb]
   notify:
     - Reload nagios
-

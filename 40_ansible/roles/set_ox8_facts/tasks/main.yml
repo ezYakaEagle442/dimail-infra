@@ -5,11 +5,10 @@
     cidr_names: "{{ ox8_clusters | product(['cidr']) | map('join', '_') }}"
   tags: [always]
 
-- name: Set facts
+- name: Set facts # noqa no-free-form
   when: "'ovh' in group_names and 'webfront' in group_names"
   ansible.builtin.set_fact: "{{ cluster }}_cidr={{ openstack.metadata[cluster + '_cidr'] | split(',') }}"
   with_items: "{{ ox8_clusters }}"
   loop_control:
     loop_var: cluster
   tags: [always]
-

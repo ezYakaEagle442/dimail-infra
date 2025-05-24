@@ -46,7 +46,7 @@
     mode: u=rwx,g=rx,o=rx
   tags: [mariadb]
 
-- name: Chown old files, if needed
+- name: Chown old files, if needed # noqa risky-shell-pipe
   ansible.builtin.shell: |
     if ! grep -q backup-sql /etc/subuid; then
       echo User backup-sql not found in /etc/subuid
@@ -67,4 +67,3 @@
   failed_when: chown_old_files.rc != 0
   changed_when: '"Change" in chown_old_files.stdout_lines'
   tags: [mariadb]
-

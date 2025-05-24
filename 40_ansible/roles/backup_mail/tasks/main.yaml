@@ -74,4 +74,3 @@
   with_items: "{{ backup_mail_src }}"
   loop_control:
     loop_var: imap_server
-

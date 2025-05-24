@@ -96,10 +96,10 @@
       restart_policy: "no" # mandatory "no" string, other values conflicts with generate_systemd.restart_policy
       env:
         DIMAIL_JWT_SECRET: "{{ api_jwt_secret }}"
-        DIMAIL_API_DB_URL: "mysql+pymysql://api:{{mysql_api_pwd}}@{{ hostvars[api_sql_master].private_ip }}:3306/api"
-        DIMAIL_IMAP_DB_URL: "mysql+pymysql://dovecot:{{mysql_dovecot_pwd}}@{{ hostvars[api_sql_master].private_ip }}:3306/dovecot"
-        DIMAIL_DKIM_DB_URL: "mysql+pymysql://opendkim:{{mysql_opendkim_pwd}}@{{ hostvars[api_sql_master].private_ip }}:3306/opendkim"
-        DIMAIL_POSTFIX_DB_URL: "mysql+pymysql://postfix:{{mysql_postfix_pwd}}@{{ hostvars[api_sql_master].private_ip }}:3306/postfix"
+        DIMAIL_API_DB_URL: "mysql+pymysql://api:{{ mysql_api_pwd }}@{{ hostvars[api_sql_master].private_ip }}:3306/api"
+        DIMAIL_IMAP_DB_URL: "mysql+pymysql://dovecot:{{ mysql_dovecot_pwd }}@{{ hostvars[api_sql_master].private_ip }}:3306/dovecot"
+        DIMAIL_DKIM_DB_URL: "mysql+pymysql://opendkim:{{ mysql_opendkim_pwd }}@{{ hostvars[api_sql_master].private_ip }}:3306/opendkim"
+        DIMAIL_POSTFIX_DB_URL: "mysql+pymysql://postfix:{{ mysql_postfix_pwd }}@{{ hostvars[api_sql_master].private_ip }}:3306/postfix"
         DIMAIL_OX_SSH_URL: "ssh://api@{{ hostvars[groups['ox'].0].private_ip }}:22"
         DIMAIL_OX_SSH_ARGS: "['-o', 'StrictHostKeyChecking=no']"
         DIMAIL_DK_SSH_URL: "ssh://api@{{ hostvars[groups['smtp'].0].private_ip }}:22"

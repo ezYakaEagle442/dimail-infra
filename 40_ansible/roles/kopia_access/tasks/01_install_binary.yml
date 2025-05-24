@@ -17,9 +17,9 @@
 - name: Install Kopia and dependencies
   ansible.builtin.apt:
     package:
-     - kopia
-     - python3-boto3
-     - python3-botocore
+      - kopia
+      - python3-boto3
+      - python3-botocore
     state: latest
     update_cache: true
 

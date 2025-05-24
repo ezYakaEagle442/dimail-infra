@@ -23,7 +23,7 @@
     db_servers: "{{ imap_all_sql_servers }}"
   tags: [imap, imapdb]
 
-# FIXME Faut-il déplacer ça dans le rôle ox ?
+# FIXME Faut-il déplacer ça dans le rôle ox ?
 - name: Grant dovecot user on dovecot db from ox servers
   run_once: true
   ansible.builtin.include_role:
@@ -134,12 +134,14 @@
           VALUES ( '{{ store_name }}', 'lmtp:inet:{{ hostvars[store_name].private_ip }}:25025', '{{ hostvars[store_name].priv_fqdn }}')
       - name: "Update transport for imap_store {{ store_name }}"
         need_query: >
-          SELECT count(*) = 0 AS update_needed FROM store WHERE name = '{{ store_name }}' AND transport = 'lmtp:inet:{{ hostvars[store_name].private_ip }}:25025'
+          SELECT count(*) = 0 AS update_needed FROM store
+          WHERE name = '{{ store_name }}' AND transport = 'lmtp:inet:{{ hostvars[store_name].private_ip }}:25025'
         update_query: >
           UPDATE store SET transport = 'lmtp:inet:{{ hostvars[store_name].private_ip }}:25025' WHERE name = '{{ store_name }}'
       - name: "Update host for imap_store {{ store_name }}"
         need_query: >
-          SELECT count(*) = 0 AS update_needed FROM store WHERE name = '{{ store_name }}' AND host = '{{ hostvars[store_name].priv_fqdn }}'
+          SELECT count(*) = 0 AS update_needed FROM store
+          WHERE name = '{{ store_name }}' AND host = '{{ hostvars[store_name].priv_fqdn }}'
         update_query: >
           UPDATE store SET host = '{{ hostvars[store_name].priv_fqdn }}' WHERE name = '{{ store_name }}'
   with_items: "{{ groups['imap_store'] }}"
@@ -157,7 +159,7 @@
   when: "'imap_front' in group_names"
   ansible.builtin.debug:
     msg:
-     - "{{ store_updates }}"
+      - "{{ store_updates }}"
   tags: [imap, imapdb]
 
 - name: Create table 'store' in 'dovecot' database

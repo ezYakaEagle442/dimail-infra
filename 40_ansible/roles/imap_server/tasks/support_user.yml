@@ -15,4 +15,3 @@
   with_items: "{{ groups['ox'] }}"
   loop_control:
     loop_var: ox_server
-

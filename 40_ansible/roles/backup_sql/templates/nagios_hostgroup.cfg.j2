@@ -1,7 +1,7 @@
 define hostgroup {
 	hostgroup_name	mysql-slaves
 	alias		MySql slaves
-	members		{{ groups['backup_sql'] | map('extract', hostvars, ['hostname']) | product(['_priv']) | map('join') | list | join(', ') }}
+	members		{{ groups['backup_sql'] | map('extract', hostvars, ['hostname']) | product(['_priv']) | map('join') | list | sort | unique | join(', ') }}
 }
 
 # Here would be a good place to monitor podman

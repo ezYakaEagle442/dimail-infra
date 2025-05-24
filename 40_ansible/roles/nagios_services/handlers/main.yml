@@ -26,4 +26,3 @@
     name: nagios-nrpe-server
     state: restarted
     enabled: true
-

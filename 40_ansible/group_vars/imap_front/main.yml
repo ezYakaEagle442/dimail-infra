@@ -1,5 +1,4 @@
-
 imap_sql_master: "{{ imap_sql | get_sql_master }}"
 imap_sql_slave: "{{ imap_sql | get_sql_slave }}"
-imap_sql_slave_port: "{{ hostvars[imap_sql_slave].backup_sql_ports[imap_sql_master] if imap_sql_slave != imap_sql_master else 3306}}"
+imap_sql_slave_port: "{{ hostvars[imap_sql_slave].backup_sql_ports[imap_sql_master] if imap_sql_slave != imap_sql_master else 3306 }}"
 imap_all_sql_servers: "{{ all_sql_servers[imap_sql_master] }}"

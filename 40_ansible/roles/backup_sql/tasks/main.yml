@@ -1,5 +1,5 @@
 ---
-# Podman is needed for listing the existing containers *before* the setup
+# Podman is needed for listing the existing containers *before* the setup
 # of the backup-sql containers, so we need to install it before including
 # the role setup_container
 - name: Install mariadb-client and podman
@@ -47,6 +47,7 @@
   containers.podman.podman_container_info:
   register: backup_sql_podman_container_info
   become_user: backup-sql
+  become: true
   tags: [mariadb, debugsql]
 
 - name: Stop the now useless containers
@@ -56,6 +57,7 @@
     enabled: false
     scope: user
   become_user: backup-sql
+  become: true
   with_items: "{{ backup_sql_podman_container_info | get_backup_useless_containers(backup_sql_ports) }}"
   loop_control:
     loop_var: container_name
@@ -78,7 +80,7 @@
       env:
         MYSQL_ROOT_PASSWORD: "{{ mysql_root_pwd }}"
         MYSQL_ROOT_HOST: "10.0.2.2"
-      command: "{{ mariadb_args + [ '--server-id='+backup_sql_ids[master_name] ] | flatten }}"
+      command: "{{ mariadb_args + ['--server-id=' + backup_sql_ids[master_name]] | flatten }}"
       publish:
         - "{{ backup_sql_ports[master_name] }}:3306"
       volumes:
@@ -94,6 +96,8 @@
   ansible.builtin.shell: |
     timeout 20 bash -c "until podman healthcheck run backup-sql-{{ master_name }}; do echo Waiting; sleep 1; done"
   become_user: backup-sql
+  become: true
+  changed_when: false
   with_items: "{{ backup_sql_masters }}"
   loop_control:
     loop_var: master_name
@@ -156,4 +160,3 @@
   tags: [monitor, monitordb]
   notify:
     - Reload nagios
-

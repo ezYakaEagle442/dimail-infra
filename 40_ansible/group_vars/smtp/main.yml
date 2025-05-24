@@ -1,5 +1,4 @@
-
 smtp_sql_master: "{{ smtp_sql | get_sql_master }}"
 smtp_sql_slave: "{{ smtp_sql | get_sql_slave }}"
-smtp_sql_slave_port: "{{ hostvars[smtp_sql_slave].backup_sql_ports[smtp_sql_master] if smtp_sql_slave != smtp_sql_master else 3306}}"
+smtp_sql_slave_port: "{{ hostvars[smtp_sql_slave].backup_sql_ports[smtp_sql_master] if smtp_sql_slave != smtp_sql_master else 3306 }}"
 smtp_all_sql_servers: "{{ all_sql_servers[smtp_sql_master] }}"

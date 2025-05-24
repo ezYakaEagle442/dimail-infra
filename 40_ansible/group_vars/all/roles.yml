@@ -1,4 +1,3 @@
-
 using_role:
   api_server:  "{{ 'api_server'  in groups and groups['api_server'] | length > 0 }}"
   keycloak:    "{{ 'keycloak'    in groups and groups['keycloak'] | length > 0 }}"

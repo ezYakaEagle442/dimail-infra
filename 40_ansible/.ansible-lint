@@ -3,3 +3,5 @@ skip_list:
   - package-latest
   - var-naming[no-role-prefix]
   - name[missing]
+  - yaml[colons]
+  - jinja[spacing]

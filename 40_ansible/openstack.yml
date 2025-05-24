@@ -17,7 +17,7 @@ compose:
   ansible_ssh_host: openstack.metadata.ssh
   tech_fqdn: openstack.metadata.ssh
   hostname: openstack.metadata.hostname
-  # OX Parameters
+  # OX Parameters
   ox_name: openstack.metadata.ox_name
   ox_store: openstack.metadata.ox_store
   ox_params: openstack.metadata.ox_params|split(",")

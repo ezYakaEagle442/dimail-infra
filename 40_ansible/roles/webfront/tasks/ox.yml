@@ -34,7 +34,7 @@
         loop_var: cluster
       changed_when: false
 
-- name: Generate the ox-7.conf config file 
+- name: Generate the ox-7.conf config file
   tags: [webfront, ox, oxfront]
   block:
     - ansible.builtin.template:
@@ -55,7 +55,6 @@
   when: platform_has_oidc
   block:
     - ansible.builtin.template:
-      ansible.builtin.template:
         src: ox-server-generic.conf.j2
         dest: /etc/nginx/webmail/ox-7-oidc.conf
         mode: u=rw,g=r,o=r
@@ -73,7 +72,7 @@
     state: link
     src: "/etc/nginx/webmail/{{ default_webmail }}.conf"
     dest: /etc/nginx/snippets/ox-server-generic.conf
-    force: true 
+    force: true
   notify: Reload nginx
   tags: [webfront, ox, oxfront]
 
@@ -128,7 +127,7 @@
     state: absent
   when: not platform_has_oidc
   tags: [webfront, ox]
-  notify: Reload nginx 
+  notify: Reload nginx
 
 - name: Copy Logo and Favicon
   ansible.builtin.copy:
