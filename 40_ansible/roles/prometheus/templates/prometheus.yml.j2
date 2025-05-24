@@ -42,7 +42,7 @@ scrape_configs:
     scheme: 'http'
     static_configs:
       - targets:
-{% for host in ( ( groups['imap_front'] + groups['imap_store'] ) | sort ) %}
+{% for host in ( ( groups['imap_front'] + groups['imap_store'] ) | sort | unique ) %}
         - {{ hostvars[host].priv_fqdn }}:9900
 {% endfor %}
 
