@@ -13,9 +13,3 @@
     loop_var: cluster
   tags: [always]
 
-- name: Show
-  when: "'ovh' in group_names and 'webfront' in group_names"
-  ansible.builtin.debug:
-    msg: "{{ coincoin_cidr }}"
-  tags: [always]
-
