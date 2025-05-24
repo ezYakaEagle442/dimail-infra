@@ -1,4 +1,15 @@
 ---
+# On installe le paquet pour de vrai, pour que le module puisse jouer pour de faux.
+- name: Install python3-passlib for the community.general.htpasswd module
+  ansible.builtin.apt:
+    state: latest
+    update_cache: true
+    cache_valid_time: 600
+    package:
+      - python3-passlib
+  check_mode: false
+  tags: [always]
+
 - name: Create the /etc/monitor directory
   ansible.builtin.file:
     path: /etc/monitor
@@ -6,11 +17,18 @@
     mode: u=rwx,g=rw,o=rx
     owner: www-data
     group: www-data
+  tags: [always]
 
 - name: Install the users file for monitoring services
-  ansible.builtin.copy:
-    src: users
-    dest: /etc/monitor/users
+  community.general.htpasswd:
+    path: /etc/monitor/users
+    name: "{{ user.login }}"
+    password: "{{ user.password }}"
     mode: u=rw,g=r,o=r
     owner: www-data
     group: www-data
+  with_items: "{{ monitor_users }}"
+  loop_control:
+    loop_var: user
+    label: "{{ user.login }}"
+  tags: [always]

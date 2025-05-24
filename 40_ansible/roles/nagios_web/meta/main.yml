@@ -2,4 +2,3 @@
 dependencies:
   - role: nginx_server
   - role: monitor_users
-    tags: [monitor, nagios]
