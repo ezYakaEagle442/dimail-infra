@@ -39,7 +39,6 @@ groups:
   mecol: "'archi-mecol' in (openstack.tags|list)"
   ovhdev: "'env-dev'  in (openstack.tags|list)"
   ovhprod: "'env-prod' in (openstack.tags|list)"
-
   cert_manager: "'certs' in roles"
   cert_user: "'certs' not in roles"
 ###   imap_server: "'imap' in roles"

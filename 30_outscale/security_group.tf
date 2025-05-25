@@ -19,6 +19,7 @@ locals {
     "api_server" = [
       { name = "api", proto = "tcp", from = "webfront", port = "8000" },
       { name = "api", proto = "tcp", from = "monitor", port = "8000" },
+      { name = "api pour ox8", proto = "tcp", from = "ox8", port = "8000" },
     ],
     "backup_mail" = [
     ],
@@ -71,6 +72,7 @@ locals {
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
       { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
+      { name = "http_to_kind", proto = "tcp", from = "webfront", port = "8888" },
     ],
     "keycloak" = [
       { name = "keycloak", proto = "tcp", from = "webfront", port = "8443" },

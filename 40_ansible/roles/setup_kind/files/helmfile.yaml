@@ -1,0 +1,18 @@
+environments:
+  beefy:
+    values:
+      - version: 8.36.314
+---
+repositories:
+  - name: ox8
+    url: registry.open-xchange.com/appsuite/charts
+    oci: true
+
+releases:
+  - name: ox8
+    version: 8.36.314
+    namespace: ox8
+    chart: ox8/appsuite
+    values:
+      - values.yaml
+      - values.secret.yaml
