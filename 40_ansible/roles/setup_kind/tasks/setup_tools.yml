@@ -1,0 +1,64 @@
+---
+- name: Install Kubectl
+  ansible.builtin.get_url:
+    url: https://dl.k8s.io/release/v1.32.0/bin/linux/amd64/kubectl
+    dest: /usr/local/bin/kubectl
+    owner: root
+    group: root
+    mode: u=rwx,g=rwx,o=rx
+  tags: [ox8, k8s_tools]
+
+- name: Add kubectl autocomplete
+  ansible.builtin.shell:
+    cmd: "/usr/local/bin/kubectl completion bash > /etc/bash_completion.d/kubectl"
+    creates: /etc/bash_completion.d/kubectl
+  tags: [ox8, k8s_tools]
+
+- name: Add helm repository GPG Key
+  ansible.builtin.apt_key:
+    url: https://baltocdn.com/helm/signing.asc
+    id: 294AC4827C1A168A
+    state: present
+  tags: [ox8, k8s_tools]
+
+- name: Add helm repository
+  ansible.builtin.apt_repository:
+    repo: "deb [arch=amd64] https://baltocdn.com/helm/stable/debian/ all main"
+    state: present
+  tags: [ox8, k8s_tools]
+
+- name: Install helm
+  ansible.builtin.apt:
+    name: helm
+    state: present
+  tags: [ox8, k8s_tools]
+
+- name: Install helmfile
+  ansible.builtin.unarchive:
+    src: https://github.com/helmfile/helmfile/releases/download/v0.169.0/helmfile_0.169.0_linux_amd64.tar.gz
+    dest: /usr/local/bin/
+    include:
+      - helmfile
+    remote_src: yes
+    owner: root
+    group: root
+    mode: u=rwx,g=rwx,o=rx
+  tags: [ox8, k8s_tools]
+
+- name: Run YTT install script
+  ansible.builtin.shell: |
+    wget -O- https://carvel.dev/install.sh > /tmp/install.sh
+    bash /tmp/install.sh
+  tags: [ox8, k8s_tools]
+
+- name: Install k9s
+  ansible.builtin.unarchive:
+    src: https://github.com/derailed/k9s/releases/download/v0.32.5/k9s_Linux_amd64.tar.gz
+    dest: /usr/local/bin
+    include:
+      - k9s
+    remote_src: yes
+    owner: root
+    group: root
+    mode: u=rwx,g=rwx,o=rx
+  tags: [ox8, k8s_tools]

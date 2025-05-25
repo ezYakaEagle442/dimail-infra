@@ -174,13 +174,13 @@
         name: ox_server
       tags: [ox, oxinit, oxdb, oxconfig, oxplugins, oxadminscripts, monitor, monitorox, keycloak]
 
-- name: Install KinD and DK8S
+- name: Install KinD and OX8
   hosts: ox8
   become: true
   tasks:
     - ansible.builtin.include_role:
         name: setup_kind
-      tags: [kind, never]
+      tags: [ox8, ox8_charts, k8s_tools, kind, never]
 
 - name: Install postfix on the smtp servers
   hosts: smtp, mx

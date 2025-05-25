@@ -1,0 +1,27 @@
+#@ load("@ytt:overlay", "overlay")
+#@overlay/match by=overlay.subset({"kind":  "Ingress"}), expects="1+"
+---
+#@overlay/match-child-defaults missing_ok=True
+spec:
+  ingressClassName: nginx
+---
+#@overlay/match by=overlay.subset({"kind":  "Ingress", "metadata": {"name": "ox8-appsuite-dav-root-route"}}), missing_ok=True
+---
+metadata:
+  annotations:
+    #@overlay/replace
+    nginx.ingress.kubernetes.io/rewrite-target: /dav/$1
+spec:
+  rules:
+  #@overlay/match by=overlay.index(0)
+  - http:
+      paths:
+      #@overlay/match by=overlay.index(0)
+      #@overlay/replace
+      - backend:
+          service:
+            name: ox8-core-mw-sync
+            port:
+              number: 80
+        path: /dav/(.*)
+        pathType: ImplementationSpecific
