@@ -19,16 +19,21 @@ provider "registry.opentofu.org/hashicorp/local" {
 }
 
 provider "registry.opentofu.org/outscale/outscale" {
-  version     = "1.0.1"
-  constraints = "1.0.1"
+  version     = "1.1.3"
+  constraints = "1.1.3"
   hashes = [
-    "h1:u0i2zcJwIA1/sRMv0Jt9Hlk0PQuQyOTb3yizYeuhD2E=",
-    "zh:4a55854d1f28422575ceacf2995729661160b3c4ba2cbe4543afd402dd8708fd",
-    "zh:4db2719919c595a1718e33bb9d8523947512248f024bec5fb078b909a319bef4",
-    "zh:54e56a0c79e9f1009868444724e338a1ff611bdcd394943c010160c37c4e1c8c",
-    "zh:75eb4f8e73fb50429447dcf92dec8a1a0a4434379ecda3147676407b18c2eb7f",
-    "zh:9b46323611afc41759ad7e9726a59e29755b6950a47490088c864f20024025fd",
-    "zh:db80304571edf51d9e600d9c630d816a100a8a3b92ed00301c3221edc7ecd0ff",
+    "h1:3zS2//V2+UDZ+UU7IpgKFTGmNlfYuj3fVyx8APVrPRM=",
+    "h1:8AejgzBFxWH4J892juTMwT2VxkDWh2lOpzCWwE0ApGM=",
+    "h1:LThIpuaCJmus213bpLoIdAAGiKklaFpy6o46Xmytal0=",
+    "h1:Nfbz1Vg3PsyeesUXphv53QNCIO1tfb4QZOlWLKtNEtQ=",
+    "h1:dzeLGCVPzwHeFnovW/2qEW3gx3LxT1EehQzqvIz2krQ=",
+    "h1:q8GSsr1cg/L57b9PHn2cx+fQR2cZ2t4h11TXyCWvN3I=",
+    "zh:0b1adcd0005f2c988b73068bc0dc701dee6f2ca36b19db8ce64d1314fe81c4c3",
+    "zh:45222fcc13e3e07ba81e325319fdb516b5d08fb47c6233cfdbb4d489d1858e00",
+    "zh:9527921917915923a4d0f44793234841ac159a5e5f45fb5a8c1a24a87e46bd71",
+    "zh:b4f42bc48f7111b0c2d39e7380672f6ed644ebeab24d11d534757d04a41cb7f2",
+    "zh:c1b7d59d4e14083ab9adada49139bcc207b72e462f926e4616f88a7d3f275385",
+    "zh:c3aec4b3ea05d9aa63e5b4d3297b8025d16b6348faa95f39527d440a596a2a7d",
   ]
 }
 

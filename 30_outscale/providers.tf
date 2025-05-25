@@ -2,7 +2,7 @@ terraform {
   required_providers {
     outscale = {
       source  = "outscale/outscale"
-      version = "1.0.1"
+      version = "1.1.3"
     }
     ovh = {
       source  = "ovh/ovh"
