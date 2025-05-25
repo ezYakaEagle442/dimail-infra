@@ -14,11 +14,11 @@
   notify: Reload nginx
   tags: [webfront, ox, oxfront]
 
-- name: Generate the ox-8.conf file for external clusters
+- name: Generate the {{ cluster }}.conf file (external cluster)
   tags: [webfront, ox, oxfront]
   block:
     - ansible.builtin.template:
-        src: ox-8.conf.j2
+        src: external.conf.j2
         dest: /etc/nginx/webmail/{{ cluster }}.conf
         mode: u=rw,g=r,o=r
         owner: root
@@ -34,8 +34,24 @@
         loop_var: cluster
       changed_when: false
 
-- name: Generate the ox-7.conf config file
+- name: Generate the ox-8.conf config file (internal cluster)
   tags: [webfront, ox, oxfront]
+  when: using_role.ox8
+  block:
+    - ansible.builtin.template:
+        src: ox-8.conf.j2
+        dest: /etc/nginx/webmail/ox-8.conf
+        mode: u=rw,g=r,o=r
+        owner: root
+        group: root
+      notify: Reload nginx
+    - ansible.builtin.set_fact:
+        known_webmail_list: "{{ known_webmail_list + [ 'ox-8.conf' ] }}"
+      changed_when: false
+
+- name: Generate the ox-7.conf config file (internal cluster)
+  tags: [webfront, ox, oxfront]
+  when: using_role.ox
   block:
     - ansible.builtin.template:
         src: ox-server-generic.conf.j2
