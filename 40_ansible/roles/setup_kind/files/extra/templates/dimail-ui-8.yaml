@@ -1,0 +1,32 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dimail-ui-8
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dimail-ui-8
+  template:
+    metadata:
+      labels:
+        app: dimail-ui-8
+      annotations:
+        configmapHash: "{{ now | unixEpoch }}"
+    spec:
+      containers:
+      - name: dimail-ui-8
+        image: {{ .Values.dimail.plugin_image }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dimail-ui-8
+spec:
+  selector:
+    app: dimail-ui-8
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8080
