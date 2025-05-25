@@ -102,6 +102,9 @@ core-mw:
     com.openexchange.carddav.tree: "0"
     com.openexchange.carddav.exposedCollections: "0"
     com.openexchange.carddav.userAgentForAggregatedCollection: ".*CFNetwork.*Darwin.*|.*AddressBook.*CardDAVPlugin.*Mac_OS_X.*|.*Mac OS X.*AddressBook.*|.*macOS.*AddressBook.*"
+    com.openexchange.passwordchange.webhook.enabled: "true"
+    com.openexchange.passwordchange.webhook.endpoint: "http://dimail-api-egress/webhook/changepassword"
+
   yamlFiles:
     app-password-apps.yml:
       caldav:
@@ -116,6 +119,7 @@ core-mw:
         displayName_t10e: Calendar and Addressbook Client (CalDAV/CardDAV)
         restrictedScopes: [dav,read_caldav,write_caldav,read_carddav,write_carddav]
         sortOrder: 50
+
   propertiesFiles:
     /opt/open-xchange/etc/imapauth.properties:
       IMAP_SERVER: "imap.{{ tech_domain.name }}"
@@ -307,3 +311,10 @@ ingress:
       enabled: false
     dav-root-route:
       enabled: false
+
+extraUIManifestURLs:
+  - http://dimail-ui-8/manifest.json
+
+dimail:
+  api_host: api.osdev2.dimail1.numerique.gouv.fr
+  plugin_image: registry.mim-libre.fr/dimail/dimail-ui-8:v0.0.2

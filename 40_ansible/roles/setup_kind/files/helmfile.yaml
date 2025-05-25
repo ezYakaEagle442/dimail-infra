@@ -9,6 +9,12 @@ repositories:
     oci: true
 
 releases:
+  - name: extra
+    namespace: ox8
+    chart: ./extra
+    values:
+      - values.yaml
+      - values.secret.yaml
   - name: ox8
     version: 8.36.314
     namespace: ox8
