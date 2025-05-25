@@ -12,7 +12,7 @@ collections:
   - name: community.grafana
     version: 2.1.0
   - name: kubernetes.core
-    version: 5.1.0
+    version: 5.3.0
   - name: containers.podman
     version: 1.16.3
   - name: ansible.utils
