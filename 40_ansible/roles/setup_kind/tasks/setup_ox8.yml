@@ -16,7 +16,7 @@
     remote_src: true
   tags: [ox8, ox8_charts]
 
-- name: Deploy ingress-nginx 
+- name: Deploy ingress-nginx
   kubernetes.core.k8s:
     state: present
     src: https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
@@ -73,15 +73,15 @@
     chdir: /root/ox8
   changed_when: true
   tags: [ox8, ox8_charts]
-    
+
 - name: Patch charts with ytt
   ansible.builtin.shell: ytt -f rendered.yaml -f patch.yaml > final.yaml
   args:
     chdir: /root/ox8
   changed_when: true
   tags: [ox8, ox8_charts]
-  
-- name: Apply charts
+
+- name: Apply charts # noqa command-instead-of-shell
   ansible.builtin.shell: kubectl apply -n ox8 -f final.yaml
   args:
     chdir: /root/ox8

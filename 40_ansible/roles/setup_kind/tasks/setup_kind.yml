@@ -57,4 +57,3 @@
   when: api_status.failed or not api_status.apis
   changed_when: true
   tags: [ox8, kind]
-

@@ -39,16 +39,17 @@
     dest: /usr/local/bin/
     include:
       - helmfile
-    remote_src: yes
+    remote_src: true
     owner: root
     group: root
     mode: u=rwx,g=rwx,o=rx
   tags: [ox8, k8s_tools]
 
-- name: Run YTT install script
+- name: Run YTT install script # noqa command-instead-of-module
   ansible.builtin.shell: |
     wget -O- https://carvel.dev/install.sh > /tmp/install.sh
     bash /tmp/install.sh
+  changed_when: true
   tags: [ox8, k8s_tools]
 
 - name: Install k9s
@@ -57,7 +58,7 @@
     dest: /usr/local/bin
     include:
       - k9s
-    remote_src: yes
+    remote_src: true
     owner: root
     group: root
     mode: u=rwx,g=rwx,o=rx

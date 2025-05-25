@@ -1,4 +1,3 @@
-#
 # specifications to emulate simple ready to use cluster
 # - registry enabled
 # - ingress-nginx on control plane, labeled ingress-ready
@@ -7,16 +6,16 @@
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 nodes:
-- role: control-plane
-  kubeadmConfigPatches:
-  - |
-    kind: InitConfiguration
-    nodeRegistration:
-      kubeletExtraArgs:
-        # by default, ingress-nginx on kind use ingress-ready=true
-        node-labels: "ingress-ready=true"
-  extraPortMappings:
-  - containerPort: 80
-    hostPort: 8888
-    protocol: TCP
-- role: worker
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+        kubeletExtraArgs:
+          # by default, ingress-nginx on kind use ingress-ready=true
+          node-labels: "ingress-ready=true"
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 8888
+        protocol: TCP
+  - role: worker
