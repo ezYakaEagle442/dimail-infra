@@ -1,0 +1,7 @@
+- name: Setup redis operator & redis failover instance 
+  ansible.builtin.include_tasks: redis.yml
+  tags: [ox8]
+
+- name: Setup OX8
+  ansible.builtin.include_tasks: ox8.yml 
+  tags: [ox8]

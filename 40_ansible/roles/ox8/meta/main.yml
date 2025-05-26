@@ -1,0 +1,6 @@
+---
+dependencies:
+  - role: kind
+    when: "features.kube_for_ox8 == 'kind'"
+  - role: k3s
+    when: "features.kube_for_ox8 == 'k3s'"

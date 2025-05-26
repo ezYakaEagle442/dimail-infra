@@ -3,26 +3,26 @@
   ansible.builtin.apt:
     name: python3-kubernetes
     state: present
-  tags: [ox8, kind]
+  tags: [always]
 
 - name: Add Docker GPG apt Key
   ansible.builtin.apt_key:
     url: https://download.docker.com/linux/debian/gpg
     state: present
-  tags: [ox8, kind]
+  tags: [always]
 
 - name: Add Docker repository
   ansible.builtin.apt_repository:
     repo: deb [arch=amd64] https://download.docker.com/linux/debian   bookworm stable
     state: present
-  tags: [ox8, kind]
+  tags: [always]
 
 - name: Install Docker
   ansible.builtin.apt:
     name: docker-ce
     state: latest
     update_cache: true
-  tags: [ox8, kind]
+  tags: [always]
 
 - name: Install Kind
   ansible.builtin.get_url:
@@ -31,16 +31,25 @@
     owner: root
     group: root
     mode: u=rwx,g=rwx,o=rx
-  tags: [ox8, kind]
+  tags: [always]
+
+- name: Create kind configuration directory for humans
+  ansible.builtin.file:
+    name: /root/kind
+    state: directory
+    owner: root
+    group: root
+    mode: u=rwx,g=rx,o=
+  tags: [always]
 
 - name: Copy cluster configuration
   ansible.builtin.copy:
     src: kind-config.yml
-    dest: /root/ox8/kind-config.yml
+    dest: /root/kind/kind-config.yml
     owner: root
     group: root
     mode: u=rwx,g=rwx,o=rx
-  tags: [ox8, kind]
+  tags: [always]
 
 - name: Get Cluster information
   kubernetes.core.k8s_cluster_info:
@@ -49,11 +58,11 @@
   failed_when: api_status.failed
   changed_when: false
   ignore_errors: true
-  tags: [ox8, kind]
+  tags: [always]
 
 - name: Setup KinD cluster
   ansible.builtin.command:
-    cmd: "/usr/local/bin/kind create cluster --config /root/ox8/kind-config.yml"
+    cmd: "/usr/local/bin/kind create cluster --config /root/kind/kind-config.yml"
   when: api_status.failed or not api_status.apis
   changed_when: true
-  tags: [ox8, kind]
+  tags: [always]
