@@ -1,0 +1,13 @@
+- op: replace
+  path: /spec/ports
+  value:
+  - appProtocol: http
+    name: http
+    port: 8888
+    protocol: TCP
+    targetPort: http
+  - appProtocol: https
+    name: https
+    port: 8443
+    protocol: TCP
+    targetPort: https

@@ -66,3 +66,9 @@
   when: api_status.failed or not api_status.apis
   changed_when: true
   tags: [always]
+
+- name: Deploy kubernetes ingress-nginx for kind
+  kubernetes.core.k8s:
+    state: present
+    src: https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
+  tags: [ox8, ox8_charts]

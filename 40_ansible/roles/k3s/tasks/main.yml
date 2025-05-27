@@ -1,0 +1,49 @@
+---
+- name: Is k3s installed ?
+  ansible.builtin.stat:
+    path: "/usr/local/bin/k3s"
+  register: k3s_binary
+  tags: [always]
+
+- name: Install k3s (without traefik)
+  ansible.builtin.shell: curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--disable traefik" sh -s -
+  when: not k3s_binary.stat.exists 
+  tags: [always]
+
+- name: Create essential folders
+  ansible.builtin.file:
+    name: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: u=rwx,g=rx,o=
+  with_items:
+    - /root/ingress-nginx # for kustomization
+    - /root/.kube         # for access to cluster
+  tags: [always]
+    
+- name: Copy k3s credential file
+  ansible.builtin.copy:
+    src: /etc/rancher/k3s/k3s.yaml
+    dest: /root/.kube/config
+    remote_src: true
+    owner: root
+    group: root
+    mode: u=rw,g=r,o=
+  tags: [always]
+
+- name: Copy kustomization files for ingress-nginx
+  ansible.builtin.copy: 
+    src: "{{ item }}"
+    dest: "/root/ingress-nginx/{{ item }}"
+    owner: root
+    group: root
+    mode: u=rw,g=r,o=
+  with_items:
+    - kustomization.yaml
+    - patch-nginx-service.yaml
+  tags: [always] 
+      
+- name: Install kubernetes ingress-nginx for k3s
+  ansible.builtin.command: kubectl apply -k /root/ingress-nginx/
+  tags: [always] 

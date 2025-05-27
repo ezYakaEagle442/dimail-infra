@@ -16,12 +16,6 @@
     remote_src: true
   tags: [ox8, ox8_charts]
 
-- name: Deploy ingress-nginx
-  kubernetes.core.k8s:
-    state: present
-    src: https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
-  tags: [ox8, ox8_charts]
-
 - name: Setup Redis failover for OX8
   kubernetes.core.helm:
     name: redis
