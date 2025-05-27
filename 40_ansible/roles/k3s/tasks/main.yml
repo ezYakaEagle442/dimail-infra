@@ -30,6 +30,7 @@
     owner: root
     group: root
     mode: u=rw,g=r,o=
+  when: "not ansible_check_mode"
   tags: [always]
 
 - name: Copy kustomization files for ingress-nginx

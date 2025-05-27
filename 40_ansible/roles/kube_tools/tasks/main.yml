@@ -27,10 +27,14 @@
     state: present
   tags: [always]
 
-- name: Install helm
+- name: Install helm and python-kubernetes
   ansible.builtin.apt:
-    name: helm
+    name:
+      - helm
+      - python3-kubernetes
     state: present
+    update_cache: yes
+    cache_valid_time: 600
   tags: [always]
 
 - name: Install helmfile
@@ -63,3 +67,4 @@
     group: root
     mode: u=rwx,g=rwx,o=rx
   tags: [always]
+

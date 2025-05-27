@@ -5,25 +5,6 @@
     state: present
   tags: [always]
 
-- name: Add Docker GPG apt Key
-  ansible.builtin.apt_key:
-    url: https://download.docker.com/linux/debian/gpg
-    state: present
-  tags: [always]
-
-- name: Add Docker repository
-  ansible.builtin.apt_repository:
-    repo: deb [arch=amd64] https://download.docker.com/linux/debian   bookworm stable
-    state: present
-  tags: [always]
-
-- name: Install Docker
-  ansible.builtin.apt:
-    name: docker-ce
-    state: latest
-    update_cache: true
-  tags: [always]
-
 - name: Install Kind
   ansible.builtin.get_url:
     url: https://kind.sigs.k8s.io/dl/v0.29.0/kind-linux-amd64

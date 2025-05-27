@@ -3,6 +3,8 @@
   ansible.builtin.apt:
     package: rsyslog
     state: latest
+    cache_valid_time: 600 
+    update_cache: yes
   notify:
     - Restart rsyslog
   tags: [logs, system]

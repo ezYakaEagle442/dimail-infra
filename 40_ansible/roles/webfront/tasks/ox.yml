@@ -49,6 +49,21 @@
         known_webmail_list: "{{ known_webmail_list + [ 'ox-8.conf' ] }}"
       changed_when: false
 
+- name: Copy the project logo
+  tags: [webfront, ox, oxfront]
+  when: using_role.ox8 or using_role.ox
+  block:
+    - ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "/var/www/html/{{ item }}"
+        mode: u=rwx,g=rx,o=rx
+        owner: root
+        group: root
+      with_items:
+        - logo.svg
+        - favicon.ico
+         
+
 - name: Generate the ox-7.conf config file (internal cluster)
   tags: [webfront, ox, oxfront]
   when: using_role.ox

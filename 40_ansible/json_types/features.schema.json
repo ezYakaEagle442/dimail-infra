@@ -27,6 +27,12 @@
     },
     "use_external_ldap": {
       "type": "boolean"
+    },
+    "kube_for_ox8": {
+      "enum": [
+        "kind",
+        "k3s"
+      ]    
     }
   },
   "required": [
