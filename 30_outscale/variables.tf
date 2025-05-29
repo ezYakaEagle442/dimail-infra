@@ -48,7 +48,9 @@ variable "servers" {
     api_sql    = optional(string)
     imap_sql   = optional(string)
     smtp_sql   = optional(string)
-    ox_sql   = optional(string)
+    ox_sql        = optional(string)
+    control_plane = optional(string)
+    kubes         = optional(list(string)) 
     local_volumes = list(object({
       device_name = string,
       size        = number,
@@ -113,3 +115,9 @@ variable "inbound_peerings" {
 variable "ox8_clusters" {
   default = {}
 }
+
+variable "kube_apps" {
+  default = {}
+}
+
+

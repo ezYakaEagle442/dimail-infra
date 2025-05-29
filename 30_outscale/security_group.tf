@@ -23,7 +23,7 @@ locals {
     ],
     "backup_mail" = [
     ],
-    "backup_role" = [ # Deprecated
+    "backup_role" = [ # Deprecated
     ],
     "backup_sql" = [
       { name = "imap_read", proto = "tcp", from = "imap_front", port = "3306-3326" },
@@ -137,6 +137,13 @@ locals {
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
       { name = "nginx_prom", proto = "tcp", from = "monitor", port = "9080" },
     ],
+    "kube" = [
+      { name = "kube_metrics", proto = "tcp", from = "monitor", port = "10250" },
+    ],
+    "kube_worker" = [
+      { name = "kube_metrics", proto = "tcp", from = "monitor", port = "10250" },
+    ],
+    "kubectl" = [],
   }
 
   ox8_clusters_security_groups = flatten([
@@ -151,12 +158,15 @@ locals {
     ]
   ])
 
-  
-  # On merge les security groups génériques avec les global_security_groups
+  # On merge les security groups génériques avec les global_security_groups et les kube_security_groups
   merged_security_groups = {
     for role, rules in local.security_groups :
-    role => concat(rules, contains(keys(var.global_security_groups), role) ? var.global_security_groups[role] : [])
-  }
+    role => concat(
+              rules, 
+              contains(keys(local.kube_targets_security_groups), role) ? local.kube_targets_security_groups[role] : [], 
+              contains(keys(var.global_security_groups), role) ? var.global_security_groups[role] : [],
+            )
+  } 
 
   # Map un role vers la liste des machines (on remplace 'from = "role"' en from = [ machines ]
   rules_with_names = {
@@ -199,8 +209,10 @@ locals {
         for role in local.servers_roles[name].roles :
         [
           local.rules_with_ip[role]
-        ]
-      ]
+        ] 
+      ], local.kube_services_rules_for_server[name],
+         can(local.rules_for_kube_servers[name]) ? local.rules_for_kube_servers[name] : [],
+         can(local.rules_from_kubectl[name]) ? local.rules_from_kubectl[name] : [],
     ])
   }
   # Map un nom de serveur vers une liste des rules, pour chaque rule on reprend toutes les IP sources admises. Et on deduplique partout.
@@ -217,8 +229,132 @@ locals {
       }
     ])
   }
+
+  # Map un rôle vers une liste de rules pour autoriser les kube_apps à accéder à leurs targets
+  kube_targets_security_groups = {
+    for role, local_rules in local.security_groups: role => flatten([
+	for app, target_rules in local.targets_rules_for_kube_app: 
+           can(target_rules[role]) ? [target_rules[role]] : []
+    ])
+  } 
+
+  # Map les control_plane vers les kube_apps qui les concernent
+  kube_apps_for_control_plane = {
+    for server_name, server in var.servers: 
+      server_name => [
+        for app_name, app in var.kube_apps: flatten([
+	  app.kube == server_name ? [app_name] : []
+	])
+      ]
+  }
+
+  # Map les workers vers les kube_apps depuis le control_plane
+  kube_apps_for_worker = {
+    for server_name, server in var.servers:
+      server_name => server.control_plane != null ? local.kube_apps_for_control_plane[server.control_plane] : []
+  }
+
+  # Réunit control_planes et workers dans une map commune
+  kube_apps_for_server = {
+    for server_name, server in var.servers:
+      server_name => flatten(concat(
+        local.kube_apps_for_worker[server_name], local.kube_apps_for_control_plane[server_name]
+      ))
+  }
+
+  # Map chaque kube_app vers une liste de rules avec ip
+  targets_rules_for_kube_app = { 
+    for app_name, app in var.kube_apps: app_name => {
+      for target in app.targets: 
+        split(":", target)[0] => concat([ 
+          for server_name, apps in local.kube_apps_for_server:
+            flatten(contains(apps, app_name) ? [{
+              name = "kube_${app_name}_from_${server_name}", 
+              proto = "tcp",
+              from = "${outscale_vm.hosts[server_name].private_ip}/32",
+              port = split(":", target)[1]
+            }] : [])
+        ]...)
+      }
+  }  
+
+  # Map chaque server vers une liste de rules avec ip à partir des services des kube_apps
+  kube_services_rules_for_server = {
+    for to_server_name, kube_apps in local.kube_apps_for_server: 
+      to_server_name => flatten([
+        for from_server_name, from_server in var.servers: [ 
+	  for app_name, app in var.kube_apps: [
+            for service in app.services: [
+              contains(kube_apps, app_name) && contains(local.servers_roles[from_server_name].roles, split(":", service)[0]) ? [{
+                "name" = "kube_${app_name}_from_${from_server_name}",
+                "proto" = "tcp",
+                "ip_ranges" = ["${outscale_vm.hosts[from_server_name].private_ip}/32"],
+                "port" = split(":", service)[1]}] : [] 
+            ]
+          ]
+        ]			
+      ])
+    }
+  
+  servers_for_kube = merge(flatten([
+    for kube_name, kube in var.servers: 
+      contains(kube.roles, "kube") ? [{ "${kube_name}": flatten(concat([kube_name], [
+        for worker_name, worker in var.servers: 
+          worker["control_plane"] == kube_name ? [worker_name] : []
+      ]))}] : []])...)
+
+  rules_for_kube_servers = merge(flatten([ 
+    for kube, servers in local.servers_for_kube: {
+      for to_server in servers:  
+        to_server => [
+           for from_server in servers: from_server == to_server ? [] : [{
+               "name" = "kube_trafic_${to_server}_${from_server}_api"
+               "proto" = "tcp",
+               "ip_ranges"= ["${outscale_vm.hosts[from_server].private_ip}/32"],
+               "port"= "6443"
+             },{
+               "name" = "kube_trafic_${to_server}_${from_server}_flannel"
+               "proto" = "udp",
+               "ip_ranges"=["${outscale_vm.hosts[from_server].private_ip}/32"],
+               "port"= "8472" 
+             },{
+               "name" = "kube_trafic_${to_server}_${from_server}_flannel"
+               "proto" = "udp",
+               "ip_ranges"=["${outscale_vm.hosts[from_server].private_ip}/32"],
+               "port"= "51820-51821"
+             },{
+               "name" = "kube_trafic_${to_server}_${from_server}_etcd"
+               "proto" = "tcp",
+               "ip_ranges"=["${outscale_vm.hosts[from_server].private_ip}/32"],
+               "port"= "2379-2380"
+             },{
+               "name" = "kube_trafic_${to_server}_${from_server}_registry"
+               "proto" = "tcp",
+               "ip_ranges"=["${outscale_vm.hosts[from_server].private_ip}/32"],
+               "port"= "5001" 
+             }
+           ]
+        ]
+      } 
+    ])...)
+
+    rules_from_kubectl = merge(flatten([
+      for kubectl_name, kubectl_server in var.servers : [
+        for kube_name, kube_server in var.servers :
+          contains(kubectl_server.kubes == null ? [] : kubectl_server.kubes, kube_name) ? {
+            "${kube_name}" = [{
+              "name" = "kubectl_${kubectl_name}_to_${kube_name}_api"
+              "proto" = "tcp",
+              "ip_ranges"= ["${outscale_vm.hosts[kubectl_name].private_ip}/32"],
+              "port"= "6443"
+            }]} : {} 
+        ]
+      ])...)
 }
 
+output "toto" {
+  value = local.rules_from_kubectl
+}
 output "security_group_rules" {
   value = local.rules_with_names
 }

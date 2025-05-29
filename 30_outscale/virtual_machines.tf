@@ -48,6 +48,21 @@ locals {
         contains(local.servers_roles[name].roles, "ox") ? {
           "ox_sql" : server.ox_sql,
         } : {},
+        contains(server.roles, "kube_worker") ? {
+          "control_plane": server.control_plane,
+        } : {},
+        contains(server.roles, "kubectl") ? {
+          "kubes": join(",", server.kubes)          
+          "kube_apps": join(",", flatten([for name, app in var.kube_apps:
+            contains(server.kubes, app.kube) ? [name] : []
+          ]))
+        } : {},
+        contains(server.roles, "kubectl") ? merge(flatten([ 
+          for name, app in var.kube_apps:
+            contains(server.kubes, app.kube) ?
+		[{"${name}_app" = app.app
+                  "${name}_kube" = app.kube}] : []
+        ])...) : {}
       )
       user_data : base64encode(<<EOF
         #cloud-config
