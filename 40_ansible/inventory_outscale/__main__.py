@@ -136,9 +136,26 @@ def build_inventory(instances, volumes):
 
             if "backup_mail" in roles:
                 backup_mail_src = get_tag(instance, "backup_mail_src")
-                if backup_mail_src == "" and backup_mail_src is None:
+                if backup_mail_src == "" or backup_mail_src is None:
                     raise Exception(f"Pour les backup_mail, il faut un backup_mail_src (failed: {name})")
                 hostvars["backup_mail_src"] = backup_mail_src.split(',')
+
+            if "kubectl" in roles:
+                kubes = get_tag(instance, "kubes")
+                if kubes == "" or kubes is None:
+                    raise Exception(f"Pour les kubectl, il faut un kubes (failes: {name})")
+                hostvars["kubes"] = kubes.split(',')
+                kube_apps = get_tag(instance, "kube_apps")
+                if kube_apps == "" or kube_apps is None:
+                    hostvars["kube_apps"] = []
+                else:
+                    hostvars["kube_apps"] = kube_apps.split(",")
+                for app_name in hostvars["kube_apps"]:
+                    hostvars[f"{app_name}_app"] = get_tag(instance, f"{app_name}_app")
+                    hostvars[f"{app_name}_kube"] = get_tag(instance, f"{app_name}_kube")
+
+            if "kube_worker" in roles:
+                control_plane = get_tag(instance, "control_plane")
 
             # check for public IP
             is_public = get_tag(instance, "Is_public")
