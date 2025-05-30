@@ -296,11 +296,11 @@ ingress:
   annotations:
   appsuite:
     hosts:
-      - {{ hostvars[groups['ox8'].0].tech_fqdn }}
+      - {{ kube_app }}.ox8.{{ host_domain.name }}
   dav:
     enabled: true
     hosts:
-      - {{ hostvars[groups['ox8'].0].tech_fqdn }}
+      - {{ kube_app }}.ox8.{{ host_domain.name }}
   routes:
     trailslash:
       enabled: false

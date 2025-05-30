@@ -2,21 +2,27 @@
 # if the first deploy has done
 # and you change redis-operator repo_url
 # use force_update: true
-- name: Setup Redis operator repo
-  kubernetes.core.helm_repository:
-    repo_name: redis-operator
-    repo_url: https://spotahome.github.io/redis-operator
-    force_update: false
-  tags: [kind, redis, ox8]
-
-- name: Setup Redis operator
-  kubernetes.core.helm:
-    name: redis-operator
-    chart_ref: redis-operator/redis-operator
-    chart_version: v3.2.9
-    release_namespace: redis-operator
-    create_namespace: true
-  tags: [kind, redis, ox8]
-  register: helm_redis_upgrade
-  when: "not ansible_check_mode"
-  changed_when: not helm_redis_upgrade.status == "Already deploy"
+- name: Run redis install only if app is ox8
+  when: "app == 'ox8'"
+  become_user: "kube_{{ kube }}"
+  become: true
+  tags: [kube_apps, ox8]
+  block:
+    - name: Setup Redis operator repo
+      kubernetes.core.helm_repository:
+        repo_name: redis-operator
+        repo_url: https://spotahome.github.io/redis-operator
+        force_update: false
+      tags: [kube_apps, ox8]
+    
+    - name: Setup Redis operator
+      kubernetes.core.helm:
+        name: redis-operator
+        chart_ref: redis-operator/redis-operator
+        chart_version: v3.2.9
+        release_namespace: redis-operator
+        create_namespace: true
+      tags: [kube_apps, ox8]
+      register: helm_redis_upgrade
+      when: "not ansible_check_mode"
+      changed_when: not helm_redis_upgrade.status == "Already deploy"

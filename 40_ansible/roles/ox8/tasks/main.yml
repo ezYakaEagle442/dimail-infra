@@ -1,7 +1,20 @@
 - name: Setup redis operator & redis failover instance 
   ansible.builtin.include_tasks: redis.yml
-  tags: [ox8]
+  vars:
+    kube: "{{ hostvars[inventory_hostname][kube_app + '_kube'] }}"
+    app: "{{ hostvars[inventory_hostname][kube_app + '_app'] }}"
+  with_items: "{{ kube_apps }}"
+  loop_control:
+    loop_var: kube_app
+  tags: [kube_apps, ox8]
 
-- name: Setup OX8
-  ansible.builtin.include_tasks: ox8.yml 
-  tags: [ox8]
+- name: Setup ox8 charts
+  ansible.builtin.include_tasks: ox8.yml
+  vars:
+    kube: "{{ hostvars[inventory_hostname][kube_app + '_kube'] }}"
+    app: "{{ hostvars[inventory_hostname][kube_app + '_app'] }}"
+    app_basedir: "/home/kube_{{ kube }}/apps/{{ app }}"
+  with_items: "{{ kube_apps }}"
+  loop_control:
+    loop_var: kube_app
+  tags: [kube_apps, ox8]

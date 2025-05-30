@@ -18,7 +18,7 @@
   tags: [webfront, ox, oxfront]
   block:
     - ansible.builtin.template:
-        src: external.conf.j2
+        src: ox-8.conf.j2
         dest: /etc/nginx/webmail/{{ cluster }}.conf
         mode: u=rw,g=r,o=r
         owner: root
@@ -34,24 +34,23 @@
         loop_var: cluster
       changed_when: false
 
-- name: Generate the ox-8.conf config file (internal cluster)
-  tags: [webfront, ox, oxfront]
-  when: using_role.ox8
-  block:
-    - ansible.builtin.template:
-        src: ox-8.conf.j2
-        dest: /etc/nginx/webmail/ox-8.conf
-        mode: u=rw,g=r,o=r
-        owner: root
-        group: root
-      notify: Reload nginx
-    - ansible.builtin.set_fact:
-        known_webmail_list: "{{ known_webmail_list + [ 'ox-8.conf' ] }}"
-      changed_when: false
+# - name: Generate the ox-8.conf config file (internal cluster)
+#   tags: [webfront, ox, oxfront]
+#   when: "'ox-8' in ox8_clusters"
+#   block:
+#     - ansible.builtin.template:
+#         src: ox-8.conf.j2
+#         dest: /etc/nginx/webmail/ox-8.conf
+#         mode: u=rw,g=r,o=r
+#         owner: root
+#         group: root
+#       notify: Reload nginx
+#     - ansible.builtin.set_fact:
+#         known_webmail_list: "{{ known_webmail_list + [ 'ox-8.conf' ] }}"
+#       changed_when: false
 
 - name: Copy the project logo
   tags: [webfront, ox, oxfront]
-  when: using_role.ox8 or using_role.ox
   block:
     - ansible.builtin.copy:
         src: "{{ item }}"

@@ -1,79 +1,79 @@
 ---
-- name: Setup ox8 namespace
-  kubernetes.core.k8s:
-    state: present
-    definition:
-      apiVersion: v1
-      kind: Namespace
-      metadata:
-        name: ox8
-  tags: [ox8, ox8_charts]
+- name: Setup ox8 only if app == 'ox8'
+  when: "app == 'ox8'"
+  become_user: "kube_{{ kube }}"
+  become: true
+  block:
+    - name: Setup ox8 namespace
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: v1
+          kind: Namespace
+          metadata:
+            name: ox8
+      tags: [kube_apps, ox8]
+    
+    - name: Setup base dir for apps
+      ansible.builtin.file:
+        name: "/home/kube_{{ kube }}/{{ item }}"
+        state: directory
+        owner: "kube_{{ kube }}" 
+        group: "kube_{{ kube }}"
+        mode: u=rwx,g=rx,o=
+      with_items:
+        - apps
+        - apps/ox8
+        - apps/ox8/extra
+        - apps/ox8/extra/templates
+      tags: [kube_apps, ox8] 
 
-- name: Download OX8 charts
-  ansible.builtin.unarchive:
-    src: https://gitlab.open-xchange.com/appsuite/operation-guides/-/archive/main/operation-guides-main.tar.gz
-    dest: "/root/"
-    remote_src: true
-  tags: [ox8, ox8_charts]
-
-- name: Setup Redis failover for OX8
-  kubernetes.core.helm:
-    name: redis
-    chart_ref: /root/operation-guides-main/batteries/redis/helm/failover
-    release_namespace: ox8
-    create_namespace: true
-  tags: [ox8, ox8_charts]
-
-- name: Create template directories
-  ansible.builtin.file:
-    name: "{{ item }}"
-    state: directory
-    owner: root
-    group: root
-    mode: u=rwx,g=rx,o=
-  with_items:
-    - /root/ox8
-    - /root/ox8/extra
-    - /root/ox8/extra/templates
-  tags: [ox8, ox8_charts]
-
-- name: Copy helm files
-  ansible.builtin.copy:
-    src: "{{ item }}"
-    dest: "/root/ox8/{{ item }}"
-    owner: root
-    group: root
-    mode: u=rw,g=r,o=
-  with_items:
-    - helmfile.yaml
-    - patch.yaml
-    - extra/Chart.yaml
-    - extra/templates/dimail-api-egress.yaml
-    - extra/templates/dimail-ui-8.yaml
-  tags: [ox8, ox8_charts]
-
-- name: Copy run_ox8.sh script
-  ansible.builtin.copy:
-    src: run_ox8.sh
-    dest: /root/ox8/run_ox8.sh
-    owner: root
-    group: root
-    mode: u=rwx,g=rx,o=
-  tags: [ox8, ox8_charts]
-
-- name: Generate helm values files
-  ansible.builtin.template:
-    src: "{{ item }}.j2"
-    dest: "/root/ox8/{{ item }}"
-    mode: u=rw,g=r,o=r
-  loop:
-    - values.yaml
-    - values.secret.yaml
-  tags: [ox8, ox8_charts]
-
-- name: Run OX8
-  ansible.builtin.shell: ./run_ox8.sh
-  args:
-    chdir: /root/ox8
-  changed_when: true
-  tags: [ox8, ox8_charts]
+    - name: Download OX8 charts
+      ansible.builtin.unarchive:
+        src: https://gitlab.open-xchange.com/appsuite/operation-guides/-/archive/main/operation-guides-main.tar.gz
+        dest: "{{ app_basedir }}"
+        remote_src: true
+      tags: [kube_apps, ox8]
+    
+    - name: Copy helm files
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "{{ app_basedir }}/{{ item }}"
+        owner: "kube_{{ kube }}"
+        group: "kube_{{ kube }}"
+        mode: u=rwx,g=rx,o=
+      with_items:
+        - helmfile.yaml
+        - patch.yaml
+        - extra/Chart.yaml
+        - extra/templates/dimail-api-egress.yaml
+        - extra/templates/dimail-ui-8.yaml
+      tags: [kube_apps, ox8]
+    
+    - name: Copy run_ox8.sh script
+      ansible.builtin.copy:
+        src: run_ox8.sh
+        dest: "{{ app_basedir }}/run_ox8.sh"
+        owner: "kube_{{ kube }}"
+        group: "kube_{{ kube }}"
+        mode: u=rwx,g=rx,o=
+      tags: [kube_apps, ox8]
+    
+    - name: Generate helm values files
+      ansible.builtin.template:
+        src: "{{ item }}.j2"
+        dest: "{{ app_basedir }}/{{ item }}"
+        owner: "kube_{{ kube }}"
+        group: "kube_{{ kube }}"
+        mode: u=rw,g=r,o=r
+      loop:
+        - values.yaml
+        - values.secret.yaml
+      tags: [kube_apps, ox8]
+    
+    - name: Run OX8
+      ansible.builtin.shell: ./run_ox8.sh
+      args:
+        chdir: "{{ app_basedir }}"
+      changed_when: true
+      tags: [kube_apps, ox8]

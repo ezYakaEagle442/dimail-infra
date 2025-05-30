@@ -29,8 +29,12 @@ location /customLogin {
 }
 
 location / {
-   proxy_pass http://{{ hostvars[groups['ox8'].0].priv_fqdn }}:8888/;
-   proxy_set_header Host {{ hostvars[groups['ox8'].0].tech_fqdn }};
+{% if (ox8_cidrs[cluster] | length) > 0 %}
+   proxy_pass https://{{ cluster }}.ox8.{{ host_domain.name }}/;
+{% else %}
+   proxy_pass http://{{ cluster }}.ox8.{{ host_domain.name }}:8888/;
+{% endif %}
+   proxy_set_header Host {{ cluster }}.ox8.{{ host_domain.name }};
    proxy_set_header X-Real-IP $remote_addr;
    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
    proxy_set_header X-Forwarded-Proto $scheme;

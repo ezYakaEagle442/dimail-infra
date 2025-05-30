@@ -22,16 +22,16 @@
     - /root/.kube         # for access to cluster
   tags: [always]
     
-- name: Copy k3s credential file
-  ansible.builtin.copy:
-    src: /etc/rancher/k3s/k3s.yaml
-    dest: /root/.kube/config
-    remote_src: true
-    owner: root
-    group: root
-    mode: u=rw,g=r,o=
-  when: "not ansible_check_mode"
-  tags: [always]
+# - name: Copy k3s credential file
+#  ansible.builtin.copy:
+#    src: /etc/rancher/k3s/k3s.yaml
+#    dest: /root/.kube/config
+#    remote_src: true
+#    owner: root
+#    group: root
+#    mode: u=rw,g=r,o=
+#  when: "not ansible_check_mode"
+#  tags: [always]
 
 - name: Copy kustomization files for ingress-nginx
   ansible.builtin.copy: 

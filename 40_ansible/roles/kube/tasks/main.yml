@@ -1,0 +1,32 @@
+# Install kube node (control-plane + first worker + kube_proxy)
+- name: Install k3s if needed
+  ansible.builtin.include_tasks: k3s_kube.yml
+  when: "kube_flavor == 'k3s' and 'kube' in group_names"
+  tags: [kube]
+
+- name: Install rke2 if needed
+  ansible.builtin.include_tasks: rke2_kube.yml
+  when: "kube_flavor == 'rke2' and 'kube' in group_names"
+  tags: [kube]
+
+# Install workers
+- name: Install k3s worker if needed
+  ansible.builtin.include_tasks: k3s_kube_worker.yml
+  when: "kube_flavor == 'k3s' and 'kube_worker' in group_names"
+  tags: [kube, kube_worker]
+
+- name: Install rke2 if needed
+  ansible.builtin.include_tasks: rke2_kube_worker.yml
+  when: "kube_flavor == 'rke2' and 'kube_worker' in group_names"
+  tags: [kube, kube_worker]
+
+# Install kubectl
+- name: Install tools
+  ansible.builtin.include_tasks: tools.yml
+  when: "'kubectl' in group_names"
+  tags: [kube, kubectl]
+ 
+- name: Setup users
+  ansible.builtin.include_tasks: users.yml
+  when: "'kubectl' in group_names"
+  tags: [kube, kubectl]

@@ -273,6 +273,11 @@ locals {
               proto = "tcp",
               from = "${outscale_vm.hosts[server_name].private_ip}/32",
               port = split(":", target)[1]
+            }, {
+              name = "kube_${app_name}_from_${server_name}",
+              proto = "tcp",
+              from = "${outscale_vm.hosts[server_name].public_ip}/32",
+              port = split(":", target)[1]
             }] : [])
         ]...)
       }
@@ -288,7 +293,7 @@ locals {
               contains(kube_apps, app_name) && contains(local.servers_roles[from_server_name].roles, split(":", service)[0]) ? [{
                 "name" = "kube_${app_name}_from_${from_server_name}",
                 "proto" = "tcp",
-                "ip_ranges" = ["${outscale_vm.hosts[from_server_name].private_ip}/32"],
+                "ip_ranges" = ["${outscale_vm.hosts[from_server_name].private_ip}/32", "${outscale_vm.hosts[from_server_name].public_ip}/32"],
                 "port" = split(":", service)[1]}] : [] 
             ]
           ]

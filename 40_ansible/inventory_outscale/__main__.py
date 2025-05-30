@@ -143,7 +143,7 @@ def build_inventory(instances, volumes):
             if "kubectl" in roles:
                 kubes = get_tag(instance, "kubes")
                 if kubes == "" or kubes is None:
-                    raise Exception(f"Pour les kubectl, il faut un kubes (failes: {name})")
+                    raise Exception(f"Pour les kubectl, il faut un kubes (failed: {name})")
                 hostvars["kubes"] = kubes.split(',')
                 kube_apps = get_tag(instance, "kube_apps")
                 if kube_apps == "" or kube_apps is None:
@@ -156,6 +156,9 @@ def build_inventory(instances, volumes):
 
             if "kube_worker" in roles:
                 control_plane = get_tag(instance, "control_plane")
+                if control_plane == "" or control_plane is None:
+                    raise Exception(f"Pour les kube_worker, il faut un contol_plane (failed: {name})")
+                hostvars["control_plane"] = control_plane
 
             # check for public IP
             is_public = get_tag(instance, "Is_public")
@@ -188,7 +191,12 @@ def build_inventory(instances, volumes):
                 hostvars["ox8_clusters"] = ox8_clusters
                 hostvars["ox8_cidrs"] = {}
                 for cluster in ox8_clusters:
-                    hostvars["ox8_cidrs"][cluster] = get_tag(instance, f"{cluster}_cidr").split(",")
+                    ox8_cidrs = get_tag(instance, f"{cluster}_cidr")
+                    if ox8_cidrs == "":
+                        ox8_cidrs = []
+                    else:
+                        ox8_cidrs = ox8_cidrs.split(",")
+                    hostvars["ox8_cidrs"][cluster] = ox8_cidrs
 
             inventory.inventory["_meta"]["hostvars"][name] = hostvars
     return inventory

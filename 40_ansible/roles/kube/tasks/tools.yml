@@ -10,7 +10,7 @@
 
 - name: Add kubectl autocomplete
   ansible.builtin.shell:
-    cmd: "/usr/local/bin/kubectl completion bash > /etc/bash_completion.d/kubectl"
+    cmd: "mkdir -p /etc/bash_completion.d && /usr/local/bin/kubectl completion bash > /etc/bash_completion.d/kubectl"
     creates: /etc/bash_completion.d/kubectl
   tags: [always]
 

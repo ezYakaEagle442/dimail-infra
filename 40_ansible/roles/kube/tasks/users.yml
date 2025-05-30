@@ -1,0 +1,49 @@
+- name: create user
+  ansible.builtin.include_role:
+    name: setup_user
+  vars:
+    system_username: "kube_{{ item }}"
+  with_items: "{{ kubes }}"
+  tags: [always]
+
+- name: create $HOME/.kube directory
+  ansible.builtin.file:
+    name: "/home/kube_{{ item }}/.kube"
+    state: directory
+    owner: "kube_{{ item }}"
+    group: "kube_{{ item }}"
+    mode: "u=rwx,g=,o="
+  with_items: "{{ kubes }}"
+  tags: [always]
+
+- name: fetch cluster credential file (k3s flavor)
+  ansible.builtin.fetch:
+    src: "/etc/rancher/k3s/k3s.yaml"
+    dest: "/tmp/kube_{{ item }}"
+    flat: true
+  with_items: "{{ kubes }}"
+  when: "kube_flavor == 'k3s'"
+  delegate_to: "{{ item }}"
+  tags: [always] 
+
+- name: copy cluster credential files (k3s flavor)
+  ansible.builtin.copy:
+    src: "/tmp/kube_{{ item }}"
+    dest: "/home/kube_{{ item }}/.kube/config"
+    owner: "kube_{{ item }}"
+    group: "kube_{{ item }}"
+    mode: u=rwx,g=,o=
+  with_items: "{{ kubes }}"
+
+- name: fix ip address in credential files
+  ansible.builtin.command: "sed -i 's/127.0.0.1/{{ hostvars[item].private_ip }}/g' ~/.kube/config"
+  become_user: "kube_{{ item }}"
+  become: true
+  with_items: "{{ kubes }}"
+
+- name: remove local temporary files
+  ansible.builtin.file:
+    name: "/tmp/kube_{{ item }}"
+    state: "absent"
+  with_items: "{{ kubes }}"
+  tags: [always]
