@@ -51,6 +51,7 @@ variable "servers" {
     ox_sql        = optional(string)
     control_plane = optional(string)
     kubes         = optional(list(string)) 
+    kube_flavor   = optional(string)
     local_volumes = list(object({
       device_name = string,
       size        = number,

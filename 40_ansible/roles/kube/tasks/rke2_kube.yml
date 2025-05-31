@@ -1,0 +1,39 @@
+---
+- name: Is rke2 already installed ?
+  ansible.builtin.stat:
+    path: "/usr/local/bin/rke2"
+  register: rke2_binary
+  tags: [always]
+
+- name: Install rke2
+  ansible.builtin.shell: curl -sfL https://get.rke2.io | sh -
+  when: not rke2_binary.stat.exists 
+  tags: [always]
+
+- name: Create rke2 config directories
+  ansible.builtin.file:
+    name: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: u=rwx,g=rx,o=rx
+  with_items:
+    - /etc/rancher
+    - /etc/rancher/rke2
+  tags: [kube_worker]
+
+- name: Configure rke2 CNI and servicelb
+  ansible.builtin.copy:
+    src: rke2-config.yaml
+    dest: /etc/rancher/rke2/config.yaml
+    owner: root
+    group: root
+    mode: u=rw,g=r,o=r
+  tags: [always] 
+
+- name: Enable and start rke2
+  ansible.builtin.systemd:
+    name: rke2-server
+    state: started
+    enabled: true
+  tags: [always]

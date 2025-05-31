@@ -48,6 +48,9 @@ locals {
         contains(local.servers_roles[name].roles, "ox") ? {
           "ox_sql" : server.ox_sql,
         } : {},
+        contains(server.roles, "kube") ? {
+          "kube_flavor": server.kube_flavor,
+        } : {},
         contains(server.roles, "kube_worker") ? {
           "control_plane": server.control_plane,
         } : {},

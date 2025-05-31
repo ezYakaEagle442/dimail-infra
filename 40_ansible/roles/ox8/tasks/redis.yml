@@ -13,7 +13,7 @@
         repo_name: redis-operator
         repo_url: https://spotahome.github.io/redis-operator
         force_update: false
-      tags: [kube_apps, ox8]
+      tags: [always]
     
     - name: Setup Redis operator
       kubernetes.core.helm:
@@ -22,7 +22,16 @@
         chart_version: v3.2.9
         release_namespace: redis-operator
         create_namespace: true
-      tags: [kube_apps, ox8]
+      tags: [always]
       register: helm_redis_upgrade
       when: "not ansible_check_mode"
       changed_when: not helm_redis_upgrade.status == "Already deploy"
+
+    - name: Setup Redis failover for OX8
+      kubernetes.core.helm:
+        name: redis
+        chart_ref: /home/kube_{{ kube }}/apps/{{ app }}/operation-guides-main/batteries/redis/helm/failover
+        release_namespace: ox8
+        create_namespace: true
+      tags: [always]
+

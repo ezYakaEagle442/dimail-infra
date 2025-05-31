@@ -1,0 +1,3 @@
+cni: flannel
+enable-servicelb: true
+disable: rke2-ingress-nginx

@@ -30,3 +30,11 @@
   ansible.builtin.include_tasks: users.yml
   when: "'kubectl' in group_names"
   tags: [kube, kubectl]
+
+- name: Setup ingress-nginx
+  ansible.builtin.include_tasks: ingress_nginx.yml
+  when: "'kubectl' in group_names"
+  with_items: "{{ kubes }}"
+  loop_control:
+    loop_var: kube
+  tags: [kube, kubectl]

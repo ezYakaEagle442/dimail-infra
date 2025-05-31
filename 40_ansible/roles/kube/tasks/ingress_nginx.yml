@@ -1,0 +1,26 @@
+- name: Create essential folders
+  ansible.builtin.file:
+    name: "/home/kube_{{ kube }}/ingress-nginx"
+    state: directory
+    owner: "kube_{{ kube }}"
+    group: "kube_{{ kube }}"
+    mode: u=rwx,g=rx,o=
+  tags: [always]
+   
+- name: Copy kustomization files for ingress-nginx
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/home/kube_{{ kube }}/ingress-nginx/{{ item }}"
+    owner: "kube_{{ kube }}"
+    group: "kube_{{ kube }}"
+    mode: u=rw,g=r,o=
+  with_items:
+    - kustomization.yaml
+    - patch-nginx-service.yaml
+  tags: [always]
+
+- name: "Install kubernetes ingress-nginx in kube {{ kube }}" 
+  ansible.builtin.command: kubectl apply -k /home/kube_{{ kube }}/ingress-nginx/
+  become_user: "kube_{{ kube }}"
+  become: true
+  tags: [always]

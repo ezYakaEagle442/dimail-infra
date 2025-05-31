@@ -154,6 +154,12 @@ def build_inventory(instances, volumes):
                     hostvars[f"{app_name}_app"] = get_tag(instance, f"{app_name}_app")
                     hostvars[f"{app_name}_kube"] = get_tag(instance, f"{app_name}_kube")
 
+            if "kube" in roles:
+               kube_flavor = get_tag(instance, "kube_flavor")
+               if kube_flavor not in ["k3s", "rke2"]:
+                    raise Exception(f"Pour les kubes, il faut kube_flavor = k3s | rke2 (failed: {name})")
+               hostvars["kube_flavor"] = kube_flavor
+
             if "kube_worker" in roles:
                 control_plane = get_tag(instance, "control_plane")
                 if control_plane == "" or control_plane is None:

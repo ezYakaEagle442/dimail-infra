@@ -211,7 +211,8 @@ locals {
           local.rules_with_ip[role]
         ] 
       ], local.kube_services_rules_for_server[name],
-         can(local.rules_for_kube_servers[name]) ? local.rules_for_kube_servers[name] : [],
+         can(local.rules_for_k3s_servers[name]) ? local.rules_for_k3s_servers[name] : [],
+         can(local.rules_for_rke2_servers[name]) ? local.rules_for_rke2_servers[name] : [],
          can(local.rules_from_kubectl[name]) ? local.rules_from_kubectl[name] : [],
     ])
   }
@@ -301,15 +302,24 @@ locals {
       ])
     }
   
-  servers_for_kube = merge(flatten([
+  # Map vers les serveurs de chaque clusters k3s
+  servers_for_k3s = merge(flatten([
     for kube_name, kube in var.servers: 
-      contains(kube.roles, "kube") ? [{ "${kube_name}": flatten(concat([kube_name], [
+      contains(kube.roles, "kube") && kube.kube_flavor == "k3s" ? [{ "${kube_name}": flatten(concat([kube_name], [
         for worker_name, worker in var.servers: 
           worker["control_plane"] == kube_name ? [worker_name] : []
       ]))}] : []])...)
 
-  rules_for_kube_servers = merge(flatten([ 
-    for kube, servers in local.servers_for_kube: {
+  # Map vers les serveurs de chaque cluster rke2
+  servers_for_rke2 = merge(flatten([
+    for kube_name, kube in var.servers:
+      contains(kube.roles, "kube") && kube.kube_flavor == "rke2" ? [{ "${kube_name}": flatten(concat([kube_name], [
+        for worker_name, worker in var.servers:
+          worker["control_plane"] == kube_name ? [worker_name] : []
+      ]))}] : []])...)
+
+  rules_for_k3s_servers = merge(flatten([ 
+    for kube, servers in local.servers_for_k3s: {
       for to_server in servers:  
         to_server => [
            for from_server in servers: from_server == to_server ? [] : [{
@@ -343,18 +353,58 @@ locals {
       } 
     ])...)
 
-    rules_from_kubectl = merge(flatten([
-      for kubectl_name, kubectl_server in var.servers : [
-        for kube_name, kube_server in var.servers :
-          contains(kubectl_server.kubes == null ? [] : kubectl_server.kubes, kube_name) ? {
-            "${kube_name}" = [{
-              "name" = "kubectl_${kubectl_name}_to_${kube_name}_api"
-              "proto" = "tcp",
-              "ip_ranges"= ["${outscale_vm.hosts[kubectl_name].private_ip}/32"],
-              "port"= "6443"
-            }]} : {} 
+  rules_for_rke2_servers = merge(flatten([  
+    for kube, servers in local.servers_for_rke2: {
+      for to_server in servers:
+        to_server => [
+           for from_server in servers: from_server == to_server ? [] : [{
+               "name" = "kube_trafic_${to_server}_${from_server}_api"
+               "proto" = "tcp",
+               "ip_ranges"= ["${outscale_vm.hosts[from_server].private_ip}/32"],
+               "port"= "6443"
+             },{
+               "name" = "kube_tafic_${to_server}_${from_server}_rke2_supervisor"
+               "proto" = "tcp",
+               "ip_ranges"=["${outscale_vm.hosts[from_server].private_ip}/32"],
+               "port"= "9345"
+             },{
+               "name" = "kube_tafic_${to_server}_${from_server}_rke2_metrics"
+               "proto" = "tcp",
+               "ip_ranges"=["${outscale_vm.hosts[from_server].private_ip}/32"],
+               "port"= "10250"
+             },{
+               "name" = "kube_trafic_${to_server}_${from_server}_etcd"
+               "proto" = "tcp",
+               "ip_ranges"=["${outscale_vm.hosts[from_server].private_ip}/32"],
+               "port"= "2379-2381"
+             },{
+               "name" = "kube_tafic_${to_server}_${from_server}_rke2_nodeport"
+               "proto" = "tcp",
+               "ip_ranges"=["${outscale_vm.hosts[from_server].private_ip}/32"],
+               "port"= "30000-32767"
+             },{
+               "name" = "kube_tafic_${to_server}_${from_server}_rke2_flannel"
+               "proto" = "udp",
+               "ip_ranges"=["${outscale_vm.hosts[from_server].private_ip}/32"],
+               "port"= "4789"
+             }
+           ]
         ]
-      ])...)
+      } 
+    ])...)
+
+  rules_from_kubectl = merge(flatten([
+    for kubectl_name, kubectl_server in var.servers : [
+      for kube_name, kube_server in var.servers :
+        contains(kubectl_server.kubes == null ? [] : kubectl_server.kubes, kube_name) ? {
+          "${kube_name}" = [{
+            "name" = "kubectl_${kubectl_name}_to_${kube_name}_api"
+            "proto" = "tcp",
+            "ip_ranges"= ["${outscale_vm.hosts[kubectl_name].private_ip}/32"],
+            "port"= "6443"
+          }]} : {} 
+      ]
+    ])...)
 }
 
 output "toto" {
