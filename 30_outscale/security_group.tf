@@ -383,10 +383,25 @@ locals {
                "ip_ranges"=["${outscale_vm.hosts[from_server].private_ip}/32"],
                "port"= "30000-32767"
              },{
-               "name" = "kube_tafic_${to_server}_${from_server}_rke2_flannel"
+               "name" = "kube_tafic_${to_server}_${from_server}_rke2_cilium"
+               "proto" = "tcp",
+               "ip_ranges"=["${outscale_vm.hosts[from_server].private_ip}/32"],
+               "port"= "4240"
+             },{
+               "name" = "kube_tafic_${to_server}_${from_server}_rke2_cilium"
                "proto" = "udp",
                "ip_ranges"=["${outscale_vm.hosts[from_server].private_ip}/32"],
-               "port"= "4789"
+               "port"= "8472"
+             },{
+               "name" = "kube_tafic_${to_server}_${from_server}_rke2_cilium"
+               "proto" = "udp",
+               "ip_ranges"=["${outscale_vm.hosts[from_server].private_ip}/32"],
+               "port"= "51871"
+             },{
+               "name" = "kube_tafic_${to_server}_${from_server}_rke2_cilium"
+               "proto" = "icmp",
+               "ip_ranges"=["${outscale_vm.hosts[from_server].private_ip}/32"],
+               "port"= "-1"
              }
            ]
         ]
@@ -407,13 +422,6 @@ locals {
     ])...)
 }
 
-output "toto" {
-  value = local.rules_from_kubectl
-}
-output "security_group_rules" {
-  value = local.rules_with_names
-}
-
 resource "outscale_security_group" "sg_server" {
   for_each    = { for name, server in var.servers : name => server }
   description = "security group for virtual machine ${each.key}"
@@ -428,7 +436,7 @@ resource "outscale_security_group" "sg_server" {
 }
 
 resource "outscale_security_group_rule" "server_rules" {
-  for_each          = tomap(local.server_rules)
+  for_each          = local.server_rules
   flow              = "Inbound"
   security_group_id = outscale_security_group.sg_server[each.key].security_group_id
   dynamic "rules" {

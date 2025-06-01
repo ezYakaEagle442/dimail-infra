@@ -3,12 +3,12 @@
   ansible.builtin.stat:
     path: "/usr/local/bin/rke2"
   register: rke2_binary
-  tags: [always]
+  tags: [kube]
 
 - name: Install rke2
   ansible.builtin.shell: curl -sfL https://get.rke2.io | sh -
   when: not rke2_binary.stat.exists 
-  tags: [always]
+  tags: [kube]
 
 - name: Create rke2 config directories
   ansible.builtin.file:
@@ -20,7 +20,11 @@
   with_items:
     - /etc/rancher
     - /etc/rancher/rke2
-  tags: [kube_worker]
+    - /var/lib/rancher
+    - /var/lib/rancher/rke2
+    - /var/lib/rancher/rke2/server
+    - /var/lib/rancher/rke2/server/manifests
+  tags: [kube]
 
 - name: Configure rke2 CNI and servicelb
   ansible.builtin.copy:
@@ -29,11 +33,20 @@
     owner: root
     group: root
     mode: u=rw,g=r,o=r
-  tags: [always] 
+  tags: [kube] 
+
+- name: Configure cilium for kube-api
+  ansible.builtin.template:
+    src: rke2-cilium-config.yaml.j2
+    dest: /var/lib/rancher/rke2/server/manifests/rke2-cilium-config.yaml
+    owner: root
+    group: root
+    mode: u=rw,g=r,o=r
+  tags: [kube]
 
 - name: Enable and start rke2
   ansible.builtin.systemd:
     name: rke2-server
     state: started
     enabled: true
-  tags: [always]
+  tags: [kube]

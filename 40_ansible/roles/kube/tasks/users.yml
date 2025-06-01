@@ -2,58 +2,30 @@
   ansible.builtin.include_role:
     name: setup_user
   vars:
-    system_username: "kube_{{ item }}"
-  with_items: "{{ kubes }}"
+    system_username: "kube_{{ kube }}"
   tags: [always]
 
 - name: create $HOME/.kube directory
   ansible.builtin.file:
-    name: "/home/kube_{{ item }}/.kube"
+    name: "/home/kube_{{ kube }}/.kube"
     state: directory
-    owner: "kube_{{ item }}"
-    group: "kube_{{ item }}"
+    owner: "kube_{{ kube }}"
+    group: "kube_{{ kube }}"
     mode: "u=rwx,g=,o="
-  with_items: "{{ kubes }}"
   tags: [always]
 
-- name: fetch kube_config file (k3s flavored control-plane)
-  ansible.builtin.fetch:
-    src: "/etc/rancher/k3s/k3s.yaml"
-    dest: "/tmp/kube_{{ item }}"
-    flat: true
-  with_items: "{{ kubes }}"
-  when: "hostvars[item]['kube_flavor'] == 'k3s'"
-  delegate_to: "{{ item }}"
+- name: Fetch kube_config file
+  ansible.builtin.slurp:
+    src: "/etc/rancher/{{ kube_flavor }}/{{ kube_flavor }}.yaml"
+  delegate_to: "{{ kube }}"
+  register: kube_config_file
   tags: [always] 
 
-- name: fetch kube_config file (rke2 flavored control-plane)
-  ansible.builtin.fetch:
-    src: "/etc/rancher/rke2/rke2.yaml"
-    dest: "/tmp/kube_{{ item }}"
-    flat: true
-  with_items: "{{ kubes }}"
-  when: "hostvars[item]['kube_flavor'] == 'rke2'"
-  delegate_to: "{{ item }}"
-  tags: [always]
-
-- name: copy cluster credential files (k3s flavor)
+- name: Install cluster credential files (k3s flavor)
   ansible.builtin.copy:
-    src: "/tmp/kube_{{ item }}"
-    dest: "/home/kube_{{ item }}/.kube/config"
-    owner: "kube_{{ item }}"
-    group: "kube_{{ item }}"
+    dest: "/home/kube_{{ kube }}/.kube/config"
+    owner: "kube_{{ kube }}"
+    group: "kube_{{ kube }}"
     mode: u=rwx,g=,o=
-  with_items: "{{ kubes }}"
-
-- name: fix ip address in credential files
-  ansible.builtin.command: "sed -i 's/127.0.0.1/{{ hostvars[item].private_ip }}/g' ~/.kube/config"
-  become_user: "kube_{{ item }}"
-  become: true
-  with_items: "{{ kubes }}"
-
-- name: remove local temporary files
-  ansible.builtin.file:
-    name: "/tmp/kube_{{ item }}"
-    state: "absent"
-  with_items: "{{ kubes }}"
+    content: "{{ kube_config_file.content | b64decode | replace('127.0.0.1', hostvars[kube]['private_ip']) }}"
   tags: [always]
