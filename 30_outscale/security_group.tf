@@ -7,6 +7,35 @@ locals {
       ]
     }
   }
+
+  all_roles = distinct(flatten([ for name, roles in local.servers_roles: roles ])
+
+  ip_ranges_for_server = {
+    for server_name, server in var.servers:
+      server_name => flatten([
+            "${outscale_vm[server_name].private_ip}/32"
+            can(outscale_vm[server_name].public_ip) ? ["${outscale_vm[server_name].public_ip}/32"] : []
+      ])
+  }
+  ip_ranges_for_role = { 
+    for role in local.all_roles: 
+      role => flatten([
+        for server_name, server in var.servers:
+          contains(local.server_roles[server_name], role) ? local.ip_ranges_for_server[server_name] : []
+      ])
+  }
+
+  ip_ranges_for_kube_app = {
+    for app_name, app in var.kube_apps:
+      app_name => flatten([
+        for server_name, server in local.servers:
+            contains(server.role, "kube") && server_name == app.kube ? local.ip_ranges_for_server[server_name] : []
+        ] + [
+        for server_name, server in local.servers:
+            contains(server.role, "kube_worker") && server.control_plane == app.kube ? local.ip_ranges_for_server[server_name] : []
+        ]
+      ])
+  }
   security_groups = {
     "all" = [
       { name = "ssh", proto = "tcp", from = "bastion", port = "22" },
