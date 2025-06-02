@@ -31,7 +31,7 @@
       kubernetes.core.helm:
         name: redis
         chart_ref: /home/kube_{{ kube }}/apps/{{ app }}/operation-guides-main/batteries/redis/helm/failover
-        release_namespace: ox8
+        release_namespace: "{{ kube_app }}"
         create_namespace: true
       tags: [always]
 

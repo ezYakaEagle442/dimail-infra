@@ -1,7 +1,3 @@
-environments:
-  beefy:
-    values:
-      - version: 8.36.314
 ---
 repositories:
   - name: ox8
@@ -10,14 +6,14 @@ repositories:
 
 releases:
   - name: extra
-    namespace: ox8
+    namespace: "{{ kube_app }}" 
     chart: ./extra
     values:
       - values.yaml
       - values.secret.yaml
   - name: ox8
     version: 8.36.314
-    namespace: ox8
+    namespace: "{{ kube_app }}"
     chart: ox8/appsuite
     values:
       - values.yaml

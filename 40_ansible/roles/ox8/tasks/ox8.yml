@@ -11,7 +11,7 @@
           apiVersion: v1
           kind: Namespace
           metadata:
-            name: ox8
+            name: "{{ kube_app }}"
       tags: [kube_apps, ox8]
     
     - name: Setup base dir for apps
@@ -41,17 +41,27 @@
         dest: "{{ app_basedir }}/{{ item }}"
         owner: "kube_{{ kube }}"
         group: "kube_{{ kube }}"
-        mode: u=rwx,g=rx,o=
+        mode: u=rw,g=r,o=
       with_items:
-        - helmfile.yaml
         - patch.yaml
         - extra/Chart.yaml
         - extra/templates/dimail-api-egress.yaml
         - extra/templates/dimail-ui-8.yaml
       tags: [kube_apps, ox8]
+
+    - name: Generate helm files
+      ansible.builtin.template:
+        src: "{{ item }}"
+        dest: "{{ app_basedir }}/{{ item }}"
+        owner: "kube_{{ kube }}"
+        group: "kube_{{ kube }}"
+        mode: u=rw,g=r,o=
+      with_items:
+        - helmfile.yaml
+      tags: [kube_apps, ox8]
     
-    - name: Copy run_ox8.sh script
-      ansible.builtin.copy:
+    - name: Generate executable run_ox8.sh script
+      ansible.builtin.template:
         src: run_ox8.sh
         dest: "{{ app_basedir }}/run_ox8.sh"
         owner: "kube_{{ kube }}"
