@@ -1,0 +1,128 @@
+---
+- name: Check api_server has api_sql
+  when: "'api_server' in group_names"
+  ansible.builtin.assert:
+    quiet: true
+    fail_msg: "La machine avec le rôle 'api_server' doit avoir un attribut 'api_sql' valide"
+    that:
+      - ( api_sql | check_sql(hostvars) ) == "OK"
+  tags: [check, check_sql]
+
+- name: Check smtp and mx have smtp_sql
+  when: "'smtp' in group_names or 'mx' in group_names"
+  ansible.builtin.assert:
+    quiet: true
+    fail_msg: "Les machines avec le rôle 'smtp' ou 'mx' doivent avoir un attribut 'smtp_sql' valide"
+    that:
+      - ( smtp_sql | check_sql(hostvars) ) == "OK"
+  tags: [check, check_sql]
+
+- name: Check imap_store and imap_front have imap_sql
+  when: "'imap_store' in group_names or 'imap_front' in group_names"
+  ansible.builtin.assert:
+    quiet: true
+    fail_msg: "Les machines avec le rôle 'imap_front' ou 'imap_store' doivent avoir un attribut 'imap_sql' valide"
+    that:
+      - ( imap_sql | check_sql(hostvars) ) == "OK"
+  tags: [check, check_sql]
+
+- name: Check ox has ox_sql
+  when: "'ox' in group_names"
+  ansible.builtin.assert:
+    quiet: true
+    fail_msg: "Les machines avec le rôle 'ox' doivent avoir un attribut 'ox_sql' valide"
+    that:
+      - ( ox_sql | check_sql(hostvars) ) == "OK"
+  tags: [check, check_sql]
+
+- name: Check ox has ox_name
+  when: "'ox' in group_names"
+  ansible.builtin.assert:
+    quiet: true
+    fail_msg: "Les machines avec le rôle 'ox' doivent avoir un attribut 'ox_name'"
+    that:
+      - ox_name is defined and ox_name != ""
+  tags: [check, check_ox]
+
+- name: Check ox has a valid ox_store
+  when: "'ox' in group_names"
+  ansible.builtin.assert:
+    quiet: true
+    fail_msg: "Les machines avec le rôle 'ox' doivent avoir un attribut 'ox_store' qui vaut 'file' ou 's3'"
+    that:
+      - ox_store is defined
+      - ox_store in [ "file", "s3" ]
+  tags: [check, check_ox]
+
+- name: Check ox has a valid ox_params
+  when: "'ox' in group_names"
+  ansible.builtin.assert:
+    quiet: true
+    fail_msg: "Les machines avec le rôle 'ox' doivent avoir un attribut 'ox_params' valide"
+    that:
+      - ( ox_params | type_debug ) == 'list'
+      - '"oidc" in ox_params or "imap" in ox_params'
+      - not ( "oidc" in ox_params and "imap" in ox_params )
+  tags: [check, check_ox]
+
+- name: Check kube flavor is valid
+  when: "'kube' in group_names"
+  ansible.builtin.assert:
+    quiet: true
+    fail_msg: "Les seules variété de kube connues sont 'k3s' et 'rke2'"
+    that:
+      - kube_flavor is defined
+      - kube_flavor in [ "k3s", "rke2" ]
+  tags: [check, check_kube]
+
+- name: Check control_plane is a kube
+  when: "'kube_worker' in group_names"
+  ansible.builtin.assert:
+    quiet: true
+    fail_msg: "Les machines avec le rôle 'kube_worker' doivent référencer un control_plan qui soit un kube"
+    that:
+      - control_plane is defined
+      - control_plane in hostvars
+      - '"kube" in hostvars[control_plane].group_names'
+  tags: [check, check_rube]
+
+- name: Check kubes is defined for kubectl
+  when: "'kubectl' in group_names"
+  ansible.builtin.assert:
+    quiet: true
+    fail_msg: "Les machines avec le rôle 'kubectl' doivent avoir un attribut 'kubes' qui liste des kube et un attribut 'kube_apps' qui list des apps"
+    that:
+      - kubes is defined
+      - '( kubes | type_debug ) == "list"'
+      - kube_apps is defined
+      - '( kube_apps | type_debug ) == "list"'
+
+- name: Check kubes for kubectl
+  when: "'kubectl' in group_names"
+  ansible.builtin.assert:
+    quiet: true
+    fail_msg: "Les machines avec le rôle 'kubectl' ne doivent référencer que des kube dans kubes"
+    that:
+      - kube_name in hostvars
+      - '"kube" in hostvars[kube_name].group_names'
+  with_items: "{{ kubes }}"
+  loop_control:
+    loop_var: kube_name
+  tags: [check, check_kube]
+
+- name: Check kube_apps for kubectl
+  when: "'kubectl' in group_names"
+  ansible.builtin.assert:
+    quiet: true
+    fail_msg: "Les machines avec le rôle 'kubectl' doivent avoir un kube_apps valide"
+    that:
+      - '"{{app_name}}_kube" in hostvars[inventory_hostname]'
+      - '"{{app_name}}_app" in hostvars[inventory_hostname]'
+      - hostvars[inventory_hostname]["{{app_name}}_kube"] in hostvars
+      - '"kube" in hostvars[hostvars[inventory_hostname]["{{app_name}}_kube"]].group_names'
+  with_items: "{{ kube_apps }}"
+  loop_control:
+    loop_var: app_name
+  tags: [check, check_kube]
+
+

@@ -45,8 +45,11 @@ locals {
         contains(server.roles, "api_server") ? {
           "api_sql" : server.api_sql,
         } : {},
-        contains(local.servers_roles[name].roles, "ox") ? {
+        contains(server.roles, "ox") ? {
           "ox_sql" : server.ox_sql,
+          "ox_name" : server.ox_name,
+          "ox_store" : server.ox_store,
+          "ox_params" : join(",", server.ox_params),
         } : {},
         contains(server.roles, "kube") ? {
           "kube_flavor": server.kube_flavor,

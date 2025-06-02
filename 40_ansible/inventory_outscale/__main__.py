@@ -46,6 +46,24 @@ def get_instances_config(outscale_fcu):
 
     return build_inventory(instances, volumes)
 
+role_specific_tags = {
+  "sql_master":  [ "sql_server_id" ],
+  "imap_front":  [ "imap_sql" ],
+  "imap_store":  [ "imap_sql" ],
+  "smtp":        [ "smtp_sql" ],
+  "mx":          [ "smtp_sql" ],
+  "api_server":  [ "api_sql" ],
+  "ox":          [ "ox_sql", "ox_name", "ox_store" ],
+  "kube":        [ "kube_flavor" ],
+  "kube_worker": [ "control_plane" ],
+}
+
+role_specific_lists = {
+  "ox":           [ "ox_params" ],
+  "backup_sql" :  [ "backup_sql_src" ],
+  "backup_mail" : [ "backup_mail_src" ],
+  "kubectl":      [ "kubes", "kube_apps" ],
+}
 
 def build_inventory(instances, volumes):
     inventory = Inventory()
@@ -87,84 +105,28 @@ def build_inventory(instances, volumes):
             # populate roles in inventory
             roles = get_tag(instance, "Roles").split(",")
             for role in roles:
-                params = []
-                if ":" in role:
-                    role, txt = role.split(":",2)
-                    params = txt.split("+")
-                    for param in params:
-                        if "=" in param:
-                            key, value = param.split("=",2)
-                            hostvars[f"{role}_{key}"] = value
                 if role not in inventory.inventory:
-                    inventory.inventory[role] = {"hosts": []}
-                if len(params) > 0:
-                    hostvars[f"{role}_params"] = params
+                    inventory.inventory[role] = {
+                        "hosts": []
+                    }
                 inventory.inventory[role]["hosts"].append(name)
-
-            # Role-specific informations
-            if "sql_master" in roles:
-                sql_server_id = get_tag(instance, "sql_server_id")
-                if sql_server_id == "" or sql_server_id is None:
-                    raise Exception(f"Pour les sql_master, il faut un sql_server_id (failed: {name})")
-                hostvars["sql_server_id"] = sql_server_id
-            if "imap_front" in roles or "imap_store" in roles:
-                imap_sql = get_tag(instance, "imap_sql")
-                if imap_sql == "" or imap_sql is None:
-                    raise Exception(f"Pour les imap_front, il faut un imap_sql (failed: {name})")
-                hostvars["imap_sql"] = imap_sql
-            if "smtp" in roles or "mx" in roles:
-                smtp_sql = get_tag(instance, "smtp_sql")
-                if smtp_sql == "" or smtp_sql is None:
-                    raise Exception(f"Pour les smtp et les mx, il faut un smtp_sql (failed: {name})")
-                hostvars["smtp_sql"] = smtp_sql
-            if "api_server" in roles:
-                api_sql = get_tag(instance, "api_sql")
-                if api_sql == "" or api_sql is None:
-                    raise Exception(f"Pour les api_server, il faut un api_sql (failed: {name})")
-                hostvars["api_sql"] = api_sql
-
-            # FIXME Pour OX, c'est plus compliqué :)
-            ox_sql = get_tag(instance, "ox_sql")
-            if ox_sql != "" and ox_sql != None:
-                hostvars["ox_sql"] = ox_sql
-
-            if "backup_sql" in roles:
-                backup_sql_src = get_tag(instance, "backup_sql_src")
-                if backup_sql_src == "" or backup_sql_src is None:
-                    raise Exception(f"Pour les backup_sql, il faut un backup_sql_src (failed: {name})")
-                hostvars["backup_sql_src"] = backup_sql_src.split(',')
-
-            if "backup_mail" in roles:
-                backup_mail_src = get_tag(instance, "backup_mail_src")
-                if backup_mail_src == "" or backup_mail_src is None:
-                    raise Exception(f"Pour les backup_mail, il faut un backup_mail_src (failed: {name})")
-                hostvars["backup_mail_src"] = backup_mail_src.split(',')
+                if role in role_specific_tags:
+                    for tag in role_specific_tags[role]:
+                        val = get_tag(instance, tag)
+                        if val == "" or val is None:
+                            raise Exception(f"Pour le role '{role}' du serveur '{name}', il faut un '{tag}'")
+                        hostvars[tag] = val
+                if role in role_specific_lists:
+                    for tag in role_specific_lists[role]:
+                        val = get_tag(instance, tag)
+                        if val == "" or val is None:
+                            raise Exception(f"Pour le role '{role}' du server '{name}', il faut une liste '{tag}'")
+                        hostvars[tag] = val.split(',')
 
             if "kubectl" in roles:
-                kubes = get_tag(instance, "kubes")
-                if kubes == "" or kubes is None:
-                    raise Exception(f"Pour les kubectl, il faut un kubes (failed: {name})")
-                hostvars["kubes"] = kubes.split(',')
-                kube_apps = get_tag(instance, "kube_apps")
-                if kube_apps == "" or kube_apps is None:
-                    hostvars["kube_apps"] = []
-                else:
-                    hostvars["kube_apps"] = kube_apps.split(",")
                 for app_name in hostvars["kube_apps"]:
                     hostvars[f"{app_name}_app"] = get_tag(instance, f"{app_name}_app")
                     hostvars[f"{app_name}_kube"] = get_tag(instance, f"{app_name}_kube")
-
-            if "kube" in roles:
-               kube_flavor = get_tag(instance, "kube_flavor")
-               if kube_flavor not in ["k3s", "rke2"]:
-                    raise Exception(f"Pour les kubes, il faut kube_flavor = k3s | rke2 (failed: {name})")
-               hostvars["kube_flavor"] = kube_flavor
-
-            if "kube_worker" in roles:
-                control_plane = get_tag(instance, "control_plane")
-                if control_plane == "" or control_plane is None:
-                    raise Exception(f"Pour les kube_worker, il faut un contol_plane (failed: {name})")
-                hostvars["control_plane"] = control_plane
 
             # check for public IP
             is_public = get_tag(instance, "Is_public")
