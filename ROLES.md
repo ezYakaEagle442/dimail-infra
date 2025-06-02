@@ -57,6 +57,12 @@ Syntaxes possibles:
   et dont on copie les mails en rsync
 - **api_server**: c'est sur cette machine que tournera le conteneur avec l'API, le domaine
   api.domaine.technique.fr doit pointer ici
+- **kube**: un serveur kubernetes sera installé sur cette machine. variables obligatoires:
+  - **kube_flavor**: `rke2` ou `k3s`
+- **kube_worker**: un noeud kubernetes sera installé sur cette machine. Variables obligatoires:
+  - **control_plane**: doit contenir le nom du serveur à rejoindre
+- **kubectl**: les outils d'administration de kubernetes seront installés sur cette machine. Variables obligatoires:
+  - **kubes**: doit contenir la liste des serveurs à gérer
 
 Règles de gestion identifiées:
 - une machine peut avoir presque tous les rôles, sauf cas aberrants, ainsi...
@@ -67,6 +73,7 @@ Règles de gestion identifiées:
   les lectures SQL, c'est une nette amélioration des performances (surtout si le master est
   un peu loin sur le réseau), mais toutes les machines
   utilisant la même configuration vont utiliser le même slave en lecture...
+- **kube** et **kube_worker** doivent être sur des machines différentes
 
 Dans la configuration la plus simple, il y a une seule machine, donc pas de backup
 externe, et pas de supervision (elle pourrait peut-être prendre le rôle **monitor**
@@ -75,6 +82,7 @@ mais on n'a pas trop testé et ça n'a pas beaucoup de sens), elle prend les rô
 - **webfront**
 - **sql_master**
 - **ox**
+- **kube** et **kubectl**
 - **imap_front**
 - **imap_store**
 - **smtp**
@@ -95,6 +103,20 @@ Le trajet d'un mail entrant est le suivant (un peu aberrant pour le moment):
 - **solr**: fait l'indexation du nouveau mail
 
 ## Rôles ansible (pas à jour)
+
+### ox8
+Installation d'OpenXchange 8.
+Ce rôle nécessite l'installation d'un cluster kube interne à la plateforme.
+
+#### variables nécessaires
+##### machine webfront
+- `ox8_clusters`: liste des clusters ox8 disponibles
+- `ox8_cidrs`: map des clusters vers la liste des cidrs de clusters externes (ici, vide)
+
+##### machine kubectl
+- `kube_apps`: liste des clusters ox8 (i.e. `app_name` ) à installer dans kubernetes
+- `{{ app_name }}_app`: doit être égal à 'ox8', testé par le rôle ox8 pour savoir qu'il doit installer ox8 et pas autre chose. 
+- `{{ app_name }}_kube`: cible le cluster kube sur lequel doit être installé l'app par son nom. Ce cluster doit présent dans la variable `kubes`.
 
 ### cert_http
 
