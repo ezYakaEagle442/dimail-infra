@@ -191,6 +191,15 @@ resource "ovh_domain_zone_record" "system_DKIM" {
 
 # We make a CNAME in host_domain for k8s
 
+locals {
+
+  internal_ox8_clusters = merge(flatten([
+    for name, cluster in var.ox8_clusters:
+      endswith(cluster.kube_name, ".") ? [] : [{"${name}": cluster}]
+  ])...)
+
+}
+
 resource "ovh_domain_zone_record" "external" {
   for_each  = var.ox8_clusters
   zone      = data.ovh_domain_zone.host.name
@@ -198,4 +207,13 @@ resource "ovh_domain_zone_record" "external" {
   fieldtype = "CNAME"
   ttl       = var.ttl
   target    = each.value.kube_name
+}
+
+resource "ovh_domain_zone_record" "internal" {
+  for_each  = local.internal_ox8_clusters
+  zone      = data.ovh_domain_zone.host.name
+  subdomain = "${each.key}.ox8.priv"
+  fieldtype = "A"
+  ttl       = var.ttl
+  target    = outscale_vm.hosts[each.value.kube_name].private_ip
 }

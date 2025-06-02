@@ -181,7 +181,6 @@
     - ansible.builtin.include_role:
         name: kube
       tags: [kube, kube_worker, kubectl]
-  tags: [kube, kube_worker, kubectl]
 
 - name: Install kube_apps
   hosts: kubectl
@@ -189,7 +188,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: ox8
-  tags: [kube_apps, ox8]
+      tags: [kube_apps, ox8]
 
 - name: Install postfix on the smtp servers
   hosts: smtp, mx
