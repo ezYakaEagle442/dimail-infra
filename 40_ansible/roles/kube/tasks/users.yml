@@ -1,4 +1,4 @@
-- name: create user
+- name: create user (kube={{ kube }})
   ansible.builtin.include_role:
     name: setup_user
   vars:
