@@ -1,5 +1,5 @@
 ---
-- name: Setup ox8 only if app == 'ox8'
+- name: Setup ox8 only if app == 'ox8' (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
   when: "app == 'ox8'"
   become_user: "kube_{{ kube }}"
   become: true
@@ -14,7 +14,7 @@
             name: "{{ kube_app }}"
       tags: [kube_apps, ox8]
     
-    - name: Setup base dir for apps
+    - name: Setup base dir for apps (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       ansible.builtin.file:
         name: "/home/kube_{{ kube }}/{{ item }}"
         state: directory
@@ -28,14 +28,14 @@
         - apps/ox8/extra/templates
       tags: [kube_apps, ox8] 
 
-    - name: Download OX8 charts
+    - name: Download OX8 charts (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       ansible.builtin.unarchive:
         src: https://gitlab.open-xchange.com/appsuite/operation-guides/-/archive/main/operation-guides-main.tar.gz
         dest: "{{ app_basedir }}"
         remote_src: true
       tags: [kube_apps, ox8]
     
-    - name: Copy helm files
+    - name: Copy helm files (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       ansible.builtin.copy:
         src: "{{ item }}"
         dest: "{{ app_basedir }}/{{ item }}"
@@ -49,7 +49,7 @@
         - extra/templates/dimail-ui-8.yaml
       tags: [kube_apps, ox8]
 
-    - name: Generate helm files
+    - name: Generate helm files (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       ansible.builtin.template:
         src: "{{ item }}"
         dest: "{{ app_basedir }}/{{ item }}"
@@ -60,7 +60,7 @@
         - helmfile.yaml
       tags: [kube_apps, ox8]
     
-    - name: Generate executable run_ox8.sh script
+    - name: Generate executable run_ox8.sh script (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       ansible.builtin.template:
         src: run_ox8.sh
         dest: "{{ app_basedir }}/run_ox8.sh"
@@ -69,7 +69,7 @@
         mode: u=rwx,g=rx,o=
       tags: [kube_apps, ox8]
     
-    - name: Generate helm values files
+    - name: Generate helm values files (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       ansible.builtin.template:
         src: "{{ item }}.j2"
         dest: "{{ app_basedir }}/{{ item }}"
@@ -81,7 +81,7 @@
         - values.secret.yaml
       tags: [kube_apps, ox8]
     
-    - name: Run OX8
+    - name: Apply ox8 charts (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       ansible.builtin.shell: ./run_ox8.sh
       args:
         chdir: "{{ app_basedir }}"
