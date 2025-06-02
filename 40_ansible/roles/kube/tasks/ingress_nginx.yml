@@ -1,5 +1,4 @@
 - name: Install ingress-nginx (kube={{ kube }})"
-#  when: "hostvars[kube]['kube_flavor'] == 'k3s'"
   block:
     - name: "Create essential folders (kube={{ kube }})"
       ansible.builtin.file:
@@ -8,7 +7,7 @@
         owner: "kube_{{ kube }}"
         group: "kube_{{ kube }}"
         mode: u=rwx,g=rx,o=
-      tags: [always]
+      tags: [kube, kube_ingress]
        
     - name: "Copy kustomization files for ingress-nginx (kube={{ kube }})"
       ansible.builtin.copy:
@@ -20,10 +19,10 @@
       with_items:
         - kustomization.yaml
         - patch-nginx-service.yaml
-      tags: [always]
+      tags: [kube, kube_ingress]
     
     - name: "Install kubernetes ingress-nginx (kube={{ kube }})" 
       ansible.builtin.command: kubectl apply -k /home/kube_{{ kube }}/ingress-nginx/
       become_user: "kube_{{ kube }}"
       become: true
-      tags: [always]
+      tags: [kube, kube_ingress]

@@ -6,26 +6,26 @@
     owner: root
     group: root
     mode: u=rwx,g=rwx,o=rx
-  tags: [always]
+  tags: [kube, kubectl]
 
 - name: Add kubectl autocomplete
   ansible.builtin.shell:
     cmd: "mkdir -p /etc/bash_completion.d && /usr/local/bin/kubectl completion bash > /etc/bash_completion.d/kubectl"
     creates: /etc/bash_completion.d/kubectl
-  tags: [always]
+  tags: [kube, kubectl]
 
 - name: Add helm repository GPG Key
   ansible.builtin.apt_key:
     url: https://baltocdn.com/helm/signing.asc
     id: 294AC4827C1A168A
     state: present
-  tags: [always]
+  tags: [kube, kubectl]
 
 - name: Add helm repository
   ansible.builtin.apt_repository:
     repo: "deb [arch=amd64] https://baltocdn.com/helm/stable/debian/ all main"
     state: present
-  tags: [always]
+  tags: [kube, kubectl]
 
 - name: Install helm and python-kubernetes
   ansible.builtin.apt:
@@ -35,7 +35,7 @@
     state: present
     update_cache: yes
     cache_valid_time: 600
-  tags: [always]
+  tags: [kube, kubectl]
 
 - name: Install helmfile
   ansible.builtin.unarchive:
@@ -47,14 +47,14 @@
     owner: root
     group: root
     mode: u=rwx,g=rwx,o=rx
-  tags: [always]
+  tags: [kube, kubectl]
 
 - name: Run YTT install script # noqa command-instead-of-module
   ansible.builtin.shell: |
     wget -O- https://carvel.dev/install.sh > /tmp/install.sh
     bash /tmp/install.sh
   changed_when: true
-  tags: [always]
+  tags: [kube, kubectl]
 
 - name: Install k9s
   ansible.builtin.unarchive:
@@ -66,5 +66,5 @@
     owner: root
     group: root
     mode: u=rwx,g=rwx,o=rx
-  tags: [always]
+  tags: [kube, kubectl]
 
