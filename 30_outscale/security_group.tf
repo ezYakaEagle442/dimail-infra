@@ -317,7 +317,7 @@ locals {
   }
 
   ###
-  ### Know, we are going to compute specific rules for the servers
+  ### Now, we are going to compute specific rules for the servers
   ###
 
   # For each server, says of what kube_apps it is the control-plane
