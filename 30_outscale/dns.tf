@@ -198,10 +198,15 @@ locals {
       endswith(cluster.kube_name, ".") ? [] : [{"${name}": cluster}]
   ])...)
 
+  external_ox8_clusters = merge(flatten([
+    for name, cluster in var.ox8_clusters:
+      endswith(cluster.kube_name, ".") ? [{"${name}": cluster}] : []
+  ])...)
+
 }
 
 resource "ovh_domain_zone_record" "external" {
-  for_each  = var.ox8_clusters
+  for_each  = local.external_ox8_clusters
   zone      = data.ovh_domain_zone.host.name
   subdomain = "${each.key}.ox8"
   fieldtype = "CNAME"
@@ -209,11 +214,20 @@ resource "ovh_domain_zone_record" "external" {
   target    = each.value.kube_name
 }
 
-resource "ovh_domain_zone_record" "internal" {
+resource "ovh_domain_zone_record" "internal_priv" {
   for_each  = local.internal_ox8_clusters
   zone      = data.ovh_domain_zone.host.name
   subdomain = "${each.key}.ox8.priv"
   fieldtype = "A"
   ttl       = var.ttl
   target    = outscale_vm.hosts[each.value.kube_name].private_ip
+}
+
+resource "ovh_domain_zone_record" "internal_webfront" {
+  for_each  = local.internal_ox8_clusters
+  zone      = data.ovh_domain_zone.host.name
+  subdomain = "${each.key}.ox8"
+  fieldtype = "CNAME"
+  ttl       = var.ttl
+  target    = "webmail.${var.tech_domain}."
 }
