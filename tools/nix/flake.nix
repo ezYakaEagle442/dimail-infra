@@ -2,7 +2,7 @@
   description = "dimail-infra tooling";
 
   inputs = {
-    nixpkgs-2411.url = "https://nixos.org/channels/nixos-24.11/nixexprs.tar.xz";
+    nixpkgs-2411.url = "https://nixos.org/channels/nixos-25.05/nixexprs.tar.xz";
     nixpkgs-tofu-19.url = "https://github.com/NixOS/nixpkgs/archive/21808d22b1cda1898b71cf1a1beb524a97add2c4.tar.gz";
   };
 
