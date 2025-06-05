@@ -53,17 +53,6 @@
       become: true
       become_user: "{{ backup_username }}"
 
-    - name: Configure le cache Kopia
-      ansible.builtin.command: >
-        kopia cache set 
-        --content-cache-size-mb=500
-        --metadata-cache-size-mb=500
-        --cache-directory="{{ kopia_cache_directory }}"
-      changed_when: false
-      become: true
-      become_user: "{{ backup_username }}"
-
-
 - name: Install the kopia backup script
   ansible.builtin.template:
     src: kopia-backup.sh.j2
