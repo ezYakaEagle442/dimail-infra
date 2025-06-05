@@ -28,6 +28,8 @@ export KOPIA_CACHE_DIRECTORY="/var/kopia/$USERNAME/$TASKNAME/cache"
 	--bucket "{{ kopia.bucket_name }}" \
 	--access-key "{{ kopia.s3_credentials.access_key }}" \
 	--secret-access-key "{{ kopia.s3_credentials.secret_key }}" \
+        --content-cache-size-mb=500 \
+        --metadata-cache-size-mb=500 \
 	--override-hostname "{{ priv_fqdn }}" \
 	--override-username "$USERNAME"
 
