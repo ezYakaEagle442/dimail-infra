@@ -2,14 +2,15 @@
   "nodes": {
     "nixpkgs-2411": {
       "locked": {
-        "lastModified": 1741664424,
-        "narHash": "sha256-gQW9+G9WtzBNYLt4laVCow41ZSsr0DfQ3CVrjjkIKPI=",
+        "lastModified": 1749054198,
+        "narHash": "sha256-eiB3nIV15CnBtWrXXAmWcLZ1mbVWRwtwggltPgOLe64=",
+        "rev": "8f1b52b04f2cb6e5ead50bd28d76528a2f0380ef",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/24.11/nixos-24.11.715519.ebe2788eafd5/nixexprs.tar.xz"
+        "url": "https://releases.nixos.org/nixos/25.05/nixos-25.05.803396.8f1b52b04f2c/nixexprs.tar.xz"
       },
       "original": {
         "type": "tarball",
-        "url": "https://nixos.org/channels/nixos-24.11/nixexprs.tar.xz"
+        "url": "https://nixos.org/channels/nixos-25.05/nixexprs.tar.xz"
       }
     },
     "nixpkgs-tofu-19": {
