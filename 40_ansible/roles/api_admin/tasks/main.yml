@@ -4,6 +4,7 @@
   ansible.builtin.uri:
     url: https://api.{{ host_domain.name }}/users/
     method: POST
+    validate_certs: "{{ not features.use_selfsigned_ca }}"
     body:
       name: "{{ api_password[env_name].user }}"
       password: "{{ api_password[env_name].password }}"

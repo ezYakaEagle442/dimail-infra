@@ -21,4 +21,6 @@ ff02::2		ip6-allrouters
 {{ hostvars[groups["smtp"].0].public_ip }} smtp.{{ tech_domain.name }}
 {{ hostvars[groups["mx"].0].public_ip }} mx.{{ tech_domain.name }}
 
+# api record
+{{ hostvars[groups["webfront"].0].public_ip }} api.{{ host_domain.name }}
 {% endif %}
