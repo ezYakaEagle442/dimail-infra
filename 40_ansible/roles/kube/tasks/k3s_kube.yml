@@ -1,0 +1,11 @@
+---
+- name: Is k3s installed ?
+  ansible.builtin.stat:
+    path: "/usr/local/bin/k3s"
+  register: k3s_binary
+  tags: [kube, kube_controlplane]
+
+- name: Install k3s (without traefik)
+  ansible.builtin.shell: curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--disable traefik" sh -s -
+  when: not k3s_binary.stat.exists 
+  tags: [kube, kube_controlplane]

@@ -18,7 +18,8 @@ core-mw:
 
   resources:
     requests:
-      cpu: 100m
+      cpu: 0
+      memory: 0m
 
   features:
     status:
@@ -27,14 +28,21 @@ core-mw:
 
   packages:
     status:
+      open-xchange-core: enabled
+      open-xchange-mailfilter: enabled
+      open-xchange-authentication-application-storage-rdb: enabled
+      open-xchange-authentication-database: disabled
       open-xchange-gdpr-dataexport: disabled
       open-xchange-imageconverter-client: disabled
       open-xchange-drive-client-windows: disabled
       open-xchange-authentication-imap: enabled
-      open-xchange-authentication-database: disabled
+      open-xchange-guard-s3-storage: disabled
 
   # using this will cause an initjob invoke initconfigdb
   enableInitialization: False
+
+  uiSettings:
+    io.ox/mail//features/unseenFolder: "true"
 
   properties:
     com.openexchange.mail.loginSource: "mail"
@@ -83,34 +91,36 @@ core-mw:
     com.openexchange.mail.imageHost: ""
     com.openexchange.mail.signature.maxImageSize: "1"
     com.openexchange.mail.signature.maxImageLimit: "3"
+    com.openexchange.dav.prefixPath: "/dav"
+    com.openexchange.dav.proxyPrefixPath: "/"
+    com.openexchange.capability.drive: "false"
+    com.openexchange.caldav.enabled: "true"
+    com.openexchange.caldav.tree: "0"
+    com.openexchange.caldav.interval.start: "one_month"
+    com.openexchange.caldav.interval.end: "one_year"
+    com.openexchange.carddav.enabled: "true"
+    com.openexchange.carddav.ignoreFolders: ""
+    com.openexchange.carddav.tree: "0"
+    com.openexchange.carddav.exposedCollections: "0"
+    com.openexchange.carddav.userAgentForAggregatedCollection: ".*CFNetwork.*Darwin.*|.*AddressBook.*CardDAVPlugin.*Mac_OS_X.*|.*Mac OS X.*AddressBook.*|.*macOS.*AddressBook.*"
+    com.openexchange.passwordchange.webhook.enabled: "true"
+    com.openexchange.passwordchange.webhook.endpoint: "http://dimail-api-egress/webhook/changepassword"
 
-    #com.openexchange.hostname: "{{ hostvars[groups['ox8'].0].tech_fqdn }}"
-    #com.openexchange.sessiond.redis.enabled: "true"
-    #com.openexchange.sessionstorage.hazelcast.enabled: "false"
-    ## S3 Filestore
-    #com.openexchange.filestore.s3client.s3.endpoint: "https://minio.as8.svc.cluster.local:443"
-    #com.openexchange.filestore.s3client.s3.buckets: "ox-lab-bucket-*"
-    ## MAIL
-    #com.openexchange.mail.loginSource: mail
-    #com.openexchange.mail.mailServerSource: "global"
-    #com.openexchange.mail.mailServer: "imap://imap.{{ tech_domain.name }}:143"
-    #com.openexchange.mail.transportServerSource: "global"
-    #com.openexchange.mail.transportServer: &transportServer "smtp://smtp.{{ tech_domain.name }}:587"
-    ## MAILFILTER
-    #com.openexchange.mail.filter.passwordSource: global
-    #com.openexchange.mail.filter.credentialSource: session
-    #com.openexchange.mail.filter.server: "{{ hostvars[groups['imap_front'].0].priv_fqdn }}"
-    #com.openexchange.mail.filter.port: "4190"
-    ## Disable TLS for connections to our lab Dovecot
-    #com.openexchange.imap.requireTls: "true"
-    #com.openexchange.imap.primary.requireTls: "false"
-    #com.openexchange.pop3.requireTls: "false"
-    #com.openexchange.smtp.requireTls: "false"
-    #com.openexchange.smtp.primary.requireTls: "false"
-    #com.openexchange.mail.filter.requireTls: "false"
-    ## Mail Push
-    ## Don't enable credStore by default
-    #com.openexchange.push.credstorage.enabled: "false"
+  yamlFiles:
+    app-password-apps.yml:
+      caldav:
+        displayName_t10e: Calendar Client (CalDAV)
+        restrictedScopes: [dav,read_caldav,write_caldav]
+        sortOrder: 30
+      carddav:
+        displayName_t10e: Addressbook Client (CardDAV)
+        restrictedScopes: [dav,read_carddav,write_carddav]
+        sortOrder: 40
+      calcarddav:
+        displayName_t10e: Calendar and Addressbook Client (CalDAV/CardDAV)
+        restrictedScopes: [dav,read_caldav,write_caldav,read_carddav,write_carddav]
+        sortOrder: 50
+
   propertiesFiles:
     /opt/open-xchange/etc/imapauth.properties:
       IMAP_SERVER: "imap.{{ tech_domain.name }}"
@@ -131,9 +141,10 @@ core-mw:
       AVERAGE_CONTEXT_SIZE: "0"
 
   asConfig:
-    {{ hostvars[groups['ox8'].0].tech_fqdn }}:
-      host: k8s.{{ tech_domain.name }}
-      pageHeaderPrefix: "{{ hostvars[groups['ox8'].0].tech_fqdn }} App Suite Lab"
+    default:
+      host: all
+      logoutLocation: '/customLogin?version=v0.0.12-1'
+      loginLocation: '/customLogin?version=v0.0.12-1'
 
   redis:
     enabled: true
@@ -281,13 +292,15 @@ istio:
 ingress:
   enabled: true
   tls:
-    enabled: true
-    existingSecret: {{ k8s_tls_secret_name }}
+    enabled: false
   annotations:
-    cert-manager.io/issuer: {{ k8s_issuer }}
   appsuite:
     hosts:
-      - {{ hostvars[groups['ox8'].0].tech_fqdn }}
+      - {{ kube_app }}.ox8.{{ host_domain.name }}
+  dav:
+    enabled: true
+    hosts:
+      - {{ kube_app }}.ox8.{{ host_domain.name }}
   routes:
     trailslash:
       enabled: false
@@ -299,3 +312,10 @@ ingress:
       enabled: false
     dav-root-route:
       enabled: false
+
+extraUIManifestURLs:
+  - http://dimail-ui-8/manifest.json
+
+dimail:
+  api_host: api.osdev2.dimail1.numerique.gouv.fr
+  plugin_image: registry.mim-libre.fr/dimail/dimail-ui-8:v0.0.2

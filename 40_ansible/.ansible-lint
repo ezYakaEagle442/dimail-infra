@@ -5,3 +5,6 @@ skip_list:
   - name[missing]
   - yaml[colons]
   - jinja[spacing]
+
+exclude_paths:
+  - roles/setup_kind/files

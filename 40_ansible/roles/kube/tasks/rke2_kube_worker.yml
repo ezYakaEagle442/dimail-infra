@@ -1,0 +1,47 @@
+- name: Is rke2 installed ?
+  ansible.builtin.stat:
+    path: "/usr/local/bin/rke2"
+  register: rke2_binary
+  tags: [kube, kube_worker] 
+
+- name: Install rke2 node
+  when: not rke2_binary.stat.exists
+  block:
+    - name: Get control plane tokens for each worker
+      ansible.builtin.slurp:
+        src: /var/lib/rancher/rke2/server/node-token
+      register: rke2_node_token
+      delegate_to: "{{ control_plane }}"
+      tags: [kube, kube_worker]
+    
+    - name: Run rke2 install in node mode
+      ansible.builtin.shell: "curl -sfL https://get.rke2.io | INSTALL_RKE2_TYPE='agent' sh -"
+      tags: [kube, kube_worker]
+     
+    - name: Create rke2 config directories
+      ansible.builtin.file:
+        name: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: u=rwx,g=rx,o=rx
+      with_items:
+        - /etc/rancher
+        - /etc/rancher/rke2
+      tags: [kube, kube_worker]
+     
+    - name: Configure rke2 worker
+      ansible.builtin.template:
+        src: rke2_worker_config.yaml.j2
+        dest: /etc/rancher/rke2/config.yaml
+        owner: root
+        group: root
+        mode: u=rwx,g=rx,o=rx
+      tags: [kube, kube_worker]
+
+    - name: Enable and start rke2-agent service
+      ansible.builtin.systemd:
+        name: rke2-agent
+        state: started
+        enabled: true
+      tags: [kube, kube_worker]

@@ -1,0 +1,20 @@
+---
+repositories:
+  - name: ox8
+    url: registry.open-xchange.com/appsuite/charts
+    oci: true
+
+releases:
+  - name: extra
+    namespace: "{{ kube_app }}" 
+    chart: ./extra
+    values:
+      - values.yaml
+      - values.secret.yaml
+  - name: ox8
+    version: 8.36.314
+    namespace: "{{ kube_app }}"
+    chart: ox8/appsuite
+    values:
+      - values.yaml
+      - values.secret.yaml

@@ -71,6 +71,7 @@ si on lance le playbook sur le tag **check** les tâches portant les tags **chec
     - **oxconfig**: mise à jour des fichiers de configuration d'OX
     - **oxadminscripts**: installe les scripts d'administration d'open-xchange (deprecated,
       remplacé par l'API)
+  - **ox8**: déploie les applications openXchange 8 en fonction des `kube_apps` qui la réclament (voir `kubectl` dans ROLES.md)
   - **amavis**: (deprecated, remplacé par le tag **spam**) installe et configure `amavis` (filtrage anti-virus et anti-spam)
   - **spam**: installe et configure les outils de filtrage de mail (`amavis` et `spamassassin`)
     sur les machines chargées du filtrage du mail
@@ -83,9 +84,12 @@ si on lance le playbook sur le tag **check** les tâches portant les tags **chec
 - **mariadb**: installe et configure le serveur `mariadb` (pour sa partie commune)
   - **replica**: active la réplication entre le serveur master et le serveur slave pour
     la base de données
-- **keycloak**: installe et configure `keycloak` (uniquement utilisé pourcertains tests)
+- **keycloak**: installe et configure `keycloak` (uniquement utilisé pour certains tests)
   - **keycloak_config**: configure `keycloak`
-- **kind**: installe (gentiment) KubeInDocker
+- **kube**: Installe les clusters kubernetes (`kube` + `kube_worker` + `kubectl`)
+- **kube_controlplane**: Installe les serveurs `kube`
+- **kube_worker**: Installe les workers (échoue si les kubes correspondant ne sont pas installés)
+- **kubectl**: Installe les environnements kubectl sur les machines correspondantes (échoue si les kubes ne sont pas installés)
 - **test_data**: (pas joué par défaut) crée des comptes de test sur la plateforme, en fonction
   des données présentes dans les variables Ansible
 - **ldap**: (deprecated) installe et configure un serveur LDAP

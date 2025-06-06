@@ -39,7 +39,6 @@ variable "servers" {
   type = map(object({
     image         = string
     network       = string
-    ox_name       = optional(string)
     roles         = list(string)
     size          = string
     sql_server_id = optional(string)
@@ -48,7 +47,13 @@ variable "servers" {
     api_sql    = optional(string)
     imap_sql   = optional(string)
     smtp_sql   = optional(string)
-    ox_sql   = optional(string)
+    ox_sql        = optional(string)
+    ox_name       = optional(string)
+    ox_store      = optional(string)
+    ox_params     = optional(list(string))
+    control_plane = optional(string)
+    kubes         = optional(list(string)) 
+    kube_flavor   = optional(string)
     local_volumes = list(object({
       device_name = string,
       size        = number,
@@ -63,7 +68,7 @@ variable "servers" {
   }))
 }
 
-variable "global_security_groups" {
+variable "extra_rules_for_role" {
   type = map(list(object({
     proto = string
     from  = string
@@ -113,3 +118,9 @@ variable "inbound_peerings" {
 variable "ox8_clusters" {
   default = {}
 }
+
+variable "kube_apps" {
+  default = {}
+}
+
+

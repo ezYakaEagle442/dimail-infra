@@ -1,0 +1,31 @@
+- name: create user (kube={{ kube }})
+  ansible.builtin.include_role:
+    name: setup_user
+  vars:
+    system_username: "kube_{{ kube }}"
+  tags: [kube, kubectl]
+
+- name: create $HOME/.kube directory
+  ansible.builtin.file:
+    name: "/home/kube_{{ kube }}/.kube"
+    state: directory
+    owner: "kube_{{ kube }}"
+    group: "kube_{{ kube }}"
+    mode: "u=rwx,g=,o="
+  tags: [kube, kubectl]
+
+- name: Fetch kube_config file
+  ansible.builtin.slurp:
+    src: "/etc/rancher/{{ kube_flavor }}/{{ kube_flavor }}.yaml"
+  delegate_to: "{{ kube }}"
+  register: kube_config_file
+  tags: [kube, kubectl] 
+
+- name: Install cluster credential files (k3s flavor)
+  ansible.builtin.copy:
+    dest: "/home/kube_{{ kube }}/.kube/config"
+    owner: "kube_{{ kube }}"
+    group: "kube_{{ kube }}"
+    mode: u=rwx,g=,o=
+    content: "{{ kube_config_file.content | b64decode | replace('127.0.0.1', hostvars[kube]['private_ip']) }}"
+  tags: [kube, kubectl]

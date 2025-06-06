@@ -1,0 +1,46 @@
+# Install kube node (control-plane + first worker + kube_proxy)
+- name: Install k3s if needed
+  ansible.builtin.include_tasks: k3s_kube.yml
+  when: "'kube' in group_names and kube_flavor == 'k3s'"
+  tags: [kube, kube_controlplane]
+
+- name: Install rke2 if needed
+  ansible.builtin.include_tasks: rke2_kube.yml
+  when: "'kube' in group_names and kube_flavor == 'rke2'"
+  tags: [kube, kube_controlplane]
+
+# Install workers
+- name: Install k3s worker if needed
+  ansible.builtin.include_tasks: k3s_kube_worker.yml
+  when: "'kube_worker' in group_names and kube_flavor == 'k3s'"
+  tags: [kube, kube_worker]
+
+- name: Install rke2 worker if needed
+  ansible.builtin.include_tasks: rke2_kube_worker.yml
+  when: "'kube_worker' in group_names and kube_flavor == 'rke2'"
+  tags: [kube, kube_worker]
+
+# Install kubectl
+- name: Install tools
+  ansible.builtin.include_tasks: tools.yml
+  when: "'kubectl' in group_names"
+  tags: [kube, kubectl]
+ 
+- name: Setup users
+  ansible.builtin.include_tasks: users.yml
+  when: "'kubectl' in group_names"
+  with_items: "{{ kubes }}"
+  vars:
+    kube_flavor: "{{ hostvars[kube]['kube_flavor'] }}"
+  loop_control:
+    loop_var: kube
+  tags: [kube, kubectl]
+
+# Common tooling
+- name: Setup ingress-nginx
+  ansible.builtin.include_tasks: ingress_nginx.yml
+  when: "'kubectl' in group_names"
+  with_items: "{{ kubes }}"
+  loop_control:
+    loop_var: kube
+  tags: [kube, kube_ingress]

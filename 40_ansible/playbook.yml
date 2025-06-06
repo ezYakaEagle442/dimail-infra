@@ -15,8 +15,8 @@
       tags: [check, check_env]
     - name: Check the sql attributes
       ansible.builtin.include_role:
-        name: check_sql
-      tags: [check, check_sql]
+        name: check_attrs
+      tags: [check, check_sql, check_kube, check_ox]
     - name: Check the variables # noqa run-once[task]
       run_once: true
       ansible.builtin.include_role:
@@ -174,13 +174,21 @@
         name: ox_server
       tags: [ox, oxinit, oxdb, oxconfig, oxplugins, oxadminscripts, monitor, monitorox, keycloak]
 
-- name: Install KinD and DK8S
-  hosts: ox8
+- name: Install kubes
+  hosts: kube, kube_worker, kubectl
   become: true
   tasks:
     - ansible.builtin.include_role:
-        name: setup_kind
-      tags: [kind, never]
+        name: kube
+      tags: [kube, kube_worker, kubectl]
+
+- name: Install kube_apps
+  hosts: kubectl
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: ox8
+      tags: [kube_apps, ox8]
 
 - name: Install postfix on the smtp servers
   hosts: smtp, mx

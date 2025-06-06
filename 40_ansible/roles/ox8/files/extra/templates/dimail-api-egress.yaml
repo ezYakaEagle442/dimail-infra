@@ -1,0 +1,80 @@
+---
+{{- if hasKey (.Values.dimail) "api_host" }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dimail-api-egress
+  annotations:
+    reloader.stakater.com/auto: "true"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dimail-api-egress
+  template:
+    metadata:
+      labels:
+        app: dimail-api-egress
+      annotations:
+        configmapHash: "{{ now | unixEpoch }}"
+    spec:
+      containers:
+      - name: dimail-api-egress
+        image: nginx:1.14.2
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: dimail-api-egress-config-volume
+          mountPath: /etc/nginx/nginx.conf
+          subPath: nginx.conf
+      volumes:
+      - name: dimail-api-egress-config-volume
+        configMap:
+          name: dimail-api-egress-config
+{{- end }}
+---
+{{- if hasKey (.Values.dimail) "api_host" }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dimail-api-egress-config
+data:
+  nginx.conf: |
+    user  nginx;
+
+    worker_processes 1;
+
+    events {
+      worker_connections 1024;
+    }
+
+    http {
+      server {
+        listen 80 default_server;
+
+        location / {
+          proxy_pass https://{{ .Values.dimail.api_host }};
+          proxy_set_header Host {{ .Values.dimail.api_host }};
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+          proxy_ssl_server_name on;
+          proxy_ssl_name {{ .Values.dimail.api_host }};
+        }
+      }
+    }
+{{- end }}
+---
+{{- if hasKey (.Values.dimail) "api_host" }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: dimail-api-egress
+spec:
+  selector:
+    app: dimail-api-egress # correspond aux labels de ton Pod
+  ports:
+  - protocol: TCP
+    port: 80        # le port sur lequel le service sera exposé
+    targetPort: 80  # le port sur lequel nginx écoute dans le conteneur
+{{- end }}
