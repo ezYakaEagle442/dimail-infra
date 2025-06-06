@@ -12,3 +12,10 @@
   ansible.builtin.file:
     path: /etc/apache2
     state: absent
+
+- name: Disable remaining apache service
+  ansible.builtin.systemd:
+    name: apache2
+    enabled: false
+    state: stopped
+  when: "'ox' not in group_names"

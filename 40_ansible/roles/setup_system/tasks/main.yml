@@ -7,7 +7,7 @@
     - vimrc.yml
     - upgrade.yml
     - sysctl.yml
-  tags: [system, home]
+  tags: [system, home, hostname]
 
 - name: Install the local dns resolver
   when: features.use_local_resolver

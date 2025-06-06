@@ -28,6 +28,12 @@
     "use_external_ldap": {
       "type": "boolean"
     },
+    "use_inventory_for_hosts": {
+      "type": "boolean"
+    },
+    "use_selfsigned_ca": {
+      "type": "boolean"
+    },
     "kube_for_ox8": {
       "enum": [
         "kind",

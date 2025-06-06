@@ -3,6 +3,7 @@
   vars:
     kube: "{{ hostvars[inventory_hostname][kube_app + '_kube'] }}"
     app: "{{ hostvars[inventory_hostname][kube_app + '_app'] }}"
+    app_basedir: "/home/kube_{{ kube }}/apps/{{ kube_app }}"
   with_items: "{{ kube_apps }}"
   loop_control:
     loop_var: kube_app
@@ -13,7 +14,7 @@
   vars:
     kube: "{{ hostvars[inventory_hostname][kube_app + '_kube'] }}"
     app: "{{ hostvars[inventory_hostname][kube_app + '_app'] }}"
-    app_basedir: "/home/kube_{{ kube }}/apps/{{ app }}"
+    app_basedir: "/home/kube_{{ kube }}/apps/{{ kube_app }}"
   with_items: "{{ kube_apps }}"
   loop_control:
     loop_var: kube_app

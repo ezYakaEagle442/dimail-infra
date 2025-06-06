@@ -1,0 +1,4 @@
+ox_sql: "{{ groups['sql_master'].0 }}"
+ox_name: "virtox"
+ox_store: "file"
+ox_params: ["prov", "imap"]

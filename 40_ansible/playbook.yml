@@ -64,7 +64,7 @@
     - name: Setup the system
       ansible.builtin.include_role:
         name: setup_system
-      tags: [home, system, dns]
+      tags: [home, system, dns, hostname]
     - name: Setup security
       ansible.builtin.include_role:
         name: secure_vms

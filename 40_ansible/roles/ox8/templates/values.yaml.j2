@@ -13,8 +13,8 @@ core-mw:
   shareHostname: "" # optional
 
   mysql:
-    writeDatabase: &config_database "{{ k8s_ox8_configdb_name }}"
-    readDatabase: *config_database
+    writeDatabase: "configdb"
+    readDatabase: "configdb"
 
   resources:
     requests:
@@ -134,7 +134,7 @@ core-mw:
       LOWERCASE_FOR_CONTEXT_USER_LOOKUP: "false"
       USE_MULTIPLE: "false"
     /opt/open-xchange/etc/system.properties:
-      SERVER_NAME: {{ k8s_ox8_server_name }}
+      SERVER_NAME: {{ hostvars[groups['ox'].0].ox_name }}
     /opt/open-xchange/etc/AdminDaemon.properties:
       MASTER_ACCOUNT_OVERRIDE: "true"
     /opt/open-xchange/etc/plugin/hosting.properties:
@@ -150,7 +150,7 @@ core-mw:
     enabled: true
     hosts: ["rfs-redis-failover:26379"]
     mode: sentinel
-    sentinelMasterId: "{{ k8s_ox8_redis_sentinel_master_id }}"
+    sentinelMasterId: "master"
 
   configuration:
     sessiond:
@@ -200,7 +200,7 @@ core-ui-middleware:
     hosts:
       - "rfs-redis-failover:26379"
     mode: 'sentinel'
-    sentinelMasterId: "{{ k8s_ox8_redis_sentinel_master_id }}"
+    sentinelMasterId: "master"
 
 core-guidedtours:
   enabled: true
@@ -282,7 +282,7 @@ switchboard:
     database: 2
     hosts: ["rfs-redis-failover:26379"]
     mode: sentinel
-    sentinelMasterId: "{{ k8s_ox8_redis_sentinel_master_id }}"
+    sentinelMasterId: "master"
 
 # appsuite-toolkit enabled by default
 
