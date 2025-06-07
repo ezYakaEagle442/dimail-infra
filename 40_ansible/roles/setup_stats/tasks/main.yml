@@ -1,32 +1,6 @@
 ---
-- name: Ajoute les stats IMAP
-  when: '"imap_master" in group_names and stats_data_gouv is defined'
+- name: Publie les stats sur DataGouv
+  when: '"imap_front" in group_names'
+  ansible.builtin.include_tasks: datagouv.yml
   tags: [stats, imap, imap_master]
-  block:
-  - name: Install api container
-    ansible.builtin.include_role:
-      name: setup_container
-    vars:
-      container:
-      name: dimail-stats
-      image: "{{ stats_data_gouv.container_image }}"
-      state: stopped
-      pull: newer
-      env:
-        API_URL: "{{ stats_data_gouv.api_url }}"
-        API_KEY: "{{ stats_data_gouv.api_key }}"
-        RESOURCE_ID: "{{ stats_data_gouv.resource_id }}"
-        DATASET_ID: "{{ stats_data_gouv.dataset_id }}"
-      volume:
-        - "/var/log/mail:/var/log/mail"
-        
-
-  - name: Ritualise l'exécution des stats
-    ansible.builtin.cron:
-      cron_file: stats_imap
-      name: compute IMAP stats
-      minute: 10
-      hour: 0
-      job: "systemctl start container-dimail-stats"    
-      user: root
 
