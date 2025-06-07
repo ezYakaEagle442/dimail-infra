@@ -1,0 +1,26 @@
+---
+- name: Ritualise la publication des stats sur DataGouv
+  when: features.publish_stats_to_datagouv
+  vars: 
+    script_name: "/usr/bin/publish-stats-for-{{ env_name }}.sh"
+  block:
+  - name: Installe le script de MAJ des stats
+    ansible.builtin.template:
+      src:  push_stats_to_datagouv.sh.j2
+      dest: "{{ script_name }}"
+      owner: root
+      group: root
+      mode: u=rwx,g=rx,o=rx
+
+  - name: Ritualise la mise à jour des stats 
+    ansible.builtin.cron:
+      name: Publication des statistiques sur la plateforme 
+      month: "*"
+      day: "*"
+      hour: "1"
+      minute: "1"
+      job: "{{ script_name }}"
+      cron_file: push_stats_to_datagouv
+      user: root
+  tags: [stats]
+

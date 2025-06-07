@@ -1,0 +1,13 @@
+#!/bin/bash
+set -e
+set -u
+set -o pipefail
+
+zcat --force /var/log/mail/mail.log.* \
+| podman run \
+  -e API_KEY={{ stats_data_gouv.api_key }} \
+  -e DATASET_ID={{ stats_data_gouv.dataset_id }} \
+  -e API_URL={{ stats_data_gouv.api_url }} \
+  -e RESOURCE_ID={{ stats_data_gouv.resource_id }} \
+  -i {{ stats_data_gouv.container_image }}
+

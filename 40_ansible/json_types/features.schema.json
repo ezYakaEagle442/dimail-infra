@@ -53,6 +53,7 @@
       "type": "boolean"
     },
     "set_system_hosts": {
+    "publish_stats_to_datagouv": {
       "type": "boolean"
     }
   },
@@ -70,7 +71,8 @@
     "use_custom_login",
     "use_dimail_plugins",
     "use_ox8_onboarding",
-    "set_system_hosts"
+    "set_system_hosts",
+    "publish_stats_to_datagouv"
   ],
   "additionalProperties": false
 }
