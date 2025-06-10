@@ -41,9 +41,9 @@ You can add these line in your local /etc/host
 
 ```
 # DIMAIL local development cluster:
-192.168.122.10: main main.libvirt.example.com main.priv.libvirt.example.com webmail.testing.libvirt.example.com api.libvirt.example.com
-192.168.122.20: backup backup.libvirt.example.com backup.priv.libvirt.example.com
-192.168.122.30: monitor monitor.libvirt.example.com monitor.priv.libvirt.example.com
+192.168.122.10 main main.libvirt.example.com main.priv.libvirt.example.com webmail.testing.libvirt.example.com api.libvirt.example.com
+192.168.122.20 backup backup.libvirt.example.com backup.priv.libvirt.example.com
+192.168.122.30 monitor monitor.libvirt.example.com monitor.priv.libvirt.example.com
 ```
 
 #### alternative: /etc/resolv.conf method
@@ -78,9 +78,9 @@ git clone git@gitlab.mim-libre.fr:dimail/dimail-api.git
 Then run nushell and use dimail-api client.nu.
 ```
 nu
-source 30_libvirt/api_env
+source 30_libvirt/api_env.nu
 use $DIMAIL_API/tools/client_nushell/client.nu
-client post domains testing.libvirt.example.com --delivery=virtual --context-name=testing_example_com
+client post domains testing.libvirt.example.com --delivery virtual --features=["mailbox", "webmail"] --context_name="testing"
 client post mailboxes testing.libvirt.example.com example example mailbox "Example Mailbox"
 ```
 
