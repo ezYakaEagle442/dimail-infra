@@ -20,15 +20,16 @@ Unknown disk space is also required (to be evaluated).
 Choose or generate a new ssh key, and link your public key in `30_libvirt/ssh_key.pub`.
 
 ### Get debian image cloud
-- Download [debian cloud image](http://cloud.debian.org/images/cloud/bookworm/20250530-2128/debian-12-generic-amd64-20250530-2128.qcow2) and place it to 30-libvirt/debian-bookworm.img
+- Download [debian cloud image](http://cloud.debian.org/images/cloud/bookworm/20250530-2128/debian-12-generic-amd64-20250530-2128.qcow2) and place it to 30_libvirt/debian-bookworm.qcow2
 - Resize image to 25G: `qemu-img resize 30_libvirt/debian-bookworm.qcow2 25G`
 
 TODO: make init should do this
 
 ### Spin up VMs
 - Run each step below
+**ATTENTION : il faut pour le moment passer par virt-manager pour initialiser une nouvelle VM. Il faut voir comment se passer de cette étape**
 ```
-source 30-libvirt/env
+source 30_libvirt/env
 make init
 make apply
 # VMs are created at this moment
@@ -37,7 +38,7 @@ make apply
 
 ### Configure cluster namespace on your host
 #### /etc/hosts method
-You can add these line in your local /etc/host
+You can add these line in your local /etc/hosts
 
 ```
 # DIMAIL local development cluster:
@@ -70,7 +71,7 @@ In you browser: https://webmail.testing.libvirt.example.com
 At the moment no client domain has been configured.
 
 ### Connect to API
-Clone [dimail-api](https://webmail.testing.libvirt.example.com/appsuite/) somewhere (let say $DIMAIL_API)
+Clone [dimail-api](https://gitlab.mim-libre.fr/dimail/dimail-api) somewhere (let say $DIMAIL_API)
 ```
 git clone git@gitlab.mim-libre.fr:dimail/dimail-api.git
 ```
