@@ -9,5 +9,8 @@ zcat --force /var/log/mail/mail.log.* \
   -e DATASET_ID={{ stats_data_gouv.dataset_id }} \
   -e API_URL={{ stats_data_gouv.api_url }} \
   -e RESOURCE_ID={{ stats_data_gouv.resource_id }} \
+  --network=slirp4netns \
+  --rm \
+  --name=datagouv-stats \
   -i {{ stats_data_gouv.container_image }}
 
