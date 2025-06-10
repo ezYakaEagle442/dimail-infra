@@ -22,7 +22,7 @@ data "template_file" "user_data" {
   vars = {
     hostname = each.key
     fqdn = "${each.key}.example.com"
-    public_key = file("~/.ssh/id_rsa_mail.pub")
+    public_key = file("${path.module}/ssh_key.pub")
   }
 }
 

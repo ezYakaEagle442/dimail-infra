@@ -1,6 +1,7 @@
 { pkgs, pkgs-tofu }:
 {
   dev = [
+    pkgs.cdrkit
     pkgs.git 
     pkgs.git-lfs
     pkgs.nodejs

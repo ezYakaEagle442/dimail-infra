@@ -34,11 +34,8 @@
     "use_selfsigned_ca": {
       "type": "boolean"
     },
-    "kube_for_ox8": {
-      "enum": [
-        "kind",
-        "k3s"
-      ]    
+    "use_local_resolver_for_kube": {
+      "type": "boolean"
     }
   },
   "required": [

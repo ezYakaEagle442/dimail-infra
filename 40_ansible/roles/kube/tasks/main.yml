@@ -1,8 +1,18 @@
 # Install kube node (control-plane + first worker + kube_proxy)
+- name: Reset k3s kube for tag reset_kube
+  ansible.builtin.include_tasks: k3s_reset_kube.yml
+  when: "'kube' in group_names and kube_flavor == 'k3s'"
+  tags: [reset_kube, never]
+
 - name: Install k3s if needed
   ansible.builtin.include_tasks: k3s_kube.yml
   when: "'kube' in group_names and kube_flavor == 'k3s'"
   tags: [kube, kube_controlplane]
+
+- name: Reset rke2 kube for tag reset_kube
+  ansible.builtin.include_tasks: rke2_reset_kube.yml
+  when: "'kube' in group_names and kube_flavor == 'rke2'"
+  tags: [reset_kube, never]
 
 - name: Install rke2 if needed
   ansible.builtin.include_tasks: rke2_kube.yml
@@ -10,10 +20,20 @@
   tags: [kube, kube_controlplane]
 
 # Install workers
+- name: Reset k3s worker for tag reset_kube
+  ansible.builtin.include_tasks: k3s_reset_kube_worker.yml
+  when: "'kube_worker' in group_names and kube_flavor == 'k3s'"
+  tags: [reset_kube, never]
+
 - name: Install k3s worker if needed
   ansible.builtin.include_tasks: k3s_kube_worker.yml
   when: "'kube_worker' in group_names and kube_flavor == 'k3s'"
   tags: [kube, kube_worker]
+
+- name: Reset rke2 worker for tag reset_kube
+  ansible.builtin.include_tasks: rke2_reset_kube_worker.yml
+  when: "'kube_worker' in group_names and kube_flavor == 'rke2'"
+  tags: [reset_kube, never]
 
 - name: Install rke2 worker if needed
   ansible.builtin.include_tasks: rke2_kube_worker.yml

@@ -34,10 +34,12 @@ features:
   # use_external_ldap: when true, will install the ldap connectors for dovecot and
   # iterate on the ldap_domains for the configuration
   use_inventory_for_hosts: true
-  # kube_for_ox8: select a variant for kubernetes cluster installation
-  # possible values: "k3s" or "kind" is supported
-  # k3s is recommended for production purpose (multi-node support soon)
+  # use_inventory_for_hosts adds all hosts declared in inventory in /etc/hosts
   use_selfsigned_ca: true
+  # use pebble as local issuer for certbot. Intended for testing and development purpose only
+  # SECURITY WARNING: DON'T USE IN PRODUCTION ENVIRONMENT.
+  use_local_resolver_for_kube: true
+  # configure coredns to forward queries to kube host resolver instead of default
 
 # default_webmail, possible values:
 # - "ox-7", OX version 7 as installed on servers having the "ox" role
@@ -45,7 +47,7 @@ features:
 #   the "ox8" role
 # - any other specific values, that must appear in the ox8_clusters list of know
 #   external ox8 clusters
-default_webmail: "ox-7"
+default_webmail: "virtox8"
 
 # By default, the plugins list is empty
 plugins:

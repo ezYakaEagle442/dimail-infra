@@ -1,8 +1,8 @@
 locals {
   hosts = {
     "main" = {
-       "cpu" = 1,
-       "ram" = 6144,
+       "cpu" = 2,
+       "ram" = 8192,
        "address" = 10,
        "roles" = ["api_server", "cert_manager", "sql_master", "smtp", "mx", "imap_front", "imap_store", "webfront", "kube", "mail_filter", "ox", "cert_manager", "solr"],
     },

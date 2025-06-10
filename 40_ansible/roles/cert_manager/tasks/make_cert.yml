@@ -63,9 +63,6 @@
     /usr/bin/certbot -n
     --cert-name {{ domain_cert_info.cert_name }}
     -d {{ cert_manager_all_subdomains | join(' -d ') }}
-    {% if features.use_selfsigned_ca %}
-    --server https://localhost:14000/dir
-    {% endif %}
     certonly
     --webroot
   args:
@@ -73,6 +70,8 @@
     creates: "{{ omit }}"
   when: cert_manager__cert_info.expired
   any_errors_fatal: true
+  retries: 6 
+  delay: 5
   notify:
     - Reload nginx
   tags: [cert]

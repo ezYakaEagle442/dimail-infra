@@ -25,3 +25,27 @@
     owner: root
     group: root
   tags: [system, dns]
+
+- name: Install example.com zone if needed
+  when: "tech_domain.name == 'tech.example.com'"
+  tags: [system, dns]
+  block:
+    - name: Copy the zone file
+      ansible.builtin.copy:
+        src: db.example.com
+        dest: /etc/bind/db.example.com
+        mode: u=rw,g=r,o=r
+        owner: root
+        group: root
+      notify: Restart bind
+
+    - name: Include the zone file in bind configuration
+      ansible.builtin.copy:
+        src: named.conf.local
+        dest: /etc/bind/named.conf.local
+        mode: u=rw,g=r,o=r
+        owner: root
+        group: root
+      notify: Restart bind
+    
+
