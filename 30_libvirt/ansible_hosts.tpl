@@ -8,6 +8,7 @@ mecol:
       hostname: ${host}
       tech_fqdn: ${host}.libvirt.example.com
       priv_fqdn: ${host}.priv.libvirt.example.com
+      network_prefix: ${network_prefix}
 %{ endfor ~}
 libvirt:
   hosts:

@@ -1,32 +1,58 @@
 locals {
-  hosts = {
-    "main" = {
-       "cpu" = 2,
-       "ram" = 8192,
-       "address" = 10,
-       "roles" = ["api_server", "cert_manager", "sql_master", "smtp", "mx", "imap_front", "imap_store", "webfront", "kube", "mail_filter", "ox", "cert_manager", "solr"],
-    },
-    "monitor" = {
-       "cpu" = 1,
-       "ram" = 2048,
-       "address" = 20,
-       "roles" = ["cert_user", "monitor", "kubectl"],
-    },
-    "backup" = {
-       "cpu" = 1,
-       "ram" = 4096,
-       "address" = 30
-       "roles" = ["backup_sql", "backup_mail", "kube_worker"],
-    }
-  }
-
-  all_roles = toset(flatten([ for host in local.hosts: host.roles ]))
+  all_roles = toset(flatten([ for host in var.hosts: host.roles ]))
   
   hosts_for_role = {
     for role in local.all_roles:
       role => flatten([
-        for name, host in local.hosts:
+        for name, host in var.hosts:
           contains(host.roles, role) ? [name] : []
       ])
+  }
+}
+
+resource "libvirt_network" "dimail" {
+  name = "dimail"
+  domain = "example.com"
+  mode = "nat"
+  addresses = ["${var.network_prefix}.0/24"]
+  # dhcp { 
+  #   enabled = true
+  # }
+  dns {
+    enabled = true
+  }
+  autostart = true
+}
+
+resource "libvirt_domain" "domain" {
+  for_each = var.hosts
+  name = "${each.key}"
+  memory = each.value.ram
+  vcpu = each.value.cpu
+
+  disk {
+    volume_id = libvirt_volume.os_image[each.key].id
+  }
+
+  network_interface {
+    network_id = libvirt_network.dimail.id
+    wait_for_lease = false
+  }
+
+  cloudinit = libvirt_cloudinit_disk.commoninit[each.key].id
+
+  # IMPORTANT
+  # Ubuntu can hang is a isa-serial is not present at boot time.
+  # If you find your CPU 100% and never is available this is why
+  console {
+    type        = "pty"
+    target_port = "0"
+    target_type = "serial"
+  }
+
+  graphics {
+    type = "spice"
+    listen_type = "address"
+    autoport = "true"
   }
 }

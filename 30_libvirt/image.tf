@@ -1,6 +1,6 @@
 // fetch the debian bookworm release image from their mirrors
 resource "libvirt_volume" "os_image" {
-  for_each = local.hosts
+  for_each = var.hosts
   name = "os_image_${each.key}"
   pool = "default"
   source = "debian-bookworm.qcow2"
@@ -9,7 +9,7 @@ resource "libvirt_volume" "os_image" {
 
 // Use CloudInit ISO to add ssh-key to the instance
 resource "libvirt_cloudinit_disk" "commoninit" {
-  for_each = local.hosts
+  for_each = var.hosts
   name = "${each.key}-init.iso"
   pool = "default"
   user_data      = data.template_cloudinit_config.config[each.key].rendered
@@ -17,8 +17,8 @@ resource "libvirt_cloudinit_disk" "commoninit" {
 }
 
 data "template_file" "user_data" {
-  for_each = local.hosts
-  template = file("${path.module}/cloud_init.cfg")
+  for_each = var.hosts
+  template = file("${path.module}/cloud_init.cfg.tpl")
   vars = {
     hostname = each.key
     fqdn = "${each.key}.example.com"
@@ -27,7 +27,7 @@ data "template_file" "user_data" {
 }
 
 data "template_cloudinit_config" "config" {
-  for_each = local.hosts
+  for_each = var.hosts
   gzip = false
   base64_encode = false
   part {
@@ -38,10 +38,11 @@ data "template_cloudinit_config" "config" {
 }
 
 data "template_file" "network_config" {
-  for_each = local.hosts
-  template = file("${path.module}/network_static.cfg")
+  for_each = var.hosts
+  template = file("${path.module}/network_static.cfg.tpl")
   vars = {
-    cidr = "192.168.122.${each.value.address}/24"
-    gateway4 = "192.168.122.1"
+    cidr = "${var.network_prefix}.${each.value.address}/24"
+    network_prefix = var.network_prefix
+    gateway4 = "${var.network_prefix}.1"
   }
 }

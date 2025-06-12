@@ -14,31 +14,31 @@ $ORIGIN example.com. ; base domain-name
 
 ; name server
                                IN   NS         ns1.example.com.
-ns1                            IN   A          192.168.122.10
+ns1                            IN   A          {{ network_prefix }}.10
 
 ; mail server
                                IN   MX      10 mx.tech.example.com.
 
 ; technical records
-mx.tech                        IN   A          192.168.122.10
-imap.tech                      IN   A          192.168.122.10
-smtp.tech                      IN   A          192.168.122.10
-webmail.tech                   IN   A          192.168.122.10
+mx.tech                        IN   A          {{ network_prefix }}.10
+imap.tech                      IN   A          {{ network_prefix }}.10
+smtp.tech                      IN   A          {{ network_prefix }}.10
+webmail.tech                   IN   A          {{ network_prefix }}.10
 
 ; host records
-main.libvirt                   IN   A          192.168.122.10
-monitor.libvirt                IN   A          192.168.122.20
-backup.libvirt                 IN   A          192.168.122.30
-main.priv.libvirt              IN   A          192.168.122.10
-monitor.priv.libvirt           IN   A          192.168.122.20
-backup.priv.libvirt            IN   A          192.168.122.30
+main.libvirt                   IN   A          {{ network_prefix }}.10
+monitor.libvirt                IN   A          {{ network_prefix }}.20
+backup.libvirt                 IN   A          {{ network_prefix }}.30
+main.priv.libvirt              IN   A          {{ network_prefix }}.10
+monitor.priv.libvirt           IN   A          {{ network_prefix }}.20
+backup.priv.libvirt            IN   A          {{ network_prefix }}.30
 
 ; email records
 testing.libvirt                IN   MX         10  mx.tech.example.com.
 testing.libvirt                IN   TXT        "v=spf1 include:_spf.tech.example.com -all"
 
 ; services records
-api.libvirt                    IN   A          192.168.122.10
+api.libvirt                    IN   A          {{ network_prefix }}.10
 webmail.testing.libvirt        IN   CNAME      webmail.tech.example.com.
 imap.testing.libvirt           IN   CNAME      imap.tech.example.com.
 smtp.testing.libvirt           IN   CNAME      smtp.tech.example.com.

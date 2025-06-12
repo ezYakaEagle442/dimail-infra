@@ -13,14 +13,14 @@ users:
 ssh_pwauth: true
 disable_root: false
 chpasswd:
-  list: |
-    ubuntu:linux
-  expire: False
+  expire: false
+  users:
+  - name: debian
+    password: password
+    type: text
 packages:
     - qemu-guest-agent
     - python3
-bootcmd:
-    - [ sh, -c, 'echo $(date) | sudo tee -a /root/bootcmd.log' ]
 runcmd:
     - [ sh, -c, 'echo $(date) | sudo tee -a /root/runcmd.log' ]
 final_message: "The system is finall up, after $UPTIME seconds"

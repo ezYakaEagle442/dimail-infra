@@ -2,7 +2,7 @@ version: 2
 ethernets:
   ens3:
     addresses: ['${cidr}']
-    gateway4: 192.168.122.1
+    gateway4: '${network_prefix}.1'
     dhcp4: no
     nameservers:
       addresses:
