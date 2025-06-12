@@ -45,6 +45,10 @@
   hosts: mecol
   become: true
   tasks:
+    - name: Copy Changelog
+      ansible.builtin.include_role:
+        name: changelog
+      tags: [always]
     - name: Setup the block devices
       ansible.builtin.include_role:
         name: setup_disk

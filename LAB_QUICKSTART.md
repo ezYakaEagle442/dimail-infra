@@ -1,88 +1,108 @@
-# Run local dev openXchange cluster
-This is intended for development only and should not be used in production:
-- all certs are self-signed with pebble ca root cert… Private key is not private at all.
-- there's no firewall policies between VMS
-- all credentials and secrets are 
+# Exécuter un cluster de développement en local
+Ce type d'installation ne doit pas être utilisé en production sans subir de gros ajustements: 
+- tous les certificats sont auto-signés et la CA root n'est pas du tout privée
+- le réseau entre les VMs est totalement ouvert
+- tous les secrets sont en clair dans la source
 
-## requirements
+## Dépendances
 open-tofu (tested with 1.9)
 libvirt
 make
-ansible (and thus python3)
-cdrkit (for image engineering)
-nushell (for api usage)
+ansible
+cdrkit
+nushell
 
-12G of ram and 3 cores are used by VMs.
-Unknown disk space is also required (to be evaluated).
+11Go de RAM
+20Go d'espace disque.
 
-## Installation Steps
-### Provide your public ssh key
-Choose or generate a new ssh key, and link your public key in `30_libvirt/ssh_key.pub`.
+## Pas à pas
+### Fournir une clé publique ssh
+Choisissez (ou générez) une clé ssh, et placez la clé publique dans `30_libvirt/ssh_key.pub`
+Cette clé sera provisionnée sur les VMs, assurez vous qu'elle permette un login sans mot de passe
 
-### Get debian image cloud
-- Download [debian cloud image](http://cloud.debian.org/images/cloud/bookworm/20250530-2128/debian-12-generic-amd64-20250530-2128.qcow2) and place it to 30_libvirt/debian-bookworm.qcow2
-- Resize image to 25G: `qemu-img resize 30_libvirt/debian-bookworm.qcow2 25G`
+### Téléchargez l'image Debian Cloud
+- [debian cloud image](http://cloud.debian.org/images/cloud/bookworm/20250530-2128/debian-12-generic-amd64-20250530-2128.qcow2) et disposez la dans `30_libvirt/debian-bookworm.qcow2`
+- Redimensionnez l'image à 25Go: `qemu-img resize 30_libvirt/debian-bookworm.qcow2 25G`
 
-TODO: make init should do this
-
-### Spin up VMs
-- Run each step below
-**ATTENTION : il faut pour le moment passer par virt-manager pour initialiser une nouvelle VM. Il faut voir comment se passer de cette étape**
+### Instancier les machines virtuelles (domaines libvirt) 
+Commandes, pas à pas:
 ```
 source 30_libvirt/env
 make init
 make apply
-# VMs are created at this moment
-# Wait until all vms spin up
+# les VMs sont créées lors de cette étape
+# debian a besoin d'un peu de temps pour finir son initialisation
+# il convient d'attendre un peu avant de passer à la suite (2 minutes max)
 ```
 
-### Configure cluster namespace on your host
-#### /etc/hosts method
-You can add these line in your local /etc/hosts
+### Configurer les noms du cluster sur votre machine
+Cette étape permet d'accéder aux machines avec des noms de domaines.
+Par défaut cette installation occupe le namespace example.com
+2 méthodes sont fournies:
+- /etc/hosts
+- /etc/resolv.conf
+
+Choisissez votre préférée.
+
+#### Méthode /etc/hosts
+Ajouter ces lignes à la fin du fichier /etc/hosts
 
 ```
 # DIMAIL local development cluster:
-192.168.122.10 main main.libvirt.example.com main.priv.libvirt.example.com webmail.testing.libvirt.example.com api.libvirt.example.com
-192.168.122.20 backup backup.libvirt.example.com backup.priv.libvirt.example.com
-192.168.122.30 monitor monitor.libvirt.example.com monitor.priv.libvirt.example.com
+192.168.100.10 main main.libvirt.example.com main.priv.libvirt.example.com webmail.testing.libvirt.example.com api.libvirt.example.com
+192.168.100.20 backup backup.libvirt.example.com backup.priv.libvirt.example.com
+192.168.100.30 monitor monitor.libvirt.example.com monitor.priv.libvirt.example.com
 ```
 
-#### alternative: /etc/resolv.conf method
-Before all your resolvers, add 192.168.122.10 in first position.
-You'd better not remove legacy resolver, because if you destroy the local cluster
-you might need them :)
+#### Méthode alternative /etc/resolv.conf
+En première position, placez 192.168.122.10, pour qu'il réponde avant les autres pour les questions portant sur la zone example.com
+Conservez vos resolvers habituels, lorsque vous arrêterez ce cluster, ils pourraient vous manquer.
 
-### Install everything on VMS
+### Rouler l'installation des composants
 ```
 cd 40-ansible
 ansible-playbook playbook.yml
 ```
+Toute l'installation est prise en change par le playbook ansible disposé dans `40_ansible/playbook.yml`
+Quelques détails pratiques:
+- toutes les variables nécessaires au déroulement de ce playbook sont incluses dans `30_libvirt/ansible/`
+- vous pouvez lancer tout ou partie de ces jobs en exploitant les tags (voir TAGS.md)
+- évidemment, si vous lancer le playbook dans le désordre, certaines choses vont mal se passer.
 
-Ansible will install/configure every needed component, when it finishes (hopefully with
-no error), local cluster is ready.
+## Accéder à son cluster local
+Avant d'accéder au cluster il faut provisionner par API au moins un domaine.
 
-## Get access to local cluster namespace
-Local cluster works with a fake example.com dns zone hosted by bind9 on each virtual host.
-You can use these DNS on your local host or configure /etc/hosts in order to gain access
-to this virtual namespace
-
-### Connect to webmail
-In you browser: https://webmail.testing.libvirt.example.com
-At the moment no client domain has been configured.
-
-### Connect to API
-Clone [dimail-api](https://gitlab.mim-libre.fr/dimail/dimail-api) somewhere (let say $DIMAIL_API)
+### Se connecter à l'API
+Cloner le repository [dimail-api](https://gitlab.mim-libre.fr/dimail/dimail-api) quelque part (disons `$DIMAIL_API`)
 ```
 git clone git@gitlab.mim-libre.fr:dimail/dimail-api.git
 ```
 
-Then run nushell and use dimail-api client.nu.
+Puis, lancez nushell et démarrez le client
+
 ```
 nu
 source 30_libvirt/api_env.nu
 use $DIMAIL_API/tools/client_nushell/client.nu
+```
+
+Le client doit s'initialiser silencieusement, et ces commandes deviennent possibles:
+```
 client post domains testing.libvirt.example.com --delivery virtual --features=["mailbox", "webmail"] --context_name="testing"
+client post domains fix testing.libvirt.example.com
 client post mailboxes testing.libvirt.example.com example example mailbox "Example Mailbox"
 ```
 
-Et voilà, you just got a mailbox credential to log in the webmail.
+La commande `client post mailboxes` vous retourne un utilisateur et un mot de passe, conservez les pour vous logguer dans le webmail
+
+### Accès au webmail
+Dans votre navigateur: https://webmail.testing.libvirt.example.com avec les identifiants récupérés à l'étape précédente
+
+## Customisation de la plateforme de développement
+### Changer l'adresse de sous-réseau libvirt
+Le préfixe de réseau est placé dans `30_libvirt/variable.tf`, et doit décrire les 24 premiers bits de l'adresse. Le réseau instancié sera toujours en /24, car c'est écrit en dur dans le code.
+Dans le cas d'un changement d'adresse, veillez à rester alignés dans /etc/hosts si c'est la méthode que vous avez retenue.
+### Changer les VMs (taille, répartition des roles)
+Dans le même fichier `30_libvirt/variable.tf`, la variable hosts décrit l'architecture souhaitée du cluster. De façon peu surprenante, l'attribution des rôles de chaque machine se configure dans la propriété `roles`, et peut être modifiée à loisir.
+Il est également possible d'instancier plus ou moins de machines, pour voir comment la couche ansible s'adapte. Il n'existe aucune contrainte de nom de machine, ce sont les rôles qui décident d'absolument tous les déploiements. Les rôles sont documentés dans ROLES.md.
+Le champ adresse contient les 8 derniers bits de l'adresse de la machine. 
