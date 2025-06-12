@@ -1,4 +1,5 @@
 - name: uninstall k3s master node
   ansible.builtin.command: k3s-uninstall.sh
   changed_when: true
+  failed_when: false
   tags: [reset_kube, never]

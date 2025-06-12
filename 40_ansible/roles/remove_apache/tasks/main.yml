@@ -18,4 +18,4 @@
     name: apache2
     enabled: false
     state: stopped
-  when: "'ox' not in group_names"
+  when: "'ox' in group_names"

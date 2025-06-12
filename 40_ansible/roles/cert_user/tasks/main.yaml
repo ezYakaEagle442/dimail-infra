@@ -50,11 +50,6 @@
   notify: Reload nginx
   tags: [cert]
 
-- name: print rsync_certs
-  ansible.builtin.debug: 
-    var: rsync_certs
-  tags: [cert]
-
 - name: Redo nginx_server if rsync changed anything
   ansible.builtin.include_role: 
     name: nginx_server
