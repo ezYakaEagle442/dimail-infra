@@ -50,11 +50,8 @@
   notify: Reload nginx
   tags: [cert]
 
-- name: Redo nginx_server if rsync changed anything
-  ansible.builtin.include_role: 
+- name: Redo nginx_server if rsync changed anything # noqa no-handler
+  ansible.builtin.include_role:
     name: nginx_server
   when: rsync_certs.changed
   tags: [cert]
-
-
-

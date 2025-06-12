@@ -1,4 +1,4 @@
-- name: uninstall rke2 worker node
+- name: Uninstall rke2 worker node
   ansible.builtin.command: rke2-uninstall.sh
   changed_when: true
   failed_when: false

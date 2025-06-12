@@ -1,4 +1,4 @@
-- name: uninstall k3s worker node
+- name: Uninstall k3s worker node
   ansible.builtin.command: k3s-agent-uninstall.sh
   changed_when: true
   failed_when: false

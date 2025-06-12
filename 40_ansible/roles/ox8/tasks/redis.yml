@@ -28,7 +28,7 @@
         repo_url: https://spotahome.github.io/redis-operator
         force_update: false
       tags: [always]
-    
+
     - name: Setup Redis operator (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       kubernetes.core.helm:
         name: redis-operator
@@ -55,4 +55,3 @@
         release_namespace: "{{ kube_app }}"
         create_namespace: true
       tags: [always]
-

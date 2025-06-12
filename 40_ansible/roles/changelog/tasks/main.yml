@@ -1,4 +1,4 @@
-- name: write changelog to server
+- name: Write changelog to server
   ansible.builtin.copy:
     src: ../Changelog
     dest: /etc/dimail-changelog

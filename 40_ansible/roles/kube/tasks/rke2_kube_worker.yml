@@ -2,7 +2,7 @@
   ansible.builtin.stat:
     path: "/usr/local/bin/rke2"
   register: rke2_binary
-  tags: [kube, kube_worker] 
+  tags: [kube, kube_worker]
 
 - name: Install rke2 node
   when: not rke2_binary.stat.exists
@@ -13,11 +13,12 @@
       register: rke2_node_token
       delegate_to: "{{ control_plane }}"
       tags: [kube, kube_worker]
-    
-    - name: Run rke2 install in node mode
+
+    - name: Run rke2 install in node mode # noqa command-instead-of-module risky-shell-pipe
       ansible.builtin.shell: "curl -sfL https://get.rke2.io | INSTALL_RKE2_TYPE='agent' sh -"
+      changed_when: true
       tags: [kube, kube_worker]
-     
+
     - name: Create rke2 config directories
       ansible.builtin.file:
         name: "{{ item }}"
@@ -29,7 +30,7 @@
         - /etc/rancher
         - /etc/rancher/rke2
       tags: [kube, kube_worker]
-     
+
     - name: Configure rke2 worker
       ansible.builtin.template:
         src: rke2_worker_config.yaml.j2

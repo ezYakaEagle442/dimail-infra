@@ -45,7 +45,7 @@
   ansible.builtin.include_tasks: tools.yml
   when: "'kubectl' in group_names"
   tags: [kube, kubectl]
- 
+
 - name: Setup users
   ansible.builtin.include_tasks: users.yml
   when: "'kubectl' in group_names"

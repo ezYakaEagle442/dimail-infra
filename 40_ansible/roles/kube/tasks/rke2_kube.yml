@@ -5,9 +5,10 @@
   register: rke2_binary
   tags: [kube]
 
-- name: Install rke2
+- name: Install rke2 # noqa command-instead-of-module risky-shell-pipe
   ansible.builtin.shell: curl -sfL https://get.rke2.io | sh -
-  when: not rke2_binary.stat.exists 
+  when: not rke2_binary.stat.exists
+  changed_when: true
   tags: [kube]
 
 - name: Create rke2 config directories
@@ -33,7 +34,7 @@
     owner: root
     group: root
     mode: u=rw,g=r,o=r
-  tags: [kube] 
+  tags: [kube]
 
 - name: Configure cilium for kube-api
   ansible.builtin.template:

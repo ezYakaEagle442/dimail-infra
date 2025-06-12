@@ -33,7 +33,7 @@
       - helm
       - python3-kubernetes
     state: present
-    update_cache: yes
+    update_cache: true
     cache_valid_time: 600
   tags: [kube, kubectl]
 
@@ -43,7 +43,7 @@
   register: helm_autocomplete
   tags: [kube, kubectl]
 
-- name: Install helm autocompletion
+- name: Install helm autocompletion # noqa risky-shell-pipe
   ansible.builtin.shell: kubectl completion bash | sudo tee /etc/bash_completion.d/kubectl > /dev/null
   changed_when: false
   when: not helm_autocomplete.stat.exists
@@ -86,4 +86,3 @@
     group: root
     mode: u=rwx,g=rwx,o=rx
   tags: [kube, kubectl]
-

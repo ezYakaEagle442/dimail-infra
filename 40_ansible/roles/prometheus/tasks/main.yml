@@ -9,11 +9,6 @@
     - Restart prometheus
   tags: [monitor, prometheus]
 
-- name: view
-  ansible.builtin.debug:
-    msg: '{{  hostvars["backup"].backup_sql_src }}'
-  tags: [monitor, prometheus]
-
 - name: Install the config file for prometheus
   ansible.builtin.template:
     src: prometheus.yml.j2

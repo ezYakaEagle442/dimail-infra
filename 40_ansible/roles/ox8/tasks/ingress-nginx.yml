@@ -9,7 +9,7 @@
     - /root/ingress-nginx # for kustomization
     - /root/.kube         # for access to cluster
   tags: [always]
-   
+
 - name: Copy kustomization files for ingress-nginx
   ansible.builtin.copy:
     src: "{{ item }}"
@@ -24,4 +24,5 @@
 
 - name: Install kubernetes ingress-nginx for k3s
   ansible.builtin.command: kubectl apply -k /root/ingress-nginx/
+  changed_when: true
   tags: [always]

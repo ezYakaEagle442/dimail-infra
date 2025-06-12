@@ -8,7 +8,7 @@
         group: "kube_{{ kube }}"
         mode: u=rwx,g=rx,o=
       tags: [kube, kube_ingress]
-       
+
     - name: "Copy kustomization files for ingress-nginx (kube={{ kube }})"
       ansible.builtin.copy:
         src: "{{ item }}"
@@ -20,9 +20,10 @@
         - kustomization.yaml
         - patch-nginx-service.yaml
       tags: [kube, kube_ingress]
-    
-    - name: "Install kubernetes ingress-nginx (kube={{ kube }})" 
+
+    - name: "Install kubernetes ingress-nginx (kube={{ kube }})"
       ansible.builtin.command: kubectl apply -k /home/kube_{{ kube }}/ingress-nginx/
       become_user: "kube_{{ kube }}"
       become: true
+      changed_when: true
       tags: [kube, kube_ingress]
