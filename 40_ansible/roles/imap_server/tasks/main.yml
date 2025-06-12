@@ -5,7 +5,6 @@
     - packages.yml
     - setup_db.yml
     - dovecot.yml
-    - support_user.yml
     - backup.yml
   tags: [imap, solr, imapdb]
 

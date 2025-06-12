@@ -60,6 +60,16 @@
   notify:
     - Reload nagios
 
+- name: Ensure backup folders are presents
+  ansible.builtin.file:
+    path: "/backup/mail/{{ imap_server }}"
+    mode: u=rwx,g=rx,o=rx
+    state: directory
+  tags: [imap]
+  with_items: "{{ backup_mail_src }}"
+  loop_control:
+    loop_var: imap_server
+
 - name: Periodicaly update the mail storage using rsync
   ansible.builtin.cron:
     name: "rsync mail from {{ imap_server }}"

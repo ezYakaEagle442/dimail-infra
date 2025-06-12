@@ -1,0 +1,16 @@
+kubes: "{{ groups['kube'] }}"
+kube_apps: ['virtox8']
+virtox8_kube: "{{ groups['kube'].0 }}"
+virtox8_app: "ox8"
+
+helm_core_mw_basic_auth_login: "TOBEDEFINED"
+helm_core_mw_basic_auth_password: "TOBEDEFINED"
+helm_core_mw_credstorage_passcrypt: "TOBEDEFINED"
+helm_core_mw_hz_group_password: "TOBEDEFINED"
+helm_core_mw_jo_lokia_password: "TOBEDEFINED"
+helm_core_mw_cookie_hash_salt: "TOBEDEFINED"
+helm_core_mw_sessiond_encryptionKey: "TOBEDEFINED"
+helm_core_mw_share_cryptKey: "TOBEDEFINED"
+helm_switchboard_api_secret: "TOBEDEFINED"
+helm_switchboard_webhook_secret: "TOBEDEFINED"
+helm_switchboard_signature_secret: "TOBEDEFINED"

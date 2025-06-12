@@ -1,0 +1,8 @@
+Nouveau dans la v0.0.1:
+  * Nouveau: Changelog :)
+  * Nouveau: Il est maintenant possible de déployer un environnement de développement/testing grandeur nature sur une machine locale avec libvirt (voir LAB_QUICKSTART.md) 
+  * Nouveau: Ajout de features.use_local_resolver_for_kube qui indique aux clusters kubernetes d'utiliser un resolver local, nécessaire dans le cas d'un déploiement local
+  * Nouveau: de features.use_selfsigned_ca qui provoque la mise en marche d'un conteneur Pebble pour délivrer des certificats auto-signés dans le cadre d'un déploiement local
+  * Nouveau: features.use_inventory_for_hosts ajoute les noms des machines de la plateforme dans /etc/hosts sur toutes les machines.
+  * Nouveau: Configuration d'une zone example.com au niveau des resolvers locaux dans le cas d'un déploiement local
+  * Nouveau: Tag ansible `reset_kube` pour supprimer les clusters kube. 

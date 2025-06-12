@@ -33,8 +33,20 @@
       - helm
       - python3-kubernetes
     state: present
-    update_cache: yes
+    update_cache: true
     cache_valid_time: 600
+  tags: [kube, kubectl]
+
+- name: Is helm autocompletion installed ?
+  ansible.builtin.stat:
+    name: /etc/bash_completion.d/kubectl
+  register: helm_autocomplete
+  tags: [kube, kubectl]
+
+- name: Install helm autocompletion # noqa risky-shell-pipe
+  ansible.builtin.shell: kubectl completion bash | sudo tee /etc/bash_completion.d/kubectl > /dev/null
+  changed_when: false
+  when: not helm_autocomplete.stat.exists
   tags: [kube, kubectl]
 
 - name: Install helmfile
@@ -49,11 +61,18 @@
     mode: u=rwx,g=rwx,o=rx
   tags: [kube, kubectl]
 
+- name: Is YTT already installed ?
+  ansible.builtin.stat:
+    name: /usr/local/bin/ytt
+  register: ytt_binary
+  tags: [kube, kubectl]
+
 - name: Run YTT install script # noqa command-instead-of-module
   ansible.builtin.shell: |
     wget -O- https://carvel.dev/install.sh > /tmp/install.sh
     bash /tmp/install.sh
   changed_when: true
+  when: not ytt_binary.stat.exists
   tags: [kube, kubectl]
 
 - name: Install k9s
@@ -67,4 +86,3 @@
     group: root
     mode: u=rwx,g=rwx,o=rx
   tags: [kube, kubectl]
-

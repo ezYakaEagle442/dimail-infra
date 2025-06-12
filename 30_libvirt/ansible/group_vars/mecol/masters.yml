@@ -1,0 +1,7 @@
+masters:
+- platform: libvirt
+  master: thisisaverylongnamebecauseitsneeded
+  pass: thisisaverylongpasswordbecauseitsneeded
+
+master: "{{ masters | selectattr('platform', 'equalto', env_name) | first }}"
+

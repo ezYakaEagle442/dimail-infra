@@ -46,5 +46,12 @@
     checksum: true
     delay_updates: false
   delegate_to: "{{ inventory_hostname }}" # run on the host where the certs are needed
+  register: rsync_certs
   notify: Reload nginx
+  tags: [cert]
+
+- name: Redo nginx_server if rsync changed anything # noqa no-handler
+  ansible.builtin.include_role:
+    name: nginx_server
+  when: rsync_certs.changed
   tags: [cert]

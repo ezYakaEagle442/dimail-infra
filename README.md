@@ -31,6 +31,7 @@ contributions sont les bienvenues, en particulier si elles visent:
 4. [Déploiement et Configuration](#déploiement-et-configuration)
    1. [Déploiement Terraform](#déploiement-terraform)
    2. [Installation et Configuration Ansible](#installation-et-configuration-ansible)
+   3. [Installation locale libvirt](#installation-locale-libvirt)
 5. [Environnements](#environnements)
 6. [Liens Utiles](#liens-utiles)
 
@@ -153,6 +154,10 @@ Utilisez le dossier `40_ansible` pour lancer les playbooks Ansible :
 ansible-playbook playbook.yml
 ```
 
+### Installation locale libvirt
+
+Un environnement de développement est fourni dans `30_libvirt`.
+Pour l'utiliser référez-vous au guide `LAB_QUISTART.md`
 ## Environnements
 
 Nous recommandons d'avoir un fichier de variables d'environnement pour chacune de

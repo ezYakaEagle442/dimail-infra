@@ -8,13 +8,27 @@
   become: true
   tags: [kube_apps, ox8]
   block:
+    - name: Setup base dir for apps (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+      ansible.builtin.file:
+        name: "/home/kube_{{ kube }}/{{ item }}"
+        state: directory
+        owner: "kube_{{ kube }}"
+        group: "kube_{{ kube }}"
+        mode: u=rwx,g=rx,o=
+      with_items:
+        - "apps"
+        - "apps/{{ kube_app }}"
+        - "apps/{{ kube_app }}/extra"
+        - "apps/{{ kube_app }}/extra/templates"
+      tags: [always]
+
     - name: Setup Redis operator repo (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       kubernetes.core.helm_repository:
         repo_name: redis-operator
         repo_url: https://spotahome.github.io/redis-operator
         force_update: false
       tags: [always]
-    
+
     - name: Setup Redis operator (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       kubernetes.core.helm:
         name: redis-operator
@@ -27,11 +41,17 @@
       when: "not ansible_check_mode"
       changed_when: not helm_redis_upgrade.status == "Already deploy"
 
+    - name: Download OX8 charts (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+      ansible.builtin.unarchive:
+        src: https://gitlab.open-xchange.com/appsuite/operation-guides/-/archive/main/operation-guides-main.tar.gz
+        dest: "{{ app_basedir }}"
+        remote_src: true
+      tags: [always]
+
     - name: Setup Redis failover for OX8 (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       kubernetes.core.helm:
         name: redis
-        chart_ref: /home/kube_{{ kube }}/apps/{{ app }}/operation-guides-main/batteries/redis/helm/failover
+        chart_ref: /home/kube_{{ kube }}/apps/{{ kube_app }}/operation-guides-main/batteries/redis/helm/failover
         release_namespace: "{{ kube_app }}"
         create_namespace: true
       tags: [always]
-

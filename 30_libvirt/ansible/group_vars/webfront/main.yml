@@ -1,0 +1,3 @@
+ox8_clusters: ['virtox8']
+ox8_cidrs: 
+  virtox8: []

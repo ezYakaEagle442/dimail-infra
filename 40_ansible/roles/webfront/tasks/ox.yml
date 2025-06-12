@@ -34,21 +34,6 @@
         loop_var: cluster
       changed_when: false
 
-# - name: Generate the ox-8.conf config file (internal cluster)
-#   tags: [webfront, ox, oxfront]
-#   when: "'ox-8' in ox8_clusters"
-#   block:
-#     - ansible.builtin.template:
-#         src: ox-8.conf.j2
-#         dest: /etc/nginx/webmail/ox-8.conf
-#         mode: u=rw,g=r,o=r
-#         owner: root
-#         group: root
-#       notify: Reload nginx
-#     - ansible.builtin.set_fact:
-#         known_webmail_list: "{{ known_webmail_list + [ 'ox-8.conf' ] }}"
-#       changed_when: false
-
 - name: Copy the project logo
   tags: [webfront, ox, oxfront]
   block:
@@ -61,7 +46,6 @@
       with_items:
         - logo.svg
         - favicon.ico
-         
 
 - name: Generate the ox-7.conf config file (internal cluster)
   tags: [webfront, ox, oxfront]

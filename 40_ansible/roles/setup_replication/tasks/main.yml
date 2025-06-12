@@ -171,6 +171,7 @@
         path: /tmp/fetched/dump_{{ master_name }}.sql
         state: absent
       delegate_to: localhost
+      become: false
 
     - name: Remove remote dump.sql file
       ansible.builtin.file:

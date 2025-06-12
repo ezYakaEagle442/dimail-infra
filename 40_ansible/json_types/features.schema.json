@@ -28,11 +28,14 @@
     "use_external_ldap": {
       "type": "boolean"
     },
-    "kube_for_ox8": {
-      "enum": [
-        "kind",
-        "k3s"
-      ]    
+    "use_inventory_for_hosts": {
+      "type": "boolean"
+    },
+    "use_selfsigned_ca": {
+      "type": "boolean"
+    },
+    "use_local_resolver_for_kube": {
+      "type": "boolean"
     }
   },
   "required": [
@@ -41,7 +44,9 @@
     "use_s3_for_replication",
     "use_kopia_for_backup",
     "use_policyd_rate_limit",
-    "use_external_ldap"
+    "use_external_ldap",
+    "use_inventory_for_hosts",
+    "use_local_resolver_for_kube"
   ],
   "additionalProperties": false
 }

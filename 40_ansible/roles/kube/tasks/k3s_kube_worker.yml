@@ -2,7 +2,7 @@
   ansible.builtin.stat:
     path: "/usr/local/bin/k3s"
   register: k3s_binary
-  tags: [kube, kube_worker] 
+  tags: [kube, kube_worker]
 
 - name: Install k3s node (kube={{ control_plane }})
   when: not k3s_binary.stat.exists
@@ -13,8 +13,8 @@
       register: k3s_node_token
       delegate_to: "{{ control_plane }}"
       tags: [kube, kube_worker]
-    
-    - name: Run k3s install in node mode (kube={{ control_plane }})
-      ansible.builtin.shell: "curl -sfL https://get.k3s.io | K3S_URL=https://{{ hostvars[control_plane].private_ip }}:6443 K3S_TOKEN={{ (k3s_node_token.content | b64decode)[:-1] }} sh -"
-      tags: [kube, kube_worker]
 
+    - name: Run k3s install in node mode (kube={{ control_plane }}) # noqa command-instead-of-module risky-shell-pipe
+      ansible.builtin.shell: "curl -sfL https://get.k3s.io | K3S_URL=https://{{ hostvars[control_plane].private_ip }}:6443 K3S_TOKEN={{ (k3s_node_token.content | b64decode)[:-1] }} sh -" # noqa yaml[line-length]
+      changed_when: true
+      tags: [kube, kube_worker]

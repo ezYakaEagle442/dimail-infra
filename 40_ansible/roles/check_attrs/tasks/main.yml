@@ -116,13 +116,22 @@
     quiet: true
     fail_msg: "Les machines avec le rôle 'kubectl' doivent avoir un kube_apps valide"
     that:
-      - '"{{app_name}}_kube" in hostvars[inventory_hostname]'
-      - '"{{app_name}}_app" in hostvars[inventory_hostname]'
-      - hostvars[inventory_hostname]["{{app_name}}_kube"] in hostvars
-      - '"kube" in hostvars[hostvars[inventory_hostname]["{{app_name}}_kube"]].group_names'
-  with_items: "{{ kube_apps }}"
+      - 'app_name in hostvars[inventory_hostname]'
+  with_items: "{{ kube_apps | product(['_app']) | map('join', '') }}"
   loop_control:
     loop_var: app_name
   tags: [check, check_kube]
 
-
+- name: Check kube_apps for kubectl
+  when: "'kubectl' in group_names"
+  ansible.builtin.assert:
+    quiet: true
+    fail_msg: "Les machines avec le rôle 'kubectl' doivent avoir un kube_apps valide"
+    that:
+      - 'kube_name in hostvars[inventory_hostname]'
+      - hostvars[inventory_hostname][kube_name] in hostvars
+      - '"kube" in hostvars[hostvars[inventory_hostname][kube_name]].group_names'
+  with_items: "{{ kube_apps | product(['_kube']) | map('join', '') }}"
+  loop_control:
+    loop_var: kube_name
+  tags: [check, check_kube]

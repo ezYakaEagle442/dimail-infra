@@ -5,7 +5,9 @@
   register: k3s_binary
   tags: [kube, kube_controlplane]
 
-- name: Install k3s (without traefik)
-  ansible.builtin.shell: curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--disable traefik" sh -s -
-  when: not k3s_binary.stat.exists 
+- name: Install k3s (without traefik) # noqa command-instead-of-module risky-shell-pipe
+  ansible.builtin.shell: curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--disable traefik
+    {%if features.use_local_resolver_for_kube %} --resolv-conf /etc/resolv.conf {% endif %}" sh -s -
+  when: not k3s_binary.stat.exists
+  changed_when: true
   tags: [kube, kube_controlplane]

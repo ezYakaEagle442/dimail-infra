@@ -13,12 +13,12 @@
           metadata:
             name: "{{ kube_app }}"
       tags: [kube_apps, ox8]
-    
+
     - name: Setup base dir for apps (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       ansible.builtin.file:
         name: "/home/kube_{{ kube }}/{{ item }}"
         state: directory
-        owner: "kube_{{ kube }}" 
+        owner: "kube_{{ kube }}"
         group: "kube_{{ kube }}"
         mode: u=rwx,g=rx,o=
       with_items:
@@ -26,15 +26,8 @@
         - apps/ox8
         - apps/ox8/extra
         - apps/ox8/extra/templates
-      tags: [kube_apps, ox8] 
-
-    - name: Download OX8 charts (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
-      ansible.builtin.unarchive:
-        src: https://gitlab.open-xchange.com/appsuite/operation-guides/-/archive/main/operation-guides-main.tar.gz
-        dest: "{{ app_basedir }}"
-        remote_src: true
       tags: [kube_apps, ox8]
-    
+
     - name: Copy helm files (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       ansible.builtin.copy:
         src: "{{ item }}"
@@ -59,7 +52,7 @@
       with_items:
         - helmfile.yaml
       tags: [kube_apps, ox8]
-    
+
     - name: Generate executable run_ox8.sh script (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       ansible.builtin.template:
         src: run_ox8.sh
@@ -68,7 +61,7 @@
         group: "kube_{{ kube }}"
         mode: u=rwx,g=rx,o=
       tags: [kube_apps, ox8]
-    
+
     - name: Generate helm values files (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       ansible.builtin.template:
         src: "{{ item }}.j2"
@@ -80,8 +73,13 @@
         - values.yaml
         - values.secret.yaml
       tags: [kube_apps, ox8]
-    
-    - name: Apply ox8 charts (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+
+    - name: Wait for nginx-ingress to be ready
+      ansible.builtin.command: kubectl wait --namespace ingress-nginx  --for=condition=ready pod  --selector=app.kubernetes.io/component=controller --timeout=240s # noqa yaml[line-length]
+      changed_when: false
+      tags: [kube_apps, ox8]
+
+    - name: Apply ox8 charts (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }}) # noqa command-instead-of-shell
       ansible.builtin.shell: ./run_ox8.sh
       args:
         chdir: "{{ app_basedir }}"

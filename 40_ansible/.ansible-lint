@@ -7,4 +7,5 @@ skip_list:
   - jinja[spacing]
 
 exclude_paths:
-  - roles/setup_kind/files
+  - roles/kube/files/
+  - roles/ox8/files/

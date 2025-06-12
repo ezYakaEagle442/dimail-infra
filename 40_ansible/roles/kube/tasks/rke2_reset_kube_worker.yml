@@ -1,0 +1,5 @@
+- name: Uninstall rke2 worker node
+  ansible.builtin.command: rke2-uninstall.sh
+  changed_when: true
+  failed_when: false
+  tags: [reset_kube, never]

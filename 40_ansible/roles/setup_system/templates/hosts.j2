@@ -3,5 +3,24 @@
 ff02::1		ip6-allnodes
 ff02::2		ip6-allrouters
 
-127.0.1.1	{{ tech_fqdn }} {{ hostname }}
+127.0.1.1	{{ priv_fqdn }} {{ tech_fqdn }} {{ hostname }}
 
+{% if features.use_inventory_for_hosts %}
+# cluster hosts
+{% for host in groups['mecol'] %}
+{% if host != inventory_hostname %}
+{{ hostvars[host].private_ip }} {{ hostvars[host].priv_fqdn }}
+{% if "public_ip" in hostvars[host] %}
+{{ hostvars[host].public_ip }} {{ hostvars[host].tech_fqdn }}
+{% endif %}
+{% endif %}
+{% endfor %}
+
+# technical records
+{{ hostvars[groups["imap_front"].0].public_ip }} imap.{{ tech_domain.name }}
+{{ hostvars[groups["smtp"].0].public_ip }} smtp.{{ tech_domain.name }}
+{{ hostvars[groups["mx"].0].public_ip }} mx.{{ tech_domain.name }}
+
+# api record
+{{ hostvars[groups["webfront"].0].public_ip }} api.{{ host_domain.name }}
+{% endif %}

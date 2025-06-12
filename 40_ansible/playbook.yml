@@ -45,6 +45,10 @@
   hosts: mecol
   become: true
   tasks:
+    - name: Copy Changelog
+      ansible.builtin.include_role:
+        name: changelog
+      tags: [always]
     - name: Setup the block devices
       ansible.builtin.include_role:
         name: setup_disk
@@ -64,7 +68,7 @@
     - name: Setup the system
       ansible.builtin.include_role:
         name: setup_system
-      tags: [home, system, dns]
+      tags: [home, system, dns, hostname]
     - name: Setup security
       ansible.builtin.include_role:
         name: secure_vms
@@ -180,7 +184,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: kube
-      tags: [kube, kube_worker, kubectl]
+      tags: [kube, kube_worker, kubectl, reset_kube]
 
 - name: Install kube_apps
   hosts: kubectl
