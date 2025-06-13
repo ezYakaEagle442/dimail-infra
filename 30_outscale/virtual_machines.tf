@@ -24,11 +24,11 @@ locals {
           "sql_server_id" : server.sql_server_id,
         } : {},
         contains(server.roles, "webfront") ? {
-          "ox8_clusters" :  join(",", [for name, cluster in var.ox8_clusters: name]),
+          "ox8_clusters" :  join(",", [for app_name, app in local.ox8_kube_apps: app_name ]),
         } : {},
         contains(server.roles, "webfront") ? {
-          for name, cluster in var.ox8_clusters: 
-              "${name}_cidr" => join(",", cluster.sources_cidr)
+          for app_name, app in local.ox8_kube_apps: 
+              "${app_name}_access" => contains(local.all_kubes, app.kube) ? "internal" : "external"
         } : {},
         contains(server.roles, "backup_sql") ? {
           "backup_sql_src" : join(",", server.backup_sql_src),

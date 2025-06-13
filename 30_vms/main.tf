@@ -26,7 +26,7 @@ resource "openstack_compute_instance_v2" "vm" {
     "ox8_clusters"         = contains(each.value.roles,"webfront") ? join(",", [for name, cluster in var.ox8_clusters: name]) : ""
   }, {
     for ox8_name, cluster in var.ox8_clusters:
-      "${ox8_name}_cidr" => join(",", cluster.sources_cidr)
+      "${ox8_name}_access" => "external"
   })
   user_data = <<EOF
 #cloud-config

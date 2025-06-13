@@ -157,14 +157,9 @@ def build_inventory(instances, volumes):
                 else:
                     ox8_clusters = ox8_clusters.split(',')
                 hostvars["ox8_clusters"] = ox8_clusters
-                hostvars["ox8_cidrs"] = {}
+                hostvars["ox8_access"] = {}
                 for cluster in ox8_clusters:
-                    ox8_cidrs = get_tag(instance, f"{cluster}_cidr")
-                    if ox8_cidrs == "":
-                        ox8_cidrs = []
-                    else:
-                        ox8_cidrs = ox8_cidrs.split(",")
-                    hostvars["ox8_cidrs"][cluster] = ox8_cidrs
+                    hostvars["ox8_access"][cluster] = get_tag(instance, f"{cluster}_access") 
 
             inventory.inventory["_meta"]["hostvars"][name] = hostvars
     return inventory
