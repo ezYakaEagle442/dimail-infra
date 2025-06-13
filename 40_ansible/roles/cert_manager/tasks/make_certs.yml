@@ -1,7 +1,7 @@
 ---
 - name: Show the certificates informations
   ansible.builtin.debug:
-    msg: '{{ cert_info }}' 
+    msg: '{{ cert_info }}'
   tags: [never, cert, certvars]
 
 - name: Make all the certificates
