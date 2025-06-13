@@ -4,10 +4,7 @@ from ansible.errors import AnsibleFilterError
 class FilterModule(object):
     def filters(self):
         return {
-            'dimail_cert_info_tech_domain': self.cert_info_tech_domain,
-            'dimail_cert_info_host': self.cert_info_host,
-            'dimail_cert_info_domain': self.cert_info_domain,
-            'dimail_cert_info_webfront': self.cert_info_webfront,
+            'dimail_certs_info': self.certs_info,
         }
 
     def cert_info_tech_domain(self, tech_domain, groups, hostvars):
@@ -39,33 +36,61 @@ class FilterModule(object):
             'cert_name': tech_domain['cert_name'],
         }
 
-    def cert_info_host(self, cert_host_name, hostvars, host_domain):
+    def cert_info_host(self, hostvar):
         return {
-            'domains': [hostvars[cert_host_name]['hostname'] + '.' + host_domain['name']],
-            'domain': host_domain['name'],
-            'cert_name': 'tech_' + hostvars[cert_host_name]['hostname'],
+            'domains': [hostvar['hostname'] + '.' + hostvar['host_domain']['name']],
+            'domain': hostvar['host_domain']['name'],
+            'cert_name': 'tech_' + hostvar['hostname'],
         }
 
-    def cert_info_webfront(self, cert_host_name, host_domain, appli_name):
-        domain = appli_name + '.' + host_domain['name']
+    def cert_info_app(self, app, host_domain):
+        domain = f"{app}.{host_domain['name']}"
         return {
                 'domains': [domain],
                 'domain': domain,
-                'cert_name': 'webfront_' + appli_name,
+                'cert_name': 'webfront_' + app,
         }
 
-    def cert_info_domain(self, domain):
+    def cert_info_domain(self, mail_domain):
         domains = []
-        if 'webmail_domain' in domain:
-            domains.append(domain['webmail_domain'])
+        if 'webmail_domain' in mail_domain:
+            domains.append(mail_domain['webmail_domain'])
 
         for prop in [ 'imap_domain', 'smtp_domain' ]:
-            domains.append(domain[prop])
+            domains.append(mail_domain[prop])
 
         domains = sorted(set(domains))
 
         return {
-            'domain': domain['name'],
-            'cert_name': domain['cert_name'],
+            'domain': mail_domain['name'],
+            'cert_name': mail_domain['cert_name'],
             'domains': domains,
         }
+
+    def certs_info(self, groups, hostvars):
+        certs = []
+        anyhost = groups['mecol'][0]
+        tech_domain = hostvars[anyhost]['checked_tech_domain']
+        host_domain = hostvars[anyhost]['host_domain']
+        client_domains = hostvars[anyhost]['mail_domains']
+
+        # tech domain
+        certs.append(self.cert_info_tech_domain(tech_domain, groups, hostvars))
+
+        # client domains
+        for client_domain in client_domains:
+            certs.append(self.cert_info_domain(client_domain))
+
+        # host certs
+        for host in groups['mecol']:
+            certs.append(self.cert_info_host(hostvars[host])) 
+
+        # api domain
+        certs.append(self.cert_info_app('api', host_domain))
+
+        if 'kubectl' in groups and len(groups['kubectl']) > 0:
+           for kubectl in groups['kubectl']:
+               for kube_app in hostvars[kubectl]['kube_apps']:
+                   certs.append(self.cert_info_app(f"{kube_app}.ox8", host_domain))
+
+        return certs
