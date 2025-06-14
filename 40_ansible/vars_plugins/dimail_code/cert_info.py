@@ -64,6 +64,7 @@ def cert_info(groups, hostvars):
     tech_domain = hostvars[anyhost]['checked_tech_domain']
     host_domain = hostvars[anyhost]['host_domain']
     client_domains = hostvars[anyhost]['mail_domains']
+    webfront = groups['webfront'][0]
 
     # tech domain
     certs.append(cert_info_tech_domain(tech_domain, groups, hostvars))
@@ -73,7 +74,7 @@ def cert_info(groups, hostvars):
         certs.append(cert_info_domain(client_domain))
 
     # host certs
-    for host in groups['mecol']:
+    for host in groups['cert_manager'] + groups['cert_user']:
         certs.append(cert_info_host(hostvars[host])) 
 
     # api domain
@@ -82,6 +83,8 @@ def cert_info(groups, hostvars):
     if 'kubectl' in groups and len(groups['kubectl']) > 0:
        for kubectl in groups['kubectl']:
            for kube_app in hostvars[kubectl]['kube_apps']:
-               certs.append(cert_info_app(f"{kube_app}.ox8", host_domain))
-
+               if kube_app in hostvars[webfront]['ox8_clusters']:
+                   certs.append(cert_info_app(f"{kube_app}.ox8", host_domain))
+               else:
+                   certs.append(cert_info_app(f"{kube_app}.apps", host_domain))
     return certs
