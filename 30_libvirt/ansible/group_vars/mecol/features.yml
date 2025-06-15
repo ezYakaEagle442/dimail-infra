@@ -43,10 +43,7 @@ features:
 
 # default_webmail, possible values:
 # - "ox-7", OX version 7 as installed on servers having the "ox" role
-# - "ox-8", OX version 8 running on the kind (kube in docker) on the servers having
-#   the "ox8" role
-# - any other specific values, that must appear in the ox8_clusters list of know
-#   external ox8 clusters
+# - any ox8_cluster
 default_webmail: "virtox8"
 
 # By default, the plugins list is empty

@@ -193,41 +193,37 @@ resource "ovh_domain_zone_record" "system_DKIM" {
 
 locals {
 
-  internal_ox8_clusters = merge(flatten([
-    for name, cluster in var.ox8_clusters:
-      endswith(cluster.kube_name, ".") ? [] : [{"${name}": cluster}]
-  ])...)
+  ox8_kube_apps = merge([
+    for app_name, app in var.kube_apps:
+      app.app == "ox8" ? {"${app_name}" :app} : {} 
+    ]...)  
 
-  external_ox8_clusters = merge(flatten([
-    for name, cluster in var.ox8_clusters:
-      endswith(cluster.kube_name, ".") ? [{"${name}": cluster}] : []
-  ])...)
+  other_kube_apps = merge([
+    for app_name, app in var.kube_apps:
+      app.app != "ox8" ? {"${app_name}" :app} : {}
+    ]...)
 
+  apps_dns = merge(concat([ 
+    for app_name, app in local.ox8_kube_apps:
+      contains(local.all_kubes, app.kube) ?
+        { "${app_name}.ox8": "webmail.${var.tech_domain}.", 
+          "${app_name}.ox8.priv": "${app.kube}.priv.${var.host_domain}." } :
+        { "${app_name}.ox8": app.kube }
+  ], [
+    for app_name, app in local.other_kube_apps:
+      contains(local.all_kubes, app.kube) ?
+        { "${app_name}.apps": "webmail.${var.tech_domain}.",
+          "${app_name}.apps.priv": "${app.kube}.priv.${var.host_domain}." } :
+        { "${app_name}.apps": app.kube }
+  ])...)
+    
 }
 
-resource "ovh_domain_zone_record" "external" {
-  for_each  = local.external_ox8_clusters
+resource "ovh_domain_zone_record" "apps" {
+  for_each  = local.apps_dns
   zone      = data.ovh_domain_zone.host.name
-  subdomain = "${each.key}.ox8"
+  subdomain = each.key
   fieldtype = "CNAME"
   ttl       = var.ttl
-  target    = each.value.kube_name
-}
-
-resource "ovh_domain_zone_record" "internal_priv" {
-  for_each  = local.internal_ox8_clusters
-  zone      = data.ovh_domain_zone.host.name
-  subdomain = "${each.key}.ox8.priv"
-  fieldtype = "A"
-  ttl       = var.ttl
-  target    = outscale_vm.hosts[each.value.kube_name].private_ip
-}
-
-resource "ovh_domain_zone_record" "internal_webfront" {
-  for_each  = local.internal_ox8_clusters
-  zone      = data.ovh_domain_zone.host.name
-  subdomain = "${each.key}.ox8"
-  fieldtype = "CNAME"
-  ttl       = var.ttl
-  target    = "webmail.${var.tech_domain}."
+  target    = each.value
 }

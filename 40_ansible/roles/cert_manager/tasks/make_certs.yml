@@ -1,7 +1,7 @@
 ---
 - name: Show the certificates informations
   ansible.builtin.debug:
-    var: cert_info
+    msg: '{{ cert_info }}'
   tags: [never, cert, certvars]
 
 - name: Make all the certificates
@@ -10,4 +10,4 @@
   loop_control:
     loop_var: domain_cert_info
     label: "{{ domain_cert_info.cert_name }}"
-  tags: [cert, certvars]
+  tags: [cert]

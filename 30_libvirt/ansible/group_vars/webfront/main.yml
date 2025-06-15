@@ -1,3 +1,5 @@
-ox8_clusters: ['virtox8']
-ox8_cidrs: 
-  virtox8: []
+ox8_clusters:
+  - virtox8
+
+ox8_access: 
+  virtox8: internal

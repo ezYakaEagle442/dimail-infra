@@ -73,21 +73,26 @@ locals {
       ])
   }
 
+  local_kube_apps = merge([
+    for app_name, app in var.kube_apps:
+       contains(local.all_kubes, app.kube) ? {"${app_name}" :app} : {} 
+    ]...)
+
   # For each kube_app, all the servers
   # eg: <app_name> => [ <server_name>, <server_name>... ]
   servers_for_kube_app = {
-    for app_name, app in var.kube_apps:
-      app_name => local.servers_for_kube[app.kube]
+    for app_name, app in local.local_kube_apps:
+      app_name => endswith(app.kube, ".") ? [] : local.servers_for_kube[app.kube]
   }
 
   # For each kube_app, all the ip_ranges
   # eg: <app_name> => [ 1.2.3.4/32, ... ]
   ip_ranges_for_kube_app = {
     for app_name, app in var.kube_apps:
-      app_name => flatten([
+      app_name => flatten(contains(local.all_kubes, app.kube) ? [
         for server_name in local.servers_for_kube[app.kube]:
           local.ip_ranges_for_server[server_name]
-      ])
+      ] : app.source_cidrs )
   }
 
   # IP ranges for roles or kube_app or kube or server
@@ -256,19 +261,20 @@ locals {
       { name = "monitoring_solr", proto = "tcp", from = "role:monitor", port = "8983" },
       { name = "solr_prom", proto = "tcp", from = "role:monitor", port = "9854" },
     ],
-    "sql_master" = concat([
+    "sql_master" = [
       { name = "mysql_ox", proto = "tcp", from = "role:ox", port = "3306" },
 #      { name = "mysql_replica", proto = "tcp", from = "role:sql_slave", port = "3306" },
       { name = "mysql_replica", proto = "tcp", from = "role:backup_sql", port = "3306" },
       { name = "mysql_monitor", proto = "tcp", from = "role:monitor", port = "3306" },
       { name = "mysql_k8s", proto = "tcp", from = "role:ox8", port = "3306" },
       { name = "mysql_prom", proto = "tcp", from = "role:monitor", port = "9306" },
-    ], flatten([
-      for name, cluster in var.ox8_clusters: [
-        for i, cidr in cluster.sources_cidr:
-          { name = "mysql_ox8_${name}_${i}", proto = "tcp", from = cidr, port = "3306" }
-      ]
-    ])),
+    ], 
+    #flatten([
+    #  for name, cluster in var.ox8_clusters: [
+    #    for i, cidr in cluster.sources_cidr:
+    #      { name = "mysql_ox8_${name}_${i}", proto = "tcp", from = cidr, port = "3306" }
+    #  ]
+    #])),
     "webfront" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
