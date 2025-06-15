@@ -61,7 +61,7 @@ def cert_info_domain(mail_domain):
 def cert_info(groups, hostvars):
     certs = []
     anyhost = groups['mecol'][0]
-    tech_domain = hostvars[anyhost]['checked_tech_domain']
+    tech_domain = hostvars[anyhost]['tech_domain']
     host_domain = hostvars[anyhost]['host_domain']
     client_domains = hostvars[anyhost]['mail_domains']
     webfront = groups['webfront'][0]
