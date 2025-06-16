@@ -13,7 +13,7 @@ locals {
     "mx"          = ["mx"]
     "smtp"        = ["smtp"]
     "imap_front"  = ["imap"]
-    "webfront"    = concat(["webmail"], local.has_oidc ? ["oidc"] : [])
+    "webfront"    = concat(["webmail", "soap"], local.has_oidc ? ["oidc"] : [])
   }
 
   records_per_server_tech = flatten([

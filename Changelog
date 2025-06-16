@@ -1,3 +1,8 @@
+Nouveau dans la v0.0.3:
+  * Nouveau: Provisionne un endpoint soap.<tech_domain> pour recevoir les appels SOAP vers OpenXchange
+  * Nouveau: Ajout de la colonne description dans la table postfix.aliases (nécessaire pour l'api >= v0.4.1)
+  * Nouveau: Installe le package d'administration SOAP d'OpenXchange. Provoque un redémarrage du service OX.
+
 Nouveau dans la v0.0.2:
   * Amélioration: L'écriture des ox8_clusters disparaît au profit d'une augmentation des possibilités des kube_apps (terraform/outscale)
   * Amélioration: Le statut externe ou interne d'un cluster ox8 est directement exprimé dans l'inventaire (ox8_access)
