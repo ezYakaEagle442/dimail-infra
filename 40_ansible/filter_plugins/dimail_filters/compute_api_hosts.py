@@ -36,7 +36,7 @@ class FilterModule(object):
                 self.add_role(result, hostname, ssh_name, "dkim")
             if "ox" in host["group_names"] and "prov" in host["ox_params"]:
                 cluster = host["ox_name"]
-                self.add_role(result, hostname, ssh_name, f"ox={cluster}")
+                self.add_role(result, hostname, ssh_name, f"ox={cluster}", soap=f"https://soap.{host['tech_domain']['name']}/webservices")
             if "webfront" in host["group_names"]:
                 self.add_role(result, hostname, ssh_name, "webmail")
             if "cert_manager" in host["group_names"]:
@@ -54,13 +54,16 @@ class FilterModule(object):
             ssh_url = result[hostname]["ssh_url"]
             ssh_args = ",".join(result[hostname]["ssh_args"])
             roles = ",".join(result[hostname]["roles"])
-            item = f"{hostname};{ssh_url};{ssh_args};{roles}"
+            item = f"{hostname};ssh={ssh_url};{ssh_args};{roles}"
+            if 'soap_url' in result[hostname]:
+                soap_url = result[hostname]['soap_url']
+                item = f"{hostname};ssh={ssh_url},soap={soap_url};{ssh_args};{roles}"
             # print(f"{item}")
             elements.append(item)
 
         return f"{elements}"
 
-    def add_role(self, result, hostname, ssh_name, role):
+    def add_role(self, result, hostname, ssh_name, role, soap = None):
         if hostname not in result:
             result[hostname] = {
                 "ssh_url": f"ssh://api@{ssh_name}",
@@ -69,5 +72,5 @@ class FilterModule(object):
             }
         if role not in result[hostname]["roles"]:
             result[hostname]["roles"].append(role)
-
-
+        if soap is not None:
+            result[hostname]["soap_url"] = soap

@@ -1,0 +1,20 @@
+- name: Test if certificate exists for soap.{{ tech_domain.name }}
+  ansible.builtin.stat:
+    path: /etc/letsencrypt/live/{{ tech_domain.cert_name }}/privkey.pem
+  register: soap_ssl_certificate
+  tags: [soap, webfront, ox]
+
+- name: Generate nginx config file for server and TLS for soap.{{ tech_domain.name }}
+  ansible.builtin.template:
+    src: soap.conf.j2
+    dest: /etc/nginx/webfront/soap.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Reload nginx
+  tags: [soap, webfront, ox]
+
+- name: Ensure Nginx is reloaded now
+  ansible.builtin.meta: flush_handlers
+  tags: [soap, webfront, ox]

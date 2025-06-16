@@ -130,7 +130,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: webfront
-      tags: [api, ohlala, ohlala-api, ohlala-ui, keycloak, monitor, monitorcert, ox, oxfront, oxplugins, webfront]
+      tags: [api, ohlala, ohlala-api, ohlala-ui, keycloak, monitor, monitorcert, ox, oxfront, oxplugins, webfront, soap]
 
 - name: Install MariaDB on the sql servers (masters)
   hosts: sql_master

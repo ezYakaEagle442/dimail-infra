@@ -55,6 +55,14 @@
           FROM aliases
           WHERE domain IS NULL
         update_query: "UPDATE aliases SET domain = SUBSTRING_INDEX(alias, '@', -1) WHERE domain IS NULL"
+      - name: "Add 'description' column to table 'aliases'"
+        need_query: >
+          SELECT count(*) = 0 as update_needed
+          FROM information_schema.columns
+          WHERE table_name = 'aliases'
+            AND column_name = 'description'
+            AND table_schema = 'postfix'
+        update_query: "ALTER TABLE aliases ADD COLUMN description TEXT, ADD INDEX(destination)"
   tags: [smtp, smtpdb]
 
 - name: Create table 'domains' in database 'postfix'

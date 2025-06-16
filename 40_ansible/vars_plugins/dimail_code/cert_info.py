@@ -7,6 +7,8 @@ def cert_info_tech_domain(tech_domain, groups, hostvars):
     if 'smtp' in groups:
         subdomains.append('smtp')
         subdomains.append('mx')
+    if 'webfront' in groups:
+        subdomains.append('soap')
 
     oidc = False
     
