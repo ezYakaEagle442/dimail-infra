@@ -8,6 +8,8 @@ checked_tech_domain: "{{ tech_domain | dimail_check_tech_domain }}"
 
 cert_info: "{{ dimail_code.cert_info(groups, hostvars) + additional_certs }}"
 
+all_kube_apps: "{{ dimail_code.kube_apps(groups, hostvars) }}"
+
 # cert_info: |
 #  {{ (
 #    [checked_tech_domain | dimail_cert_info_tech_domain(groups, hostvars)]

@@ -1,0 +1,34 @@
+- name: Debug kube_apps
+  ansible.builtin.debug:
+    msg: "{{ dimail_code.kube_apps(groups, hostvars) | map(attribute='name') | map('str_append', '.conf') }}"
+  tags: [webfront_kube_apps, webfront, kube_apps]
+  
+- name: Clean directory '/etc/nginx/webfront'
+  ansible.builtin.include_role:
+    name: clean_dir
+    apply:
+      tags: [always]
+  vars:
+    dir_name: '/etc/nginx/kube_apps/'
+    files_expected: |
+      {{ 
+         dimail_code.kube_apps(groups, hostvars) | 
+         map(attribute='name') | 
+         map('str_append', '.conf') 
+      }}
+    may_notify:
+      - Reload nginx
+  tags: [webfront_kube_apps, webfront, kube_apps]
+
+- name: Generate kube_apps config files for kube
+  ansible.builtin.template:
+    src: kube_app.conf.j2
+    dest: "/etc/nginx/kube_apps/{{ kube_app.name }}.conf"
+    owner: root
+    group: root
+    mode: u=rw,g=r,o=r
+  with_items: "{{ dimail_code.kube_apps(groups, hostvars) }}"
+  loop_control:
+    loop_var: kube_app
+  notify: Reload nginx
+  tags: [webfront_kube_apps, webfront, kube_apps]

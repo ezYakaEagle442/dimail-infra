@@ -3,7 +3,7 @@
 # and you change redis-operator repo_url
 # use force_update: true
 - name: Run redis install (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
-  when: "app == 'ox8'"
+  # when: "app == 'ox8'"
   become_user: "kube_{{ kube }}"
   become: true
   tags: [kube_apps, ox8]

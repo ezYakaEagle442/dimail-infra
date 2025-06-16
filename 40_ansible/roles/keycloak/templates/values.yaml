@@ -1,0 +1,27 @@
+ingress:
+  enabled: true
+  hostname: auth-preprod-apps.beta.numerique.gouv.fr
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-buffer-size: 128k
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+  tls: true
+replicaCount: 2
+postgresql:
+  enabled: false
+externalDatabase:
+  existingSecret: postgresql.postgres.libre.sh
+  existingSecretHostKey: host
+  existingSecretUserKey: username
+  existingSecretDatabaseKey: database
+  existingSecretPasswordKey: password
+auth:
+  adminUser: admin
+production: true
+proxy: edge
+image:
+  repository: lasuite/keycloak-apps
+  tag: 25.0.6-debian-12-r0
+extraEnvVars:
+- name: KEYCLOAK_EXTRA_ARGS
+  value: "--features=scripts"

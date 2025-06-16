@@ -52,17 +52,6 @@
       ansible.builtin.include_tasks: monitor_ohlala_ui.yml
       tags: [webfront, ohlala, ohlala-ui, monitor, monitorcert]
 
-- name: Setup webfront for Keycloack
-  when: "'keycloak' in groups and groups['keycloak'] | length > 0"
-  tags: [webfront, keycloak, monitor, monitorcert]
-  block:
-    - name: Setup nginx for Keycloak
-      ansible.builtin.include_tasks: keycloak.yml
-      tags: [webfront, keycloak]
-    - name: Setup nagios http cert checks for Auth domain
-      ansible.builtin.include_tasks: monitor_auth.yml
-      tags: [webfront, keycloak, monitor, monitorcert]
-
 - name: Setup webfront for OX
   when: "'ox' in groups and groups['ox'] | length > 0"
   tags: [webfront, ox, oxfront, monitor, monitorcert, oxplugins]
@@ -73,6 +62,17 @@
     - name: Setup nagios http cert checks for client domains
       ansible.builtin.include_tasks: monitor_clients.yml
       tags: [webfront, monitor, monitorcert, ox, oxfront, oxplugins]
+
+- name: Setup webfront for internal kube_apps
+  when: "'kubectl' in groups and groups['kubectl'] | length > 0"
+  tags: [webfront, kube_apps, monitor, monitorcert]
+  block:
+    - name: Nginx proxy_pass for internal kube_apps
+      ansible.builtin.include_tasks: kube_apps.yml
+      tags: [webfront_kube_apps, webfront, kube_apps]
+    - name: Setup nagios https cert checks for kube_apps (not ox8)
+      ansible.builtin.include_tasks: monitor_kube_apps.yml
+      tags: [webfront_kube_apps, webfront, kube_apps, monitor, monitorcert]
 
 - name: Clean directory '/etc/nginx/webfront'
   ansible.builtin.include_role:

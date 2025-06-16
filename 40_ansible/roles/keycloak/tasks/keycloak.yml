@@ -1,0 +1,87 @@
+---
+- name: Setup ox8 only if app == 'ox8' (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+  when: "app == 'ox8'"
+  become_user: "kube_{{ kube }}"
+  become: true
+  block:
+    - name: Setup ox8 namespace
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: v1
+          kind: Namespace
+          metadata:
+            name: "{{ kube_app }}"
+      tags: [kube_apps, ox8]
+
+    - name: Setup base dir for apps (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+      ansible.builtin.file:
+        name: "/home/kube_{{ kube }}/{{ item }}"
+        state: directory
+        owner: "kube_{{ kube }}"
+        group: "kube_{{ kube }}"
+        mode: u=rwx,g=rx,o=
+      with_items:
+        - apps
+        - apps/ox8
+        - apps/ox8/extra
+        - apps/ox8/extra/templates
+      tags: [kube_apps, ox8]
+
+    - name: Copy helm files (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "{{ app_basedir }}/{{ item }}"
+        owner: "kube_{{ kube }}"
+        group: "kube_{{ kube }}"
+        mode: u=rw,g=r,o=
+      with_items:
+        - patch.yaml
+        - extra/Chart.yaml
+        - extra/templates/dimail-api-egress.yaml
+        - extra/templates/dimail-ui-8.yaml
+      tags: [kube_apps, ox8]
+
+    - name: Generate helm files (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+      ansible.builtin.template:
+        src: "{{ item }}"
+        dest: "{{ app_basedir }}/{{ item }}"
+        owner: "kube_{{ kube }}"
+        group: "kube_{{ kube }}"
+        mode: u=rw,g=r,o=
+      with_items:
+        - helmfile.yaml
+      tags: [kube_apps, ox8]
+
+    - name: Generate executable run_ox8.sh script (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+      ansible.builtin.template:
+        src: run_ox8.sh
+        dest: "{{ app_basedir }}/run_ox8.sh"
+        owner: "kube_{{ kube }}"
+        group: "kube_{{ kube }}"
+        mode: u=rwx,g=rx,o=
+      tags: [kube_apps, ox8]
+
+    - name: Generate helm values files (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+      ansible.builtin.template:
+        src: "{{ item }}.j2"
+        dest: "{{ app_basedir }}/{{ item }}"
+        owner: "kube_{{ kube }}"
+        group: "kube_{{ kube }}"
+        mode: u=rw,g=r,o=r
+      loop:
+        - values.yaml
+        - values.secret.yaml
+      tags: [kube_apps, ox8]
+
+    - name: Wait for nginx-ingress to be ready
+      ansible.builtin.command: kubectl wait --namespace ingress-nginx  --for=condition=ready pod  --selector=app.kubernetes.io/component=controller --timeout=240s # noqa yaml[line-length]
+      changed_when: false
+      tags: [kube_apps, ox8]
+
+    - name: Apply ox8 charts (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }}) # noqa command-instead-of-shell
+      ansible.builtin.shell: ./run_ox8.sh
+      args:
+        chdir: "{{ app_basedir }}"
+      changed_when: true
+      tags: [kube_apps, ox8]
