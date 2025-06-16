@@ -1,6 +1,6 @@
 ---
 - name: Setup ox8 only if app == 'ox8' (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
-  when: "app == 'ox8'"
+  # when: "app == 'ox8'"
   become_user: "kube_{{ kube }}"
   become: true
   block:

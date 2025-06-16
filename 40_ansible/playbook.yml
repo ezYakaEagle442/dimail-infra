@@ -130,7 +130,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: webfront
-      tags: [api, ohlala, ohlala-api, ohlala-ui, keycloak, monitor, monitorcert, ox, oxfront, oxplugins, webfront, soap]
+      tags: [api, ohlala, ohlala-api, ohlala-ui, keycloak, monitor, monitorcert, ox, oxfront, oxplugins, webfront, webfront_kube_apps, kube_apps, soap]
 
 - name: Install MariaDB on the sql servers (masters)
   hosts: sql_master
@@ -193,6 +193,9 @@
     - ansible.builtin.include_role:
         name: ox8
       tags: [kube_apps, ox8]
+    - ansible.builtin.include_role:
+        name: keycloak
+      tags: [kube_apps, keycloak]
 
 - name: Install postfix on the smtp servers
   hosts: smtp, mx
