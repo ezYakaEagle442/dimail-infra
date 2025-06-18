@@ -1,20 +1,20 @@
 #!/bin/bash
 if [ "$1" = "check" ]; then
-	tech_name=$2
+	host_name=$2
 	if [ ! -x /usr/bin/rsync ]; then
 		echo KO: rsync command not found
 		exit 1
 	fi
 
-	if rsync --contimeout=3 -n -q -av imap.$tech_name::mail/virtual; then
+	if rsync --contimeout=3 -n -q -av $host_name::mail/virtual; then
 		echo OK $2
 		exit 0
 	else
-		echo Failed to connect to imap.$tech_name
+		echo Failed to connect to $host_name
 		exit 1
 	fi
 fi
-tech_name=$1
+host_name=$1
 shift
 domain_name=$1
 shift
@@ -37,7 +37,7 @@ for part in $parts; do
 				chown dovenull:dovenull "/var/mail/imap_mailboxes/$dir_name/"
 				chmod u=rwx,g=s,o= "/var/mail/imap_mailboxes/$dir_name/"
 			fi
-			rsync -av "imap.$tech_name::mail/imap_mailboxes/$dir_name/$user_name" "/var/mail/imap_mailboxes/$dir_name/"
+			rsync -av "$host_name::mail/imap_mailboxes/$dir_name/$user_name" "/var/mail/imap_mailboxes/$dir_name/"
 			;;
 		sieve )
 			if [ ! -d "/var/mail/sieve/$domain_name/" ]; then
@@ -50,7 +50,7 @@ for part in $parts; do
 				chown dovenull:dovenull "/var/mail/sieve/$dir_name/"
 				chmod u=rwx,g=s,o= "/var/mail/sieve/$dir_name/"
 			fi
-			rsync -av "imap.$tech_name::mail/sieve/$dir_name/$user_name" "/var/mail/sieve/$dir_name/"
+			rsync -av "$host_name::mail/sieve/$dir_name/$user_name" "/var/mail/sieve/$dir_name/"
 			;;
 		* )
 			echo Unknown mailbox part "$part"
