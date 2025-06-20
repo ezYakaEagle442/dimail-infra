@@ -24,6 +24,7 @@ mx.tech                        IN   A          {{ network_prefix }}.10
 imap.tech                      IN   A          {{ network_prefix }}.10
 smtp.tech                      IN   A          {{ network_prefix }}.10
 webmail.tech                   IN   A          {{ network_prefix }}.10
+soap.tech                      IN   A          {{ network_prefix }}.10
 
 ; host records
 main.libvirt                   IN   A          {{ network_prefix }}.10
@@ -42,5 +43,7 @@ api.libvirt                    IN   A          {{ network_prefix }}.10
 webmail.testing.libvirt        IN   CNAME      webmail.tech.example.com.
 imap.testing.libvirt           IN   CNAME      imap.tech.example.com.
 smtp.testing.libvirt           IN   CNAME      smtp.tech.example.com.
-virtox8.ox8.libvirt            IN   CNAME      webmail.tech.example.com.
-virtox8.ox8.priv.libvirt       IN   CNAME      webmail.tech.example.com.
+{% for kube_app_name in internal_kube_apps %}
+{{ kube_app_name }}.{{ all_kube_apps[kube_app_name].domain_prefix }}.libvirt            IN   CNAME      webmail.tech.example.com.
+{{ kube_app_name }}.{{ all_kube_apps[kube_app_name].domain_prefix }}.priv.libvirt       IN   CNAME      webmail.tech.example.com.
+{% endfor %}
