@@ -1,6 +1,6 @@
 - name: Debug kube_apps
   ansible.builtin.debug:
-    msg: "{{ internal_kube_apps | map('str_append', '.conf') }}"
+    msg: "{{ all_kube_apps }}"
   tags: [webfront_kube_apps, webfront, kube_apps]
 
 - name: Debug ox8_clusters

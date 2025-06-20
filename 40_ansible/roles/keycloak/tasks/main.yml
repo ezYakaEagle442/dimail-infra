@@ -1,13 +1,15 @@
 - name: Debug stuff
   ansible.builtin.debug:
-    msg: "{{ dimail_code.kube_apps
-- name: Setup ox8 charts for all kube_apps
-  ansible.builtin.include_tasks: ox8.yml
-  vars:
-    kube: "{{ hostvars[inventory_hostname][kube_app + '_kube'] }}"
-    app: "{{ hostvars[inventory_hostname][kube_app + '_app'] }}"
-    app_basedir: "/home/kube_{{ kube }}/apps/{{ kube_app }}"
-  with_items: "{{ kube_apps }}"
-  loop_control:
-    loop_var: kube_app
-  tags: [kube_apps, ox8]
+    msg: "{{ internal_kube_keycloak }}"
+  tags: [kube_apps, keycloak]
+
+#- name: Setup ox8 charts for all kube_apps
+#  ansible.builtin.include_tasks: ox8.yml
+#  vars:
+#    kube: "{{ hostvars[inventory_hostname][kube_app + '_kube'] }}"
+#    app: "{{ hostvars[inventory_hostname][kube_app + '_app'] }}"
+#    app_basedir: "/home/kube_{{ kube }}/apps/{{ kube_app }}"
+#  with_items: "{{ kube_apps }}"
+#  loop_control:
+#    loop_var: kube_app
+# tags: [kube_apps, ox8]
