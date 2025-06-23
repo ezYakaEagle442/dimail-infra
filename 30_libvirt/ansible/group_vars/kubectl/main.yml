@@ -1,10 +1,8 @@
 kubes: "{{ groups['kube'] }}"
-kube_apps: ['virtox8','auth']
+kube_apps: ['virtox8']
 
 virtox8_kube: "{{ groups['kube'].0 }}"
 virtox8_app: "ox8"
-auth_kube: "{{ groups['kube'].0 }}"
-auth_app: "keycloak"
 
 helm_core_mw_basic_auth_login: "TOBEDEFINED"
 helm_core_mw_basic_auth_password: "TOBEDEFINED"

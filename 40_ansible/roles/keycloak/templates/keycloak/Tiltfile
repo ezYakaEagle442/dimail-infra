@@ -1,5 +1,0 @@
-load('ext://namespace', 'namespace_create', 'namespace_inject')
-namespace_create('keycloak-apps')
-
-
-k8s_yaml(local('helmfile -n keycloak-apps -e dev-apps template .'))
