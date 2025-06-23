@@ -70,8 +70,6 @@
     creates: "{{ omit }}"
   when: cert_manager__cert_info.expired
   any_errors_fatal: true
-  retries: 6
-  delay: 5
   notify:
     - Reload nginx
   tags: [cert]
