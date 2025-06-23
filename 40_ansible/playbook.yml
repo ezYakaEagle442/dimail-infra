@@ -164,14 +164,6 @@
         db_servers: "{{ ox_all_sql_servers }}"
       tags: [mariadb, ox, oxdb, oxinit]
 
-#- name: Install Keycloak
-#  hosts: keycloak
-#  become: true
-#  tasks:
-#    - ansible.builtin.include_role:
-#        name: keycloak_server
-#      tags: [keycloak, keycloak_config, never]
-
 - name: Install Open-Xchange on the OX servers
   hosts: ox
   become: true
@@ -195,9 +187,6 @@
     - ansible.builtin.include_role:
         name: ox8
       tags: [kube_apps, ox8]
-    - ansible.builtin.include_role:
-        name: keycloak
-      tags: [kube_apps, keycloak]
 
 - name: Install postfix on the smtp servers
   hosts: smtp, mx
