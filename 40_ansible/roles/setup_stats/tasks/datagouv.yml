@@ -8,8 +8,8 @@
     ansible.builtin.template:
       src:  push_stats_to_datagouv.sh.j2
       dest: "{{ script_name }}"
-      owner: root
-      group: root
+      owner: "{{ default_user }}"
+      group: adm
       mode: u=rwx,g=rx,o=rx
 
   - name: Ritualise la mise à jour des stats 
@@ -21,6 +21,6 @@
       minute: "1"
       job: "{{ script_name }}"
       cron_file: push_stats_to_datagouv
-      user: root
+      user: "{{ default_user }}"
   tags: [stats]
 
