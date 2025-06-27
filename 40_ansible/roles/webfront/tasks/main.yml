@@ -19,7 +19,7 @@
       tags: [webfront, api, monitor, monitorcert]
 
 - name: Setup soap endpoint for OX
-  when: "using_role.ox or (ox8_clusters | length > 0)"
+  when: "using_role.ox or (ox8_kube_apps | length > 0)"
   tags: [webfront, ox, soap, monitor, monitorcert]
   block:
     - name: Setup soap endpoint in nginx

@@ -9,33 +9,6 @@ checked_tech_domain: "{{ tech_domain | dimail_check_tech_domain }}"
 # issued by vars_plugins/dimail_code/cert_info.py
 cert_info: "{{ dimail_code.cert_info(groups, hostvars) + additional_certs }}"
 
-# issued by vars_plugins/dimail_code/kube_apps.py
-all_kube_apps: "{{ dimail_code.all_kube_apps(groups, hostvars) }}"
+# issued by vars_plugins/dimail_code/fail2ban.py
+fail2ban_ignoreip_list: "{{ dimail_code.list_ignoreip(groups, hostvars) }}"
 
-external_kube_apps: |
-  {{
-    all_kube_apps | dict2items |
-    selectattr('value.access', 'equalto', 'external') |
-    items2dict
-  }}
-
-internal_kube_apps: |
-  {{
-    all_kube_apps | dict2items |
-    selectattr('value.access', 'equalto', 'internal') |
-    items2dict
-  }}
-
-internal_kube_keycloak: |
-  {{
-    internal_kube_apps | dict2items |
-    selectattr('value.app', 'equalto', 'keycloak') |
-    items2dict
-  }}
-
-internal_kube_ox8: |
-  {{
-    internal_kube_apps | dict2items |
-    selectattr('value.app', 'equalto', 'ox8') |
-    items2dict
-  }}
