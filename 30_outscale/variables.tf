@@ -115,11 +115,15 @@ variable "inbound_peerings" {
   default = {}
 }
 
-variable "ox8_clusters" {
-  default = {}
-}
-
 variable "kube_apps" {
+  description = "liste des applications déployées dans des clusters Kube"
+  type = map(object({
+    services = list(string)
+    targets  = list(string)
+    app      = string
+    kube     = string
+    source_cidrs = optional(list(string),[])
+  }))
   default = {}
 }
 
