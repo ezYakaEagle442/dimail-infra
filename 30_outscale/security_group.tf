@@ -89,10 +89,10 @@ locals {
   # eg: <app_name> => [ 1.2.3.4/32, ... ]
   ip_ranges_for_kube_app = {
     for app_name, app in var.kube_apps:
-      app_name => flatten(contains(local.all_kubes, app.kube) ? [
+      app_name => contains(local.all_kubes, app.kube) ? flatten([
         for server_name in local.servers_for_kube[app.kube]:
           local.ip_ranges_for_server[server_name]
-      ] : app.source_cidrs )
+      ]) : app.source_cidrs 
   }
 
   # IP ranges for roles or kube_app or kube or server
