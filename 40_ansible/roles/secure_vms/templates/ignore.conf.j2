@@ -2,8 +2,14 @@
 ignoreip = {{ hostvars[groups['api_server'].0].private_ip }}/32
 
 [postfix]
-ignoreip = smtp.ox.numerique.gouv.fr {% for host in groups['ox'] %} {{ hostvars[host].tech_fqdn }} {% endfor %}
+ignoreip = smtp.ox.numerique.gouv.fr
+{%- for ip in fail2ban_ignoreip_list %}
+           {{ ip }}
+{% endfor %}
 
 [dovecot-pop3imap]
-ignoreip = imap.ox.numerique.gouv.fr {% for host in groups['ox'] %} {{ hostvars[host].tech_fqdn }} {% endfor %}
+ignoreip = imap.ox.numerique.gouv.fr 
+{%- for ip in fail2ban_ignoreip_list %}
+           {{ ip }}
+{% endfor %}
 
