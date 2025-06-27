@@ -43,9 +43,9 @@
 
 resource "outscale_public_ip" "public_ips" {
   for_each = { for name, server in var.servers : name => server if var.networks[server.network].is_public }
-#  lifecycle {
-#    prevent_destroy = true
-#  }
+  #  lifecycle {
+  #    prevent_destroy = true
+  #  }
   dynamic "tags" {
     for_each = merge(
       var.global_tags,
