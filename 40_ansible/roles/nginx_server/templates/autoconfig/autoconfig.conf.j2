@@ -1,0 +1,17 @@
+server {
+    listen 443 ssl;
+
+    ssl_certificate /etc/letsencrypt/live/$host/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/$host/privkey.pem;
+
+    location /mail/config-v1.1.xml {
+        root /var/www/html;
+        index autoconfig-template.xml;
+        ssi on; # Active le Server Side Includes
+    }
+
+    location / {
+        return 404;
+    }
+}
+

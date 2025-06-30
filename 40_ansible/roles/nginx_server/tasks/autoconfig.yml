@@ -1,0 +1,86 @@
+---
+
+- name: Create autoconfig folder
+  ansible.builtin.file:
+    mode: u=rw,g=r,o=r
+    state: directory
+    path: /etc/nginx/autoconfig
+    owner: nginx
+    group: nginx
+  tags: [always]
+
+- name: Add autoconfig for Outlook
+  ansible.builtin.template:
+    src: autoconfig/autodicover.conf.j2
+    dest: /etc/nginx/autoconfig/autodiscover.conf
+    mode: u=rw, g=r, o=r
+    owner: nginx
+    group: nginx
+  tags: [always]
+
+- name: Add autoconfig for Thunderbird
+  ansible.builtin.template:
+    src: autoconfig/autoconfig.conf.j2
+    dest: /etc/nginx/autoconfig/autoconfig.conf
+    mode: u=rw, g=r, o=r
+    owner: nginx
+    group: nginx
+  tags: [always]
+
+- name: Add autoconfig for generic Mail client
+  ansible.builtin.template:
+    src: autoconfig/{{ item }}.conf.j2
+    dest: /etc/nginx/autoconfig/{{ item }}.conf
+    mode: u=rw, g=r, o=r
+    owner: nginx
+    group: nginx
+  loop: 
+    - imap
+    - smtp
+  tags: [always]
+
+- name: Add autoconfig file on Mail Server
+  ansible.builtin.template:
+    src: autoconfig/autoconfig.xml.j2
+    dest: /var/www/html/autconfig.xml
+    mode: u=rw, g=r, o=r
+    owner: nginx
+    group: nginx
+  tags: [always]
+
+- name: Add autodiscover file on Mail Server
+  ansible.builtin.template:
+    src: autoconfig/autodiscover.xml.j2
+    dest: /var/www/html/autodiscover.xml
+    mode: u=rw, g=r, o=r
+    owner: nginx
+    group: nginx
+  tags: [always]
+
+- name: Add autoconfig file on Mail Server
+  ansible.builtin.template:
+    src: autoconfig/autoconfig.xml.j2
+    dest: /var/www/html/autconfig.xml
+    mode: u=rw, g=r, o=r
+    owner: nginx
+    group: nginx
+  tags: [always]
+
+- name: Add autonconfig file to generic Mail Client
+  ansible.builtin.template:
+    src: autoconfig/imap.xml.j2
+    dest: /var/www/html/imap.xml
+    mode: u=rw, g=r, o=r
+    owner: nginx
+    group: nginx
+  tags: [always]
+
+- name: Add autonconfig file to generic Mail Client
+  ansible.builtin.template:
+    src: autoconfig/smtp.xml.j2
+    dest: /var/www/html/smtp.xml
+    mode: u=rw, g=r, o=r
+    owner: nginx
+    group: nginx
+  tags: [always]
+

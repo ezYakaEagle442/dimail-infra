@@ -29,7 +29,7 @@ locals {
     ]
   ])
   host_names_per_role = {
-    "webfront" = ["api", "auth"]
+    "webfront" = ["api", "auth", "autodiscover", "autoconfig"]
   }
   records_per_server_host = flatten([
     for name, server in var.servers :
@@ -51,6 +51,15 @@ locals {
 
   spf_ips = concat(var.foreign_spf_ips, [for server in local.servers_by_role["smtp"] : outscale_public_ip.public_ips[server].public_ip])
   spf     = "\"v=spf1 ${join(" ", [for ip in local.spf_ips : "ip4:${ip}"])} -all\""
+  srv_autoconfig_records = {
+    "imap"       = { port = 143, weight = 10, priority = 5,  target = "imap" },
+    "imaps"      = { port = 993, weight = 10, priority = 5,  target = "imap" },
+    "smtp"       = { port = 25,  weight = 20, priority = 10, target = "smtp" },
+    "smtps"      = { port = 465, weight = 20, priority = 10, target = "smtp" }, 
+    "submission" = { port = 587, weight = 20, priority = 10, target = "smtp" },
+    "pop3"       = { port = 110, weight = 20, priority = 10, target = "imap" },
+    "pop3s"      = { port = 995, weight = 20, priority = 10, target = "imap" },
+  }
 }
 
 resource "ovh_domain_zone_record" "tech_record" {
@@ -121,7 +130,7 @@ resource "ovh_domain_zone_record" "private_spam_record" {
 # Me make "testing.<host_domain>" a valid client domain
 
 resource "ovh_domain_zone_record" "as_a_client_CNAME" {
-  for_each  = toset(["webmail", "imap", "smtp"])
+  for_each  = toset(["webmail", "imap", "smtp", "autoconfig"])
   zone      = data.ovh_domain_zone.host.name
   subdomain = "${each.value}.testing"
   fieldtype = "CNAME"
@@ -135,6 +144,23 @@ resource "ovh_domain_zone_record" "as_a_client_MX" {
   fieldtype = "MX"
   ttl       = var.ttl
   target    = "10 mx.${data.ovh_domain_zone.technical.name}."
+}
+
+resource "ovh_domain_zone_record" "testing_autodiscover_record" {
+  zone      = data.ovh_domain_zone.host.name
+  subdomain = "_autodiscover._tcp.testing"
+  fieldtype = "SRV"
+  ttl       = var.ttl
+  target    = "0 5 443 autoconfig.${data.ovh_domain_zone.technical.name}"
+}
+
+resource "ovh_domain_zone_record" "testing_autoconfig_srv_record" {
+  for_each  = local.srv_autoconfig_records 
+  zone      = data.ovh_domain_zone.host.name
+  subdomain = "_${each.key}._tcp.testing"
+  fieldtype = "SRV"
+  ttl       = var.ttl
+  target    = "${each.value.weight} ${each.value.priority} ${each.value.port} ${each.value.target}.${data.ovh_domain_zone.technical.name}"
 }
 
 resource "ovh_domain_zone_record" "as_a_client_SPF" {
