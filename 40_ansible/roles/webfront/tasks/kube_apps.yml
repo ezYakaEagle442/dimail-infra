@@ -1,0 +1,36 @@
+- name: Debug kube_apps
+  ansible.builtin.debug:
+    msg: "{{ kube_apps }}"
+  tags: [webfront_kube_apps, webfront, kube_apps]
+
+- name: Debug ox8_kube_apps
+  ansible.builtin.debug:
+    msg: "{{ ox8_kube_apps }}"
+  tags: [webfront_kube_apps]
+  
+- name: Clean directory '/etc/nginx/webfront'
+  ansible.builtin.include_role:
+    name: clean_dir
+    apply:
+      tags: [always]
+  vars:
+    dir_name: '/etc/nginx/kube_apps/'
+    files_expected: "{{ internal_kube_apps | map('str_append', '.conf') }}"
+    may_notify:
+      - Reload nginx
+  tags: [webfront_kube_apps, webfront, kube_apps]
+
+- name: Generate kube_apps config files for kube
+  ansible.builtin.template:
+    src: kube_app.conf.j2
+    dest: "/etc/nginx/kube_apps/{{ kube_app_name }}.conf"
+    owner: root
+    group: root
+    mode: u=rw,g=r,o=r
+  vars:
+    kube_app: "{{ kube_apps[kube_app_name] }}"
+  with_items: "{{ internal_kube_apps }}"
+  loop_control:
+    loop_var: kube_app_name
+  notify: Reload nginx
+  tags: [webfront_kube_apps, webfront, kube_apps]

@@ -18,4 +18,5 @@
     name: apache2
     enabled: false
     state: stopped
+  failed_when: false
   when: "'ox' in group_names"

@@ -29,7 +29,7 @@ location /customLogin {
 }
 
 location / {
-{% if ox8_access[cluster] == "external" %}
+{% if kube_apps[cluster]['access'] == "external" %}
    proxy_pass https://{{ cluster }}.ox8.{{ host_domain.name }}/;
 {% else %}
    proxy_pass http://{{ cluster }}.ox8.priv.{{ host_domain.name }}:8888/;

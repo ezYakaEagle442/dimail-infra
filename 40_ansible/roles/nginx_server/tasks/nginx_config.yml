@@ -23,6 +23,7 @@
     - webfront
     - webmail
     - webmail-clients
+    - kube_apps
   tags: [always]
 
 - name: Install nginx.conf file

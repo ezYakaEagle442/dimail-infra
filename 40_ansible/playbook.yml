@@ -130,7 +130,9 @@
   tasks:
     - ansible.builtin.include_role:
         name: webfront
-      tags: [api, ohlala, ohlala-api, ohlala-ui, keycloak, monitor, monitorcert, ox, oxfront, oxplugins, webfront, soap]
+      tags: [api, ohlala, ohlala-api, ohlala-ui, monitor,
+             monitorcert, ox, oxfront, oxplugins, webfront,
+             webfront_kube_apps, kube_apps, soap]
 
 - name: Install MariaDB on the sql servers (masters)
   hosts: sql_master
@@ -161,14 +163,6 @@
         user_priv: "*.*:ALL,GRANT"
         db_servers: "{{ ox_all_sql_servers }}"
       tags: [mariadb, ox, oxdb, oxinit]
-
-- name: Install Keycloak
-  hosts: keycloak
-  become: true
-  tasks:
-    - ansible.builtin.include_role:
-        name: keycloak_server
-      tags: [keycloak, keycloak_config, never]
 
 - name: Install Open-Xchange on the OX servers
   hosts: ox

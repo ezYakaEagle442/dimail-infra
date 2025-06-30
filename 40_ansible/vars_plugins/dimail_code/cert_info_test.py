@@ -51,7 +51,7 @@ def hostvars(tech_domain, host_domain, mail_domains):
             "tech_domain": tech_domain,
             "host_domain": host_domain,
             "mail_domains": mail_domains,
-            "ox8_clusters": ["test", "test_ailleurs"],
+            "ox8_kube_apps": ["test", "test_ailleurs"],
             "kube_apps": ["test", "test_not_ox8"], 
             "test_kube": "main",
             "test_app": "ox8",

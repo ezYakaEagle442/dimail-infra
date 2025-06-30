@@ -24,11 +24,36 @@ locals {
           "sql_server_id" : server.sql_server_id,
         } : {},
         contains(server.roles, "webfront") ? {
-          "ox8_clusters" :  join(",", [for app_name, app in local.ox8_kube_apps: app_name ]),
+          "kube_apps" : join(",", [for app_name, app in var.kube_apps : app_name]),
         } : {},
         contains(server.roles, "webfront") ? {
-          for app_name, app in local.ox8_kube_apps: 
-              "${app_name}_access" => contains(local.all_kubes, app.kube) ? "internal" : "external"
+          for app_name, app in var.kube_apps :
+          "${app_name}_access" => contains(local.all_kubes, app.kube) ? "internal" : "external"
+        } : {},
+        # on ajoute le nom de l'app
+        contains(server.roles, "webfront") ? {
+          for app_name, app in var.kube_apps :
+          "${app_name}_app" => app.app
+        } : {},
+        # on ajoute l de sources_cidr des kube_apps
+        contains(server.roles, "webfront") ? {
+          for app_name, app in var.kube_apps :
+          "${app_name}_source_cidrs" => can(join(",", app.source_cidrs)) ? join(",", app.source_cidrs) : ""
+        } : {},
+        # on ajoute le kube host des kube_app
+        contains(server.roles, "webfront") ? {
+          for app_name, app in var.kube_apps :
+          "${app_name}_kube" => app.kube
+        } : {},
+        # on ajoute les targets
+        contains(server.roles, "webfront") ? {
+          for app_name, app in var.kube_apps :
+          "${app_name}_targets" => join(",", app.targets)
+        } : {},
+        # on ajoute les services
+        contains(server.roles, "webfront") ? {
+          for app_name, app in var.kube_apps :
+          "${app_name}_services" => join(",", app.services)
         } : {},
         contains(server.roles, "backup_sql") ? {
           "backup_sql_src" : join(",", server.backup_sql_src),
@@ -52,22 +77,22 @@ locals {
           "ox_params" : join(",", server.ox_params),
         } : {},
         contains(server.roles, "kube") ? {
-          "kube_flavor": server.kube_flavor,
+          "kube_flavor" : server.kube_flavor,
         } : {},
         contains(server.roles, "kube_worker") ? {
-          "control_plane": server.control_plane,
+          "control_plane" : server.control_plane,
         } : {},
         contains(server.roles, "kubectl") ? {
-          "kubes": join(",", server.kubes)          
-          "kube_apps": join(",", flatten([for name, app in var.kube_apps:
+          "kubes" : join(",", server.kubes)
+          "kube_app_names" : join(",", flatten([for name, app in var.kube_apps :
             contains(server.kubes, app.kube) ? [name] : []
           ]))
         } : {},
-        contains(server.roles, "kubectl") ? merge(flatten([ 
-          for name, app in var.kube_apps:
-            contains(server.kubes, app.kube) ?
-		[{"${name}_app" = app.app
-                  "${name}_kube" = app.kube}] : []
+        contains(server.roles, "kubectl") ? merge(flatten([
+          for name, app in var.kube_apps :
+          contains(server.kubes, app.kube) ?
+          [{ "${name}_app" = app.app
+          "${name}_kube" = app.kube }] : []
         ])...) : {}
       )
       user_data : base64encode(<<EOF

@@ -27,7 +27,7 @@ server {
 {% if using_role.ox %}
 	include /etc/nginx/webmail/ox-7.conf;
 {% else %}
-        include /etc/nginx/webmail/{{ ox8_clusters[0] }}.conf
+        include /etc/nginx/webmail/{{ ox8_kube_apps[0] }}.conf
 {% endif %}
 
 	location /assistance/ {

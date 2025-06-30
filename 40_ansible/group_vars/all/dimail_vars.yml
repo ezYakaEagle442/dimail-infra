@@ -6,14 +6,9 @@ mail_domains: "{{ checked_client_domains | map('dimail_check_dkim_key', assets_p
 # issued by filter_plugins/dimail_filters/cert_info_filters.py
 checked_tech_domain: "{{ tech_domain | dimail_check_tech_domain }}"
 
+# issued by vars_plugins/dimail_code/cert_info.py
 cert_info: "{{ dimail_code.cert_info(groups, hostvars) + additional_certs }}"
 
-# cert_info: |
-#  {{ (
-#    [checked_tech_domain | dimail_cert_info_tech_domain(groups, hostvars)]
-#    + (groups['cert_manager'] | map('dimail_cert_info_host', hostvars, host_domain))
-#    + (groups['cert_user'] | map('dimail_cert_info_host', hostvars, host_domain))
-#    + (groups.get('api_server', []) | map('dimail_cert_info_webfront', host_domain, 'api'))
-#    + (mail_domains | selectattr('cert_name', 'defined') | map('dimail_cert_info_domain'))
-#    + additional_certs
-#  ) }}
+# issued by vars_plugins/dimail_code/fail2ban.py
+fail2ban_ignoreip_list: "{{ dimail_code.list_ignoreip(groups, hostvars) }}"
+
