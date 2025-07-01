@@ -113,6 +113,7 @@
         DIMAIL_MYSELF: "{{ env_name }}"
         DIMAIL_OTHERS: "{{ [api_password] | map('compute_api_others', platforms, env_name) | first | to_json }}"
         DIMAIL_LOG: "normal"
+        DIMAIL_DEFAULT_IMAP_STORE: "{{ groups['imap_store'].0 }}"
       publish:
         - "8000:8000"
       stop_signal: 9 # SIGKILL
