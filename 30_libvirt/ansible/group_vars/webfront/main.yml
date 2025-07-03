@@ -3,3 +3,13 @@ ox8_clusters:
 
 ox8_access: 
   virtox8: internal
+
+kube_apps:
+  virtox8:
+    access: internal 
+    source_cidrs: [] #
+                        "kube": get_tag(instance, f"{kube_app_name}_kube"),
+                        "services": get_tag_as_array(instance, f"{kube_app_name}_services"),
+                        "targets": get_tag_as_array(instance, f"{kube_app_name}_targets"),
+                        "app": app,
+                        "domain_prefix": "ox8" if app == "ox8" else "apps",- 
