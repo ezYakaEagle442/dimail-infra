@@ -225,8 +225,8 @@ api_password:
 Ce rôle nécessite un cluster kube interne à la plateforme (voir Kubernetes) et la configuration d'une `kube_app` dans les variables du groupe kubectl.
 Ce rôle est également dépendant de la publication d'openXchange sur `webfront`.
 #### Variables notables
-##### Groupe webfront
-- `kube_apps`: cette liste doit contenir au moins une application de type ox8 pour que le rôle fasse quelque chose
+##### Groupe `webfront`
+- `kube_apps`: liste des applications qui seront déployées dans des `kube`s. C'est les machines de ce groupe qui permettront de diriger les flux web vers les pods dans les nodes 😵 via les propriétés des kube_apps 
 
 ##### Groupe `kubectl`
 - `kube_apps`: liste des clusters ox8 (i.e. `app_name` ) à installer dans kubernetes
