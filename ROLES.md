@@ -226,8 +226,7 @@ Ce rôle nécessite un cluster kube interne à la plateforme (voir Kubernetes) e
 Ce rôle est également dépendant de la publication d'openXchange sur `webfront`.
 #### Variables notables
 ##### Groupe webfront
-- `ox8_clusters`: liste des clusters ox8 disponibles, doit porter le même nom que la `kube_app` décrite ci-dessous.
-- `ox8_cidrs`: map des clusters vers la liste des cidrs de clusters externes (ici, vide)
+- `kube_apps`: cette liste doit contenir au moins une application de type ox8 pour que le rôle fasse quelque chose
 
 ##### Groupe `kubectl`
 - `kube_apps`: liste des clusters ox8 (i.e. `app_name` ) à installer dans kubernetes

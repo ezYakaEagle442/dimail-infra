@@ -1,3 +1,15 @@
+Nouveau dans le v0.0.4:
+  * Nouveau: formate le code `terraform` selon `tf-lint`
+  * Changement: retire la variable `terraform` **`ox8_clusters`**, toute la configuration doit passer par les variables kube_apps
+  * Nouveau: ajoute une variable `terraform` **`kube_apps`** avec son format où l'on décrit l'ensemble des apps qui seront publiées dans des kubes, terne ou externe (cf `30_outscale/variables.tf`)
+  * Nouveau: terraform/outscale: crée les tags liés aux propriétés de la variable **`kube_apps`** (cf `30_outscale/virtual_machines.tf`)
+  * Nouveau: terraform/outscale: ajoute dans l'inventaire l'ensemble des propriétés de la variable **`kube_apps`** 
+  * Nouveau: ajoute 3 filtres Ansible pour les string (cf `40_ansible/filter_plugins/dimail_filters/strings.py`)
+  * Nouveau: ajoute les ip des kube hébergeant des kube_apps `ox8` à la liste des ip à ne pas bannir (cf `40_ansible/roles/secure_vms/templates/ignore.conf.j2`)
+  * Nettoyage: retire le rôle `keycloak`
+  * Nouveau: ajoute un rôle `kube_apps` pour déployer les kube_apps
+  * Nouveau: ajoute automatiquement les configs nginx correspondantes aux kube_apps déclarées
+
 Nouveau dans la v0.0.3:
   * Nouveau: Provisionne un endpoint soap.<tech_domain> pour recevoir les appels SOAP vers OpenXchange
   * Nouveau: Ajout de la colonne description dans la table postfix.aliases (nécessaire pour l'api >= v0.4.1)
