@@ -31,6 +31,8 @@ class FilterModule(object):
             #    self.add_role(result, hostname, ssh_name, "imap")
             if "imap_front" in host["group_names"]:
                 self.add_role(result, hostname, ssh_name, "imap")
+            if "imap_store" in host["group_names"]:
+                self.add_role(result, hostname, ssh_name, "store")
             if "smtp" in host["group_names"]:
                 self.add_role(result, hostname, ssh_name, "smtp")
                 self.add_role(result, hostname, ssh_name, "dkim")
