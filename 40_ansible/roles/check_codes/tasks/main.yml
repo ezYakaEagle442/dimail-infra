@@ -1,0 +1,14 @@
+- name: Assert all necessary validation codes are present
+  ansible.builtin.assert:
+    that:
+      - validation.code in validation_codes
+    fail_msg: "Le code de la version {{ validation.version }} n'est pas présent dans la variable validation_codes. {{ validation.warning }}"
+    quiet: true
+  loop:
+    - code: AZ39CC
+      version: v0.0.4
+      warning: la variable kube_apps doit être revue et ox8_clusters n'est plus d'aucune utilité.
+  loop_control:
+    loop_var: validation
+    label: "{{ validation.code }}"
+  tags: [check, check_vars, always]

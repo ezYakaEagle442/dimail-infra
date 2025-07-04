@@ -1,4 +1,3 @@
 ox8_kube_apps: "{{ kube_apps |  dict2items | selectattr('value.app', 'equalto', 'ox8') |  items2dict }}"
 
 internal_kube_apps: "{{ kube_apps | dict2items | selectattr('value.access', 'equalto', 'internal') | items2dict }}"
- 

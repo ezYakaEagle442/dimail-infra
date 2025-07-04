@@ -11,4 +11,3 @@ cert_info: "{{ dimail_code.cert_info(groups, hostvars) + additional_certs }}"
 
 # issued by vars_plugins/dimail_code/fail2ban.py
 fail2ban_ignoreip_list: "{{ dimail_code.list_ignoreip(groups, hostvars) }}"
-

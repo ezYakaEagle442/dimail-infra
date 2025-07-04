@@ -12,16 +12,20 @@
       run_once: true
       ansible.builtin.include_role:
         name: check_env
-      tags: [check, check_env]
+      tags: [check, check_env, always]
     - name: Check the sql attributes
       ansible.builtin.include_role:
         name: check_attrs
-      tags: [check, check_sql, check_kube, check_ox]
+      tags: [check, check_sql, check_kube, check_ox, always]
     - name: Check the variables # noqa run-once[task]
       run_once: true
       ansible.builtin.include_role:
         name: check_vars
-      tags: [check, check_vars]
+      tags: [check, check_vars, always]
+    - name: Check validation codes
+      ansible.builtin.include_role:
+        name: check_codes
+      tags: [check, check_code, check_vars, always]
 
 - name: Common basic things
   hosts: mecol
