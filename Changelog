@@ -9,6 +9,9 @@ Nouveau dans la v0.0.4:
   * Nettoyage: retire le rôle `keycloak`
   * Nouveau: ajoute un rôle `kube_apps` pour déployer les kube_apps
   * Nouveau: ajoute automatiquement les configs nginx correspondantes aux kube_apps déclarées
+  * Attention: cette version demande une intervention sur les variables ox8_clusters et kube_apps.
+  * Nouveau: pour éviter les catastrophes, nous ajoutons un système de code de validation pour nous assurez que vous lisez cette gazette.
+  * Nécessaire: créez la variable `validation_codes` dans le groupe mecol sous forme de liste, et ajoutez le code AZ39CC en première occurence.
 
 Nouveau dans la v0.0.3:
   * Nouveau: Provisionne un endpoint soap.<tech_domain> pour recevoir les appels SOAP vers OpenXchange
