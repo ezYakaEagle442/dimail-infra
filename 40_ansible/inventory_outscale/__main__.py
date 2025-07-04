@@ -25,6 +25,11 @@ def get_tag(stuff, tag_name):
         if tag["Key"] == tag_name:
             return tag["Value"]
 
+def get_tag_as_array(instance, tag):
+    value = get_tag(instance,tag)
+    if value == "" or value is None:
+        return []
+    return value.split(",")
 
 def connection():
     access_key = os.environ['OUTSCALE_ACCESSKEYID']
@@ -46,6 +51,7 @@ def get_instances_config(outscale_fcu):
 
     return build_inventory(instances, volumes)
 
+
 role_specific_tags = {
   "sql_master":  [ "sql_server_id" ],
   "imap_front":  [ "imap_sql" ],
@@ -62,7 +68,7 @@ role_specific_lists = {
   "ox":           [ "ox_params" ],
   "backup_sql" :  [ "backup_sql_src" ],
   "backup_mail" : [ "backup_mail_src" ],
-  "kubectl":      [ "kubes", "kube_apps" ],
+  "kubectl":      [ "kubes", "kube_app_names" ],
 }
 
 def build_inventory(instances, volumes):
@@ -103,7 +109,7 @@ def build_inventory(instances, volumes):
             hostvars["hostname"] = name
 
             # populate roles in inventory
-            roles = get_tag(instance, "Roles").split(",")
+            roles = get_tag_as_array(instance, "Roles")
             for role in roles:
                 if role not in inventory.inventory:
                     inventory.inventory[role] = {
@@ -118,13 +124,13 @@ def build_inventory(instances, volumes):
                         hostvars[tag] = val
                 if role in role_specific_lists:
                     for tag in role_specific_lists[role]:
-                        val = get_tag(instance, tag)
-                        if val == "" or val is None:
+                        val = get_tag_as_array(instance, tag)
+                        if len(val) == 0:
                             raise Exception(f"Pour le role '{role}' du server '{name}', il faut une liste '{tag}'")
-                        hostvars[tag] = val.split(',')
+                        hostvars[tag] = val
 
             if "kubectl" in roles:
-                for app_name in hostvars["kube_apps"]:
+                for app_name in hostvars["kube_app_names"]:
                     hostvars[f"{app_name}_app"] = get_tag(instance, f"{app_name}_app")
                     hostvars[f"{app_name}_kube"] = get_tag(instance, f"{app_name}_kube")
 
@@ -151,15 +157,20 @@ def build_inventory(instances, volumes):
                 })
 
             if "webfront" in roles:
-                ox8_clusters = get_tag(instance, "ox8_clusters")
-                if ox8_clusters == "":
-                    ox8_clusters = []
-                else:
-                    ox8_clusters = ox8_clusters.split(',')
-                hostvars["ox8_clusters"] = ox8_clusters
-                hostvars["ox8_access"] = {}
-                for cluster in ox8_clusters:
-                    hostvars["ox8_access"][cluster] = get_tag(instance, f"{cluster}_access") 
+                kube_apps = {}
+                kube_apps_names = get_tag_as_array(instance, "kube_apps")
+                for kube_app_name in kube_apps_names:
+                    app = get_tag(instance, f"{kube_app_name}_app")
+                    kube_apps[kube_app_name] = {
+                        "access": get_tag(instance, f"{kube_app_name}_access"),
+                        "source_cidrs": get_tag_as_array(instance,f"{kube_app_name}_source_cidrs"),
+                        "kube": get_tag(instance, f"{kube_app_name}_kube"),
+                        "services": get_tag_as_array(instance, f"{kube_app_name}_services"),
+                        "targets": get_tag_as_array(instance, f"{kube_app_name}_targets"),
+                        "app": app, 
+                        "domain_prefix": "ox8" if app == "ox8" else "apps",
+                    } 
+                hostvars["kube_apps"] = kube_apps
 
             inventory.inventory["_meta"]["hostvars"][name] = hostvars
     return inventory

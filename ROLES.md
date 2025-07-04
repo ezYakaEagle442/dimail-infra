@@ -226,8 +226,19 @@ Ce rôle nécessite un cluster kube interne à la plateforme (voir Kubernetes) e
 Ce rôle est également dépendant de la publication d'openXchange sur `webfront`.
 #### Variables notables
 ##### Groupe webfront
-- `ox8_clusters`: liste des clusters ox8 disponibles, doit porter le même nom que la `kube_app` décrite ci-dessous.
-- `ox8_cidrs`: map des clusters vers la liste des cidrs de clusters externes (ici, vide)
+- `kube_apps`: cette variable doit contenir au moins une application de type ox8 pour que le rôle fasse quelque chose
+ci-dessous un exemple commenté tiré de l'installation `30_libvirt`
+```yaml
+kube_apps:
+  virtox8: 
+    access: internal # or external if upstream is not a kube known to ansible, i.e. a real internet hostname
+    source_cidrs: [] # e.g. ['1.2.3.4/32'], will whitelist these ips in fail2ban
+    kube: "{{ groups['kube'].0 }}" # a `kube` name or "anyhost.example.com" if it's the cluster where your app is deployed
+    services: ["webfront:8888"] # would be transmitted by terraform/tags, no effect in ansible at the moment
+    targets: ["main:3306"] # would be transmitted by terraform/tags, no effect in ansible at the moment
+    app: ox8 # ox8 means it will be handled by the 'ox8' role. Any other value requires to create a specific role to handle it
+    domain_prefix: ox8 # will use hostnames for kube_apps like <kube_app_name>.<domain_prefix>.<tech_domain.name>
+```
 
 ##### Groupe `kubectl`
 - `kube_apps`: liste des clusters ox8 (i.e. `app_name` ) à installer dans kubernetes

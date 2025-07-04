@@ -23,13 +23,13 @@
         mode: u=rw,g=r,o=r
         owner: root
         group: root
-      loop: "{{ ox8_clusters }}"
+      loop: "{{ ox8_kube_apps.keys() }}"
       loop_control:
         loop_var: cluster
       notify: Reload nginx
     - ansible.builtin.set_fact:
         known_webmail_list: "{{ known_webmail_list + [ cluster + '.conf' ] }}"
-      loop: "{{ ox8_clusters }}"
+      loop: "{{ ox8_kube_apps.keys() }}"
       loop_control:
         loop_var: cluster
       changed_when: false

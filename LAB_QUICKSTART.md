@@ -49,7 +49,7 @@ Ajouter ces lignes à la fin du fichier /etc/hosts
 
 ```
 # DIMAIL local development cluster:
-192.168.100.10 main main.libvirt.example.com main.priv.libvirt.example.com webmail.testing.libvirt.example.com api.libvirt.example.com
+192.168.100.10 main main.libvirt.example.com main.priv.libvirt.example.com webmail.testing.libvirt.example.com api.libvirt.example.com oidc.tech.example.com imap.tech.example.com smtp.tech.example.com virtox8.ox8.libvirt.example.com auth.apps.libvirt.example.com
 192.168.100.20 backup backup.libvirt.example.com backup.priv.libvirt.example.com
 192.168.100.30 monitor monitor.libvirt.example.com monitor.priv.libvirt.example.com
 ```

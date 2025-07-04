@@ -37,23 +37,23 @@ variable "root_region" {
 
 variable "servers" {
   type = map(object({
-    image         = string
-    network       = string
-    roles         = list(string)
-    size          = string
-    sql_server_id = optional(string)
+    image           = string
+    network         = string
+    roles           = list(string)
+    size            = string
+    sql_server_id   = optional(string)
     backup_mail_src = optional(list(string))
     backup_sql_src  = optional(list(string))
-    api_sql    = optional(string)
-    imap_sql   = optional(string)
-    smtp_sql   = optional(string)
-    ox_sql        = optional(string)
-    ox_name       = optional(string)
-    ox_store      = optional(string)
-    ox_params     = optional(list(string))
-    control_plane = optional(string)
-    kubes         = optional(list(string)) 
-    kube_flavor   = optional(string)
+    api_sql         = optional(string)
+    imap_sql        = optional(string)
+    smtp_sql        = optional(string)
+    ox_sql          = optional(string)
+    ox_name         = optional(string)
+    ox_store        = optional(string)
+    ox_params       = optional(list(string))
+    control_plane   = optional(string)
+    kubes           = optional(list(string))
+    kube_flavor     = optional(string)
     local_volumes = list(object({
       device_name = string,
       size        = number,
@@ -115,11 +115,15 @@ variable "inbound_peerings" {
   default = {}
 }
 
-variable "ox8_clusters" {
-  default = {}
-}
-
 variable "kube_apps" {
+  description = "liste des applications déployées dans des clusters Kube"
+  type = map(object({
+    services     = list(string)
+    targets      = list(string)
+    app          = string
+    kube         = string
+    source_cidrs = optional(list(string), [])
+  }))
   default = {}
 }
 

@@ -17,4 +17,16 @@
     user: root
     hour: 1
     minute: 11
+    state: absent
+  tags: [spam]
+
+- name: Restart Amavis each week
+  ansible.builtin.cron:
+    name: Redémarre Amavis chaque semaine pour remettre le répertoire `tmp` à 0
+    job: /usr/bin/systemctl restart amavis
+    weekday: 0 # le dimanche
+    user: root
+    hour: 1
+    minute: 11
+    cron_file: amavis-restart
   tags: [spam]
