@@ -263,18 +263,11 @@ locals {
     ],
     "sql_master" = [
       { name = "mysql_ox", proto = "tcp", from = "role:ox", port = "3306" },
-      #      { name = "mysql_replica", proto = "tcp", from = "role:sql_slave", port = "3306" },
       { name = "mysql_replica", proto = "tcp", from = "role:backup_sql", port = "3306" },
       { name = "mysql_monitor", proto = "tcp", from = "role:monitor", port = "3306" },
       { name = "mysql_k8s", proto = "tcp", from = "role:ox8", port = "3306" },
       { name = "mysql_prom", proto = "tcp", from = "role:monitor", port = "9306" },
     ],
-    #flatten([
-    #  for name, cluster in var.ox8_clusters: [
-    #    for i, cidr in cluster.sources_cidr:
-    #      { name = "mysql_ox8_${name}_${i}", proto = "tcp", from = cidr, port = "3306" }
-    #  ]
-    #])),
     "webfront" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
