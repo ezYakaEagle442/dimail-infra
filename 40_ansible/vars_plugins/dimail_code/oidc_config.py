@@ -49,15 +49,15 @@ def oidc_config(groups, hostvars):
         if not issuer.endswith('/'):
             base_url += '/'
         return {
-            "client_id":       cfg['ox7_client_id']
-            "client_secret":   cfg['ox7_client_secret']
+            "client_id":       cfg['ox7_client_id'],
+            "client_secret":   cfg['ox7_client_secret'],
             "failure_url":     cfg["failure_url"],
             "webmail_domain":  cfg['webmail_domain'],
             "url_after_logout":       f"{ base_url }",
             "issuer":                 f"{ issuer }",
-            "authorization_endpoint": f"{ base_url }authorization",
-            "token_endpoint":         f"{ base_url }token"
-            "jwks_endpoint":          f"{ base_url }cacapoum",
-            "logout_endpoint":        f"{ base_url }endsession",
+            "authorization_endpoint": f"{ issuer }authorization",
+            "token_endpoint":         f"{ issuer }token",
+            "jwks_endpoint":          f"{ issuer }cacapoum",
+            "logout_endpoint":        f"{ issuer }endsession",
         }
 

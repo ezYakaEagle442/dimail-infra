@@ -232,6 +232,14 @@
         name: backup_mail
       tags: [imap, monitor, monitorrsync]
 
+- name: Setup Messagerie 
+  hosts: api_server
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: messagerie
+      tags: [messagerie]
+
 - name: Setup the API server
   hosts: api_server
   become: true
