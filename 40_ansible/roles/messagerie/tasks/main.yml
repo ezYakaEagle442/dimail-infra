@@ -56,6 +56,7 @@
         DIMAIL_API_URL: "https://api.{{ host_domain.name }}"
         DIMAIL_API_LOGIN: "{{ api_password[env_name].user }}"
         DIMAIL_API_PASSWORD: "{{ api_password[env_name].password }}"
+        DIMAIL_PROCONNECT_URL: "{{ dimail_oidc.proconnect_url }}"
         DIMAIL_PROCONNECT_CLIENT_ID: "{{ dimail_oidc.proconnect_client_id }}"
         DIMAIL_PROCONNECT_CLIENT_SECRET: "{{ dimail_oidc.proconnect_client_secret }}"
         DIMAIL_CLIENTS: etc/clients.yml
