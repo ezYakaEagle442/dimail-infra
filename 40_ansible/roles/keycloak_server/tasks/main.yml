@@ -1,9 +1,0 @@
----
-- name: Run keycloak tasks
-  ansible.builtin.include_tasks: "{{ keycloak_task }}"
-  loop:
-    - install.yml
-    # - configure.yml
-  loop_control:
-    loop_var: keycloak_task
-  tags: [keycloak, keycloak_config]
