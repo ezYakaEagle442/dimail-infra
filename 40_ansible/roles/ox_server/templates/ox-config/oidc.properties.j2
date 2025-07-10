@@ -4,20 +4,23 @@ com.openexchange.oidc.startDefaultBackend=true
 com.openexchange.oidc.hosts=oidc.{{ tech_domain.name  }}
 
 com.openexchange.oidc.ssoLogout=true
+com.openexchange.oidc.backchannelLogoutEnabled=true
+com.openexchange.oidc.frontchannelLogoutEnabled=false
 
 com.openexchange.oidc.clientId={{ oidc.client_id }}
 com.openexchange.oidc.clientSecret={{ oidc.client_secret }}
+# com.openexchange.oidc.oauthRefreshTime=60000
 
-com.openexchange.oidc.rpRedirectURILogout=true
+com.openexchange.oidc.rpRedirectURILogout={{ oidc.url_after_logout }}
 com.openexchange.oidc.rpRedirectURIInit=https://oidc.{{ tech_domain.name }}/appsuite/api/oidc/init?flow=thirdParty
 com.openexchange.oidc.rpRedirectURIAuth=https://oidc.{{ tech_domain.name }}/appsuite/api/oidc/auth
 com.openexchange.oidc.rpRedirectURIPostSSOLogout=https://oidc {{ tech_domain.name }}/appsuite/api/oidc/logout
 
-com.openexchange.oidc.opIssuer=https://{{ oidc.keycloak_domain }}/realms/applications
-com.openexchange.oidc.opAuthorizationEndpoint=https://{{ oidc.keycloak_domain }}/realms/applications/protocol/openid-connect/auth
-com.openexchange.oidc.opTokenEndpoint=https://{{ oidc.keycloak_domain }}/realms/applications/protocol/openid-connect/token
-com.openexchange.oidc.opJwkSetEndpoint=https://{{ oidc.keycloak_domain }}/realms/applications/protocol/openid-connect/certs
-com.openexchange.oidc.opLogoutEndpoint=https://{{ oidc.keycloak_domain }}/realms/applications/protocol/openid-connect/logout
+com.openexchange.oidc.opIssuer={{ oidc.issuer }}
+com.openexchange.oidc.opAuthorizationEndpoint={{ oidc.authorization_endpoint }}
+com.openexchange.oidc.opTokenEndpoint={{ oidc.token_endpoint }}
+com.openexchange.oidc.opJwkSetEndpoint={{ oidc.jwks_endpoint }}
+com.openexchange.oidc.opLogoutEndpoint={{ oidc.logout_endpoint }}
 
 com.openexchange.oidc.uiWebPath=/
 

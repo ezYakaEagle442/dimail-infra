@@ -1,44 +1,38 @@
 
+def __have_ox_oidc_server(groups, hostvars) -> bool:
+    # Je cherche un serveur OX avec le paramètre 'oidc'
+    if 'ox' not in groups:
+        raise Exception("The is no OX server, but you activated OIDC. Too weird for me.")
+    for ox in groups['ox']:
+        if 'ox_params' not in hostvars[ox]:
+            raise Exception(f"There is an OX server, {ox}, which does not have an 'ox_params'. Can't handle that.")
+        if 'oidc' in hostvars[ox]['oidc']:
+            return True
+    return False
+    
+
 def oidc_config(groups, hostvars):
     anyhost = groups['mecol'][0]
     use_dimail = hostvars[anyhost]['features']['use_dimail_oidc']
-    use_direct = hostvars[anyhost]['features']['use_direct_oidc']
-    if use_dimail and use_direct:
-        raise Exception("The two features 'use_dimail_oidc' and 'use_direct_oidc' are exclusive one of the other. Choose.")
-    if use_dimail or use_direct:
-        # Je veux trouver un serveur OX avec le paramètre 'oidc'
-        if 'ox' not in groups:
-            raise Exception("The is no OX server, but you activated OIDC. Too weird for me.")
-        found = False
-        for ox in groups['ox']:
-            if 'ox_params' not in hostvars[ox]:
-                raise Exception(f"There is an OX server, {ox}, which does not have an 'ox_params'. Can't handle that.")
-            if 'oidc' in hostvars[ox]['oidc']:
-                found = True
-        if not found:
+    use_keycloak = hostvars[anyhost]['features']['use_keycloak_oidc']
+    if use_dimail and use_keycloak:
+        raise Exception("The two features 'use_dimail_oidc' and 'use_keycloak_oidc' are exclusive one of the other. Choose.")
+    if use_dimail or use_keycloak:
+        if not __have_ox_oidc_server(groups, hostvars):
             raise Exception("You activated OIDC, but no OX server is using it. How can that work properly ?")
 
-    if not use_dimail and not use_direct:
-        return {
-            "client_id": None,
-            "client_secret": None,
-            "keycloak_domain": None,
-            "keycloak_realm": None,
-            "webmail_domain": None,
-            "client_hosts": None,
-            "failure_url": "https://www.youtube.com/watch?v=xvFZjo5PgG0"
-            "url_after_logout"
-        }
+    if not use_dimail and not use_keycloak:
+        if __have_ox_oidc_server(groups, hostvars):
+            raise Exception("You did not activate OIDC, but some OX serve are expecting it. Please fix.")
+        return {}
 
-    if use_direct:
-        cfg = hostvars[anyhost]['direct_oidc']
+    if use_keycloak:
+        cfg = hostvars[anyhost]['keycloak_oidc']
         return {
             "client_id":       cfg["client_id"],
             "client_secret":   cfg["client_secret"],
-#            "keycloak_domain": cfg["keycloak_domain"],
-#            "keycloak_realm":  cfg["keycloak_realm"],
             "webmail_domain":  cfg["webmail_domain"],
-            "client_hosts":    cfg["client_hosts"],
+#            "client_hosts":    cfg["client_hosts"],
             "failure_url":     cfg["failure_url"],
             "url_after_logout": True,
             "issuer":                 f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }",
@@ -51,17 +45,19 @@ def oidc_config(groups, hostvars):
     if use_dimail:
         cfg = hostvars[anyhost]['dimail_oidc']
         issuer = cfg["issuer"]
+        base_url = issuer
         if not issuer.endswith('/'):
-            issuer += '/'
+            base_url += '/'
         return {
             "client_id":       cfg['ox7_client_id']
             "client_secret":   cfg['ox7_client_secret']
             "failure_url":     cfg["failure_url"],
-            "url_after_logout":       f"{ issuer }",
+            "webmail_domain":  cfg['webmail_domain'],
+            "url_after_logout":       f"{ base_url }",
             "issuer":                 f"{ issuer }",
-            "authorization_endpoint": f"{ issuer }authorization",
-            "token_endpoint":         f"{ issuer }token"
-            "jwks_endpoint":          f"{ issuer }cacapoum",
-            "logout_endpoint":        f"{ issuer }endsession",
+            "authorization_endpoint": f"{ base_url }authorization",
+            "token_endpoint":         f"{ base_url }token"
+            "jwks_endpoint":          f"{ base_url }cacapoum",
+            "logout_endpoint":        f"{ base_url }endsession",
         }
 
