@@ -233,6 +233,7 @@
       tags: [imap, monitor, monitorrsync]
 
 - name: Setup Messagerie 
+  when: features.use_dimail_oidc
   hosts: api_server
   become: true
   tasks:
