@@ -1,0 +1,72 @@
+- name: Create messagerie user
+  ansible.builtin.include_role:
+    name: setup_user
+  vars:
+    system_username: messagerie
+  tags: [messagerie]
+
+- name: Create messagerie database
+  run_once: true
+  community.mysql.mysql_db:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    name: messagerie
+    state: present
+  delegate_to: "{{ api_sql_master }}"
+  tags: [messagerie]
+
+- name: Grant messagerie user on messagerie db, from api_server
+  ansible.builtin.include_role:
+    name: db_user
+  vars:
+    user_name: messagerie
+    user_pass: "{{ mysql_messagerie_pwd }}"
+    user_priv: "messagerie.*:ALL"
+    user_from: "{{ private_ip }}"
+    db_servers: "{{ api_all_sql_servers }}"
+  tags: [messagerie]
+ 
+- name: Create oidc clients file
+  ansible.builtin.template:
+    src: oidc_clients.yml.j2
+    dest: /home/messagerie/clients.yml
+    owner: messagerie
+    group: messagerie
+    mode: "u=rw,g=r,o=r"
+  tags: [messagerie]    
+
+- name: Install messagerie container
+  ansible.builtin.include_role:
+    name: setup_container
+  vars:
+    username: messagerie
+    container:
+      name: messagerie
+      image: registry.mim-libre.fr/dimail/dimail-oidc:{{ messagerie_server_container_tag }}
+      state: stopped
+      pull: newer
+      conmon_pidfile: "/home/messagerie/container-messagerie.pid" # doc will blow your mind
+      restart_policy: "no" # mandatory "no" string, other values conflicts with generate_systemd.restart_policy
+      env:
+        DIMAIL_SSL: no
+        DIMAIL_COOKIE_KEY: "{{ dimail_oidc.cookie_key }}"
+        DIMAIL_COOKIE_SEED: "{{ dimail_oidc.cookie_seed }}"
+        DIMAIL_COOKIE_NAME: "{{ dimail_oidc.cookie_name }}"
+        DIMAIL_BASE_URL: "{{ dimail_oidc.issuer }}"
+        DIMAIL_API_URL: "https://api.{{ host_domain.name }}"
+        DIMAIL_API_LOGIN: "{{ api_password[env_name].user }}"
+        DIMAIL_API_PASSWORD: "{{ api_password[env_name].password }}"
+        DIMAIL_PROCONNECT_CLIENT_ID: "{{ dimail_oidc.proconnect_client_id }}"
+        DIMAIL_PROCONNECT_CLIENT_SECRET: "{{ dimail_oidc.proconnect_client_secret }}"
+        DIMAIL_CLIENTS: etc/clients.yml
+        DIMAIL_DB_URL: "mysql://messagerie:{{ mysql_messagerie_pwd }}@{{ hostvars[api_sql_master].private_ip }}:3306/messagerie"
+        DIMAIL_PORT: 8005
+      publish:
+        - "8005:8005"
+      stop_signal: 9 # SIGKILL
+      hostname: messagerie
+      volumes:
+        - /home/messagerie/clients.yml:/opt/dimail-oidc/etc/clients.yml
+  tags: [messagerie]
+
+
