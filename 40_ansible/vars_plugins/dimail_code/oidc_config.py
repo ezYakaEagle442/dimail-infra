@@ -40,6 +40,7 @@ def oidc_config(groups, hostvars):
             "token_endpoint":         f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }/protocol/openid-connect/token",
             "jwks_endpoint":          f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }/protocol/openid-connect/certs",
             "logout_endpoint":        f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }/protocol/openid-connect/logout",
+            "introspect_endpoint":    f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }/protocol/openid-connect/token/introspect",
         }
 
     if use_dimail:
@@ -59,5 +60,6 @@ def oidc_config(groups, hostvars):
             "token_endpoint":         f"{ base_url }token",
             "jwks_endpoint":          f"{ base_url }cacapoum",
             "logout_endpoint":        f"{ base_url }endsession",
+            "introspect_endpoint":    f"{ base_url }token/introspect",
         }
 

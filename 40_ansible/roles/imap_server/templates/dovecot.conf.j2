@@ -60,6 +60,7 @@ passdb {
 }
 
 {% if 'imap_front' in group_names or 'imap_store' in group_names %}
+{% if features.use_keycloak_oidc or features.use_dimail_oidc %}
 passdb {
   driver = oauth2
   mechanisms = oauthbearer
@@ -69,6 +70,11 @@ passdb {
   result_failure = return-fail
   result_internalfail = return-fail
 }
+{% endif %}
+
+{% if features.use_dimail_oidc %}
+# For each ox8 client, add an oauth2...
+{% endif %}
 
 {% if features.use_external_ldap %}
 {% for domain in external_ldap_domains %}
@@ -88,12 +94,18 @@ passdb {
   pass = yes
 }
 
+{% if features.use_keycloak_oidc or features.use_dimail_oidc %}
 passdb {
   driver = oauth2
   mechanisms = oauthbearer
   args = /etc/dovecot/dovecot-oauth2.conf.ext
   pass = yes
 }
+{% endif %}
+
+{% if features.use_dimail_oidc %}
+# For each ox8 client, add an oauth2...
+{% endif %}
 
 passdb {
   args = /etc/dovecot/dovecot-sql.conf.ext
