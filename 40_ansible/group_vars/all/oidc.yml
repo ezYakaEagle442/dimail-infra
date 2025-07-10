@@ -1,0 +1,5 @@
+keycloak:
+  keystore_password: "{{ secrets.keycloak_keystore_password }}"
+  admin_password: "{{ secrets.keycloak_admin_password }}"
+oidc: "{{ dimail_code.oidc_config(groups, hostvars) }}"
+
