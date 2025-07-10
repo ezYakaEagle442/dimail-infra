@@ -1,0 +1,54 @@
+- name: Create service_messagerie user
+  ansible.builtin.include_role:
+    name: setup_user
+  vars:
+    system_username: service_messagerie
+  tags: [service_messagerie]
+
+- name: Create OIDC database
+  run_once: true
+  community.mysql.mysql_db:
+    login_user: root
+    login_password: "{{ mysql_root_pwd }}"
+    name: service_messagerie
+    state: present
+  delegate_to: "{{ api_sql_master }}"
+  tags: [service_messagerie]
+
+- name: Grant api user on api db, from api_server
+  ansible.builtin.include_role:
+    name: db_user
+  vars:
+    user_name: service_messagerie
+    user_pass: "{{ mysql_service_messagerie_pwd }}"
+    user_priv: "service_messagerie.*:ALL"
+    user_from: "{{ private_ip }}"
+    db_servers: "{{ api_all_sql_servers }}"
+  tags: [service_messagerie]
+ 
+- name: Install service_messagerie container
+  ansible.builtin.include_role:
+    name: setup_container
+  vars:
+    username: service_messagerie
+    container:
+      name: service_messagerie
+      image: registry.mim-libre.fr/dimail/dimail-oidc:{{ service_messagerie_server_container_tag }}
+      state: stopped
+      pull: newer
+      conmon_pidfile: "/home/service_messagerie/container-service-messagerie.pid" # doc will blow your mind
+      restart_policy: "no" # mandatory "no" string, other values conflicts with generate_systemd.restart_policy
+      env:
+        DIMAIL_SSL: no
+        DIMAIL_COOKIE_KEY: "{{ oidc.cookie_key }}"
+        DIMAIL_COOKIE_SEED: "{{ oidc.cookie_seed }}"
+        DIMAIL_COOKIE_NAME: "{{ oidc.cookie_name }}"
+        DIMAIL_BASE_URL: "{{ ? }}"
+        DIMAIL_DB_URL: "mysql://{{ mysql_oidc_user }}:{{ mysql_oidc_password }}@{{ api_sql_master }}:3306/service_messagerie"
+      publish:
+        - "8000:8000"
+      stop_signal: 9 # SIGKILL
+      hostname: api
+  tags: [api] 
+
+
