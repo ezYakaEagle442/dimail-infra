@@ -1,7 +1,7 @@
 ---
 - name: Test if certificate exists for {{ dimail_oidc.domain_name }}
   ansible.builtin.stat:
-    path: /etc/letsencrypt/live/{{ tech_domain.cert_name }}/privkey.pem
+    path: /etc/letsencrypt/live/webfront_messagerie/privkey.pem
   register: messagerie_ssl_certificate
   tags: [messagerie, webfront]
 

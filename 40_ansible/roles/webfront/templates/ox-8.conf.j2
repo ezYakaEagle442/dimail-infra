@@ -25,7 +25,11 @@ location = / {
 }
 
 location /customLogin {
-   root /var/www/html;
+        root /var/www/html;
+}
+
+location /appsuite/api/init {
+        rewrite ^/appsuite/api/init(.*) /ajax/oidc/init$1 last;
 }
 
 location / {

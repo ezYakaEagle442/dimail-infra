@@ -18,6 +18,17 @@
       ansible.builtin.include_tasks: monitor_api.yml
       tags: [webfront, api, monitor, monitorcert]
 
+- name: Setup webfront for messagerie
+  when: features.use_dimail_oidc
+  tags: [webfront, messagerie, monitor, monitorcert]
+  block:
+    - name: Setup nginx for messagerie
+      ansible.builtin.include_tasks: messagerie.yml
+      tags: [webfront, messagerie]
+    - name: Setup nagios http cert checks for messagerie domain
+      ansible.builtin.include_tasks: monitor_messagerie.yml
+      tags: [webfront, messagerie, monitor, monitorcert]
+
 - name: Setup soap endpoint for OX
   when: "using_role.ox or (ox8_kube_apps | length > 0)"
   tags: [webfront, ox, soap, monitor, monitorcert]
@@ -83,6 +94,7 @@
     dir_name: '/etc/nginx/webfront/'
     files_expected:
       - 'api.conf'
+      - 'messagerie.conf'
       - 'soap.conf'
       - 'ox-upstream.conf'
       - 'ohlala-croissant-api.conf'

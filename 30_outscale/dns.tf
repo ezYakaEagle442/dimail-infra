@@ -29,7 +29,7 @@ locals {
     ]
   ])
   host_names_per_role = {
-    "webfront" = ["api", "auth"]
+    "webfront" = ["api", "messagerie"]
   }
   records_per_server_host = flatten([
     for name, server in var.servers :

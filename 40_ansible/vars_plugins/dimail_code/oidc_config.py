@@ -55,9 +55,9 @@ def oidc_config(groups, hostvars):
             "webmail_domain":  cfg['webmail_domain'],
             "url_after_logout":       f"{ base_url }",
             "issuer":                 f"{ issuer }",
-            "authorization_endpoint": f"{ issuer }authorization",
-            "token_endpoint":         f"{ issuer }token",
-            "jwks_endpoint":          f"{ issuer }cacapoum",
-            "logout_endpoint":        f"{ issuer }endsession",
+            "authorization_endpoint": f"{ base_url }authorization",
+            "token_endpoint":         f"{ base_url }token",
+            "jwks_endpoint":          f"{ base_url }cacapoum",
+            "logout_endpoint":        f"{ base_url }endsession",
         }
 

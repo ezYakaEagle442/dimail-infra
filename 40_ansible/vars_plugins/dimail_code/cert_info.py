@@ -82,6 +82,18 @@ def cert_info(groups, hostvars):
     # api domain
     certs.append(cert_info_app('api', host_domain))
 
+    if hostvars[anyhost]['features']['use_dimail_oidc']:
+        domain = hostvars[anyhost]['dimail_oidc']['domain_name']
+        default_domain = f"messagerie.{host_domain['name']}"
+        domains = [ domain ]
+        if default_domain != domain:
+            domains.append(default_domain)
+        certs.append({
+            'domain': domain,
+            'cert_name': 'webfront_messagerie',
+            'domains': domains,
+        })
+
     if 'kubectl' in groups and len(groups['kubectl']) > 0:
        for kubectl in groups['kubectl']:
            for kube_app in hostvars[kubectl]['kube_app_names']:
