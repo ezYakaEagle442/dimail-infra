@@ -1,0 +1,21 @@
+---
+- name: Test if certificate exists for {{ dimail_oidc.domain_name }}
+  ansible.builtin.stat:
+    path: /etc/letsencrypt/live/{{ tech_domain.cert_name }}/privkey.pem
+  register: messagerie_ssl_certificate
+  tags: [messagerie, webfront]
+
+- name: Generate nginx config file for server and TLS for {{ dimail_oidc.domain_name }}
+  ansible.builtin.template:
+    src: messagerie.conf.j2
+    dest: /etc/nginx/webfront/messagerie.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Reload nginx
+  tags: [messagerie, webfront]
+
+- name: Ensure Nginx is reloaded now
+  ansible.builtin.meta: flush_handlers
+  tags: [messagerie, webfront]
