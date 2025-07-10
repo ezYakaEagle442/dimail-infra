@@ -84,10 +84,9 @@
     files_expected:
       - 'api.conf'
       - 'soap.conf'
-      - 'keycloak.conf'
       - 'ox-upstream.conf'
       - 'ohlala-croissant-api.conf'
       - 'ohlala-croissant-ui.conf'
     may_notify:
       - Reload nginx
-  tags: [webfront, api, ohlala, ohlala-api, ohlala-ui, monitor, ox, oxfront, keycloak, monitorcert]
+  tags: [webfront, api, ohlala, ohlala-api, ohlala-ui, monitor, ox, oxfront, monitorcert]
