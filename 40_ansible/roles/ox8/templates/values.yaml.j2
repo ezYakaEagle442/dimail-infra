@@ -35,7 +35,17 @@ core-mw:
       open-xchange-gdpr-dataexport: disabled
       open-xchange-imageconverter-client: disabled
       open-xchange-drive-client-windows: disabled
+{% if app == 'ox8' %}
       open-xchange-authentication-imap: enabled
+      open-xchange-oidc: disabled
+      open-xchange-sso: disabled
+{% elif app == 'ox8-oidc' %}
+      open-xchange-authentication-imap: disabled
+      open-xchange-oidc: enabled
+      open-xchange-sso: enabled
+{% else %}
+      {{ non_existing_var_will_create_an_error }}
+{% endif %}
       open-xchange-guard-s3-storage: disabled
 
   # using this will cause an initjob invoke initconfigdb
@@ -45,14 +55,16 @@ core-mw:
     io.ox/mail//features/unseenFolder: "true"
 
   properties:
+    # FIXME Il semble que ce ne soit toujours pas la bonne valeur pour secretSource...
+    com.openexchange.secret.secretSource: '"<password>"'
     com.openexchange.mail.loginSource: "mail"
     com.openexchange.mail.passwordSource: "session"
     com.openexchange.mail.mailServerSource: "global"
     com.openexchange.mail.transportServerSource: "global"
     com.openexchange.mail.masterPassword: "Sorry-We-Dont-Use-Master-Mode"
-    com.openexchange.mail.mailServer: "imap://imap.{{ tech_domain.name }}:143"
+    com.openexchange.mail.mailServer: "imaps://imap.{{ tech_domain.name }}:993"
     com.openexchange.mail.mailStartTls: "true"
-    com.openexchange.mail.transportServer: "smtp://smtp.{{ tech_domain.name }}:25"
+    com.openexchange.mail.transportServer: "smtps://smtp.{{ tech_domain.name }}:465"
     com.openexchange.mail.transportStartTls: "true"
     com.openexchange.mail.defaultMailProvider: "imap"
     mail.mime.charset: "UTF-8"
@@ -105,6 +117,68 @@ core-mw:
     com.openexchange.carddav.userAgentForAggregatedCollection: ".*CFNetwork.*Darwin.*|.*AddressBook.*CardDAVPlugin.*Mac_OS_X.*|.*Mac OS X.*AddressBook.*|.*macOS.*AddressBook.*"
     com.openexchange.passwordchange.webhook.enabled: "true"
     com.openexchange.passwordchange.webhook.endpoint: "http://dimail-api-egress/webhook/changepassword"
+{% for filestore_id in filestore_s3 %}
+    com.openexchange.filestore.s3.{{ filestore_id }}.endpoint: "{{ filestore_s3[filestore_id].endpoint }}"
+    com.openexchange.filestore.s3.{{ filestore_id }}.region: "{{ filestore_s3[filestore_id].region }}"
+    com.openexchange.filestore.s3.{{ filestore_id }}.pathStyleAccess: "true"
+    com.openexchange.filestore.s3.{{ filestore_id }}.accessKey: "{{ filestore_s3[filestore_id].access_key }}"
+    com.openexchange.filestore.s3.{{ filestore_id }}.secretKey: "{{ filestore_s3[filestore_id].secret_key }}"
+    com.openexchange.filestore.s3.{{ filestore_id }}.encryption: "none"
+    com.openexchange.filestore.s3.{{ filestore_id }}.encryption.rsa.keyStore: ""
+    com.openexchange.filestore.s3.{{ filestore_id }}.encryption.rsa.password: ""
+    com.openexchange.filestore.s3.{{ filestore_id }}.signerOverride: "S3SignerType"
+    com.openexchange.filestore.s3.{{ filestore_id }}.chunkSize: "5MB"
+    com.openexchange.filestore.s3.{{ filestore_id }}.bucketName: "{{ filestore_s3[filestore_id].bucket_name }}"
+{% endfor %}
+{% if app == 'ox8-oidc' %}
+    com.openexchange.oidc.enabled: "true"
+    com.openexchange.oidc.startDefaultBackend: "true"
+    com.openexchange.oidc.hosts: "{{ kube_oidc[kube_app].webmail_domain }}"
+    com.openexchange.oidc.ssoLogout: "true"
+    com.openexchange.oidc.backchannelLogoutEnabled: "true"
+    com.openexchange.oidc.frontchannelLogoutEnabled: "true"
+    com.openexchange.oidc.clientId: "{{ kube_oidc[kube_app].client_id }}"
+    com.openexchange.oidc.clientSecret: "{{ kube_oidc[kube_app].client_secret }}"
+    com.openexchange.oidc.rpRedirectURILogout: "{{ kube_oidc[kube_app].url_after_logout }}"
+    com.openexchange.oidc.rpRedirectURIInit: "https://{{ kube_oidc[kube_app].webmail_domain }}/appsuite/api/oidc/init?flow=thirdParty"
+    com.openexchange.oidc.rpRedirectURIAuth: "https://{{ kube_oidc[kube_app].webmail_domain }}/appsuite/api/oidc/auth"
+    com.openexchange.oidc.rpRedirectURIPostSSOLogout: "https://{{ kube_oidc[kube_app].webmail_domain }}/appsuite/api/oidc/logout"
+    com.openexchange.oidc.opIssuer: "{{ kube_oidc[kube_app].issuer }}"
+    com.openexchange.oidc.opAuthorizationEndpoint: "{{ kube_oidc[kube_app].authorization_endpoint }}"
+    com.openexchange.oidc.opTokenEndpoint: "{{ kube_oidc[kube_app].token_endpoint }}"
+    com.openexchange.oidc.opJwkSetEndpoint: "{{ kube_oidc[kube_app].jwks_endpoint }}"
+    com.openexchange.oidc.opLogoutEndpoint: "{{ kube_oidc[kube_app].logout_endpoint }}"
+    com.openexchange.oidc.uiWebPath: "/"
+    com.openexchange.oidc.failureRedirect: "{{ kube_oidc[kube_app].failure_url }}"
+    com.openexchange.oidc.enablePasswordGrant: "false"
+    com.openexchange.oidc.passwordGrantUserNamePart: "local-part"
+    com.openexchange.oidc.tryRecoverStoredTokens: "true"
+    com.openexchange.oidc.contextLookupClaim: "email"
+    com.openexchange.oidc.userLookupClaim: "email"
+    com.openexchange.oidc.oauthRefreshTime: "60000"
+    com.openexchange.mail.authType: "oauthbearer"
+    com.openexchange.mail.transport.authType: "oauthbearer"
+    com.openexchange.mail.secondary.authType: "oauthbearer"
+    com.openexchange.mail.transport.secondary.authType: "oauthbearer"
+    com.openexchange.mail.filter.preferredSaslMech: "OAUTHBEARER"
+{% endif %}
+    com.openexchange.mail.filter.loginType: "global"
+    com.openexchange.mail.filter.credentialSource: "imapLogin"
+    com.openexchange.mail.filter.server: "imap.newdev.ox.numerique.gouv.fr"
+    com.openexchange.mail.filter.port: "4190"
+    com.openexchange.mail.filter.scriptName: "Open-Xchange"
+    com.openexchange.mail.filter.authenticationEncoding: "UTF-8"
+    com.openexchange.mail.filter.nonRFCCompliantTLSRegex: "^Cyrus.*v([0-1]\\.[0-9].*|2\\.[0-2].*|2\\.3\\.[0-9]|2\\.3\\.[0-9][^0-9].*)$"
+    com.openexchange.mail.filter.tls: "true"
+    com.openexchange.mail.filter.vacationDomains: ""
+    com.openexchange.mail.filter.connectionTimeout: "30000"
+    com.openexchange.mail.filter.authTimeout: "60000"
+    com.openexchange.mail.filter.passwordSource: "session"
+    com.openexchange.mail.filter.masterPassword: ""
+    com.openexchange.mail.filter.useUTF7FolderEncoding: "false"
+    com.openexchange.mail.filter.punycode: "false"
+    com.openexchange.mail.filter.useSIEVEResponseCodes: "false"
+    com.openexchange.mail.filter.redirectWhitelist: ""
 
   yamlFiles:
     app-password-apps.yml:
@@ -143,8 +217,13 @@ core-mw:
   asConfig:
     default:
       host: all
+{% if app == 'ox8' %}
       logoutLocation: '/customLogin?version=v0.0.12-1'
       loginLocation: '/customLogin?version=v0.0.12-1'
+{% endif %}
+{% if app == "ox8-oidc" %}
+      oidcLogin: true
+{% endif %}
 
   redis:
     enabled: true
@@ -156,6 +235,14 @@ core-mw:
     sessiond:
       redis:
         enabled: true
+
+  logging:
+    logger:
+      - name: org.springframework.jms
+        level: ERROR
+      - name: com.openxchange.documentconverter
+        level: ERROR
+
 
 ################ WEB #################
 core-ui:

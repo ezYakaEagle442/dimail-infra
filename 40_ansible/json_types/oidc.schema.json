@@ -3,15 +3,6 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
-    "keycloak_domain": {
-      "type": "string",
-      "format": "hostname",
-      "description": "Domaine utilisé par Keycloak"
-    },
-    "keycloak_realm": {
-      "type": "string",
-      "description": "Nom du realm Keycloak"
-    },
     "client_id": {
       "type": "string",
       "description": "Identifiant client OIDC"
@@ -25,25 +16,59 @@
       "format": "hostname",
       "description": "Domaine utilisé pour la messagerie webmail"
     },
-    "client_hosts": {
-      "type": "string",
-      "format": "hostname",
-      "description": "Hôtes clients autorisés"
-    },
     "failure_url": {
       "type": "string",
       "format": "uri",
       "description": "URL de redirection en cas d'échec"
+    },
+    "url_after_logout": {
+      "type": "string",
+      "format": "uri",
+      "description": "URL où on redirige les gens après le logout"
+    },
+    "issuer": {
+      "type": "string",
+      "format": "uri",
+      "description": "Authorization endpoint"
+    },
+    "authorization_endpoint": {
+      "type": "string",
+      "format": "uri",
+      "description": "Authorization endpoint"
+    },
+    "token_endpoint": {
+      "type": "string",
+      "format": "uri",
+      "description": "Token endpoint"
+    },
+    "introspect_endpoint": {
+      "type": "string",
+      "format": "uri",
+      "description": "Token introspection endpoint"
+    },
+    "jwks_endpoint": {
+      "type": "string",
+      "format": "uri",
+      "description": "Jwks endpoint"
+    },
+    "logout_endpoint": {
+      "type": "string",
+      "format": "uri",
+      "description": "Logout endpoint"
     }
   },
   "required": [
-    "keycloak_domain",
-    "keycloak_realm",
     "client_id",
     "client_secret",
     "webmail_domain",
-    "client_hosts",
-    "failure_url"
+    "url_after_logout",
+    "failure_url",
+    "issuer",
+    "authorization_endpoint",
+    "token_endpoint",
+    "introspect_endpoint",
+    "jwks_endpoint",
+    "logout_endpoint"
   ],
   "additionalProperties": false
 }

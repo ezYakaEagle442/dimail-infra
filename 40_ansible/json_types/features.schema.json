@@ -36,6 +36,12 @@
     },
     "use_local_resolver_for_kube": {
       "type": "boolean"
+    },
+    "use_dimail_oidc": {
+      "type": "boolean"
+    },
+    "use_keycloak_oidc": {
+      "type": "boolean"
     }
   },
   "required": [
@@ -46,7 +52,9 @@
     "use_policyd_rate_limit",
     "use_external_ldap",
     "use_inventory_for_hosts",
-    "use_local_resolver_for_kube"
+    "use_local_resolver_for_kube",
+    "use_keycloak_oidc",
+    "use_dimail_oidc"
   ],
   "additionalProperties": false
 }

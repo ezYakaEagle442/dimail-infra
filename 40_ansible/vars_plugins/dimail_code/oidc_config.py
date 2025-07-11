@@ -9,7 +9,70 @@ def __have_ox_oidc_server(groups, hostvars) -> bool:
         if 'oidc' in hostvars[ox]['oidc']:
             return True
     return False
-    
+
+def kube_oidc_config(groups, hostvars):
+    if not 'webfront' in groups:
+        raise Exception("Je ne peux pas travailler sans webfront")
+    if len(groups['webfront']) == 0:
+        raise Exception("Je ne peux pas travailler sans webfront")
+
+    webfront = groups['webfront'][0]
+    wf_hostvars = hostvars[webfront]
+    use_dimail = wf_hostvars['features']['use_dimail_oidc']
+    use_keycloak = wf_hostvars['features']['use_keycloak_oidc']
+
+    if use_dimail and use_keycloak:
+        raise Exception("The two features 'use_dimail_oidc' and 'use_keycloak_oidc' are exclusive one of the other. Choose.")
+    if not "kube_apps" in wf_hostvars:
+        raise Exception("Pourquoi j'ai pas de kube_apps dans webfront ?")
+
+    res = {}
+    secrets = wf_hostvars['ox8_kube_secrets']
+    for name, kube_app in wf_hostvars["kube_apps"].items():
+        if kube_app['app'] != 'ox8-oidc':
+            continue
+
+        host_domain = wf_hostvars["host_domain"]["name"]
+        webmail_domain = f"{ name }.ox8-oidc.{ host_domain }"
+        oidc = {}
+        if use_keycloak:
+            cfg = wf_hostvars['keycloak_oidc']
+            oidc = {
+                "client_id":       name,
+                "client_secret":   secrets[name],
+                "webmail_domain":  webmail_domain,
+                "failure_url":     cfg["failure_url"],
+                "url_after_logout":       True,
+                "issuer":                 f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }",
+                "authorization_endpoint": f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }/protocol/openid-connect/auth",
+                "token_endpoint":         f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }/protocol/openid-connect/token",
+                "jwks_endpoint":          f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }/protocol/openid-connect/certs",
+                "logout_endpoint":        f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }/protocol/openid-connect/logout",
+                "introspect_endpoint":    f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }/protocol/openid-connect/token/introspect",
+            }
+
+        if use_dimail:
+            cfg = wf_hostvars['dimail_oidc']
+            issuer = cfg["issuer"]
+            base_url = issuer
+            if not issuer.endswith('/'):
+                base_url += '/'
+            oidc = {
+                "client_id":       name,
+                "client_secret":   secrets[name],
+                "failure_url":     cfg["failure_url"],
+                "webmail_domain":  webmail_domain,
+                "url_after_logout":       f"{ base_url }",
+                "issuer":                 f"{ issuer }",
+                "authorization_endpoint": f"{ base_url }authorization",
+                "token_endpoint":         f"{ base_url }token",
+                "jwks_endpoint":          f"{ base_url }cacapoum",
+                "logout_endpoint":        f"{ base_url }endsession",
+                "introspect_endpoint":    f"{ base_url }token/introspect",
+            }
+
+        res[name] = oidc
+    return res
 
 def oidc_config(groups, hostvars):
     anyhost = groups['mecol'][0]

@@ -1,6 +1,3 @@
-keycloak:
-  keystore_password: "{{ secrets.keycloak_keystore_password }}"
-  admin_password: "{{ secrets.keycloak_admin_password }}"
 oidc:
   client_id: messagerie
   client_secret: "{{ secrets.oidc_client_secret }}"

@@ -193,29 +193,13 @@ resource "ovh_domain_zone_record" "system_DKIM" {
 
 locals {
 
-  ox8_kube_apps = merge([
-    for app_name, app in var.kube_apps :
-    app.app == "ox8" ? { "${app_name}" : app } : {}
+  apps_dns = merge([
+    for app_name, app in var.kube_apps:
+      contains(local.all_kubes, app.kube) ?
+        { "${app_name}.${app.app}" : "webmail.${var.tech_domain}.",
+          "${app_name}.${app.app}.priv" : "${app.kube}.priv.${var.host_domain}." } :
+        { "${app_name}.${app.app}" : app.kube }
   ]...)
-
-  other_kube_apps = merge([
-    for app_name, app in var.kube_apps :
-    app.app != "ox8" ? { "${app_name}" : app } : {}
-  ]...)
-
-  apps_dns = merge(concat([
-    for app_name, app in local.ox8_kube_apps :
-    contains(local.all_kubes, app.kube) ?
-    { "${app_name}.ox8" : "webmail.${var.tech_domain}.",
-    "${app_name}.ox8.priv" : "${app.kube}.priv.${var.host_domain}." } :
-    { "${app_name}.ox8" : app.kube }
-    ], [
-    for app_name, app in local.other_kube_apps :
-    contains(local.all_kubes, app.kube) ?
-    { "${app_name}.apps" : "webmail.${var.tech_domain}.",
-    "${app_name}.apps.priv" : "${app.kube}.priv.${var.host_domain}." } :
-    { "${app_name}.apps" : app.kube }
-  ])...)
 
 }
 

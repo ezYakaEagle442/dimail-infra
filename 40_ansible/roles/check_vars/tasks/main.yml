@@ -1,4 +1,9 @@
 ---
+- name: Debug
+  ansible.builtin.debug:
+    var: kube_oidc
+  tags: [check, check_vars, always]
+
 - name: Vérifie les variables
   ansible.builtin.include_tasks: ./check_var.yml
   loop:
@@ -21,9 +26,7 @@
     - { name: rclone,
         when: "{{ features.use_s3_for_replication or features.use_rclone_for_backup }}" }
     - { name: oidc,
-        when: "{{ 'keycloak' in groups and groups['keycloak'] | length > 0 | bool }}" }
-    - { name: keycloak,
-        when: "{{ 'keycloak' in groups and groups['keycloak'] | length > 0 | bool }}" }
+        when: "{{ features.use_keycloak_oidc or features.use_dimail_oidc }}" }
   loop_control:
     loop_var: var
     label: "Variable {{ var.name }}"
