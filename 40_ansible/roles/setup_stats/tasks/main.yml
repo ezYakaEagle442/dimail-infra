@@ -2,5 +2,5 @@
 - name: Publie les stats sur DataGouv
   when: '"smtp" in group_names'
   ansible.builtin.include_tasks: datagouv.yml
-  tags: [stats, imap, imap_master]
+  tags: [stats]
 

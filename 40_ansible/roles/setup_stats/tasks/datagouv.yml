@@ -1,6 +1,6 @@
 ---
 - name: Ritualise la publication des stats sur DataGouv
-  when: features.publish_stats_to_datagouv
+  when: stats_data_gouv
   vars: 
     script_name: "/usr/bin/publish-stats-for-{{ env_name }}.sh"
   block:
