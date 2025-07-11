@@ -1,0 +1,15 @@
+
+define service {
+	use			dimail-service
+	service_description	HTTP Messagerie service over SSL
+	hostgroup_name		webfront-servers
+	check_command		check_https!'--sni -H {{ dimail_oidc.domain_name }} -u / -s Messagerie'
+}
+
+define service {
+	use			dimail-service
+	service_description	HTTPs cert for {{ dimail_oidc.domain_name }}
+	hostgroup_name		webfront-servers
+	check_command		check_ssl_cert!'-P https -m {{ dimail_oidc.domain_name }} --sni {{ dimail_oidc.domain_name }} --ignore-host-cn'
+}
+

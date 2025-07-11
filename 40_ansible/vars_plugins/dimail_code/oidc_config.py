@@ -1,0 +1,65 @@
+
+def __have_ox_oidc_server(groups, hostvars) -> bool:
+    # Je cherche un serveur OX avec le paramètre 'oidc'
+    if 'ox' not in groups:
+        raise Exception("The is no OX server, but you activated OIDC. Too weird for me.")
+    for ox in groups['ox']:
+        if 'ox_params' not in hostvars[ox]:
+            raise Exception(f"There is an OX server, {ox}, which does not have an 'ox_params'. Can't handle that.")
+        if 'oidc' in hostvars[ox]['oidc']:
+            return True
+    return False
+    
+
+def oidc_config(groups, hostvars):
+    anyhost = groups['mecol'][0]
+    use_dimail = hostvars[anyhost]['features']['use_dimail_oidc']
+    use_keycloak = hostvars[anyhost]['features']['use_keycloak_oidc']
+    if use_dimail and use_keycloak:
+        raise Exception("The two features 'use_dimail_oidc' and 'use_keycloak_oidc' are exclusive one of the other. Choose.")
+    if use_dimail or use_keycloak:
+        if not __have_ox_oidc_server(groups, hostvars):
+            raise Exception("You activated OIDC, but no OX server is using it. How can that work properly ?")
+
+    if not use_dimail and not use_keycloak:
+        if __have_ox_oidc_server(groups, hostvars):
+            raise Exception("You did not activate OIDC, but some OX serve are expecting it. Please fix.")
+        return {}
+
+    if use_keycloak:
+        cfg = hostvars[anyhost]['keycloak_oidc']
+        return {
+            "client_id":       cfg["client_id"],
+            "client_secret":   cfg["client_secret"],
+            "webmail_domain":  cfg["webmail_domain"],
+#            "client_hosts":    cfg["client_hosts"],
+            "failure_url":     cfg["failure_url"],
+            "url_after_logout": True,
+            "issuer":                 f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }",
+            "authorization_endpoint": f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }/protocol/openid-connect/auth",
+            "token_endpoint":         f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }/protocol/openid-connect/token",
+            "jwks_endpoint":          f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }/protocol/openid-connect/certs",
+            "logout_endpoint":        f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }/protocol/openid-connect/logout",
+            "introspect_endpoint":    f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }/protocol/openid-connect/token/introspect",
+        }
+
+    if use_dimail:
+        cfg = hostvars[anyhost]['dimail_oidc']
+        issuer = cfg["issuer"]
+        base_url = issuer
+        if not issuer.endswith('/'):
+            base_url += '/'
+        return {
+            "client_id":       cfg['ox7_client_id'],
+            "client_secret":   cfg['ox7_client_secret'],
+            "failure_url":     cfg["failure_url"],
+            "webmail_domain":  cfg['webmail_domain'],
+            "url_after_logout":       f"{ base_url }",
+            "issuer":                 f"{ issuer }",
+            "authorization_endpoint": f"{ base_url }authorization",
+            "token_endpoint":         f"{ base_url }token",
+            "jwks_endpoint":          f"{ base_url }cacapoum",
+            "logout_endpoint":        f"{ base_url }endsession",
+            "introspect_endpoint":    f"{ base_url }token/introspect",
+        }
+

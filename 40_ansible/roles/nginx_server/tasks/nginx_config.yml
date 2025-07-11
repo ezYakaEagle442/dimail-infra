@@ -19,7 +19,6 @@
     - letsencrypt
     - snippets
     - ldapadmin
-    - keycloak
     - webfront
     - webmail
     - webmail-clients

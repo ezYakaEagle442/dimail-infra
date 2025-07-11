@@ -136,7 +136,7 @@
         name: webfront
       tags: [api, ohlala, ohlala-api, ohlala-ui, monitor,
              monitorcert, ox, oxfront, oxplugins, webfront,
-             webfront_kube_apps, kube_apps, soap]
+             webfront_kube_apps, kube_apps, soap, messagerie]
 
 - name: Install MariaDB on the sql servers (masters)
   hosts: sql_master
@@ -174,7 +174,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: ox_server
-      tags: [ox, oxinit, oxdb, oxconfig, oxplugins, oxadminscripts, monitor, monitorox, keycloak]
+      tags: [ox, oxinit, oxdb, oxconfig, oxplugins, oxadminscripts, monitor, monitorox]
 
 - name: Install kubes
   hosts: kube, kube_worker, kubectl
@@ -231,6 +231,15 @@
     - ansible.builtin.include_role:
         name: backup_mail
       tags: [imap, monitor, monitorrsync]
+
+- name: Setup Messagerie 
+  hosts: api_server
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: messagerie
+      when: features.use_dimail_oidc
+      tags: [messagerie]
 
 - name: Setup the API server
   hosts: api_server

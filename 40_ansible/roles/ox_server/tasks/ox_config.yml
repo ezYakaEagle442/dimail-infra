@@ -12,11 +12,21 @@
     - imap.properties
     - logback.xml
     - notification.properties
-    - oidc.properties
     - server.properties
     - settings/open-xchange-dynamic-theme.properties
   loop_control:
     loop_var: file
+  notify: Restart ox
+  tags: [ox, oxconfig]
+
+- name: Generate oidc.properties config file (mandatory restart)
+  when: "'oidc' in ox_params"
+  ansible.builtin.template:
+    src: "ox-config/oidc.properties.j2"
+    dest: /opt/open-xchange/etc/oidc.properties
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
   notify: Restart ox
   tags: [ox, oxconfig]
 

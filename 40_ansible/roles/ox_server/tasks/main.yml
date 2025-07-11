@@ -19,4 +19,4 @@
     - monitor.yml
   loop_control:
     loop_var: ox_task
-  tags: [ox, oxdb, oxinit, oxconfig, keycloak, monitor, monitorox, oxplugins]
+  tags: [ox, oxdb, oxinit, oxconfig, monitor, monitorox, oxplugins]

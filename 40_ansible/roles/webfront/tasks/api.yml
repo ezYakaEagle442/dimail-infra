@@ -1,7 +1,7 @@
 ---
 - name: Test if certificate exists for api.{{ tech_domain.name }}
   ansible.builtin.stat:
-    path: /etc/letsencrypt/live/{{ tech_domain.cert_name }}/privkey.pem
+    path: /etc/letsencrypt/live/webfront_api/privkey.pem
   register: api_ssl_certificate
   tags: [api, webfront]
 
