@@ -208,6 +208,7 @@ locals {
       { name = "sieve", proto = "tcp", from = "role:imap_front", port = "4190" },
       { name = "rsync", proto = "tcp", from = "role:backup_mail", port = "873" },
       { name = "dovecot_prom", proto = "tcp", from = "role:monitor", port = "9900" },
+      { name = "sftp_bastion", proto = "tcp", from = "role:sftp", port = "22" },
     ],
     "ox8" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
@@ -281,6 +282,9 @@ locals {
       { name = "kube_metrics", proto = "tcp", from = "role:monitor", port = "10250" },
     ],
     "kubectl" = [],
+    "sftp" = [
+      { name = "ssh", proto = "tcp", from = "0.0.0.0/0", port = 22 },
+    ],
   }
 
   # For each role, the rules required to grant the access listed in the targets of the kube_apps
