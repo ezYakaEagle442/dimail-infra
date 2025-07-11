@@ -1,3 +1,15 @@
+Nouveau dans la v0.0.5:
+  * Nouveau: un service 'messagerie' utilisant l'application 'dimail-oidc' s'appuie sur pro-connect pour authentifier l'utilisateur, et sert de serveur oidc-op pour open-xchange, permettant à un utilisateur pro-connect d'accéder à des boites open-xchange
+  * Nouveau: ajout de features.use_keycloak_oidc (quand on utilise keycloak pour faire de l'open-id sur ox7)
+  * Nouveau: ajout de features.use_dimail_oidc (quand on utilise l'application 'messagerie'). Les deux options sont exclusives l'une de l'autre. On peut mettre les deux à faux. Si on active l'une des deux, et qu'il n'y a aucun serveur OX ayant 'oidc' dans ses ox_params, il ne va pas se passer grand chose (l'appli 'messagerie' peut tourner, mais elle ne fera pas grand chose)
+  * Nouveau: on ajoute une colonne postfix.domains.active, par défaut à 'N'
+  * Attention: tous les domaines vont être coupés lors de la mise en prod.
+  * Procédure:
+    * Tourner ansible sur le tag 'smtpdb' (ajoute la colonne, default N, postfix n'en tient pas compte)
+    * Activer les domaines qui doivent l'être (en mysql à la main)
+    * Tourner ansible sur le tag 'smtp' pour que postfix tienne compte de la nouvelle colonne
+  * Attention: puisque cette release casse tout, ajouter le code KC42PFX dans les validation_codes
+
 Nouveau dans la v0.0.4:
   * Nouveau: formate le code `terraform` selon `tf-lint`
   * Changement: retire la variable `terraform` **`ox8_clusters`**, toute la configuration doit passer par les variables kube_apps

@@ -8,6 +8,9 @@
     - code: AZ39CC
       version: v0.0.4
       warning: la variable kube_apps doit être revue et ox8_clusters n'est plus d'aucune utilité.
+    - code: KC42PFX
+      version: v0.0.5
+      warning: lisez le changelog, sinon on va couper le trafic mail de tous les domaines.
   loop_control:
     loop_var: validation
     label: "{{ validation.code }}"
