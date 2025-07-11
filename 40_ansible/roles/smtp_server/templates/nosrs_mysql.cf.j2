@@ -2,4 +2,4 @@ hosts = {{ hostvars[smtp_sql_slave].private_ip }}:{{ smtp_sql_slave_port }}
 user = postfix
 password = {{ mysql_postfix_pwd }}
 dbname = postfix
-query = SELECT '%s' FROM domains WHERE domain = '%d' AND '%s' REGEXP '.@.';
+query = SELECT '%s' FROM domains WHERE domain = '%d' AND '%s' REGEXP '.@.' AND active = 'Y';

@@ -93,6 +93,14 @@
           FROM information_schema.tables
           WHERE table_schema = 'postfix' AND table_name = 'alias_domains'
         update_query: "DROP TABLE alias_domains"
+      - name: "add 'active' column"
+        need_query: >
+          SELECT count(*) = 0 as update_needed
+          FROM information_schema.columns
+          WHERE table_name = 'domains'
+            AND column_name = 'active'
+            AND table_schema = 'postfix'
+        update_query: "ALTER TABLE domains ADD COLUMN active VARCHAR(5) DEFAULT 'N' AFTER domain, ADD INDEX(active)"
   tags: [smtp, smtpdb]
 
 - name: Create table 'sender_login_map' in database 'postfix'
