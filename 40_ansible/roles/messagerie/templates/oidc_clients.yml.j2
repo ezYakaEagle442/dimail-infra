@@ -18,7 +18,7 @@
     # userinfo_signed_response_alg: "..."
     # userinfo_encrypted_response_alg: "..."
 
-{% for name, k_oicd in kube_oidc.items() %}
+{% for name, k_oidc in kube_oidc.items() %}
 {{ name }}:
     client_id: {{ k_oidc.client_id }}
     client_secret: {{ k_oidc.client_secret }}

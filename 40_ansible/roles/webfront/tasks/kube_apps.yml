@@ -29,7 +29,7 @@
     mode: u=rw,g=r,o=r
   vars:
     kube_app: "{{ kube_apps[kube_app_name] }}"
-  with_items: "{{ internal_kube_apps }}"
+  with_items: "{{ internal_kube_apps.keys() }}"
   loop_control:
     loop_var: kube_app_name
   notify: Reload nginx

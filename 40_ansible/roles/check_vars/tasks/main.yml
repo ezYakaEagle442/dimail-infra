@@ -1,9 +1,4 @@
 ---
-- name: Debug
-  ansible.builtin.debug:
-    var: kube_oidc
-  tags: [check, check_vars, always]
-
 - name: Vérifie les variables
   ansible.builtin.include_tasks: ./check_var.yml
   loop:

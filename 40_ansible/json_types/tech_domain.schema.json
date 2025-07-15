@@ -6,11 +6,11 @@
   "properties": {
     "name": {
       "type": "string",
-      "format": "uri"
+      "format": "hostname"
     },
     "cert_name": {
       "type": "string",
-      "format": "uri"
+      "format": "^(client|tech|dev)_.*"
     },
     "dkim_selector": {
       "type": "string"

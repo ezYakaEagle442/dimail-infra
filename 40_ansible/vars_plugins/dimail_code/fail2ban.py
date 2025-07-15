@@ -1,3 +1,5 @@
+
+
 def list_ignoreip(groups, hostvars):
   ignoreip_list = []
   oxs = groups['ox']
@@ -13,4 +15,4 @@ def list_ignoreip(groups, hostvars):
       if 'external' == kube_app['access']:
         for cidr in kube_app['source_cidrs']:
            ignoreip_list.append(cidr)
-  return set(ignoreip_list)
+  return sorted(set(ignoreip_list))

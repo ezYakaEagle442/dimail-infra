@@ -31,7 +31,7 @@
     fstype: ext4
     dev: "{{ item.device }}"
     resizefs: true
-  with_items: "{{ block }}"
+  with_items: "{{ block_dev }}"
   when: in_outscale
   tags: [system, disk]
 
@@ -43,6 +43,6 @@
     opts: rw
     state: mounted
     passno: "2"
-  with_items: "{{ block }}"
+  with_items: "{{ block_dev }}"
   when: in_outscale
   tags: [system, disk]

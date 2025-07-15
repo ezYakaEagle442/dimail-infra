@@ -1,12 +1,11 @@
 
-def __have_ox_oidc_server(groups, hostvars) -> bool:
-    # Je cherche un serveur OX avec le paramètre 'oidc'
+def have_ox_oidc_server(groups, hostvars) -> bool:
     if 'ox' not in groups:
         raise Exception("The is no OX server, but you activated OIDC. Too weird for me.")
     for ox in groups['ox']:
         if 'ox_params' not in hostvars[ox]:
             raise Exception(f"There is an OX server, {ox}, which does not have an 'ox_params'. Can't handle that.")
-        if 'oidc' in hostvars[ox]['oidc']:
+        if 'oidc' in hostvars[ox]['ox_params']:
             return True
     return False
 
@@ -81,11 +80,11 @@ def oidc_config(groups, hostvars):
     if use_dimail and use_keycloak:
         raise Exception("The two features 'use_dimail_oidc' and 'use_keycloak_oidc' are exclusive one of the other. Choose.")
     if use_dimail or use_keycloak:
-        if not __have_ox_oidc_server(groups, hostvars):
+        if not have_ox_oidc_server(groups, hostvars):
             raise Exception("You activated OIDC, but no OX server is using it. How can that work properly ?")
 
     if not use_dimail and not use_keycloak:
-        if __have_ox_oidc_server(groups, hostvars):
+        if have_ox_oidc_server(groups, hostvars):
             raise Exception("You did not activate OIDC, but some OX serve are expecting it. Please fix.")
         return {}
 

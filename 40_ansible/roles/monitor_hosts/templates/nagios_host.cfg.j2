@@ -48,7 +48,7 @@ define service {
 {% endfor %}
 {% endif %}
 {% if in_outscale %}
-{% for vol in block %}
+{% for vol in block_dev %}
 define service {
 	use			dimail-service
 	host_name		{{ hostname }}

@@ -11,7 +11,7 @@
       ansible.builtin.assert:
         that:
           - lookup('ansible.builtin.vars', var.name) is defined
-          - lookup('ansible.builtin.file', criteria_file_path)
+          - lookup('ansible.builtin.file', criteria_file_path) is defined
         quiet: true
         fail_msg: "La variable {{ var.name }} doit être définie"
 

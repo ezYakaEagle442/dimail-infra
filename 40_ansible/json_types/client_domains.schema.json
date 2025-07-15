@@ -8,7 +8,7 @@
     "properties": {
       "cert_name": {
         "type": "string",
-        "format": "uri"
+        "pattern": "^(client|tech)_.*"
       },
       "context_id": {
         "$comment": "Open-Xchange context ID",

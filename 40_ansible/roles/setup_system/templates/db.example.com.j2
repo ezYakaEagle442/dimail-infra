@@ -44,6 +44,6 @@ webmail.testing.libvirt        IN   CNAME      webmail.tech.example.com.
 imap.testing.libvirt           IN   CNAME      imap.tech.example.com.
 smtp.testing.libvirt           IN   CNAME      smtp.tech.example.com.
 {% for kube_app_name in internal_kube_apps %}
-{{ kube_app_name }}.{{ all_kube_apps[kube_app_name].domain_prefix }}.libvirt            IN   CNAME      webmail.tech.example.com.
-{{ kube_app_name }}.{{ all_kube_apps[kube_app_name].domain_prefix }}.priv.libvirt       IN   CNAME      webmail.tech.example.com.
+{{ kube_app_name }}.{{ all_kube_apps[kube_app_name].app }}.libvirt            IN   CNAME      webmail.tech.example.com.
+{{ kube_app_name }}.{{ all_kube_apps[kube_app_name].app }}.priv.libvirt       IN   CNAME      webmail.tech.example.com.
 {% endfor %}

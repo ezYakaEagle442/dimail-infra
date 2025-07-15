@@ -143,7 +143,7 @@ def build_inventory(instances, volumes):
 
             # populate blocks in inventory from tags
             blocks = instance["BlockDeviceMappings"]
-            hostvars["block"] = []
+            hostvars["block_dev"] = []
             for block in blocks:
                 device_name = block["DeviceName"]
                 vid = block["Ebs"]["VolumeId"]
@@ -151,7 +151,7 @@ def build_inventory(instances, volumes):
                     continue
                 mount_point = get_tag(volume_ids[vid], "mount")
 
-                hostvars["block"].append({
+                hostvars["block_dev"].append({
                     "device": device_name,
                     "mount": mount_point,
                 })
@@ -168,7 +168,6 @@ def build_inventory(instances, volumes):
                         "services": get_tag_as_array(instance, f"{kube_app_name}_services"),
                         "targets": get_tag_as_array(instance, f"{kube_app_name}_targets"),
                         "app": app, 
-                        "domain_prefix": "ox8" if app == "ox8" else "apps",
                     } 
                 hostvars["kube_apps"] = kube_apps
 

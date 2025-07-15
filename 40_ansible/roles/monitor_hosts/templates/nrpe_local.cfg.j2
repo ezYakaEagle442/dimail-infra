@@ -16,7 +16,7 @@ command[check_disk_{{ vol.metadata.mount_dir }}]=/usr/lib/nagios/plugins/check_d
 {% endfor %}
 {% endif %}
 {% if in_outscale %}
-{% for vol in block %}
+{% for vol in block_dev %}
 command[check_disk_{{ vol.mount }}]=/usr/lib/nagios/plugins/check_disk -w 20% -c 10% -u GB -p {{ vol.mount }}
 {% endfor %}
 {% endif %}

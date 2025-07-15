@@ -9,7 +9,7 @@
       "properties": {
         "name": {
           "type": "string",
-          "format": "uri"
+          "format": "hostname"
         }
       }
     },
