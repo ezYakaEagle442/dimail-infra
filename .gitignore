@@ -1,4 +1,5 @@
 *.swp
+*.swo
 ### Terraform ###
 # Local .terraform directories
 **/.terraform/*
