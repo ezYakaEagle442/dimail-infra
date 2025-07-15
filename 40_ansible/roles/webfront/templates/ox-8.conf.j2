@@ -34,11 +34,11 @@ location /appsuite/api/init {
 
 location / {
 {% if kube_apps[cluster]['access'] == "external" %}
-   proxy_pass https://{{ cluster }}.ox8.{{ host_domain.name }}/;
+   proxy_pass https://{{ cluster }}.{{ kube_apps[cluster].app }}.{{ host_domain.name }}/;
 {% else %}
-   proxy_pass http://{{ cluster }}.ox8.priv.{{ host_domain.name }}:8888/;
+   proxy_pass http://{{ cluster }}.{{ kube_apps[cluster].app }}.priv.{{ host_domain.name }}:8888/;
 {% endif %}
-   proxy_set_header Host {{ cluster }}.ox8.{{ host_domain.name }};
+   proxy_set_header Host {{ cluster }}.{{ kube_apps[cluster].app }}.{{ host_domain.name }};
    proxy_set_header X-Real-IP $remote_addr;
    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
    proxy_set_header X-Forwarded-Proto $scheme;
