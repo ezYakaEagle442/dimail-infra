@@ -39,7 +39,7 @@
   tags: [ox, oxdb]
 
 - name: Check the url for ox_sql_master
-  ansible.builtin.shell: mysql -u root -p{{ mysql_root_pwd }} {{ ox_configdb_name }} -B -N -e
+  ansible.builtin.shell: mysql -u root -p'{{ mysql_root_pwd }}' {{ ox_configdb_name }} -B -N -e
     "SELECT count(*) = 1 FROM db_pool WHERE name = '{{ ox_database_name }}' AND url = 'jdbc:mysql://{{ hostvars[ox_sql_master].tech_fqdn }}'"
   register: configdb_master_url_ok
   check_mode: false # On le fait pour de vrai, même en check
@@ -49,7 +49,7 @@
 
 - name: Update the url of ox_sql_master if needed # noqa command-instead-of-shell
   when: "configdb_master_url_ok.stdout == '0'"
-  ansible.builtin.shell: mysql -u root -p{{ mysql_root_pwd }} {{ ox_configdb_name }} -B -N -e
+  ansible.builtin.shell: mysql -u root -p'{{ mysql_root_pwd }}' {{ ox_configdb_name }} -B -N -e
     "UPDATE db_pool
     SET url = 'jdbc:mysql://{{ hostvars[ox_sql_master].tech_fqdn }}'
     WHERE name = '{{ ox_database_name }}'
@@ -63,7 +63,7 @@
 - name: Check if ox_sql_slave is missing in configdb
   when: "ox_sql_slave != ox_sql_master"
   ansible.builtin.shell: >
-    mysql -u root -p{{ mysql_root_pwd }} {{ ox_configdb_name }} -B -N -e
+    mysql -u root -p'{{ mysql_root_pwd }}' {{ ox_configdb_name }} -B -N -e
     "SELECT count(*) = 1 FROM db_pool WHERE name = '{{ ox_database_name }}_replica'"
   register: configdb_slave_exists
   changed_when: configdb_slave_exists.stdout == "0"
@@ -92,7 +92,7 @@
   when: "ox_sql_slave != ox_sql_master"
   run_once: false # On va en avoir besoin pour le check, donc sur toutes les machines
   ansible.builtin.shell: >
-    mysql -u root -p{{ mysql_root_pwd }} {{ ox_configdb_name }} -B -N -e
+    mysql -u root -p'{{ mysql_root_pwd }}' {{ ox_configdb_name }} -B -N -e
     "SELECT db_pool_id FROM db_pool WHERE name = '{{ ox_database_name }}_replica'"
   register: configdb_slave_id
   check_mode: false # On le fait pour de vrai, même en check
@@ -102,7 +102,7 @@
 
 - name: Check the url for ox_sql_slave
   when: "ox_sql_slave != ox_sql_master"
-  ansible.builtin.shell: mysql -u root -p{{ mysql_root_pwd }} {{ ox_configdb_name }}
+  ansible.builtin.shell: mysql -u root -p'{{ mysql_root_pwd }}' {{ ox_configdb_name }}
     -B -N -e "SELECT count(*) = 1 FROM db_pool WHERE name = '{{ ox_database_name }}_replica'
     AND url = 'jdbc:mysql://{{ hostvars[ox_sql_slave].tech_fqdn }}:{{ ox_sql_slave_port }}'"
   register: configdb_slave_url_ok
@@ -123,7 +123,7 @@
 
 - name: Update the url of ox_sql_slave if needed # noqa command-instead-of-shell
   when: "ox_sql_slave != ox_sql_master and configdb_slave_url_ok.stdout == '0'"
-  ansible.builtin.shell: mysql -u root '-p{{ mysql_root_pwd }}' {{ ox_configdb_name }} -B -N -e
+  ansible.builtin.shell: mysql -u root -p'{{ mysql_root_pwd }}' {{ ox_configdb_name }} -B -N -e
     "UPDATE db_pool
     SET url = 'jdbc:mysql://{{ hostvars[ox_sql_slave].tech_fqdn }}:{{ ox_sql_slave_port }}'
     WHERE name = '{{ ox_database_name }}_replica'
@@ -134,7 +134,7 @@
 
 - name: Check context coherence, side A # noqa var-naming[pattern]
   run_once: false # On fait le check sur toutes les machines, pour qu'elles soient en echec si ça casse
-  ansible.builtin.shell: mysql -u root '-p{{ mysql_root_pwd }}' {{ ox_configdb_name }} -B -N -e
+  ansible.builtin.shell: mysql -u root -p'{{ mysql_root_pwd }}' {{ ox_configdb_name }} -B -N -e
     "SELECT count(*) = 0
     FROM context_server2db_pool AS c
     JOIN server AS s ON c.server_id = s.server_id
@@ -150,7 +150,7 @@
 
 - name: Check context coherence, side B # noqa var-naming[pattern]
   run_once: false # On fait le check sur toutes les machines, pour qu'elles soient en echec si ça casse
-  ansible.builtin.shell: mysql -u root '-p{{ mysql_root_pwd }}' {{ ox_configdb_name }} -B -N -e
+  ansible.builtin.shell: mysql -u root -p'{{ mysql_root_pwd }}' {{ ox_configdb_name }} -B -N -e
     "SELECT count(*) = 0
     FROM context_server2db_pool AS c
     JOIN server AS s ON c.server_id = s.server_id
