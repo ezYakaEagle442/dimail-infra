@@ -161,6 +161,7 @@ locals {
   mandatory_rules_for_role = {
     "api_server" = [
       { name = "api", proto = "tcp", from = "role:webfront", port = "8000" },
+      { name = "messagerie", proto = "tcp", from = "role:webfront", port = "8005" },
       { name = "api", proto = "tcp", from = "role:monitor", port = "8000" },
       { name = "api pour ox8", proto = "tcp", from = "role:ox8", port = "8000" },
     ],

@@ -52,7 +52,7 @@
         DIMAIL_COOKIE_KEY: "{{ dimail_oidc.cookie_key }}"
         DIMAIL_COOKIE_SEED: "{{ dimail_oidc.cookie_seed }}"
         DIMAIL_COOKIE_NAME: "{{ dimail_oidc.cookie_name }}"
-        DIMAIL_BASE_URL: "{{ dimail_oidc.issuer }}"
+        DIMAIL_BASE_URL: "https://{{ dimail_oidc.domain_name }}"
         DIMAIL_API_URL: "https://api.{{ host_domain.name }}"
         DIMAIL_API_LOGIN: "{{ api_password[env_name].user }}"
         DIMAIL_API_PASSWORD: "{{ api_password[env_name].password }}"
