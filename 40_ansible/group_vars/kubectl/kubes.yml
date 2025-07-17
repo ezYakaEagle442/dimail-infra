@@ -1,0 +1,1 @@
+kubes: "{{ dimail_code.kubes(groups, hostvars) }}"
