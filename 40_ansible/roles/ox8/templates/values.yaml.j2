@@ -8,7 +8,7 @@ global:
 ################ MIDDLEWARE #################
 core-mw:
   enabled: true
-  replicas: 1
+  replicas: {{ kubes[kube].nb_hosts }}
   imagePullSecrets: *as-image-pull-secrets
   shareHostname: "" # optional
 
