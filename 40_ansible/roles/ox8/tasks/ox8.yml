@@ -22,10 +22,10 @@
         group: "kube_{{ kube }}"
         mode: u=rwx,g=rx,o=
       with_items:
-        - apps
-        - apps/"{{ kube_app }}"
-        - apps/"{{ kube_app }}/extra"
-        - apps/"{{ kube_app }}/extra/templates"
+        - "apps"
+        - "apps/{{ kube_app }}"
+        - "apps/{{ kube_app }}/extra"
+        - "apps/{{ kube_app }}/extra/templates"
       tags: [kube_apps, ox8]
 
     - name: Copy helm files (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
