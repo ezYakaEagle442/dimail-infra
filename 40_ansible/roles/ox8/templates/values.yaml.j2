@@ -8,7 +8,7 @@ global:
 ################ MIDDLEWARE #################
 core-mw:
   enabled: true
-  replicas: {{ kubes[kube].nb_hosts }}
+  replicas: {{ kubes_info[kube].nb_hosts }}
   imagePullSecrets: *as-image-pull-secrets
   shareHostname: "" # optional
 
@@ -55,8 +55,7 @@ core-mw:
     io.ox/mail//features/unseenFolder: "true"
 
   properties:
-    # FIXME Il semble que ce ne soit toujours pas la bonne valeur pour secretSource...
-    com.openexchange.secret.secretSource: '"<password>"'
+    # com.openexchange.secret.secretSource: '"<password>"'
     com.openexchange.mail.loginSource: "mail"
     com.openexchange.mail.passwordSource: "session"
     com.openexchange.mail.mailServerSource: "global"
@@ -164,7 +163,7 @@ core-mw:
 {% endif %}
     com.openexchange.mail.filter.loginType: "global"
     com.openexchange.mail.filter.credentialSource: "imapLogin"
-    com.openexchange.mail.filter.server: "imap.newdev.ox.numerique.gouv.fr"
+    com.openexchange.mail.filter.server: "imap.{{ tech_domain.name }}"
     com.openexchange.mail.filter.port: "4190"
     com.openexchange.mail.filter.scriptName: "Open-Xchange"
     com.openexchange.mail.filter.authenticationEncoding: "UTF-8"
@@ -387,11 +386,11 @@ ingress:
   annotations:
   appsuite:
     hosts:
-      - {{ kube_app }}.ox8.{{ host_domain.name }}
+      - {{ kube_app }}.{{ app }}.{{ host_domain.name }}
   dav:
     enabled: true
     hosts:
-      - {{ kube_app }}.ox8.{{ host_domain.name }}
+      - {{ kube_app }}.{{ app }}.{{ host_domain.name }}
   routes:
     trailslash:
       enabled: false
