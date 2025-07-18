@@ -70,6 +70,11 @@
     - Restart dovecot
   tags: [imap]
 
+- name: debeugue
+  ansible.builtin.debug:
+    var: oidc
+  tags: [imap]
+
 - name: Generate the oauth2 passdb dovecot conf file
 #  when: "'imap_front' in group_names"
   when: features.use_keycloak_oidc or features.use_dimail_oidc
@@ -79,22 +84,29 @@
     mode: u=rw,g=r,o=r
     owner: root
     group: root
+  vars:
+    oidc_client: "{{ oidc }}"
   notify:
     - Restart dovecot
   tags: [imap]
 
 # TODO for each ox8 oidc client
-# - name: Generate the oauth2 passdb dovecot conf file (ox8=...)
-#   when: features.use_dimail_oidc
-#   ansible.builtin.template:
-#     src: dovecot-oauth2.conf.ext.j2 # Is it the same template ?
-#     dest: /etc/dovecot/dovecot-oauth2-{{ ox8... }}.conf.ext
-#     mode: u=rw,g=r,o=r
-#     owner: root
-#     group: root
-#   notify:
-#     - Restart dovecot
-#   tags: [imap]
+- name: "Generate the oauth2 passdb dovecot conf file (kube_app={{ kube_app_name }})"
+  when: features.use_dimail_oidc
+  ansible.builtin.template:
+    src: dovecot-oauth2.conf.ext.j2 # Is it the same template ?
+    dest: /etc/dovecot/dovecot-oauth2-{{ kube_app_name }}.conf.ext
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  vars:
+    oidc_client: "{{ kube_oidc[kube_app_name] }}"
+  loop: "{{ kube_oidc.keys() }}"
+  loop_control:
+    loop_var: kube_app_name
+  notify:
+    - Restart dovecot
+  tags: [imap]
 
 
 # Utilisé par imap_front : il accepte les plateformes remote en master (migration)
