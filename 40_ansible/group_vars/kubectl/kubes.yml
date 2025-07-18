@@ -1,1 +1,1 @@
-kubes: "{{ dimail_code.kubes(groups, hostvars) }}"
+kubes_info: "{{ dimail_code.kubes_info(groups, hostvars) }}"
