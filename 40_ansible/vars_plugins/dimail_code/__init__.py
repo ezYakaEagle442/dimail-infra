@@ -2,7 +2,7 @@ from dimail_code.cert_info import cert_info
 from dimail_code.ovh import ox8_access_for_ovh 
 from dimail_code.fail2ban import list_ignoreip
 from dimail_code.oidc_config import oidc_config, kube_oidc_config
-from dimail_code.kube import kubes
+from dimail_code.kube import kubes_info
 
 __all__ = [
   ox8_access_for_ovh,
@@ -10,5 +10,5 @@ __all__ = [
   list_ignoreip,
   oidc_config,
   kube_oidc_config,
-  kubes,
+  kubes_info,
 ]

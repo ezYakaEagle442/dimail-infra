@@ -1,4 +1,4 @@
-def kubes(groups, hostvars):
+def kubes_info(groups, hostvars):
     res = {}
     for kube_name in groups['kube']:
         kube_info = {}
