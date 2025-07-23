@@ -25,3 +25,14 @@ spec:
               number: 80
         path: /dav/(.*)
         pathType: ImplementationSpecific
+---
+#@overlay/match by=overlay.subset({"kind": "Deployment", "metadata": {"name": "ox8-core-mw-default"}}), missing_ok=False
+---
+spec:
+  template:
+    spec:
+      #@overlay/match missing_ok=True
+      hostAliases:
+        - ip: "{{ hostvars[groups['sql_master'].0].private_ip }}"
+          hostnames:
+          - "{{ hostvars[groups['sql_master'].0].tech_fqdn }}"

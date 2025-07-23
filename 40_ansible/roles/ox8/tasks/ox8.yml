@@ -22,10 +22,10 @@
         group: "kube_{{ kube }}"
         mode: u=rwx,g=rx,o=
       with_items:
-        - apps
-        - apps/ox8
-        - apps/ox8/extra
-        - apps/ox8/extra/templates
+        - "apps"
+        - "apps/{{ kube_app }}"
+        - "apps/{{ kube_app }}/extra"
+        - "apps/{{ kube_app }}/extra/templates"
       tags: [kube_apps, ox8]
 
     - name: Copy helm files (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
@@ -36,7 +36,6 @@
         group: "kube_{{ kube }}"
         mode: u=rw,g=r,o=
       with_items:
-        - patch.yaml
         - extra/Chart.yaml
         - extra/templates/dimail-api-egress.yaml
         - extra/templates/dimail-ui-8.yaml
@@ -70,6 +69,7 @@
         group: "kube_{{ kube }}"
         mode: u=rw,g=r,o=r
       loop:
+        - patch.yaml
         - values.yaml
         - values.secret.yaml
       tags: [kube_apps, ox8]
@@ -79,6 +79,14 @@
       changed_when: false
       tags: [kube_apps, ox8]
 
+    # TODO: dans le cas où c'est l'adresse publique du serveur SQL qui est donnée dans configdb pour accéder à oxdatabase
+    # et que les serveurs kube se trouvent sur un réseau privé outscale, alors il n'y a aucun moyen élégant d'autoriser
+    # ces serveurs à accéder au serveur SQL
+    # Pour contourner cette limitation, nous appliquons un très moche patch qui apprend au StatefulSet core-mw-default
+    # que l'adresse publique des serveurs mysql se résoud sur l'ip privée de la machine.
+    # C'est très laid, et très dommage, mais nous n'avons pas de meilleure solution, sauf à autoriser l'ip derrière 
+    # laquelle sont natée toutes les machines des réseaux privés.
+    # Il faudra à l'avenir trouver une autre logique… (laquelle ?)
     - name: Apply ox8 charts (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }}) # noqa command-instead-of-shell
       ansible.builtin.shell: ./run_ox8.sh
       args:

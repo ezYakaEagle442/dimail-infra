@@ -62,7 +62,7 @@
         DIMAIL_CLIENTS: etc/clients.yml
         DIMAIL_DB_URL: "mysql://messagerie:{{ mysql_messagerie_pwd }}@{{ hostvars[api_sql_master].private_ip }}:3306/messagerie"
         DIMAIL_PORT: 8005
-        DIMAIL_DEFAULT_CLIENT: "{{ dimail_oidc.ox7_client_id }}"
+        DIMAIL_DEFAULT_CLIENT: "{{ dimail_oidc.default_client_id }}"
       publish:
         - "8005:8005"
       stop_signal: 9 # SIGKILL

@@ -26,10 +26,15 @@ def kube_oidc_config(groups, hostvars):
         raise Exception("Pourquoi j'ai pas de kube_apps dans webfront ?")
 
     res = {}
-    secrets = wf_hostvars['ox8_kube_secrets']
+    secrets = wf_hostvars['ox8_secrets']
+    
     for name, kube_app in wf_hostvars["kube_apps"].items():
         if kube_app['app'] != 'ox8-oidc':
             continue
+        if name not in secrets:
+            raise Exception(f"Il me manque l'appli {name} dans ox8_secrets")
+        if 'client_secret' not in secrets[name]:
+            raise Exception(f"Il me manque le client_secrt dans l'appli {name} dans ox8_secrets") 
 
         host_domain = wf_hostvars["host_domain"]["name"]
         webmail_domain = f"{ name }.ox8-oidc.{ host_domain }"
@@ -38,7 +43,7 @@ def kube_oidc_config(groups, hostvars):
             cfg = wf_hostvars['keycloak_oidc']
             oidc = {
                 "client_id":       name,
-                "client_secret":   secrets[name],
+                "client_secret":   secrets[name]['client_secret'],
                 "webmail_domain":  webmail_domain,
                 "failure_url":     cfg["failure_url"],
                 "url_after_logout":       True,
@@ -58,7 +63,7 @@ def kube_oidc_config(groups, hostvars):
                 base_url += '/'
             oidc = {
                 "client_id":       name,
-                "client_secret":   secrets[name],
+                "client_secret":   secrets[name]['client_secret'],
                 "failure_url":     cfg["failure_url"],
                 "webmail_domain":  webmail_domain,
                 "url_after_logout":       f"{ base_url }",

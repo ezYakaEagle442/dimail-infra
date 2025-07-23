@@ -26,7 +26,7 @@ locals {
     for server_name, server in var.servers :
     server_name => flatten([
       "${outscale_vm.hosts[server_name].private_ip}/32",
-      can(outscale_vm.hosts[server_name].public_ip) ? ["${outscale_vm.hosts[server_name].public_ip}/32"] : []
+      outscale_vm.hosts[server_name].public_ip != "" ? ["${outscale_vm.hosts[server_name].public_ip}/32"] : []
     ])
   }
 

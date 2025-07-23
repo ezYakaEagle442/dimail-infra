@@ -8,7 +8,7 @@ global:
 ################ MIDDLEWARE #################
 core-mw:
   enabled: true
-  replicas: 1
+  replicas: {{ kubes_info[kube].nb_hosts }}
   imagePullSecrets: *as-image-pull-secrets
   shareHostname: "" # optional
 
@@ -21,20 +21,33 @@ core-mw:
       cpu: 0
       memory: 0m
 
+  defaultScaling:
+    nodes:
+      default:
+        roles:
+          - http-api
+          - sync
+
   features:
     status:
-      documents: disabled
       guard: disabled
 
   packages:
     status:
       open-xchange-core: enabled
-      open-xchange-mailfilter: enabled
       open-xchange-authentication-application-storage-rdb: enabled
       open-xchange-authentication-database: disabled
-      open-xchange-gdpr-dataexport: disabled
+      # open-xchange-gdpr-dataexport: disabled
       open-xchange-imageconverter-client: disabled
       open-xchange-drive-client-windows: disabled
+      open-xchange-documentconverter-client: disabled
+      open-xchange-documents-backend: disabled
+      open-xchange-documents-monitoring: disabled
+      open-xchange-documents-templates: disabled
+      open-xchange-drive-client-windows: disabled
+      open-xchange-gdpr-dataexport: enabled
+      open-xchange-guard-s3-storage: disabled
+      open-xchange-mailfilter: enabled
 {% if app == 'ox8' %}
       open-xchange-authentication-imap: enabled
       open-xchange-oidc: disabled
@@ -46,17 +59,15 @@ core-mw:
 {% else %}
       {{ non_existing_var_will_create_an_error }}
 {% endif %}
-      open-xchange-guard-s3-storage: disabled
 
   # using this will cause an initjob invoke initconfigdb
-  enableInitialization: False
+  enableInitialization: false
 
   uiSettings:
     io.ox/mail//features/unseenFolder: "true"
 
   properties:
-    # FIXME Il semble que ce ne soit toujours pas la bonne valeur pour secretSource...
-    com.openexchange.secret.secretSource: '"<password>"'
+    # com.openexchange.secret.secretSource: '"<password>"'
     com.openexchange.mail.loginSource: "mail"
     com.openexchange.mail.passwordSource: "session"
     com.openexchange.mail.mailServerSource: "global"
@@ -105,7 +116,6 @@ core-mw:
     com.openexchange.mail.signature.maxImageLimit: "3"
     com.openexchange.dav.prefixPath: "/dav"
     com.openexchange.dav.proxyPrefixPath: "/"
-    com.openexchange.capability.drive: "false"
     com.openexchange.caldav.enabled: "true"
     com.openexchange.caldav.tree: "0"
     com.openexchange.caldav.interval.start: "one_month"
@@ -117,6 +127,8 @@ core-mw:
     com.openexchange.carddav.userAgentForAggregatedCollection: ".*CFNetwork.*Darwin.*|.*AddressBook.*CardDAVPlugin.*Mac_OS_X.*|.*Mac OS X.*AddressBook.*|.*macOS.*AddressBook.*"
     com.openexchange.passwordchange.webhook.enabled: "true"
     com.openexchange.passwordchange.webhook.endpoint: "http://dimail-api-egress/webhook/changepassword"
+    com.openexchange.passwordchange.script.enabled: "false"
+    com.openexchange.passwordchange.db.enabled: "false"
 {% for filestore_id in filestore_s3 %}
     com.openexchange.filestore.s3.{{ filestore_id }}.endpoint: "{{ filestore_s3[filestore_id].endpoint }}"
     com.openexchange.filestore.s3.{{ filestore_id }}.region: "{{ filestore_s3[filestore_id].region }}"
@@ -164,7 +176,7 @@ core-mw:
 {% endif %}
     com.openexchange.mail.filter.loginType: "global"
     com.openexchange.mail.filter.credentialSource: "imapLogin"
-    com.openexchange.mail.filter.server: "imap.newdev.ox.numerique.gouv.fr"
+    com.openexchange.mail.filter.server: "imap.{{ tech_domain.name }}"
     com.openexchange.mail.filter.port: "4190"
     com.openexchange.mail.filter.scriptName: "Open-Xchange"
     com.openexchange.mail.filter.authenticationEncoding: "UTF-8"
@@ -179,6 +191,17 @@ core-mw:
     com.openexchange.mail.filter.punycode: "false"
     com.openexchange.mail.filter.useSIEVEResponseCodes: "false"
     com.openexchange.mail.filter.redirectWhitelist: ""
+    com.openexchange.capability.document_preview: "false"
+    com.openexchange.capability.drive: "false"
+    com.openexchange.capability.guard-docs: "false"
+    com.openexchange.capability.presentation: "false"
+    com.openexchange.capability.presenter: "false"
+    com.openexchange.capability.spreadsheet: "false"
+    com.openexchange.capability.text: "true"
+    com.openexchange.capability.document_preview: "false"
+    com.openexchange.capability.guard-docs: "false"
+    com.openexchange.capability.presenter: "false"
+    com.openexchange.capability.spreadsheet: "false"
 
   yamlFiles:
     app-password-apps.yml:
@@ -260,26 +283,12 @@ core-ui-middleware:
     enabled: false
   imagePullSecrets: *as-image-pull-secrets
 
-  # as per default of the chart, we don't need to give these:
-  # resources:
-  #   # We recommend to always specify resources after actually measuring the values under
-  #   # production-like circumstances.
-  #   limits:
-  #     cpu: 1
-  #     memory: 768Mi
-  #   requests:
-  #     cpu: 500m
-  #     memory: 196Mi
-
-  # as per default of the chart, we don't have a cpu limit for the update
   updater:
     resources:
       # We recommend to not define a cpu limit for this pod. This pod runs compression of many files in a short time frame.
       limits:
-        cpu: 1
         memory: 768Mi
       requests:
-        cpu: 100m
         memory: 196Mi
 
   redis:
@@ -300,11 +309,11 @@ core-user-guide:
   imagePullSecrets: *as-image-pull-secrets
 
 office-web:
-  enabled: False
+  enabled: false
   imagePullSecrets: *as-image-pull-secrets
 
 office-user-guide:
-  enabled: False
+  enabled: false
   imagePullSecrets: *as-image-pull-secrets
 
 plugins-ui:
@@ -312,17 +321,17 @@ plugins-ui:
   imagePullSecrets: *as-image-pull-secrets
 
 guard-ui:
-  enabled: False
+  enabled: false
   imagePullSecrets: *as-image-pull-secrets
 
 ################ DCS #################
 core-documents-collaboration:
-  enabled: False
+  enabled: false
   imagePullSecrets: *as-image-pull-secrets
 
 ################ Image Converter #################
 core-imageconverter:
-  enabled: False
+  enabled: true
   imagePullSecrets: *as-image-pull-secrets
 
 
@@ -341,7 +350,7 @@ core-imageconverter:
 
 ################ Spellcheck #################
 core-spellcheck:
-  enabled: False
+  enabled: true
   imagePullSecrets: *as-image-pull-secrets
 
 ################ CacheService ################
@@ -351,15 +360,15 @@ core-cacheservice:
 
 ################ Document Converter #################
 core-documentconverter:
-  enabled: False
+  enabled: false
   imagePullSecrets: *as-image-pull-secrets
 
 core-drive-help:
-  enabled: False
+  enabled: false
   imagePullSecrets: *as-image-pull-secrets
 
 drive-client-windows-ox:
-  enabled: False
+  enabled: false
   imagePullSecrets: *as-image-pull-secrets
 
 switchboard:
@@ -387,26 +396,26 @@ ingress:
   annotations:
   appsuite:
     hosts:
-      - {{ kube_app }}.ox8.{{ host_domain.name }}
+      - {{ kube_app }}.{{ app }}.{{ host_domain.name }}
   dav:
     enabled: true
     hosts:
-      - {{ kube_app }}.ox8.{{ host_domain.name }}
+      - {{ kube_app }}.{{ app }}.{{ host_domain.name }}
   routes:
     trailslash:
       enabled: false
     caldav-well-known-redirect:
-      enabled: false
+      enabled: true
     carddav-well-known-redirect:
-      enabled: false
+      enabled: true
     dav-infostore-route:
       enabled: false
     dav-root-route:
-      enabled: false
+      enabled: true
 
 extraUIManifestURLs:
   - http://dimail-ui-8/manifest.json
 
 dimail:
-  api_host: api.osdev2.dimail1.numerique.gouv.fr
+  api_host: api.{{ host_domain.name }}
   plugin_image: registry.mim-libre.fr/dimail/dimail-ui-8:v0.0.2
