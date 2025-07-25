@@ -1,6 +1,7 @@
 Nouveau dans la v0.0.6:
   * Changement: ox8_kube_secrets disparaît au profit de ox8_secrets qui intègre de nouvelles variables pour les templates ox8
   * Nouveau: dimail_oidc.default_client_id porte bien son nom
+  * Fix: protection des mots de passes complexes dans l'initialisation d'ox7
   * WIP
 
 Nouveau dans la v0.0.5:

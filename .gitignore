@@ -63,3 +63,5 @@ vaultpasswd_file
 30_libvirt/debian-bookworm.qcow2
 30_libvirt/ansible/hosts
 30_libvirt/ssh_key.pub
+
+assets/
