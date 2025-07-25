@@ -70,11 +70,6 @@
     - Restart dovecot
   tags: [imap]
 
-- name: debeugue
-  ansible.builtin.debug:
-    var: oidc
-  tags: [imap]
-
 - name: Generate the oauth2 passdb dovecot conf file
 #  when: "'imap_front' in group_names"
   when: features.use_keycloak_oidc or features.use_dimail_oidc

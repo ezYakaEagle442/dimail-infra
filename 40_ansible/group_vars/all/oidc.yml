@@ -1,3 +1,2 @@
 oidc:      "{{ dimail_code.oidc_config(groups, hostvars) }}"
 kube_oidc: "{{ dimail_code.kube_oidc_config(groups, hostvars) }}"
-

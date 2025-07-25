@@ -1,7 +1,7 @@
 # Override certain settings
 default:
     host: all
-{% if env_type == 'prod' %}
+{% if env_type == 'prod' and features.use_custom_login %}
     logoutLocation: '/customLogin?version={{ dimail_login_version }}'
     loginLocation: '/customLogin?version={{ dimail_login_version }}'
 {% endif %}

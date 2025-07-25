@@ -232,7 +232,7 @@
         name: backup_mail
       tags: [imap, monitor, monitorrsync]
 
-- name: Setup Messagerie 
+- name: Setup Messagerie
   hosts: api_server
   become: true
   tasks:
