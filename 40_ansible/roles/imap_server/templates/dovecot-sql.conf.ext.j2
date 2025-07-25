@@ -29,11 +29,11 @@ password_query = \
     END AS `protocol`, \
     CASE \
       WHEN u.proxy='Y' THEN d.master \
-      WHEN s.host IS NOT NULL THEN '{{ master.master }}' \
+      WHEN s.host IS NOT NULL THEN '{{ master.master.replace("%", "%%") }}' \
     END AS master, \
     CASE \
       WHEN u.proxy='Y' THEN d.password \
-      WHEN s.host IS NOT NULL THEN '{{ master.pass }}' \
+      WHEN s.host IS NOT NULL THEN '{{ master.pass.replace("%", "%%") }}' \
     END AS pass \
   FROM users u \
   LEFT JOIN masters m ON CONCAT(m.username,'@',m.domain) = '%{auth_user}' AND m.master_of = '%u' \
@@ -42,7 +42,7 @@ password_query = \
   WHERE u.username = '%n' \
     AND u.domain = '%d' \
     AND u.active = 'Y' \
-    AND ('%{auth_user}' = '%u' OR m.username IS NOT NULL OR '%{auth_user}' = '{{ master.master }}')
+    AND ('%{auth_user}' = '%u' OR m.username IS NOT NULL OR '%{auth_user}' = '{{ master.master.replace("%", "%%") }}')
 
 user_query = \
   SELECT \
@@ -52,5 +52,5 @@ user_query = \
   WHERE u.username = '%n' \
     AND u.domain = '%d' \
     AND u.active = 'Y' \
-    AND ('%{auth_user}' = '%u' OR m.username IS NOT NULL OR '%{auth_user}' = '{{ master.master }}')
+    AND ('%{auth_user}' = '%u' OR m.username IS NOT NULL OR '%{auth_user}' = '{{ master.master.replace("%", "%%") }}')
 

@@ -91,6 +91,10 @@ passdb {
 {% for domain in external_ldap_domains %}
 passdb {
   args = /etc/dovecot/dovecot-ldap-external.{{ domain.domain_name }}.conf.ext
+  master = yes
+  result_success = continue-ok
+  result_failure = return-fail
+  result_internalfail = return-fail
   driver = ldap
   username_filter = *@{{ domain.domain_name }}
 }
@@ -121,6 +125,16 @@ passdb {
   mechanisms = oauthbearer
   args = /etc/dovecot/dovecot-oauth2-{{ kube_app_name }}.conf.ext
   pass = yes
+}
+{% endfor %}
+{% endif %}
+
+{% if features.use_external_ldap %}
+{% for domain in external_ldap_domains %}
+passdb {
+  args = /etc/dovecot/dovecot-ldap-external.{{ domain.domain_name }}.conf.ext
+  driver = ldap
+  username_filter = *@{{ domain.domain_name }}
 }
 {% endfor %}
 {% endif %}
