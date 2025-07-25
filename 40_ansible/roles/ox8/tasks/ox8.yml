@@ -84,7 +84,7 @@
     # ces serveurs à accéder au serveur SQL
     # Pour contourner cette limitation, nous appliquons un très moche patch qui apprend au StatefulSet core-mw-default
     # que l'adresse publique des serveurs mysql se résoud sur l'ip privée de la machine.
-    # C'est très laid, et très dommage, mais nous n'avons pas de meilleure solution, sauf à autoriser l'ip derrière 
+    # C'est très laid, et très dommage, mais nous n'avons pas de meilleure solution, sauf à autoriser l'ip derrière
     # laquelle sont natée toutes les machines des réseaux privés.
     # Il faudra à l'avenir trouver une autre logique… (laquelle ?)
     - name: Apply ox8 charts (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }}) # noqa command-instead-of-shell

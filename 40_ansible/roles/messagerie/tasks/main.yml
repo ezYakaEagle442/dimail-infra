@@ -25,7 +25,7 @@
     user_from: "{{ private_ip }}"
     db_servers: "{{ api_all_sql_servers }}"
   tags: [messagerie]
- 
+
 - name: Create oidc clients file
   ansible.builtin.template:
     src: oidc_clients.yml.j2
@@ -33,7 +33,7 @@
     owner: messagerie
     group: messagerie
     mode: "u=rw,g=r,o=r"
-  tags: [messagerie]    
+  tags: [messagerie]
 
 - name: Install messagerie container
   ansible.builtin.include_role:
@@ -48,7 +48,7 @@
       conmon_pidfile: "/home/messagerie/container-messagerie.pid" # doc will blow your mind
       restart_policy: "no" # mandatory "no" string, other values conflicts with generate_systemd.restart_policy
       env:
-        DIMAIL_SSL: no
+        DIMAIL_SSL: "no"
         DIMAIL_COOKIE_KEY: "{{ dimail_oidc.cookie_key }}"
         DIMAIL_COOKIE_SEED: "{{ dimail_oidc.cookie_seed }}"
         DIMAIL_COOKIE_NAME: "{{ dimail_oidc.cookie_name }}"
@@ -70,5 +70,3 @@
       volumes:
         - /home/messagerie/clients.yml:/opt/dimail-oidc/etc/clients.yml
   tags: [messagerie]
-
-
