@@ -2,7 +2,8 @@ Nouveau dans la v0.0.6:
   * Changement: ox8_kube_secrets disparaît au profit de ox8_secrets qui intègre de nouvelles variables pour les templates ox8
   * Nouveau: dimail_oidc.default_client_id porte bien son nom
   * Fix: protection des mots de passes complexes dans l'initialisation d'ox7
-  * WIP
+  * Nouveau: option permettant de choisir l'installation de custom login et des plugins ox (features.use_custom_login et features.use_dimail_plugins)
+  * Fix: protection du mot de passe mysql dans les secrets d'ox8
 
 Nouveau dans la v0.0.5:
   * Nouveau: un service 'messagerie' utilisant l'application 'dimail-oidc' s'appuie sur pro-connect pour authentifier l'utilisateur, et sert de serveur oidc-op pour open-xchange, permettant à un utilisateur pro-connect d'accéder à des boites open-xchange

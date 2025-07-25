@@ -42,6 +42,12 @@
     },
     "use_keycloak_oidc": {
       "type": "boolean"
+    },
+    "use_custom_login": {
+      "type": "boolean"
+    },
+    "use_dimail_plugins": {
+      "type": "boolean"
     }
   },
   "required": [
@@ -54,7 +60,9 @@
     "use_inventory_for_hosts",
     "use_local_resolver_for_kube",
     "use_keycloak_oidc",
-    "use_dimail_oidc"
+    "use_dimail_oidc",
+    "use_custom_login",
+    "use_dimail_plugins"
   ],
   "additionalProperties": false
 }

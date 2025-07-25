@@ -240,7 +240,7 @@ core-mw:
   asConfig:
     default:
       host: all
-{% if app == 'ox8' %}
+{% if app == 'ox8' and features.use_custom_login %}
       logoutLocation: '/customLogin?version=v0.0.12-1'
       loginLocation: '/customLogin?version=v0.0.12-1'
 {% endif %}
@@ -413,8 +413,10 @@ ingress:
     dav-root-route:
       enabled: true
 
+{% if features.use_custom_login %}
 extraUIManifestURLs:
   - http://dimail-ui-8/manifest.json
+{% endif %}
 
 dimail:
   api_host: api.{{ host_domain.name }}
