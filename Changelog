@@ -4,6 +4,7 @@ Nouveau dans la v0.0.6:
   * Fix: protection des mots de passes complexes dans l'initialisation d'ox7
   * Nouveau: option permettant de choisir l'installation de custom login et des plugins ox (features.use_custom_login et features.use_dimail_plugins)
   * Fix: protection du mot de passe mysql dans les secrets d'ox8
+  * Fix: active le module des mots de passe applicatifs dans ox8
 
 Nouveau dans la v0.0.5:
   * Nouveau: un service 'messagerie' utilisant l'application 'dimail-oidc' s'appuie sur pro-connect pour authentifier l'utilisateur, et sert de serveur oidc-op pour open-xchange, permettant à un utilisateur pro-connect d'accéder à des boites open-xchange
