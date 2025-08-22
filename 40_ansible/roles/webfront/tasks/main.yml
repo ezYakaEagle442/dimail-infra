@@ -29,14 +29,6 @@
       ansible.builtin.include_tasks: monitor_messagerie.yml
       tags: [webfront, messagerie, monitor, monitorcert]
 
-- name: Setup soap endpoint for OX
-  when: "using_role.ox or (ox8_kube_apps | length > 0)"
-  tags: [webfront, ox, soap, monitor, monitorcert]
-  block:
-    - name: Setup soap endpoint in nginx
-      ansible.builtin.include_tasks: soap.yml
-      tags: [webfront, ox, soap]
-
 - name: Setup webfront for the Ohlala-API
   when: features.use_dimail_plugins and
     'ohlala' in plugins.web and
@@ -73,6 +65,16 @@
     - name: Setup nagios http cert checks for client domains
       ansible.builtin.include_tasks: monitor_clients.yml
       tags: [webfront, monitor, monitorcert, ox, oxfront, oxplugins]
+
+# SOAP a besoin de webmail/ox-7.conf, qui vient du Setup webfront juste
+# au dessus (et donc, il faut jouer SOAP après)
+- name: Setup soap endpoint for OX
+  when: "using_role.ox or (ox8_kube_apps | length > 0)"
+  tags: [webfront, ox, soap, monitor, monitorcert]
+  block:
+    - name: Setup soap endpoint in nginx
+      ansible.builtin.include_tasks: soap.yml
+      tags: [webfront, ox, soap]
 
 - name: Setup webfront for internal kube_apps
   when: "'kubectl' in groups and groups['kubectl'] | length > 0"
