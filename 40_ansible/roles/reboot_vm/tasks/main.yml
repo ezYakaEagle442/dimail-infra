@@ -5,9 +5,16 @@
   register: reboot_required_file
   tags: [never, reboot]
 
-- name: Redémarrer la machine si le fichier existe
+- name: Redémarrer la machine si le fichier existe (bastion)
   ansible.builtin.reboot:
     msg: "Aller tchao, bon week-end"
   become: true
-  when: reboot_required_file.stat.exists
+  when: reboot_required_file.stat.exists and 'bastion' in group_names
+  tags: [never, reboot]
+
+- name: Redémarrer la machine si le fichier existe (pas bastion)
+  ansible.builtin.reboot:
+    msg: "Aller tchao, bon week-end"
+  become: true
+  when: reboot_required_file.stat.exists and 'bastion' not in group_names
   tags: [never, reboot]
