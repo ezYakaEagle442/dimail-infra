@@ -1,9 +1,9 @@
 resource "openstack_compute_instance_v2" "vm" {
-  for_each        = { for key, value in local.servers : "${key}-${local.env_suffix}" => value }
+  for_each        = local.servers
   name            = each.key
   region          = each.value.region
   image_id        = data.openstack_images_image_v2.debian["${each.value.image}-${each.value.region}"].id
-  flavor_id       = data.openstack_compute_flavor_v2.size["${each.value.dimensionnement}-${each.value.region}"].id
+  flavor_id       = data.openstack_compute_flavor_v2.size["${each.value.size}-${each.value.region}"].id
   key_pair        = [for key in openstack_compute_keypair_v2.authorized_key : key.name if key.region == each.value.region][0]
   security_groups = [for r in each.value.roles : openstack_compute_secgroup_v2.vm_secgroup["${r}-${each.value.region}"].name if length(local.vm_secgroup_rules[r]) != 0]
 
@@ -17,16 +17,30 @@ resource "openstack_compute_instance_v2" "vm" {
     "api_sql"              = can(each.value.api_sql) ? each.value.api_sql : null
     "imap_sql"             = can(each.value.imap_sql) ? each.value.imap_sql : null
     "smtp_sql"             = can(each.value.smtp_sql) ? each.value.smtp_sql : null
-    "ox_sql"               = can(each.value.ox_sql) ? each.value.ox_sql : null
-    "backup_sql_src"       = can(each.value.backup_sql_src) ? join(",",each.value.backup_sql_src) : null
-    "backup_mail_src"      = can(each.value.backup_mail_src) ? join(",",each.value.backup_mail_src) : null
-    "ox_name"              = can(each.value.ox_name) ? each.value.ox_name : null
-    "ox_store"             = can(each.value.ox_store) ? each.value.ox_store : null
-    "ox_params"            = can(each.value.ox_params) ? join(",",each.value.ox_params) : null
     "ox8_clusters"         = contains(each.value.roles,"webfront") ? join(",", [for name, cluster in var.ox8_clusters: name]) : ""
-  }, {
+  },
+  contains(each.value.roles, "backup_sql") ? {
+    "backup_sql_src" : join(",", each.value.backup_sql_src),
+  } : {
+    "backup_sql_src" : "",
+  },
+  contains(each.value.roles, "backup_mail") ? {
+    "backup_mail_src" : join(",",each.value.backup_mail_src)
+  } : {
+    "backup_mail_src" : "",
+  },
+  contains(each.value.roles, "ox") ? {
+    "ox_sql" : each.value.ox_sql,
+    "ox_name" : each.value.ox_name,
+    "ox_store" : each.value.ox_store,
+    "ox_params" : join(",", each.value.ox_params),
+  } : {},
+  {
     for ox8_name, cluster in var.ox8_clusters:
       "${ox8_name}_access" => "external"
+  }, {
+    for volume in each.value.volumes:
+      "mount_${openstack_blockstorage_volume_v3.volumes[volume.name].id}" => volume.mount
   })
   user_data = <<EOF
 #cloud-config

@@ -1,7 +1,5 @@
 locals {
   architecture = "mecol"
-  type         = "single"
-  env_suffix   = "${local.type}-${var.env_name}"
   regions      = [
     for region, name in var.regions:
       name
@@ -22,7 +20,7 @@ locals {
     for name, server in var.servers :
     name => {
       image = server.image
-      dimensionnement = server.dimensionnement
+      size = server.size
       public_ip = local.public_ips[name]
       sql_server_id = can(server.sql_server_id) ? server.sql_server_id : ""
       api_sql = can(server.api_sql) ? server.api_sql : ""
@@ -39,16 +37,6 @@ locals {
       roles = server.roles
       volumes = server.volumes
       ox8_clusters = join(",", [for name, cluster in var.ox8_clusters: name])
-    }
-  }
-
-  volumes = {
-    for name, vol in var.volumes :
-    name => {
-      region = var.regions[vol.region]
-      mount  = vol.mount
-      size   = vol.size
-      type   = can(vol.type) ? vol.type : "classic"
     }
   }
 
@@ -393,7 +381,4 @@ locals {
     backup_mail = []
     mx          = []
   }
-  roles = toset([
-    for name, rules in local.vm_secgroup_rules : name
-  ])
 }

@@ -1,3 +1,9 @@
+# Variables déclarées dans common/variables.tf
+# - servers
+# - networks
+# - volumes
+# - network_range
+
 variable "env_name" {
   description = "Name of the current environment"
   type        = string
@@ -20,8 +26,6 @@ variable "ttl" {
 variable "regions" {
 }
 variable "sizes" {
-}
-variable "volumes" {
 }
 
 variable "ovh_openstack_tenant_name" {
@@ -53,9 +57,6 @@ variable "dns_nameservers" {
   description = "List of DNS servers"
   type        = list(string)
   default     = ["213.186.33.99"] # OVH default DNS
-}
-
-variable "servers" {
 }
 
 variable "ox8_clusters" {

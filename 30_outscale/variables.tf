@@ -1,3 +1,9 @@
+# Variables from common/variables.tf:
+# - servers
+# - networks
+# - volumes
+# - network_range
+
 variable "env" {
   type = string
 }
@@ -16,56 +22,8 @@ variable "image_ids" {
     "bookworm" = "je dirais qu'il vaut mieux une erreur qu'une VM qu'on avait pas prévue"
   }
 }
-variable "network_range" {
-  type = string
-}
-variable "networks" {
-  type = map(object({
-    ip_range  = string
-    region    = string
-    is_public = bool
-  }))
-}
-
-# variable "peerings" {
-#   type = list(tuple([string, string]))
-# }
-
 variable "root_region" {
   type = string
-}
-
-variable "servers" {
-  type = map(object({
-    image           = string
-    network         = string
-    roles           = list(string)
-    size            = string
-    sql_server_id   = optional(string)
-    backup_mail_src = optional(list(string))
-    backup_sql_src  = optional(list(string))
-    api_sql         = optional(string)
-    imap_sql        = optional(string)
-    smtp_sql        = optional(string)
-    ox_sql          = optional(string)
-    ox_name         = optional(string)
-    ox_store        = optional(string)
-    ox_params       = optional(list(string))
-    control_plane   = optional(string)
-    kubes           = optional(list(string))
-    kube_flavor     = optional(string)
-    local_volumes = list(object({
-      device_name = string,
-      size        = number,
-      type        = string
-    }))
-    volumes = map(object({
-      device = string
-      mount  = string
-      size   = number
-      type   = string # n'est pas utilisé dans outscale
-    }))
-  }))
 }
 
 variable "extra_rules_for_role" {

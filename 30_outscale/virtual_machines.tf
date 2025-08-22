@@ -14,6 +14,10 @@ locals {
         "priv_fqdn" : "${name}.priv.${var.host_domain}",
         "tech_fqdn" : "${name}.${var.host_domain}",
         },
+        {
+          for volume in server.volumes:
+            "Mount[${volume.device}]" => volume.mount
+        },
         var.networks[server.network].is_public ? {
           "osc.fcu.eip.auto-attach" : outscale_public_ip.public_ips[name].public_ip,
           "Is_public" : "yes",

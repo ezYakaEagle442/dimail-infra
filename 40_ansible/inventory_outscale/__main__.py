@@ -148,8 +148,9 @@ def build_inventory(instances, volumes):
                 device_name = block["DeviceName"]
                 vid = block["Ebs"]["VolumeId"]
                 if vid not in volume_ids:
+                    # Si ce n'est pas un volume externe, ça ne nous intéresse pas.
                     continue
-                mount_point = get_tag(volume_ids[vid], "mount")
+                mount_point = get_tag(instance, f"Mount[{device_name}]")
 
                 hostvars["block_dev"].append({
                     "device": device_name,

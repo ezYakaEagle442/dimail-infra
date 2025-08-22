@@ -1,29 +1,12 @@
-locals {
-  volumes = flatten([
-    for server_name, server in var.servers :
-    [
-      for volume_name, volume in server.volumes :
-      merge({
-        name   = "${volume_name}"
-        region = local.regions[server.network]
-        tags = merge(var.global_tags, {
-          Name       = "${volume_name}",
-          attachedTo = server_name
-          deviceName = volume.device
-          mount      = volume.mount
-        })
-      }, volume)
-    ]
-  ])
-}
-
 resource "outscale_volume" "volumes" {
-  for_each       = { for volume in local.volumes : volume.name => volume }
-  subregion_name = each.value.region
+  for_each       = var.volumes
+  subregion_name = local.regions[each.value.region]
   size           = each.value.size
   volume_type    = each.value.type
   dynamic "tags" {
-    for_each = each.value.tags
+    for_each = merge(var.global_tags, {
+      Name = each.key
+    })
     content {
       key   = tags.key
       value = tags.value

@@ -1,5 +1,5 @@
 locals {
-  vms_with_public_ip         = { for key, value in local.servers : "${key}-${local.env_suffix}" => value if can(value.public_ip) }
+  vms_with_public_ip         = { for key, value in local.servers : key => value if can(value.public_ip) }
   frontnet_subnets_by_region = module.frontnet_subnets_addrs.network_cidr_blocks
   frontnet_network_id_by_region = {
     for region in local.regions : upper(region) => [for network in ovh_cloud_project_network_private.frontnet[region].regions_attributes : network.openstackid if network.region == region][0]
@@ -112,7 +112,7 @@ resource "openstack_networking_port_v2" "frontnet" {
 # ### Attach the floating ips network to the VMs
 
 resource "openstack_compute_floatingip_associate_v2" "public_ip_association" {
-  for_each = { for key, value in local.servers : "${key}-${local.env_suffix}" => value if can(value.public_ip) }
+  for_each = { for key, value in local.servers : key => value if can(value.public_ip) }
 
   floating_ip = each.value.public_ip
   region      = each.value.region

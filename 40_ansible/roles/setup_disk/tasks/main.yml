@@ -7,13 +7,13 @@
   with_items: "{{ openstack.volumes }}"
   loop_control:
     loop_var: item
-    label: "{{ item.metadata.mount_dir }} on id {{ item.attachments[0].id }}"
+    label: "id {{ item.attachments[0].id }}"
   when: in_ovh
   tags: [system, disk]
 
 - name: Mount the filesystems in the right place
   ansible.posix.mount:
-    path: "{{ item.metadata.mount_dir }}"
+    path: "{{ openstack.metadata['mount_'+item.attachments[0].id] }}"
     src: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_{{ item.attachments[0].id }}
     fstype: ext4
     opts: rw
@@ -22,7 +22,7 @@
   with_items: "{{ openstack.volumes }}"
   loop_control:
     loop_var: item
-    label: "{{ item.metadata.mount_dir }}"
+    label: "id {{ item.attachments[0].id }} on {{ openstack.metadata['mount_'+item.attachments[0].id] }}"
   when: in_ovh
   tags: [system, disk]
 

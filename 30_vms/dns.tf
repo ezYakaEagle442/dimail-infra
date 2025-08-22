@@ -28,7 +28,7 @@ resource "ovh_domain_zone_record" "host_A" {
 # court de la machine (backup)
 
 resource "ovh_domain_zone_record" "private_host_A" {
-  for_each  = { for key, value in local.servers : "${key}-${local.env_suffix}" => value }
+  for_each  = local.servers
   zone      = data.ovh_domain_zone.host_domain.name
   subdomain = "${each.value.hostname}.priv"
   fieldtype = "A"
@@ -47,7 +47,7 @@ resource "ovh_domain_zone_record" "private_host_A" {
 resource "ovh_domain_zone_record" "priv_host_A" {
   for_each  = { for key, value in openstack_compute_instance_v2.vm : "${value.name}" => value }
   zone      = data.ovh_domain_zone.host_domain.name
-  subdomain = each.value.name
+  subdomain = "${each.value.name}.priv"
   fieldtype = "A"
   ttl       = var.ttl
   target    = each.value.access_ip_v4
@@ -60,18 +60,9 @@ resource "ovh_domain_zone_record" "priv_host_A" {
 
 # Les records smtp.priv.host
 
-locals {
-  servers_by_role = {
-    for role in local.roles:
-       role => toset([for name, server in openstack_compute_instance_v2.vm: name if contains(server.tags, "rle-${role}")])
-  }
-}
 
 resource "ovh_domain_zone_record" "priv_smtp_A" {
-#  for_each  = toset([ for server_name in  (can(local.servers_by_role["smtp"]) ? local.servers_by_role["smtp"] : []): 
-#    server_name if !contains(can(local.servers_by_role["backup_role"]) ? local.servers_by_role["backup_role"] : [], server_name) 
-#  ])
-  for_each  = local.servers_by_role["imap_front"]
+  for_each  = toset(local.servers_by_role["imap_front"])
   zone      = data.ovh_domain_zone.host_domain.name
   subdomain = "smtp.priv"
   fieldtype = "A"
@@ -86,8 +77,7 @@ resource "ovh_domain_zone_record" "priv_smtp_A" {
 
 # les records spam.priv.host
 resource "ovh_domain_zone_record" "priv_spam_A" {
-  # for_each  = toset([ for server_name in  (can(local.servers_by_role["mail_filter"]) ? local.servers_by_role["mail_filter"] : []): server_name ])
-  for_each  = local.servers_by_role["mail_filter"]
+  for_each  = toset(local.servers_by_role["mail_filter"])
   zone      = data.ovh_domain_zone.host_domain.name
   subdomain = "spam.priv"
   fieldtype = "A"
@@ -103,11 +93,6 @@ resource "ovh_domain_zone_record" "priv_spam_A" {
 # Le domaine technique
 
 locals {
-  tech_names_per_role = {
-    "smtp"       = ["smtp","mx"]
-    "imap_front" = ["imap"]
-    "webfront"   = ["webmail"]
-  }
   records_per_server_tech = flatten([
     for name, server in local.servers:
       [ for role in server.roles:
@@ -120,9 +105,6 @@ locals {
         ]
       ]
   ])
-  host_names_per_role = {
-    "webfront"   = ["api","auth"]
-  }
   records_per_server_host = flatten([
     for name, server in local.servers:
       [ for role in server.roles:

@@ -1,12 +1,15 @@
 locals {
-  volume_links = {
-    for volume_name, volume in outscale_volume.volumes :
-    volume_name => {
-      vm_id       = outscale_vm.hosts[{ for tag in volume.tags : tag.key => tag.value }["attachedTo"]].id
-      volume_id   = volume.id
-      device_name = { for tag in volume.tags : tag.key => tag.value }["deviceName"]
+  volume_links = merge([
+    for server_name, server in var.servers:
+    {
+      for volume in server.volumes:
+        "${volume.name}" => {
+          vm_id = outscale_vm.hosts[server_name].id
+          volume_id = outscale_volume.volumes[volume.name].id
+          device_name = volume.device
+        }
     }
-  }
+  ]...)
 }
 
 resource "outscale_volume_link" "volumes_link01" {

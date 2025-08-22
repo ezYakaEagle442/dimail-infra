@@ -6,16 +6,9 @@ data "ovh_domain_zone" "technical" {
   name = var.tech_domain
 }
 
+# Some of the locals are from common/dns.tf
+
 locals {
-  has_oidc = anytrue(flatten([for name, server in var.servers : contains(coalesce(server.ox_params, []), "oidc")]))
-
-  tech_names_per_role = {
-    "mx"         = ["mx"]
-    "smtp"       = ["smtp"]
-    "imap_front" = ["imap"]
-    "webfront"   = concat(["webmail", "soap"], local.has_oidc ? ["oidc"] : [])
-  }
-
   records_per_server_tech = flatten([
     for name, server in var.servers :
     [for role in(server.network == "backup" ? [] : server.roles) :
@@ -28,9 +21,6 @@ locals {
       ]
     ]
   ])
-  host_names_per_role = {
-    "webfront" = ["api", "messagerie"]
-  }
   records_per_server_host = flatten([
     for name, server in var.servers :
     [for role in(server.network == "backup" ? [] : server.roles) :
@@ -43,15 +33,11 @@ locals {
       ]
     ]
   ])
-  roles = toset(flatten([for name, server in var.servers : server.roles]))
-  servers_by_role = {
-    for role in local.roles :
-    role => [for name, server in var.servers : name if contains(var.servers[name].roles, role)]
-  }
-
   spf_ips = concat(var.foreign_spf_ips, [for server in local.servers_by_role["smtp"] : outscale_public_ip.public_ips[server].public_ip])
   spf     = "\"v=spf1 ${join(" ", [for ip in local.spf_ips : "ip4:${ip}"])} -all\""
 }
+
+
 
 resource "ovh_domain_zone_record" "tech_record" {
   for_each  = { for item in local.records_per_server_tech : item.name => item }

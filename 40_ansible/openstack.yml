@@ -29,6 +29,7 @@ compose:
   imap_sql: openstack.metadata.imap_sql
   smtp_sql: openstack.metadata.smtp_sql
   ox_sql: openstack.metadata.ox_sql
+  sql_server_id: openstack.metadata.sql_server_id
   # OX8 clusters
   ox8_clusters: '[] if openstack.metadata.ox8_clusters == "" else (openstack.metadata.ox8_clusters|split(","))'
 keyed_groups:

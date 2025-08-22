@@ -18,7 +18,7 @@ data "openstack_networking_subnet_v2" "backnet" {
 #### Network interfaces for the Private network
 
 resource "openstack_networking_port_v2" "backnet" {
-  for_each = { for key, value in local.servers : "${key}-${local.env_suffix}" => value }
+  for_each = local.servers
 
   name   = "${each.key}-private-port"
   region = each.value.region
@@ -40,7 +40,7 @@ resource "openstack_networking_port_v2" "backnet" {
 #### Attach the inter-region network port to the VMs
 
 resource "openstack_compute_interface_attach_v2" "backnet" {
-  for_each = { for key, value in local.servers : "${key}-${local.env_suffix}" => value }
+  for_each = local.servers
 
   region      = each.value.region
   instance_id = openstack_compute_instance_v2.vm[each.key].id
