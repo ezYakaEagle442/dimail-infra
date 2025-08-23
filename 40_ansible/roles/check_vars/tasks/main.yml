@@ -1,5 +1,6 @@
 ---
 - name: Vérifie les variables
+  run_once: true
   ansible.builtin.include_tasks: ./check_var.yml
   loop:
     - { name: client_domains }
@@ -27,7 +28,18 @@
     label: "Variable {{ var.name }}"
   tags: [check, check_vars, always]
 
+- name: Vérifie les variables spécifiques pour webfront
+  when: "'webfront' in group_names"
+  ansible.builtin.include_tasks: ./check_var.yml
+  loop:
+    - { name: kube_apps }
+  loop_control:
+    loop_var: var
+    label: "Variable {{ var.name }}"
+  tags: [check, check_vars, always]
+
 - name: Vérifie les credentials de l'API
+  run_once: true
   ansible.builtin.assert:
     that:
       - "env_name in api_password"

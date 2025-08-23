@@ -18,18 +18,18 @@ compose:
   tech_fqdn: openstack.metadata.ssh
   hostname: openstack.metadata.hostname
   # OX Parameters
-  ox_name: openstack.metadata.ox_name
-  ox_store: openstack.metadata.ox_store
-  ox_params: openstack.metadata.ox_params|split(",")
+  ox_name: 'openstack.metadata.ox_name if "ox_name" in openstack.metadata else ""'
+  ox_store: 'openstack.metadata.ox_store if "ox_store" in openstack.metadata else ""'
+  ox_params: 'openstack.metadata.ox_params|split(",") if "ox_params" in openstack.metadata else []'
   # Backup sources
-  backup_mail_src: openstack.metadata.backup_mail_src|split(",")
-  backup_sql_src: openstack.metadata.backup_sql_src|split(",")
+  backup_mail_src: 'openstack.metadata.backup_mail_src|split(",") if "backup_mail_src" in openstack.metadata else []'
+  backup_sql_src: 'openstack.metadata.backup_sql_src|split(",") if "backup_sql_src" in openstack.metadata else []'
   # Sql connexions
-  api_sql: openstack.metadata.api_sql
-  imap_sql: openstack.metadata.imap_sql
-  smtp_sql: openstack.metadata.smtp_sql
-  ox_sql: openstack.metadata.ox_sql
-  sql_server_id: openstack.metadata.sql_server_id
+  api_sql: 'openstack.metadata.api_sql if "api_sql" in openstack.metadata else ""'
+  imap_sql: 'openstack.metadata.imap_sql if "imap_sql" in openstack.metadata else ""'
+  smtp_sql: 'openstack.metadata.smtp_sql if "smtp_sql" in openstack.metadata else ""'
+  ox_sql: 'openstack.metadata.ox_sql if "ox_sql" in openstack.metadata else ""'
+  sql_server_id: 'openstack.metadata.sql_server_id if "sql_server_id" in openstack.metadata else ""'
   # OX8 clusters
   ox8_clusters: '[] if openstack.metadata.ox8_clusters == "" else (openstack.metadata.ox8_clusters|split(","))'
 keyed_groups:

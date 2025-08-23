@@ -17,8 +17,7 @@
       ansible.builtin.include_role:
         name: check_attrs
       tags: [check, check_sql, check_kube, check_ox, always]
-    - name: Check the variables # noqa run-once[task]
-      run_once: true
+    - name: Check the variables
       ansible.builtin.include_role:
         name: check_vars
       tags: [check, check_vars, always]

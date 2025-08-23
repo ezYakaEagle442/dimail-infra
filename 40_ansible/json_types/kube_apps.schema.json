@@ -1,0 +1,51 @@
+{
+  "$id": "file://{{ playbook_dir }}/json_types/client_domains.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "description de la variable kube_apps",
+  "type": "object",
+  "propertyNames": {
+    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "access": {
+        "type": "string",
+        "enum": [ "internal", "external" ]
+      },
+      "source_cidrs": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "kube": {
+        "type": "string"
+      },
+      "services": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "targets": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "app": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "access",
+      "source_cidrs",
+      "kube",
+      "services",
+      "targets",
+      "app"
+    ],
+    "additionalProperties": false
+  }
+}

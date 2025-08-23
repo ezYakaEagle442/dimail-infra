@@ -19,3 +19,4 @@
       ansible.utils.validate:
         data: "{{ lookup('ansible.builtin.vars', var.name) | to_json }}"
         criteria: "{{ lookup('ansible.builtin.template', criteria_file_path) }}"
+     
