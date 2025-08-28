@@ -112,6 +112,15 @@
   hosts: cert_manager, cert_user
   become: true
   tasks:
+# S'il existe déjà des données, il faut faire cette première synchro...
+    - name: Setup cert_user sync (for pre-existing data)
+      ansible.builtin.include_role:
+        name: cert_user
+      tags: [cert]
+      when: "'cert_user' in group_names"
+# Pour pouvoir installer nginx tranquilement, y compris sur cert-manager
+# On va configurer nginx, qui va vouloir inclure /opt/certs/.../<hostname>/*.conf
+# Or /opt/certs ne va être synchro sur les cert_user que plus tard.
     - name: Setup nginx for certificates
       ansible.builtin.include_role:
         name: cert_http
