@@ -363,6 +363,8 @@ locals {
     smtp      = local.rules_smtp
     imap_store = local.rules_imap_store
     certs     = local.rules_rsync
+    cert_user = local.rules_rsync
+    cert_manager = local.rules_rsync
     ldap      = local.rules_ldap
     sql_master = local.rules_sqlmaster
     sql_slave  = local.rules_sqlslave

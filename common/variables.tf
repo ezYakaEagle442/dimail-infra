@@ -76,16 +76,16 @@ variable "volumes" {
   }))
 }
 
-### variable "extra_rules_for_role" {
-###   type = map(list(object({
-###     proto = string
-###     from  = string
-###     port  = string
-###     name  = string
-###   })))
-###   default = {}
-### }
-### 
+variable "extra_rules_for_role" {
+  type = map(list(object({
+    proto = string
+    from  = string
+    port  = string
+    name  = string
+  })))
+  default = {}
+}
+
 ### variable "foreign_spf_ips" {
 ###   type    = list(string)
 ###   default = []
@@ -122,17 +122,17 @@ variable "volumes" {
 ###   }))
 ###   default = {}
 ### }
-### 
-### variable "kube_apps" {
-###   description = "liste des applications déployées dans des clusters Kube"
-###   type = map(object({
-###     services     = list(string)
-###     targets      = list(string)
-###     app          = string
-###     kube         = string
-###     source_cidrs = optional(list(string), [])
-###   }))
-###   default = {}
-### }
-### 
-### 
+
+variable "kube_apps" {
+  description = "liste des applications déployées dans des clusters Kube"
+  type = map(object({
+    services     = list(string)
+    targets      = list(string)
+    app          = string
+    kube         = string
+    source_cidrs = optional(list(string), [])
+  }))
+  default = {}
+}
+
+
