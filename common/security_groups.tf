@@ -652,3 +652,7 @@ output "rules_for_server" {
   value = local.rules_for_server
 }
 
+output "sgrules_for_server" {
+  value = local.sgrules_for_server
+}
+
