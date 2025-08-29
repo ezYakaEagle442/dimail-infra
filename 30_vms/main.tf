@@ -5,7 +5,14 @@ resource "openstack_compute_instance_v2" "vm" {
   image_id        = data.openstack_images_image_v2.debian["${each.value.image}-${each.value.region}"].id
   flavor_id       = data.openstack_compute_flavor_v2.size["${each.value.size}-${each.value.region}"].id
   key_pair        = [for key in openstack_compute_keypair_v2.authorized_key : key.name if key.region == each.value.region][0]
-  security_groups = [for r in each.value.roles : openstack_compute_secgroup_v2.vm_secgroup["${r}-${each.value.region}"].name if length(local.vm_secgroup_rules[r]) != 0]
+  security_groups = [
+     for sg_name in local.sgnames_for_server[each.key]:
+       openstack_compute_secgroup_v2.secgroup["${sg_name}-${each.value.region}"].name
+#    openstack_compute_secgroup_v2.vm_secgroup["chose-for-all-{region}"]
+#    for r in each.value.roles : openstack_compute_secgroup_v2.vm_secgroup["${r}-${each.value.region}"].name if length(local.vm_secgroup_rules[r]) != 0
+#    openstack_compute_secgroup_v2.vm_secgroup["chose-for-{kube}"] if control_plane
+#    openstack_compute_secgroup_v2.vm_secgroup["chose-for-{each.value.control_plane}"] if worker
+  ]
 
   metadata = merge({
     "hostname"             = "${each.value.hostname}"

@@ -178,6 +178,17 @@ locals {
     ])
   }
 
+  # For each server, the list of security groups names it will use
+  sgnames_for_server = {
+    for server_name, server in var.servers:
+    server_name => flatten([
+      "sg-default",
+      [for role in server.roles : "sg-role-${role}"],
+      contains(server.roles, "kube") ? ["sg-kube-${server_name}"] : [],
+      contains(server.roles, "kube_worker") ? ["sg-kube-${server.control_plane}"] : []
+    ])
+  }
+
   ###
   ### Now, we can compute iprules from rules
   ###
@@ -291,6 +302,20 @@ locals {
       }
     ])
   }
+
+  # Used when we will have multiple security groups for each server,
+  # here are the sgrules for each security group
+  # eg: { '<sgname>' => [ sgrules... ], ... }
+  sgrules_for_sgname = merge({
+    "sg-default" = local.sgrules_for_all
+  }, {
+    for role in local.all_roles:
+      "sg-role-${role}" => local.sgrules_for_role[role]
+  }, {
+    for kube in local.all_kubes:
+      "sg-kube-${kube}" => local.sgrules_for_kube[kube]
+  })
+
 
 }
 
