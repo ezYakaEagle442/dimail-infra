@@ -59,7 +59,7 @@
     dest: "/home/{{ username }}/{{ container.name }}.yml"
     owner: "{{ username }}"
     group: "{{ username }}"
-    mode: u=rx,g=x,o=x
+    mode: u=rw,g=,o=
   tags: [always]
   register: config_yml
 
