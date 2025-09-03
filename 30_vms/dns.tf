@@ -33,7 +33,7 @@ resource "ovh_domain_zone_record" "private_host_A" {
   subdomain = "${each.value.hostname}.priv"
   fieldtype = "A"
   ttl       = var.ttl
-  target    = openstack_networking_port_v2.backnet[each.key].all_fixed_ips[0]
+  target    = local.server_private_ip[each.key]
   lifecycle {
     replace_triggered_by = [
       null_resource.trigger_zone["host"]
@@ -67,7 +67,7 @@ resource "ovh_domain_zone_record" "priv_smtp_A" {
   subdomain = "smtp.priv"
   fieldtype = "A"
   ttl       = var.ttl
-  target    = openstack_networking_port_v2.backnet[each.value].all_fixed_ips[0]
+  target    = local.server_private_ip[each.value]
   lifecycle {
     replace_triggered_by = [
       null_resource.trigger_zone["host"]
@@ -82,7 +82,7 @@ resource "ovh_domain_zone_record" "priv_spam_A" {
   subdomain = "spam.priv"
   fieldtype = "A"
   ttl       = var.ttl
-  target    = openstack_networking_port_v2.backnet[each.value].all_fixed_ips[0]
+  target    = local.server_private_ip[each.value]
   lifecycle {
     replace_triggered_by = [
       null_resource.trigger_zone["host"]
@@ -154,7 +154,8 @@ resource "ovh_domain_zone_record" "technical_SPF_include" {
   subdomain = "_spf"
   fieldtype = "TXT"
   ttl       = var.ttl
-  target    = "\"v=spf1 ip4:${data.openstack_networking_floatingip_v2.main_ip.address} ip4:${data.openstack_networking_floatingip_v2.backup_ip.address} -all\""
+  # FIXME Nom de machine en dur
+  target    = "\"v=spf1 ip4:${local.server_public_ip["ox-app"]} -all\""
   lifecycle {
     replace_triggered_by = [
       null_resource.trigger_zone["tech"]

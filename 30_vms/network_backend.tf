@@ -28,12 +28,12 @@ resource "openstack_networking_port_v2" "backnet" {
 
   fixed_ip {
     subnet_id = data.openstack_networking_subnet_v2.backnet[each.value.region].id
+    ip_address = local.server_private_ip[each.key]
   }
 
   security_group_ids = [
-    for role in each.value.roles :
-    openstack_compute_secgroup_v2.vm_secgroup["${role}-${each.value.region}"].id
-    if length(local.vm_secgroup_rules[role]) != 0
+    for sg_name in local.sgnames_for_server[each.key]:
+    openstack_compute_secgroup_v2.secgroup["${sg_name}-${each.value.region}"].id
   ]
 }
 

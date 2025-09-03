@@ -16,6 +16,12 @@
 ###     "bookworm" = "je dirais qu'il vaut mieux une erreur qu'une VM qu'on avait pas prévue"
 ###   }
 ### }
+
+variable "regions" {
+  type = map(string)
+}
+
+
 variable "network_range" {
   type = string
 }
@@ -37,6 +43,8 @@ variable "servers" {
     region          = optional(string)
     image           = string
     network         = string
+    private_ip_num  = optional(number)
+    reverse         = optional(string)
     roles           = list(string)
     size            = string
     sql_server_id   = optional(string)

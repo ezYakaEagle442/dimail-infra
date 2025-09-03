@@ -23,8 +23,6 @@ variable "ttl" {
   type = number
 }
 
-variable "regions" {
-}
 variable "sizes" {
 }
 

@@ -15,6 +15,7 @@ locals {
   # server_private_ip[<server_name>] = "1.2.3.4"
   server_private_ip = {
     for server_name, server in var.servers :
-      server_name => openstack_networking_port_v2.backnet[server_name].all_fixed_ips[0]
+      server_name => local.private_ips[server_name]
+#      server_name => openstack_networking_port_v2.backnet[server_name].all_fixed_ips[0]
   }
 }
