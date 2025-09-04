@@ -6,3 +6,7 @@ patches:
     kind: Service
     name: ingress-nginx-controller
   path: patch-nginx-service.yaml
+- target:
+    kind: ConfigMap
+    name: patch-nginx-configmap.yaml
+

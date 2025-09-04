@@ -1,6 +1,7 @@
 Nouveau dans la v0.0.7 (WIP):
   * Nouveau: le dossier imap "Objets envoyés" est désormais étiquetté `\Sent`
   * Nouveau: le dossier imap "Brouillons" est désormais étiquetté `\Drafts`
+  * Fix: les `reverse proxy` et `ingress` sont paramétrés pour accepter des requêtes d'au plus 256M
 
 Nouveau dans la v0.0.6:
   * Changement: ox8_kube_secrets disparaît au profit de ox8_secrets qui intègre de nouvelles variables pour les templates ox8
