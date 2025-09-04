@@ -1,0 +1,5 @@
+- op: replace
+  path: /data
+  value:
+    proxy-body-size: "256m"
+
