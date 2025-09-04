@@ -40,6 +40,18 @@ features:
   # SECURITY WARNING: DON'T USE IN PRODUCTION ENVIRONMENT.
   use_local_resolver_for_kube: true
   # configure coredns to forward queries to kube host resolver instead of default
+  use_dimail_oidc: false
+  # will install the dimail-oidc application and setup the oidc instance of OX to
+  # use it for authentication, need some customization in dimail_oidc.yml to setup
+  # the various secrets and urls
+  use_keycloak_oidc: false
+  # will setup the oidc instance of OX to use an oidc OP provided by keycloak, need
+  # some customization in direct_oidc.yml to setup the various secrets and urls
+  use_dimail_plugins: false
+  # will deploy 
+  use_custom_login: false
+  
+  
 
 # default_webmail, possible values:
 # - "ox-7", OX version 7 as installed on servers having the "ox" role

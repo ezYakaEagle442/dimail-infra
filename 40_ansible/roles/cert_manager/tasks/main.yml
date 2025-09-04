@@ -24,6 +24,7 @@
           no_hosts: true
           env:
             PEBBLE_VA_ALWAYS_VALID: 1
+            PEBBLE_WFE_NONCEREJECT: 0
           volumes:
             - "/etc/hosts:/etc/hosts"
           publish:

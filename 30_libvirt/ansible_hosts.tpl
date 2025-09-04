@@ -1,24 +1,23 @@
 mecol:
   hosts:
-%{ for host, address in addresses ~}
-    ${host}:
+%{ for server, address in addresses ~}
+    ${server}:
       ansible_ssh_host: ${address} 
       private_ip: ${address}
       public_ip: ${address}
-      hostname: ${host}
-      tech_fqdn: ${host}.libvirt.example.com
-      priv_fqdn: ${host}.priv.libvirt.example.com
-      network_prefix: ${network_prefix}
+      hostname: ${server}
+      tech_fqdn: ${server}.libvirt.example.com
+      priv_fqdn: ${server}.priv.libvirt.example.com
 %{ endfor ~}
 libvirt:
   hosts:
-%{ for host in domains ~}
-    ${host}:   
+%{ for server in domains ~}
+    ${server}:   
 %{ endfor ~}
-%{ for role, hosts in hosts_for_role ~}
+%{ for role, servers in servers_for_role ~}
 ${role}:
   hosts:
-%{ for host in hosts ~}
-    ${host}:
+%{ for server in servers ~}
+    ${server}:
 %{ endfor ~}
 %{ endfor }

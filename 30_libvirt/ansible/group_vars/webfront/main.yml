@@ -6,4 +6,3 @@ kube_apps:
     services: ["webfront:8888"] # would be transmitted by terraform/tags, no effect in ansible at the moment
     targets: ["main:3306"] # would be transmitted by terraform/tags, no effect in ansible at the moment
     app: ox8 # ox8 means it will be handled by the 'ox8' role. Any other value requires to create a specific role to handle it
-    domain_prefix: ox8 # will use hostnames for kube_apps like <kube_app_name>.<domain_prefix>.<tech_domain.name>

@@ -7,13 +7,12 @@ locals {
   ansible_hosts = templatefile(
     "${path.module}/ansible_hosts.tpl",
     {
-      domains = [ for name, host in var.hosts: name ]
+      domains = [ for name, server in var.servers: name ]
       addresses = { 
-        for name, host in var.hosts:
-          name => "${var.network_prefix}.${host.address}"
+        for name, server in var.servers:
+          name => cidrhost(var.network_range, server.private_ip_num)
       }
-      hosts_for_role = local.hosts_for_role
-      network_prefix = var.network_prefix
+      servers_for_role = local.servers_for_role
     }
   )
 }

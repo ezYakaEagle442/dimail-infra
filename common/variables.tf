@@ -21,10 +21,10 @@ variable "regions" {
   type = map(string)
 }
 
-
 variable "network_range" {
   type = string
 }
+
 variable "networks" {
   type = map(object({
     ip_range  = string

@@ -8,13 +8,13 @@ init-upgrade_libvirt:
 	tofu -chdir=./30_libvirt init -reconfigure -upgrade
 
 plan_libvirt:
-	tofu -chdir=./30_libvirt plan 
+	tofu -chdir=./30_libvirt plan -var-file=$(DIMAIL_CONFIG_PATH)/env-$(DIMAIL_ENV)/libvirt.tfvars
 
 apply_libvirt:
-	tofu -chdir=./30_libvirt apply
+	tofu -chdir=./30_libvirt apply -var-file=$(DIMAIL_CONFIG_PATH)/env-$(DIMAIL_ENV)/libvirt.tfvars
 
 destroy_libvirt:
-	tofu -chdir=./30_libvirt destroy
+	tofu -chdir=./30_libvirt destroy -var-file=$(DIMAIL_CONFIG_PATH)/env-$(DIMAIL_ENV)/libvirt.tfvars
 
 #
 # TF LINT

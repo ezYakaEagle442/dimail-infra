@@ -1,20 +1,8 @@
-locals {
-  all_roles = toset(flatten([ for host in var.hosts: host.roles ]))
-  
-  hosts_for_role = {
-    for role in local.all_roles:
-      role => flatten([
-        for name, host in var.hosts:
-          contains(host.roles, role) ? [name] : []
-      ])
-  }
-}
-
 resource "libvirt_network" "dimail" {
   name = "dimail"
   domain = "example.com"
   mode = "nat"
-  addresses = ["${var.network_prefix}.0/24"]
+  addresses = [var.network_range]
   # dhcp { 
   #   enabled = true
   # }
@@ -25,10 +13,10 @@ resource "libvirt_network" "dimail" {
 }
 
 resource "libvirt_domain" "domain" {
-  for_each = var.hosts
+  for_each = var.servers
   name = "${each.key}"
-  memory = each.value.ram
-  vcpu = each.value.cpu
+  memory = local.sizes[each.value.size].memory
+  vcpu = local.sizes[each.value.size].vcpu
 
   disk {
     volume_id = libvirt_volume.os_image[each.key].id

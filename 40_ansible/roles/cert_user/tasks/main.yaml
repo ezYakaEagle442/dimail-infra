@@ -48,6 +48,7 @@
   delegate_to: "{{ inventory_hostname }}" # run on the host where the certs are needed
   register: rsync_certs
   notify: Reload nginx
+  ignore_errors: "{{ sync_errors_ignored }}"
   tags: [cert]
 
 - name: Redo nginx_server if rsync changed anything # noqa no-handler

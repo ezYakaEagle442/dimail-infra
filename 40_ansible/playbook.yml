@@ -116,6 +116,8 @@
     - name: Setup cert_user sync (for pre-existing data)
       ansible.builtin.include_role:
         name: cert_user
+      vars:
+        sync_errors_ignored: true
       tags: [cert]
       when: "'cert_user' in group_names"
 # Pour pouvoir installer nginx tranquilement, y compris sur cert-manager
@@ -133,6 +135,8 @@
     - name: Setup cert_user rsync
       ansible.builtin.include_role:
         name: cert_user
+      vars:
+        sync_errors_ignored: false
       tags: [cert]
       when: "'cert_user' in group_names"
 
