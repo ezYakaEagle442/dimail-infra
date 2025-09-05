@@ -8,10 +8,6 @@ resource "openstack_compute_instance_v2" "vm" {
   security_groups = [
      for sg_name in local.sgnames_for_server[each.key]:
        openstack_compute_secgroup_v2.secgroup["${sg_name}-${each.value.region}"].name
-#    openstack_compute_secgroup_v2.vm_secgroup["chose-for-all-{region}"]
-#    for r in each.value.roles : openstack_compute_secgroup_v2.vm_secgroup["${r}-${each.value.region}"].name if length(local.vm_secgroup_rules[r]) != 0
-#    openstack_compute_secgroup_v2.vm_secgroup["chose-for-{kube}"] if control_plane
-#    openstack_compute_secgroup_v2.vm_secgroup["chose-for-{each.value.control_plane}"] if worker
   ]
 
   metadata = merge({
