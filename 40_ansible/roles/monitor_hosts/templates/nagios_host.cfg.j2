@@ -41,8 +41,8 @@ define service {
 define service {
 	use			dimail-service
 	host_name		{{ hostname }}
-	service_description	Disk {{ vol.metadata.mount_dir }} on {{ hostname }}
-	check_command		check_nrpe!check_disk_{{ vol.metadata.mount_dir }}
+	service_description	Disk {{ openstack.metadata['mount_'+vol.attachments[0].id] }} on {{ hostname }}
+	check_command		check_nrpe!check_disk_{{ openstack.metadata['mount_'+vol.attachments[0].id] }}
 }
 
 {% endfor %}
