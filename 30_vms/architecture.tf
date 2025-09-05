@@ -9,12 +9,12 @@ locals {
   }
   public_ips = {
     for name, server in var.servers:
-      name => data.openstack_networking_floatingip_v2.public_ips[name].address
+      name => module.public_ips[name].ip
   }
 
   private_ips = {
     for name, server in var.servers:
-      name => cidrhost(data.openstack_networking_subnet_v2.backnet[var.regions[server.region]].cidr, server.private_ip_num)
+      name => cidrhost(module.private_network["backend-network"].subnet[lower(var.regions[server.region])].cidr, server.private_ip_num)
   }
 
   servers = {

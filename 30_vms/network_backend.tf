@@ -1,20 +1,3 @@
-## Private inter-region network
-
-data "openstack_networking_network_v2" "backnet" {
-  for_each = toset(local.regions)
-
-  name   = var.private_network_name
-  region = each.value
-}
-
-data "openstack_networking_subnet_v2" "backnet" {
-  for_each = toset(local.regions)
-
-  name       = "${var.private_network_name}-${lower(each.value)}-subnet"
-  region     = each.value
-  network_id = data.openstack_networking_network_v2.backnet[each.value].id
-}
-
 #### Network interfaces for the Private network
 
 resource "openstack_networking_port_v2" "backnet" {
@@ -22,12 +5,11 @@ resource "openstack_networking_port_v2" "backnet" {
 
   name   = "${each.key}-private-port"
   region = each.value.region
-
-  network_id     = data.openstack_networking_network_v2.backnet[each.value.region].id
+  network_id     = module.private_network["backend-network"].network[lower(each.value.region)].id
   admin_state_up = "true"
 
   fixed_ip {
-    subnet_id = data.openstack_networking_subnet_v2.backnet[each.value.region].id
+    subnet_id = module.private_network["backend-network"].subnet[lower(each.value.region)].id
     ip_address = local.server_private_ip[each.key]
   }
 

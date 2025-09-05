@@ -26,6 +26,12 @@ variable "ttl" {
 variable "sizes" {
 }
 
+variable "additional_regions" {
+  description = "Additional regions for the project"
+  type        = set(string)
+  default     = []
+}
+
 variable "ovh_openstack_tenant_name" {
   description = "Name of the project"
   type        = string
@@ -64,4 +70,15 @@ variable "ox8_clusters" {
 variable "config_path" {
   type        = string
   description = "absolute path of dimail-infra-config"
+}
+
+variable "private_networks" {
+  description = "List of private networks to create"
+  type = map(object({
+    vrack_vlan_id = number
+    cidr          = string
+    new_bits      = number
+    dns_servers   = set(string)
+  }))
+  default = {}
 }
