@@ -43,89 +43,89 @@ resource "ovh_domain_zone_record" "private_host_A" {
 
 # Le domain priv.host
 # Associé à l'IP privée primaire (192.168.x.x), et au nom complet de la machine (backup-single-dev)
-
-resource "ovh_domain_zone_record" "priv_host_A" {
-  for_each  = { for key, value in openstack_compute_instance_v2.vm : "${value.name}" => value }
-  zone      = data.ovh_domain_zone.host_domain.name
-  subdomain = "${each.value.name}.priv"
-  fieldtype = "A"
-  ttl       = var.ttl
-  target    = each.value.access_ip_v4
-  lifecycle {
-    replace_triggered_by = [
-      null_resource.trigger_zone["host"]
-    ]
-  }
-}
-
+### 
+### resource "ovh_domain_zone_record" "priv_host_A" {
+###   for_each  = { for key, value in openstack_compute_instance_v2.vm : "${value.name}" => value }
+###   zone      = data.ovh_domain_zone.host_domain.name
+###   subdomain = "${each.value.name}.priv"
+###   fieldtype = "A"
+###   ttl       = var.ttl
+###   target    = each.value.access_ip_v4
+###   lifecycle {
+###     replace_triggered_by = [
+###       null_resource.trigger_zone["host"]
+###     ]
+###   }
+### }
+### 
 # Les records smtp.priv.host
-
-
-resource "ovh_domain_zone_record" "priv_smtp_A" {
-  for_each  = toset(local.servers_by_role["imap_front"])
-  zone      = data.ovh_domain_zone.host_domain.name
-  subdomain = "smtp.priv"
-  fieldtype = "A"
-  ttl       = var.ttl
-  target    = local.server_private_ip[each.value]
-  lifecycle {
-    replace_triggered_by = [
-      null_resource.trigger_zone["host"]
-    ]
-  }
-}
-
-# les records spam.priv.host
-resource "ovh_domain_zone_record" "priv_spam_A" {
-  for_each  = toset(local.servers_by_role["mail_filter"])
-  zone      = data.ovh_domain_zone.host_domain.name
-  subdomain = "spam.priv"
-  fieldtype = "A"
-  ttl       = var.ttl
-  target    = local.server_private_ip[each.value]
-  lifecycle {
-    replace_triggered_by = [
-      null_resource.trigger_zone["host"]
-    ]
-  }
-}
+### 
+### 
+### resource "ovh_domain_zone_record" "priv_smtp_A" {
+###   for_each  = toset(local.servers_by_role["imap_front"])
+###   zone      = data.ovh_domain_zone.host_domain.name
+###   subdomain = "smtp.priv"
+###   fieldtype = "A"
+###   ttl       = var.ttl
+###   target    = local.server_private_ip[each.value]
+###   lifecycle {
+###     replace_triggered_by = [
+###       null_resource.trigger_zone["host"]
+###     ]
+###   }
+### }
+### 
+### # les records spam.priv.host
+### resource "ovh_domain_zone_record" "priv_spam_A" {
+###   for_each  = toset(local.servers_by_role["mail_filter"])
+###   zone      = data.ovh_domain_zone.host_domain.name
+###   subdomain = "spam.priv"
+###   fieldtype = "A"
+###   ttl       = var.ttl
+###   target    = local.server_private_ip[each.value]
+###   lifecycle {
+###     replace_triggered_by = [
+###       null_resource.trigger_zone["host"]
+###     ]
+###   }
+### }
 
 # Le domaine technique
 
-locals {
-  records_per_server_tech = flatten([
-    for name, server in local.servers:
-      [ for role in server.roles:
-        [ for a_name in can(local.tech_names_per_role[role]) ? local.tech_names_per_role[role] : []:
-          {
-            name      = "${server.hostname}-${a_name}"
-            public_ip = server.public_ip
-            subdomain = a_name
-          }
-        ]
-      ]
-  ])
-  records_per_server_host = flatten([
-    for name, server in local.servers:
-      [ for role in server.roles:
-        [ for a_name in can(local.host_names_per_role[role]) ? local.host_names_per_role[role] : []:
-          {
-            name      = "${server.hostname}-${a_name}"
-            public_ip = server.public_ip
-            subdomain = a_name
-          }
-        ]
-      ]
-  ])
-}
+### locals {
+###   records_per_server_tech = flatten([
+###     for name, server in local.servers:
+###       [ for role in server.roles:
+###         [ for a_name in can(local.tech_names_per_role[role]) ? local.tech_names_per_role[role] : []:
+###           {
+###             name      = "${server.hostname}-${a_name}"
+###             public_ip = server.public_ip
+###             subdomain = a_name
+###           }
+###         ]
+###       ]
+###   ])
+###   records_per_server_host = flatten([
+###     for name, server in local.servers:
+###       [ for role in server.roles:
+###         [ for a_name in can(local.host_names_per_role[role]) ? local.host_names_per_role[role] : []:
+###           {
+###             name      = "${server.hostname}-${a_name}"
+###             public_ip = server.public_ip
+###             subdomain = a_name
+###           }
+###         ]
+###       ]
+###   ])
+### }
 
 resource "ovh_domain_zone_record" "technical_A_record" {
-  for_each  = {for item in local.records_per_server_tech: item.name => item }
+  for_each  = {for item in local.a_records_for_tech_domain: item.name => item }
   zone      = data.ovh_domain_zone.tech_domain.name
   subdomain = each.value.subdomain
   fieldtype = "A"
   ttl       = var.ttl
-  target    = each.value.public_ip
+  target    = each.value.ipv4
   lifecycle {
     replace_triggered_by = [
       null_resource.trigger_zone["tech"]
@@ -134,12 +134,12 @@ resource "ovh_domain_zone_record" "technical_A_record" {
 }
 
 resource "ovh_domain_zone_record" "host_A_record" {
-  for_each  = {for item in local.records_per_server_host: item.name => item }
+  for_each  = {for item in local.a_records_for_host_domain: item.name => item }
   zone      = data.ovh_domain_zone.host_domain.name
   subdomain = each.value.subdomain
   fieldtype = "A"
   ttl       = var.ttl
-  target    = each.value.public_ip
+  target    = each.value.ipv4
   lifecycle {
     replace_triggered_by = [
       null_resource.trigger_zone["host"]
@@ -154,8 +154,7 @@ resource "ovh_domain_zone_record" "technical_SPF_include" {
   subdomain = "_spf"
   fieldtype = "TXT"
   ttl       = var.ttl
-  # FIXME Nom de machine en dur
-  target    = "\"v=spf1 ip4:${local.server_public_ip["ox-app"]} -all\""
+  target    = local.spf_record
   lifecycle {
     replace_triggered_by = [
       null_resource.trigger_zone["tech"]

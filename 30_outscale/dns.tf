@@ -1,3 +1,7 @@
+# Locals take from common/dns.tf
+# - local.a_records_for_tech_domain
+# - local.a_records_for_host_domain
+
 data "ovh_domain_zone" "host" {
   name = var.host_domain
 }
@@ -6,46 +10,13 @@ data "ovh_domain_zone" "technical" {
   name = var.tech_domain
 }
 
-# Some of the locals are from common/dns.tf
-
-locals {
-  records_per_server_tech = flatten([
-    for name, server in var.servers :
-    [for role in(server.network == "backup" ? [] : server.roles) :
-      [for a_name in can(local.tech_names_per_role[role]) ? local.tech_names_per_role[role] : [] :
-        {
-          name      = "${name}-${a_name}"
-          public_ip = outscale_public_ip.public_ips[name].public_ip
-          subdomain = a_name
-        }
-      ]
-    ]
-  ])
-  records_per_server_host = flatten([
-    for name, server in var.servers :
-    [for role in(server.network == "backup" ? [] : server.roles) :
-      [for a_name in can(local.host_names_per_role[role]) ? local.host_names_per_role[role] : [] :
-        {
-          name      = "${name}-${a_name}"
-          public_ip = outscale_public_ip.public_ips[name].public_ip
-          subdomain = a_name
-        }
-      ]
-    ]
-  ])
-  spf_ips = concat(var.foreign_spf_ips, [for server in local.servers_by_role["smtp"] : outscale_public_ip.public_ips[server].public_ip])
-  spf     = "\"v=spf1 ${join(" ", [for ip in local.spf_ips : "ip4:${ip}"])} -all\""
-}
-
-
-
-resource "ovh_domain_zone_record" "tech_record" {
-  for_each  = { for item in local.records_per_server_tech : item.name => item }
+resource "ovh_domain_zone_record" "techdomain_record" {
+  for_each  = { for item in local.a_records_for_tech_domain : item.name => item }
   zone      = data.ovh_domain_zone.technical.name
   subdomain = each.value.subdomain
   fieldtype = "A"
   ttl       = var.ttl
-  target    = each.value.public_ip
+  target    = each.value.ipv4
 }
 
 resource "ovh_domain_zone_record" "spf_record" {
@@ -53,55 +24,16 @@ resource "ovh_domain_zone_record" "spf_record" {
   subdomain = "_spf"
   fieldtype = "TXT"
   ttl       = var.ttl
-  target    = local.spf
+  target    = local.spf_record
 }
 
-resource "ovh_domain_zone_record" "host_record" {
-  for_each  = toset([for name, server in var.servers : name if var.networks[server.network].is_public])
-  zone      = data.ovh_domain_zone.host.name
-  subdomain = each.value
-  fieldtype = "A"
-  ttl       = var.ttl
-  target    = outscale_public_ip.public_ips[each.value].public_ip
-}
-
-resource "ovh_domain_zone_record" "host_record_service" {
-  for_each  = { for item in local.records_per_server_host : item.name => item }
+resource "ovh_domain_zone_record" "hostdomain_record" {
+  for_each  = { for item in local.a_records_for_host_domain : item.name => item }
   zone      = data.ovh_domain_zone.host.name
   subdomain = each.value.subdomain
   fieldtype = "A"
   ttl       = var.ttl
-  target    = each.value.public_ip
-}
-
-resource "ovh_domain_zone_record" "private_record" {
-  for_each  = toset(keys(var.servers))
-  zone      = data.ovh_domain_zone.host.name
-  subdomain = "${each.value}.priv"
-  fieldtype = "A"
-  ttl       = var.ttl
-  target    = outscale_vm.hosts[each.value].private_ip
-}
-
-resource "ovh_domain_zone_record" "private_smtp_record" {
-  for_each  = toset(local.servers_by_role["smtp"])
-  zone      = data.ovh_domain_zone.host.name
-  subdomain = "smtp.priv"
-  fieldtype = "A"
-  ttl       = var.ttl
-  target    = outscale_vm.hosts[each.value].private_ip
-}
-
-resource "ovh_domain_zone_record" "private_spam_record" {
-  for_each = toset([
-    for name in(can(local.servers_by_role["mail_filter"]) ? local.servers_by_role["mail_filter"] : []) :
-    name if !contains(var.servers[name].roles, "backup_role")
-  ])
-  zone      = data.ovh_domain_zone.host.name
-  subdomain = "spam.priv"
-  fieldtype = "A"
-  ttl       = var.ttl
-  target    = outscale_vm.hosts[each.value].private_ip
+  target    = each.value.ipv4
 }
 
 # Me make "testing.<host_domain>" a valid client domain

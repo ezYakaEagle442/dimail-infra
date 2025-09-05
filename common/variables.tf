@@ -94,11 +94,11 @@ variable "extra_rules_for_role" {
   default = {}
 }
 
-### variable "foreign_spf_ips" {
-###   type    = list(string)
-###   default = []
-### }
-### 
+variable "foreign_spf_ips" {
+  type    = list(string)
+  default = []
+}
+
 ### variable "host_domain" {
 ###   type = string
 ### }

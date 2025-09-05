@@ -5,6 +5,7 @@
 # - network_range
 # - kube_apps
 # - extra_rules_for_role
+# - foreign_spf_ips
 
 variable "env" {
   type = string
@@ -38,10 +39,10 @@ variable "root_region" {
 ###   default = {}
 ### }
 
-variable "foreign_spf_ips" {
-  type    = list(string)
-  default = []
-}
+### variable "foreign_spf_ips" {
+###   type    = list(string)
+###   default = []
+### }
 
 variable "host_domain" {
   type = string

@@ -1,9 +1,4 @@
 locals {
-  regions = {
-    main   = "${var.root_region}a"
-    backup = "${var.root_region}b"
-  }
-
   vm_type = {
     small   = "tinav7.c1r1p2"
     medium1 = "tinav7.c1r2p2"

@@ -1,6 +1,6 @@
 resource "outscale_volume" "volumes" {
   for_each       = var.volumes
-  subregion_name = local.regions[each.value.region]
+  subregion_name = var.regions[each.value.region]
   size           = each.value.size
   volume_type    = each.value.type
   dynamic "tags" {

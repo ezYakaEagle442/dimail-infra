@@ -42,7 +42,7 @@ resource "outscale_subnet" "subnet" {
 
   net_id         = outscale_net.network.net_id
   ip_range       = each.value.ip_range
-  subregion_name = local.regions[each.value.region]
+  subregion_name = var.regions[each.value.region]
   dynamic "tags" {
     for_each = merge(
       var.global_tags,
