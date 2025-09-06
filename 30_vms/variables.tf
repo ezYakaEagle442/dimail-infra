@@ -1,22 +1,12 @@
 # Variables déclarées dans common/variables.tf
+# - env
+# - host_domain
+# - tech_domain
+# - ttl
 # - servers
 # - networks
 # - volumes
 # - network_range
-
-variable "tech_domain" {
-  description = "Name of the technical domain"
-  type        = string
-}
-
-variable "host_domain" {
-  description = "Name of the host domain"
-  type        = string
-}
-
-variable "ttl" {
-  type = number
-}
 
 variable "sizes" {
 }

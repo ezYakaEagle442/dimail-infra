@@ -1,11 +1,3 @@
-### variable "env" {
-###   type = string
-### }
-### 
-### variable "env_type" {
-###   type = string
-### }
-### 
 ### variable "global_tags" {
 ###   type = map(string)
 ### }
@@ -16,6 +8,8 @@
 ###     "bookworm" = "je dirais qu'il vaut mieux une erreur qu'une VM qu'on avait pas prévue"
 ###   }
 ### }
+
+# Defining who we are
 
 variable "env" {
   type = object({
@@ -33,6 +27,21 @@ variable "regions" {
   type = map(string)
 }
 
+variable "host_domain" {
+  type = string
+}
+
+variable "tech_domain" {
+  type = string
+}
+
+variable "ttl" {
+  type    = string
+  default = "600"
+}
+
+# About networking stuff
+
 variable "network_range" {
   type = string
 }
@@ -45,9 +54,22 @@ variable "networks" {
   }))
 }
 
-### variable "root_region" {
-###   type = string
-### }
+variable "extra_rules_for_role" {
+  type = map(list(object({
+    proto = string
+    from  = string
+    port  = string
+    name  = string
+  })))
+  default = {}
+}
+
+variable "foreign_spf_ips" {
+  type    = list(string)
+  default = []
+}
+
+# About servers
 
 variable "servers" {
   type = map(object({
@@ -87,7 +109,8 @@ variable "servers" {
   }))
 }
 
-# maildir"      = { region = "main", mount = "/var/mail", size = 200, type = "high-speed" },
+# About volumes
+
 variable "volumes" {
   type = map(object({
     region = string
@@ -96,34 +119,6 @@ variable "volumes" {
   }))
 }
 
-variable "extra_rules_for_role" {
-  type = map(list(object({
-    proto = string
-    from  = string
-    port  = string
-    name  = string
-  })))
-  default = {}
-}
-
-variable "foreign_spf_ips" {
-  type    = list(string)
-  default = []
-}
-
-### variable "host_domain" {
-###   type = string
-### }
-### 
-### variable "tech_domain" {
-###   type = string
-### }
-### 
-### variable "ttl" {
-###   type    = string
-###   default = "600"
-### }
-### 
 ### variable "k8s_fqdn" {
 ###   type    = string
 ###   default = ""
@@ -142,6 +137,8 @@ variable "foreign_spf_ips" {
 ###   }))
 ###   default = {}
 ### }
+
+# About kubism
 
 variable "kube_apps" {
   description = "liste des applications déployées dans des clusters Kube"

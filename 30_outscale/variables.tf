@@ -18,9 +18,6 @@ variable "image_ids" {
     "bookworm" = "je dirais qu'il vaut mieux une erreur qu'une VM qu'on avait pas prévue"
   }
 }
-variable "root_region" {
-  type = string
-}
 
 ### variable "extra_rules_for_role" {
 ###   type = map(list(object({
@@ -36,19 +33,6 @@ variable "root_region" {
 ###   type    = list(string)
 ###   default = []
 ### }
-
-variable "host_domain" {
-  type = string
-}
-
-variable "tech_domain" {
-  type = string
-}
-
-variable "ttl" {
-  type    = string
-  default = "600"
-}
 
 variable "k8s_fqdn" {
   type    = string

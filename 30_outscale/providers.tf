@@ -16,12 +16,17 @@ terraform {
   }
 }
 
+locals {
+  internal_region_split = regex("^(?<root>.*)[ab]$", var.regions["main"])
+  root_region = local.internal_region_split.root
+}
+
 # le provider outscale prend les identifiants d'accès à l'API 3DS avec les variables OUTSCALE_ACCESSKEYID et OUTSCALE_ACCESSKEYID
 provider "outscale" {
-  region = var.root_region
+  region = local.root_region
 
   endpoints {
-    api = "api.${var.root_region}.outscale.com"
+    api = "api.${local.root_region}.outscale.com"
   }
 }
 
