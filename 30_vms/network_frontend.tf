@@ -41,7 +41,7 @@ resource "openstack_networking_subnet_v2" "frontnet" {
     (var.regions["backup"]) = "192.168.13.0/24"
   }
 
-  name   = "frontend-network-${var.env_name}-${lower(each.key)}-subnet"
+  name   = "frontend-network-${var.env.type}-${lower(each.key)}-subnet"
   region = upper(each.key)
 
   network_id = local.frontnet_network_id_by_region[upper(each.key)]
@@ -72,7 +72,7 @@ data "openstack_networking_network_v2" "ext-net" {
 resource "openstack_networking_router_v2" "frontnet" {
   for_each = toset(local.regions)
 
-  name                = "frontnet-${var.env_name}-${lower(each.value)}-gateway"
+  name                = "frontnet-${var.env.type}-${lower(each.value)}-gateway"
   region              = each.value
   admin_state_up      = true
   external_network_id = data.openstack_networking_network_v2.ext-net[each.value].id

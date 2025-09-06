@@ -5,7 +5,7 @@ resource "outscale_net" "network" {
   dynamic "tags" {
     for_each = merge(
       var.global_tags,
-      { Name = "network ${var.env}" },
+      { Name = "network ${var.env.name}" },
       { "osc.fcu.enable_lan_security_groups" = "activated" }
     )
 
@@ -21,7 +21,7 @@ resource "outscale_internet_service" "internet" {
   dynamic "tags" {
     for_each = merge(
       var.global_tags,
-      { Name = "internet ${var.env}" },
+      { Name = "internet ${var.env.name}" },
     )
     content {
       key   = tags.key
@@ -46,7 +46,7 @@ resource "outscale_subnet" "subnet" {
   dynamic "tags" {
     for_each = merge(
       var.global_tags,
-      { Name = "subnet ${each.key} ${var.env}" },
+      { Name = "subnet ${each.key} ${var.env.name}" },
     )
     content {
       key   = tags.key
@@ -62,7 +62,7 @@ resource "outscale_route_table" "route" {
   dynamic "tags" {
     for_each = merge(
       var.global_tags,
-      { Name = "route_table ${each.key} ${var.env}" }
+      { Name = "route_table ${each.key} ${var.env.name}" }
     )
     content {
       key   = tags.key
@@ -95,7 +95,7 @@ resource "outscale_nat_service" "nat_service" {
   dynamic "tags" {
     for_each = merge(
       var.global_tags,
-      { Name = "nat_service ${var.env}" }
+      { Name = "nat_service ${var.env.name}" }
     )
     content {
       key   = tags.key

@@ -4,11 +4,6 @@
 # - volumes
 # - network_range
 
-variable "env_name" {
-  description = "Name of the current environment"
-  type        = string
-}
-
 variable "tech_domain" {
   description = "Name of the technical domain"
   type        = string

@@ -7,7 +7,7 @@ resource "outscale_public_ip" "public_ips" {
   dynamic "tags" {
     for_each = merge(
       var.global_tags,
-      { Name = "public_ip ${each.key} ${var.env}" }
+      { Name = "public_ip ${each.key} ${var.env.name}" }
     )
     content {
       key   = tags.key
@@ -26,7 +26,7 @@ resource "outscale_public_ip" "nat_ip" {
   dynamic "tags" {
     for_each = merge(
       var.global_tags,
-      { Name = "public_ip.nat_ip ${var.env}" }
+      { Name = "public_ip.nat_ip ${var.env.name}" }
     )
     content {
       key   = tags.key

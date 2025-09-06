@@ -6,5 +6,5 @@ module "public_ips" {
   zone      = var.tech_domain
   subdomain = each.value.reverse != null ? each.value.reverse : each.key
   ttl       = var.ttl
-  tags      = [each.key, "archi-mecol", var.env_name]
+  tags      = [each.key, "archi-mecol", var.env.name]
 }

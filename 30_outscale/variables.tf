@@ -1,4 +1,5 @@
 # Variables from common/variables.tf:
+# - env
 # - servers
 # - networks
 # - volumes
@@ -6,14 +7,6 @@
 # - kube_apps
 # - extra_rules_for_role
 # - foreign_spf_ips
-
-variable "env" {
-  type = string
-}
-
-variable "env_type" {
-  type = string
-}
 
 variable "global_tags" {
   type = map(string)

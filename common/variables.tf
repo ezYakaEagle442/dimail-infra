@@ -17,6 +17,18 @@
 ###   }
 ### }
 
+variable "env" {
+  type = object({
+    name = string
+    type = string
+    hosting = string 
+  })
+  validation {
+    condition = contains(["dev", "prod"], var.env.type) && contains(["libvirt", "ovh", "outscale"], var.env.hosting)
+    error_message = "Invalid environment name / type / hosting (check var.env)"
+  }
+}
+
 variable "regions" {
   type = map(string)
 }
