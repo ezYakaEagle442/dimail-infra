@@ -68,6 +68,14 @@ variable "networks" {
     is_public = bool
   }))
   default = {}
+  validation {
+    # All networks must be in declared regions
+    condition = alltrue([
+      for name, network in var.networks:
+        can(var.regions[network.region])
+    ])
+    error_message = "At least one network (from var.networks) is in a region that is not declared in var.regions"
+  }
 }
 
 variable "extra_rules_for_role" {
@@ -88,6 +96,7 @@ variable "foreign_spf_ips" {
 }
 
 variable "global_private_networks" {
+  # Regions may be from var.regions, or raw region names. No consistency check.
   description = "List of private networks to create (cross-region networks, only available on OVH)"
   type = map(object({
     vrack_vlan_id = number
@@ -191,6 +200,14 @@ variable "volumes" {
     size   = number
     type   = string
   }))
+  validation {
+    # All volumes must be in declared regions
+    condition = alltrue([
+      for name, volume in var.volumes:
+        can(var.regions[volume.region])
+    ])
+    error_message = "At least one volume is in a region that is not declared in var.regions"
+  }
 }
 
 ### variable "k8s_fqdn" {
@@ -219,6 +236,35 @@ variable "kube_apps" {
     source_cidrs = optional(list(string), [])
   }))
   default = {}
+  validation {
+    condition = alltrue([
+      for name, app in var.kube_apps:
+        strcontains(app.kube, ".") ? 
+          app.source_cidrs != null && length(app.source_cidrs) > 0 : 
+          can(var.servers[app.kube]) && contains(var.servers[app.kube].roles, "kube")
+    ])
+    error_message = "The source_cidr attribute is mandatory for external kube apps. Internal kubes must be in var.servers and have the 'kube' role."
+  }
+  validation {
+    # All services must be <role_name>:...
+    condition = alltrue(flatten([
+      for name, app in var.kube_apps: [
+        for service in app.services:
+          length(local.servers_for_role[split(":", service)[0]]) > 0
+      ]
+    ]))
+    error_message = "The services attribute of a kube_app must be '<role_name>:port(s)' where role_name exists for at least one server in var.servers"
+  }
+  validation {
+    # All targets must be <role_name>:...
+    condition = alltrue(flatten([
+      for name, app in var.kube_apps: [
+        for target in app.targets:
+          length(local.servers_for_role[split(":", target)[0]]) > 0
+      ]
+    ]))
+    error_message = "The targets attribut of a kube_app must be '<role_name:port(s)' where role_name exists for at least one server in var.servers"
+  }
 }
 
 
