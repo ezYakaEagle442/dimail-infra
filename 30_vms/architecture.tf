@@ -14,7 +14,7 @@ locals {
 
   private_ips = {
     for name, server in var.servers:
-      name => cidrhost(module.private_network["backend-network"].subnet[lower(var.regions[server.region])].cidr, server.private_ip_num)
+      name => cidrhost(module.private_network["backend-network"].subnet[var.regions[server.region]].cidr, server.private_ip_num)
   }
 
   servers = {

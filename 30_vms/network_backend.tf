@@ -5,11 +5,11 @@ resource "openstack_networking_port_v2" "backnet" {
 
   name   = "${each.key}-private-port"
   region = each.value.region
-  network_id     = module.private_network["backend-network"].network[lower(each.value.region)].id
+  network_id     = module.private_network["backend-network"].network[each.value.region].id
   admin_state_up = "true"
 
   fixed_ip {
-    subnet_id = module.private_network["backend-network"].subnet[lower(each.value.region)].id
+    subnet_id = module.private_network["backend-network"].subnet[each.value.region].id
     ip_address = local.server_private_ip[each.key]
   }
 

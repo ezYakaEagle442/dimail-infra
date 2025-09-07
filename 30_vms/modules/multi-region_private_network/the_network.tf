@@ -3,6 +3,6 @@ resource "ovh_cloud_project_network_private" "multi-region_network" {
 
   name = var.name
 
-  regions = [for region in var.regions : upper(region)]
+  regions = var.regions
   vlan_id = var.vlan_id
 }

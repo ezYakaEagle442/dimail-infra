@@ -2,7 +2,7 @@ data "openstack_networking_network_v2" "multi-region_network" {
   for_each = var.regions
 
   name   = ovh_cloud_project_network_private.multi-region_network.name
-  region = upper(each.value)
+  region = each.value
 
   depends_on = [ovh_cloud_project_network_private.multi-region_network]
 }
@@ -10,9 +10,9 @@ data "openstack_networking_network_v2" "multi-region_network" {
 resource "openstack_networking_subnet_v2" "multi-region_subnet" {
   for_each = local.subnets_by_region
 
-  name       = "${var.name}-${each.key}-subnet"
+  name       = "${var.name}-${lower(each.key)}-subnet"
   network_id = data.openstack_networking_network_v2.multi-region_network[each.key].id
-  region     = upper(each.key)
+  region     = each.key
 
   ip_version      = 4
   dns_nameservers = var.dns_nameservers
@@ -38,7 +38,7 @@ module "subnet_addrs" {
   base_cidr_block = var.cidr
   networks = [
     for region in var.regions : {
-      name     = "${lower(region)}"
+      name     = region
       new_bits = var.newbits
     }
   ]

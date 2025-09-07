@@ -48,6 +48,7 @@ variable "ttl" {
 # About networking stuff
 
 variable "network_range" {
+  description = "CIDR range in which... something ?"
   type = string
 }
 
@@ -57,9 +58,11 @@ variable "networks" {
     region    = string
     is_public = bool
   }))
+  default = {}
 }
 
 variable "extra_rules_for_role" {
+  description = "Map listing rules to be added for specific groups, to those already listed in common/rules"
   type = map(list(object({
     proto = string
     from  = string
@@ -72,6 +75,18 @@ variable "extra_rules_for_role" {
 variable "foreign_spf_ips" {
   type    = list(string)
   default = []
+}
+
+variable "global_private_networks" {
+  description = "List of private networks to create"
+  type = map(object({
+    vrack_vlan_id = number
+    regions       = list(string)
+    cidr          = string
+    new_bits      = number
+    dns_servers   = set(string)
+  }))
+  default = {}
 }
 
 # About servers
