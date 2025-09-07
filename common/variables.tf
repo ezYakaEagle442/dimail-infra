@@ -12,14 +12,19 @@
 # Defining who we are
 
 variable "env" {
+  description = "The name of the platform, the hosting type (outscale, ovh, libvirt) and either if it is dev or prod."
   type = object({
     name = string
     type = string
     hosting = string 
   })
   validation {
-    condition = contains(["dev", "prod"], var.env.type) && contains(["libvirt", "ovh", "outscale"], var.env.hosting)
-    error_message = "Invalid environment name / type / hosting (check var.env)"
+    condition = contains(["libvirt", "ovh", "outscale"], var.env.hosting)
+    error_message = "Invalid env hosting (must be one of 'libvirt', 'ovh' or 'outscale')"
+  }
+  validation {
+    condition = contains(["dev", "prod"], var.env.type)
+    error_message = "Invalid env type (must be 'prod' or 'dev')"
   }
 }
 
@@ -29,18 +34,22 @@ variable "config_path" {
 }
 
 variable "regions" {
+  description = "The regions in which we do have servers, volumes and networks. At least two."
   type = map(string)
 }
 
 variable "host_domain" {
+  description = "The domain name related to the hosting."
   type = string
 }
 
 variable "tech_domain" {
+  description = "The technical domain. The one that our clients are going to add in the DNS as CNAMEs, and that will move when a production platform moves around."
   type = string
 }
 
 variable "ttl" {
+  description = "The TTL for the DNS records that terraform will create for the platform."
   type    = string
   default = "600"
 }
@@ -73,12 +82,13 @@ variable "extra_rules_for_role" {
 }
 
 variable "foreign_spf_ips" {
+  description = "IP addresses that should be added to our SPF record (we automaticaly include the ones of servers having role smtp)."
   type    = list(string)
   default = []
 }
 
 variable "global_private_networks" {
-  description = "List of private networks to create"
+  description = "List of private networks to create (cross-region networks, only available on OVH)"
   type = map(object({
     vrack_vlan_id = number
     regions       = list(string)
@@ -92,6 +102,7 @@ variable "global_private_networks" {
 # About servers
 
 variable "servers" {
+  description = "The servers we are going to setup in this platform."
   type = map(object({
     hostname        = optional(string)
     region          = optional(string)
@@ -127,6 +138,49 @@ variable "servers" {
 #      type   = string # n'est pas utilisé dans outscale
     }))
   }))
+  validation {
+    # If a region is on the server, must be declared
+    condition = alltrue([ for name, server in var.servers : server.region != null ? can(var.regions[server.region]) : true ])
+    error_message = "Region for at least one server is not declared in var.regions"
+  }
+  validation {
+    # If a network is set on the server, must be declared
+    condition = alltrue([ for name, server in var.servers : can(server.network) ? can(var.networks[server.network]) : true ])
+    error_message = "Network for at least one server is not declared in var.networks"
+  }
+  validation {
+    # Each volume attached to the server is declared in var.volumes
+    condition = alltrue(flatten([
+      for name, server in var.servers: [
+        for vol in server.volumes:
+          can(var.volumes[vol.name])
+      ]
+    ]))
+    error_message = "At least one server is attaching a volume which does not exist."
+  }
+  validation {
+    # Each volume attached to the server is in the same region as its network
+    condition = alltrue(flatten([
+      for name, server in var.servers: [
+        for vol in server.volumes:
+          var.volumes[vol.name].region == var.networks[server.network].region
+      ]
+    ]))
+    error_message = "At least one server is attaching a volume from a different region."
+  }
+  validation {
+    # If both network and region are declared, they must be consistent
+    condition = alltrue([ for name, server in var.servers : can(server.network) && server.region != null ? server.region == var.networks[server.network].region : true ])
+    error_message = "Network and region are not consistent for at least one server"
+  }
+  validation {
+    # If region is declared on the server, all the volumes attached to it are in the same region
+    condition = alltrue(flatten([ for name, server in var.servers : server.region != null ? [
+      for vol in server.volumes :
+        var.volumes[vol.name].region == server.region
+      ] : [ ] ]))
+    error_message = "At least one server is attaching a volume from a different region than its network."
+  }
 }
 
 # About volumes
