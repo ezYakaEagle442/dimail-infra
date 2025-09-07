@@ -3,7 +3,7 @@ locals {
     {
       name                     = name
       image_id                 = var.image_ids[server.image]
-      vm_type                  = can(local.vm_type[server.size]) ? local.vm_type[server.size] : server.size
+      vm_type                  = can(local.vm_sizes[server.size]) ? local.vm_sizes[server.size] : server.size
       subnet_id                = outscale_subnet.subnet[server.network].id
       placement_subregion_name = var.regions[var.networks[server.network].region]
       security_group_ids       = [outscale_security_group.sg_server[name].security_group_id]

@@ -8,9 +8,6 @@
 # - volumes
 # - network_range
 
-variable "sizes" {
-}
-
 variable "additional_regions" {
   description = "Additional regions for the project"
   type        = set(string)

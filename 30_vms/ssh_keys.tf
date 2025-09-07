@@ -1,12 +1,3 @@
-locals {
-  list_ssh_keys_names = fileset("${var.config_path}/assets/ssh_keys/", "*")
-  list_ssh_keys = [for item in local.list_ssh_keys_names : file("${var.config_path}/assets/ssh_keys/${item}")]
-  ssh_authorized_keys = zipmap(
-    local.list_ssh_keys_names,
-    local.list_ssh_keys,
-  )
-}
-
 resource "openstack_compute_keypair_v2" "authorized_key" {
   for_each = {
     for pair in setproduct(local.regions, [for k, v in local.ssh_authorized_keys : [k, v]]) : "${pair[1][0]}-${pair[0]}" => {

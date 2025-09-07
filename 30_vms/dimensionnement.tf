@@ -1,12 +1,18 @@
 
+locals {
+  vm_flavors = merge([
+    for server_name, server in local.servers:
+      { "${server.size}-${server.region}" = {
+          name = can(local.vm_sizes[server.size]) ? local.vm_sizes[server.size] : server.size
+          region = server.region
+        }
+      }
+  ]...)
+}
+
 # Fetch all known sizes in all usefull regions
 data "openstack_compute_flavor_v2" "size" {
-  for_each = { for t in setproduct(keys(var.sizes), local.regions) :
-    join("-", [t[0], t[1]]) => {
-      name   = var.sizes[t[0]],
-      region = t[1]
-    }
-  }
+  for_each = local.vm_flavors
   region = each.value.region
   name   = each.value.name
 }
