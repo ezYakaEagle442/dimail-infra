@@ -1,10 +1,3 @@
-locals {
-#  all_regions = setunion(
-#    [for region in local.regions: lower(region)],
-#    [for region in var.additional_regions : lower(region)]
-#  )
-}
-
 module "private_network" {
   source = "./modules/multi-region_private_network"
 
