@@ -23,6 +23,11 @@ variable "env" {
   }
 }
 
+variable "config_path" {
+  description = "Secrets/config repository base path"
+  type        = string
+}
+
 variable "regions" {
   type = map(string)
 }
@@ -122,11 +127,6 @@ variable "volumes" {
 ### variable "k8s_fqdn" {
 ###   type    = string
 ###   default = ""
-### }
-### 
-### variable "config_path" {
-###   description = "Secrets/config repository base path"
-###   type        = string
 ### }
 ### 
 ### variable "inbound_peerings" {

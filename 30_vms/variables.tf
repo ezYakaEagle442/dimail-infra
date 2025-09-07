@@ -49,11 +49,6 @@ variable "ox8_clusters" {
   default = {}
 }
 
-variable "config_path" {
-  type        = string
-  description = "absolute path of dimail-infra-config"
-}
-
 variable "private_networks" {
   description = "List of private networks to create"
   type = map(object({

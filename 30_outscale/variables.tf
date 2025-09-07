@@ -39,11 +39,6 @@ variable "k8s_fqdn" {
   default = ""
 }
 
-variable "config_path" {
-  description = "Secrets/config repository base path"
-  type        = string
-}
-
 variable "inbound_peerings" {
   description = "external outscale networks that connects to you"
   type = map(object({
