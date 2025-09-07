@@ -38,7 +38,7 @@ leading_separator: false
 groups:
   ovh: "'archi-mecol' in (openstack.tags|list)"
   mecol: "'archi-mecol' in (openstack.tags|list)"
-  ovhdev: "'env-dev'  in (openstack.tags|list)"
-  ovhprod: "'env-prod' in (openstack.tags|list)"
+#  ovhdev: "'env-ovhdev'  in (openstack.tags|list)"
+#  ovhprod: "'env-ovhprod' in (openstack.tags|list)"
 ###   imap_server: "'imap' in roles"
 ###   ldap_server: "'ldap' in roles"
