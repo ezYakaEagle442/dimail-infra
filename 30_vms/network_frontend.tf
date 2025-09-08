@@ -102,18 +102,25 @@ resource "openstack_networking_port_v2" "frontnet" {
     openstack_compute_secgroup_v2.secgroup["${sg_name}-${each.value.region}"].id
   ]
 
+  # allow public IP to transit on this networking port
+  dynamic "allowed_address_pairs" {
+    for_each = each.value != null ? [each.value] : []
+    content {
+      ip_address = allowed_address_pairs.value.public_ip
+    }
+  }
+
   fixed_ip {
     subnet_id = openstack_networking_subnet_v2.frontnet[each.value.region].id
   }
 
 }
 
-# ### Attach the floating ips network to the VMs
-
-resource "openstack_compute_floatingip_associate_v2" "public_ip_association" {
+resource "openstack_networking_floatingip_associate_v2" "public_ip_association" {
   for_each = { for key, value in local.servers : key => value if can(value.public_ip) }
 
   floating_ip = each.value.public_ip
   region      = each.value.region
-  instance_id = openstack_compute_instance_v2.vm[each.key].id
+  port_id     = openstack_networking_port_v2.frontnet[each.key].id 
 }
+

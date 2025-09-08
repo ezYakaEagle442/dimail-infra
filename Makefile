@@ -25,7 +25,7 @@ default:
 
 init: check init_$(DIMAIL_HOSTING)
 
-init-upgrade: check init_$(DIMAIL_HOSTING)
+init-upgrade: check init-ugrade_$(DIMAIL_HOSTING)
 
 plan: check plan_$(DIMAIL_HOSTING)
 
