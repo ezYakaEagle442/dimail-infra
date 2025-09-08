@@ -15,7 +15,8 @@ resource "openstack_networking_port_v2" "backnet" {
 
   security_group_ids = [
     for sg_name in local.sgnames_for_server[each.key]:
-    openstack_compute_secgroup_v2.secgroup["${sg_name}-${each.value.region}"].id
+    openstack_networking_secgroup_v2.secgroup["${sg_name}-${each.value.region}"].id
+    # openstack_compute_secgroup_v2.secgroup["${sg_name}-${each.value.region}"].id
   ]
 }
 
