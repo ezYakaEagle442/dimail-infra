@@ -51,7 +51,7 @@ locals {
         for cidr in rule.ip_ranges:
           "${sgname}:${rule.proto}:${rule.port}:${cidr}" => {
             from_port = tonumber(rule.port == "-1" ? "1" : ( strcontains(rule.port, "-") ? split("-", rule.port)[0] : rule.port ))
-            to_port   = tonumber(rule.port == "-1" ? ( rule.proto == "icmp" ? "255" : "65535" ) : ( strcontains(rule.port, "-") ? split("-", rule.port)[1] : rule.port ))
+            to_port   = tonumber(rule.port == "-1" ? "65535" : ( strcontains(rule.port, "-") ? split("-", rule.port)[1] : rule.port ))
             proto     = rule.proto
             cidr      = cidr
             sgname    = sgname
@@ -74,8 +74,8 @@ resource "openstack_networking_secgroup_rule_v2" "secgroup_rule" {
   ethertype         = "IPv4"
   region            = openstack_networking_secgroup_v2.secgroup[each.value.sgname].region
   protocol          = each.value.proto
-  port_range_min    = each.value.from_port
-  port_range_max    = each.value.to_port
+  port_range_min    = each.value.proto == "icmp" ? null : each.value.from_port
+  port_range_max    = each.value.proto == "icmp" ? null : each.value.to_port
   remote_ip_prefix  = each.value.cidr
   security_group_id = openstack_networking_secgroup_v2.secgroup[each.value.sgname].id
 }
