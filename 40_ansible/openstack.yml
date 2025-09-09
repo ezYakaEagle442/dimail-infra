@@ -36,7 +36,7 @@ keyed_groups:
   - key: roles
 leading_separator: false
 groups:
-  ovh: "'archi-mecol' in (openstack.tags|list)"
+  ovh: "'hosting-ovh' in (openstack.tags|list)"
   mecol: "'archi-mecol' in (openstack.tags|list)"
 #  ovhdev: "'env-ovhdev'  in (openstack.tags|list)"
 #  ovhprod: "'env-ovhprod' in (openstack.tags|list)"

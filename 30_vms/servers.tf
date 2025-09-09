@@ -8,15 +8,14 @@ locals {
   # server_public_ip[<server_name>] = "" if not a public_ip server
   server_public_ip = {
     for server_name, server in var.servers :
-      server_name => var.networks[server.network].is_public ? local.servers[server_name].public_ip : ""
+      server_name => var.networks[server.network].is_public ? module.public_ips[server_name].ip : ""
   }
 
   # For each server having a private ip (that is, all servers):
   # server_private_ip[<server_name>] = "1.2.3.4"
   server_private_ip = {
     for server_name, server in var.servers :
-      server_name => local.private_ips[server_name]
-#      server_name => openstack_networking_port_v2.backnet[server_name].all_fixed_ips[0]
+      server_name => cidrhost(module.private_network["backend-network"].subnet[var.regions[server.region]].cidr, server.private_ip_num)
   }
 
   servers = {
@@ -24,7 +23,7 @@ locals {
     name => {
       image = server.image
       size = server.size
-      public_ip = local.public_ips[name]
+      public_ip = local.server_public_ip[name]
       sql_server_id = can(server.sql_server_id) ? server.sql_server_id : ""
       api_sql = can(server.api_sql) ? server.api_sql : ""
       imap_sql = can(server.imap_sql) ? server.imap_sql : ""
@@ -107,7 +106,7 @@ ssh_authorized_keys:%{for name, ssh_public_key in local.ssh_authorized_keys}
 
 EOF
 
-  tags = concat([for r in each.value.roles : "rle-${r}"], ["archi-${local.architecture}", "env-${var.env.name}"])
+  tags = concat([for r in each.value.roles : "rle-${r}"], ["archi-mecol", "hosting-ovh", "env-${var.env.name}"])
   network {
     port = openstack_networking_port_v2.frontnet[each.key].id
   }
