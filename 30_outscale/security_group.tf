@@ -18,8 +18,8 @@ resource "outscale_security_group_rule" "server_rules" {
   dynamic "rules" {
     for_each = { for idx, rule in each.value : tostring(idx) => rule }
     content {
-      from_port_range = rules.value.port != "-1" && strcontains(rules.value.port, "-") ? split("-", rules.value.port)[0] : rules.value.port
-      to_port_range   = rules.value.port != "-1" && strcontains(rules.value.port, "-") ? split("-", rules.value.port)[1] : rules.value.port
+      from_port_range = rules.value.proto == "icmp" ? "-1" : rules.value.port_min
+      to_port_range   = rules.value.proto == "icmp" ? "-1" : rules.value.port_max
       ip_protocol     = rules.value.proto
       ip_ranges       = sort(rules.value.ip_ranges)
     }

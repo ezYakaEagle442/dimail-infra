@@ -197,6 +197,7 @@ locals {
   iprules_for_all = [
     for rule in local.rules_for_all: {
       port      = rule.port
+      name      = rule.name
       proto     = rule.proto
       ip_ranges = contains(keys(local.all_ip_ranges), rule.from) ? local.all_ip_ranges[rule.from] : [rule.from]
     }
@@ -208,6 +209,7 @@ locals {
     role_name => [
       for rule in rules: {
         port      = rule.port
+        name      = rule.name
         proto     = rule.proto
         ip_ranges = contains(keys(local.all_ip_ranges), rule.from) ? local.all_ip_ranges[rule.from] : [rule.from]
       }
@@ -220,6 +222,7 @@ locals {
     kube_name => [
       for rule in rules: {
         port      = rule.port
+        name      = rule.name
         proto     = rule.proto
         ip_ranges = contains(keys(local.all_ip_ranges), rule.from) ? local.all_ip_ranges[rule.from] : [rule.from]
       }
@@ -232,6 +235,7 @@ locals {
     server_name => [
       for rule in rules: {
         port      = rule.port
+        name      = rule.name
         proto     = rule.proto
         ip_ranges = contains(keys(local.all_ip_ranges), rule.from) ? local.all_ip_ranges[rule.from] : [rule.from]
       }
@@ -244,15 +248,22 @@ locals {
 
   # The rules for a given port are concatenated (merge the ip_ranges) and de-duplicated
   # The result is a map saying which rules are to be applied for a security-group
+  # The port is splitted in port_min and port_max instead of "<port_min>-<port_max>"
 
   # 1. iprules_for_all -> sgrules_for_all
   sgrules_for_all = distinct([
     for rule in local.iprules_for_all : {
       port      = rule.port
+      port_min  = strcontains(rule.port, "-") ? split("-", rule.port)[0] : rule.port
+      port_max  = strcontains(rule.port, "-") ? split("-", rule.port)[1] : rule.port
       ip_ranges = distinct(flatten([
         for y in local.iprules_for_all:
         y.proto == rule.proto && y.port == rule.port ? [y.ip_ranges] : []
       ]))
+      name      = join("/", sort(distinct(flatten([
+        for y in local.iprules_for_all:
+        y.proto == rule.proto && y.port == rule.port ? [y.name]: []
+      ]))))
       proto     = rule.proto
     }
   ])
@@ -263,10 +274,16 @@ locals {
     role_name => distinct([
       for rule in rules : {
         port = rule.port
+        port_min  = strcontains(rule.port, "-") ? split("-", rule.port)[0] : rule.port
+        port_max  = strcontains(rule.port, "-") ? split("-", rule.port)[1] : rule.port
         ip_ranges = distinct(flatten([
           for y in rules :
           y.proto == rule.proto && y.port == rule.port ? [y.ip_ranges] : []
         ]))
+        name      = join("/", sort(distinct(flatten([
+          for y in rules:
+          y.proto == rule.proto && y.port == rule.port ? [y.name]: []
+        ]))))
         proto = rule.proto
       }
     ])
@@ -278,10 +295,16 @@ locals {
     kube_name => distinct([
       for rule in rules : {
         port = rule.port
+        port_min  = strcontains(rule.port, "-") ? split("-", rule.port)[0] : rule.port
+        port_max  = strcontains(rule.port, "-") ? split("-", rule.port)[1] : rule.port
         ip_ranges = distinct(flatten([
           for y in rules :
           y.proto == rule.proto && y.port == rule.port ? [y.ip_ranges] : []
         ]))
+        name      = join("/", sort(distinct(flatten([
+          for y in rules:
+          y.proto == rule.proto && y.port == rule.port ? [y.name]: []
+        ]))))
         proto = rule.proto
       }
     ])
@@ -294,10 +317,16 @@ locals {
     name => distinct([
       for rule in rules : {
         port = rule.port
+        port_min  = strcontains(rule.port, "-") ? split("-", rule.port)[0] : rule.port
+        port_max  = strcontains(rule.port, "-") ? split("-", rule.port)[1] : rule.port
         ip_ranges = distinct(flatten([
           for y in rules :
           y.proto == rule.proto && y.port == rule.port ? [y.ip_ranges] : []
         ]))
+        name      = join("/", sort(distinct(flatten([
+          for y in rules:
+          y.proto == rule.proto && y.port == rule.port ? [y.name]: []
+        ]))))
         proto = rule.proto
       }
     ])

@@ -13,7 +13,7 @@ locals {
     { name = "ssh", proto = "tcp", from = "role:monitor", port = "22" },
     { name = "ssh", proto = "tcp", from = "role:api_server", port = "22" },
     { name = "nrpe", proto = "tcp", from = "role:monitor", port = "5666" },
-    { name = "ping", proto = "icmp", from = "role:monitor", port = "-1" },
+    { name = "ping", proto = "icmp", from = "role:monitor", port = "0" },
     { name = "node_exporter", proto = "tcp", from = "role:monitor", port = "9100" }
   ]
 
@@ -159,7 +159,7 @@ locals {
       { name = "rke2_cilium", proto = "tcp", port = "4240" },
       { name = "rke2_cilium", proto = "udp", port = "8472" },
       { name = "rke2_cilium", proto = "udp", port = "51871" },
-      { name = "rke2_cilium", proto = "icmp", port = "-1" },
+      { name = "rke2_cilium", proto = "icmp", port = "0" },
     ]
   }
 }
