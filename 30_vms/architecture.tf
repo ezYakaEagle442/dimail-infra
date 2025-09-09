@@ -17,30 +17,6 @@ locals {
       name => cidrhost(module.private_network["backend-network"].subnet[var.regions[server.region]].cidr, server.private_ip_num)
   }
 
-  servers = {
-    for name, server in var.servers :
-    name => {
-      image = server.image
-      size = server.size
-      public_ip = local.public_ips[name]
-      sql_server_id = can(server.sql_server_id) ? server.sql_server_id : ""
-      api_sql = can(server.api_sql) ? server.api_sql : ""
-      imap_sql = can(server.imap_sql) ? server.imap_sql : ""
-      smtp_sql = can(server.smtp_sql) ? server.smtp_sql : ""
-      ox_sql = can(server.ox_sql) ? server.ox_sql : ""
-      backup_sql_src = can(server.backup_sql_src) ? server.backup_sql_src : []
-      backup_mail_src = can(server.backup_mail_src) ? server.backup_mail_src : []
-      ox_name = can(server.ox_name) ? server.ox_name : ""
-      ox_store = can(server.ox_store) ? server.ox_store : ""
-      ox_params = can(server.ox_params) ? server.ox_params : []
-      hostname = server.hostname
-      region = var.regions[server.region]
-      roles = server.roles
-      volumes = server.volumes
-      ox8_clusters = join(",", [for name, cluster in var.ox8_clusters: name])
-    }
-  }
-
   attachments = distinct(flatten([
     for ser_name, server in local.servers : [
       for volume in server.volumes : {

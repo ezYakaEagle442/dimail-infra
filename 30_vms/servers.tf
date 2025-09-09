@@ -18,4 +18,110 @@ locals {
       server_name => local.private_ips[server_name]
 #      server_name => openstack_networking_port_v2.backnet[server_name].all_fixed_ips[0]
   }
+
+  servers = {
+    for name, server in var.servers :
+    name => {
+      image = server.image
+      size = server.size
+      public_ip = local.public_ips[name]
+      sql_server_id = can(server.sql_server_id) ? server.sql_server_id : ""
+      api_sql = can(server.api_sql) ? server.api_sql : ""
+      imap_sql = can(server.imap_sql) ? server.imap_sql : ""
+      smtp_sql = can(server.smtp_sql) ? server.smtp_sql : ""
+      ox_sql = can(server.ox_sql) ? server.ox_sql : ""
+      backup_sql_src = can(server.backup_sql_src) ? server.backup_sql_src : []
+      backup_mail_src = can(server.backup_mail_src) ? server.backup_mail_src : []
+      ox_name = can(server.ox_name) ? server.ox_name : ""
+      ox_store = can(server.ox_store) ? server.ox_store : ""
+      ox_params = can(server.ox_params) ? server.ox_params : []
+      hostname = server.hostname
+      region = var.regions[server.region]
+      roles = server.roles
+      volumes = server.volumes
+      ox8_clusters = join(",", [for name, cluster in var.ox8_clusters: name])
+    }
+  }
+
+  ovh_metadata_for_server = {
+    for name, server in local.servers:
+      name => merge(
+        {
+          "hostname"             = "${server.hostname}"
+          "ssh"                  = "${server.hostname}.${var.host_domain}"
+          "priv_fqdn"            = "${server.hostname}.priv.${var.host_domain}"
+          "ovh-monthly-instance" = "${var.env.type}" == "prod" ? 1 : 0
+          "roles"                = join(",",server.roles)
+          "sql_server_id"        = can(server.sql_server_id) ? server.sql_server_id : null
+          "api_sql"              = can(server.api_sql) ? server.api_sql : null
+          "imap_sql"             = can(server.imap_sql) ? server.imap_sql : null
+          "smtp_sql"             = can(server.smtp_sql) ? server.smtp_sql : null
+          "ox8_clusters"         = contains(server.roles,"webfront") ? join(",", [for name, cluster in var.ox8_clusters: name]) : ""
+        },
+        contains(server.roles, "backup_sql") ? {
+          "backup_sql_src" : join(",", server.backup_sql_src),
+        } : {
+          "backup_sql_src" : "",
+        },
+        contains(server.roles, "backup_mail") ? {
+          "backup_mail_src" : join(",",server.backup_mail_src)
+        } : {
+          "backup_mail_src" : "",
+        },
+        contains(server.roles, "ox") ? {
+          "ox_sql" : server.ox_sql,
+          "ox_name" : server.ox_name,
+          "ox_store" : server.ox_store,
+          "ox_params" : join(",", server.ox_params),
+        } : {},
+        {
+          for ox8_name, cluster in var.ox8_clusters:
+            "${ox8_name}_access" => "external"
+        }, {
+          for volume in server.volumes:
+            "mount_${openstack_blockstorage_volume_v3.volumes[volume.name].id}" => volume.mount
+        }
+      )
+  }
+}
+
+resource "openstack_compute_instance_v2" "vm" {
+  for_each        = local.servers
+  name            = each.key
+  region          = each.value.region
+  image_id        = data.openstack_images_image_v2.debian["${each.value.image}-${each.value.region}"].id
+  flavor_id       = data.openstack_compute_flavor_v2.size["${each.value.size}-${each.value.region}"].id
+  key_pair        = [for key in openstack_compute_keypair_v2.authorized_key : key.name if key.region == each.value.region][0]
+
+  metadata        = local.ovh_metadata_for_server[each.key]
+  user_data = <<EOF
+#cloud-config
+ssh_pwauth: false # disable password authentication
+disable_root: true # disable root login
+hostname: ${each.value.hostname}
+fqdn: "${each.value.hostname}.${var.host_domain}"
+prefer_fqdn_over_hostname: true
+ssh_authorized_keys:%{for name, ssh_public_key in local.ssh_authorized_keys}
+- ${ssh_public_key}
+%{endfor}
+
+EOF
+
+  tags = concat([for r in each.value.roles : "rle-${r}"], ["archi-${local.architecture}", "env-${var.env.name}"])
+  network {
+    port = openstack_networking_port_v2.frontnet[each.key].id
+  }
+
+  lifecycle {
+    ignore_changes = [
+      user_data,
+      image_id,
+      key_pair,
+      network,
+    ]
+  }
+
+  depends_on = [
+    openstack_networking_port_v2.frontnet
+  ]
 }
