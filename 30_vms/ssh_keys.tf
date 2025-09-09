@@ -1,11 +1,18 @@
-resource "openstack_compute_keypair_v2" "authorized_key" {
-  for_each = {
-    for pair in setproduct(local.regions, [for k, v in local.ssh_authorized_keys : [k, v]]) : "${pair[1][0]}-${pair[0]}" => {
-      region     = pair[0]
-      name       = pair[1][0]
-      public_key = pair[1][1]
+locals {
+  ovh_ssh_keys = merge(flatten([
+    for region_name, region in var.regions: {
+      for key_name, public_key in local.ssh_authorized_keys :
+        "${key_name}-${region}" => {
+          region     = region
+          name       = key_name
+          public_key = public_key
+        }
     }
-  }
+  ])...)
+}
+
+resource "openstack_compute_keypair_v2" "authorized_key" {
+  for_each = local.ovh_ssh_keys
 
   name       = each.value.name
   region     = each.value.region
