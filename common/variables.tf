@@ -12,15 +12,15 @@
 # Defining who we are
 
 variable "env" {
-  description = "The name of the platform, the hosting type (outscale, ovh, libvirt) and either if it is dev or prod."
+  description = "The name of the platform, the hosting type (outscale, ovh, libvirt, scaleway) and either if it is dev or prod."
   type = object({
     name = string
     type = string
     hosting = string 
   })
   validation {
-    condition = contains(["libvirt", "ovh", "outscale"], var.env.hosting)
-    error_message = "Invalid env hosting (must be one of 'libvirt', 'ovh' or 'outscale')"
+    condition = contains(["libvirt", "ovh", "outscale", "scaleway"], var.env.hosting)
+    error_message = "Invalid env hosting (must be one of 'libvirt', 'ovh', 'scaleway' or 'outscale')"
   }
   validation {
     condition = contains(["dev", "prod"], var.env.type)

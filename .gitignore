@@ -46,7 +46,6 @@ override.tf.json
 terraform.rc
 **/host_vars/main.yml
 inventory.ini
-*_scaleway
 # End of https://www.toptal.com/developers/gitignore/api/terraform
 vaultpasswd_file
 
