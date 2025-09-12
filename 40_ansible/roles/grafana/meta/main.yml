@@ -1,7 +1,0 @@
----
-collections:
-  - community.grafana
-  - community.mysql
-  - community.general
-dependencies:
-  - role: prometheus

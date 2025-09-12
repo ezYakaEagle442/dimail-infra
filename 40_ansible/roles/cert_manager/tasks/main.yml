@@ -5,14 +5,14 @@
   block:
     - name: Create user for pebble
       ansible.builtin.include_role:
-        name: setup_user
+        name: includes/create_user
       vars:
         system_username: "pebble"
         system_linger: true
 
     - name: Install pebble container
       ansible.builtin.include_role:
-        name: setup_container
+        name: includes/podman_service
       vars:
         username: pebble
         container:
@@ -29,6 +29,7 @@
             - "/etc/hosts:/etc/hosts"
           publish:
             - "14000:14000"
+            - "15000:15000"
           stop_signal: 9
           hostname: pebble
 
@@ -37,9 +38,24 @@
         name: /opt/certs
         state: absent
 
-    - name: Download pebble CA on the whole cluster
-      ansible.builtin.get_url:
-        url: https://raw.githubusercontent.com/letsencrypt/pebble/refs/heads/main/test/certs/pebble.minica.pem
+    - name: Get pebble CA from the container
+      ansible.builtin.shell: "podman cp pebble:/test/certs/pebble.minica.pem /home/pebble/pebble.minica.pem"
+      become: true
+      become_user: pebble
+
+    - name: Read the pebble CA file content
+      ansible.builtin.fetch:
+        src: /home/pebble/pebble.minica.pem
+        dest: /tmp/garbage
+      register: pebble_ca_file
+
+    - name: print moi fort
+      ansible.builtin.debug:
+        var: pebble_ca_file
+
+    - name: Copy pebble CA file on the whole cluster
+      ansible.builtin.copy:
+        src: "{{ pebble_ca_file.dest }}"
         dest: /usr/local/share/ca-certificates/pebble-root.crt
         owner: root
         group: root
@@ -50,7 +66,7 @@
       delegate_to: "{{ host }}"
 
     - name: Update CA certificates
-      ansible.builtin.command: update-ca-certificates
+      ansible.builtin.command: update-ca-certificates --fresh
       with_items: '{{ groups["mecol"] }}'
       changed_when: true
       loop_control:

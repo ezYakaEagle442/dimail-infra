@@ -34,9 +34,6 @@
       - nginx
       - python3-acme
       - python3-certbot
-      - python3-certbot-dns-ovh
-      - python3-certbot-dns-gandi
-      - python3-certbot-nginx
     state: latest
     cache_valid_time: 600 # = 10 minutes
   tags: [cert]

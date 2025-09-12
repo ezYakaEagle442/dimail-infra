@@ -13,7 +13,7 @@
 
 - name: Grant privileges on the opendkim database to opendkim user, on all sql servers
   ansible.builtin.include_role:
-    name: db_user
+    name: includes/db_user
   vars:
     user_name: opendkim
     user_pass: "{{ mysql_opendkim_pwd }}"
@@ -24,7 +24,7 @@
 
 - name: Grant privileges on the opendkim database to opendkim user, on all sql servers, from remote
   ansible.builtin.include_role:
-    name: db_user
+    name: includes/db_user
   vars:
     user_name: opendkim
     user_pass: "{{ mysql_opendkim_pwd }}"
@@ -83,7 +83,7 @@
 
 - name: Create table 'domains' in database 'opendkim'
   ansible.builtin.include_role:
-    name: setup_db_table
+    name: includes/create_db_table
   run_once: true
   vars:
     db_name: opendkim

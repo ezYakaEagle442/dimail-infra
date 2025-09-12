@@ -13,7 +13,7 @@
 
 - name: Grant privileges on the postfix database to postfix user, on all sql servers
   ansible.builtin.include_role:
-    name: db_user
+    name: includes/db_user
   vars:
     user_name: postfix
     user_from: "{{ private_ip }}"
@@ -27,7 +27,7 @@
 # Enjoy SQL :)
 - name: Create table 'aliases' in database 'postfix'
   ansible.builtin.include_role:
-    name: setup_db_table
+    name: includes/create_db_table
   vars:
     db_name: postfix
     db_server: "{{ smtp_sql_master }}"
@@ -67,7 +67,7 @@
 
 - name: Create table 'domains' in database 'postfix'
   ansible.builtin.include_role:
-    name: setup_db_table
+    name: includes/create_db_table
   vars:
     db_name: postfix
     db_server: "{{ smtp_sql_master }}"
@@ -105,7 +105,7 @@
 
 - name: Create table 'sender_login_map' in database 'postfix'
   ansible.builtin.include_role:
-    name: setup_db_table
+    name: includes/create_db_table
   vars:
     db_name: postfix
     db_server: "{{ smtp_sql_master }}"

@@ -14,7 +14,7 @@
 - name: Grant dovecot user on dovecot db from imap_front servers
   when: "'imap_front' in group_names"
   ansible.builtin.include_role:
-    name: db_user
+    name: includes/db_user
   vars:
     user_name: dovecot
     user_pass: "{{ mysql_dovecot_pwd }}"
@@ -27,7 +27,7 @@
 - name: Grant dovecot user on dovecot db from ox servers
   run_once: true
   ansible.builtin.include_role:
-    name: db_user
+    name: includes/db_user
   vars:
     user_name: dovecot
     user_pass: "{{ mysql_dovecot_pwd }}"
@@ -42,7 +42,7 @@
 - name: Create table 'users' in 'dovecot' database
   when: "'imap_front' in group_names"
   ansible.builtin.include_role:
-    name: setup_db_table
+    name: includes/create_db_table
     apply:
       tags: [imap, imapdb]
   run_once: true
@@ -165,7 +165,7 @@
 - name: Create table 'store' in 'dovecot' database
   when: "'imap_front' in group_names"
   ansible.builtin.include_role:
-    name: setup_db_table
+    name: includes/create_db_table
   run_once: true
   vars:
     db_name: dovecot
@@ -184,7 +184,7 @@
 - name: Create table 'domain_proxy' in 'dovecot' database
   when: "'imap_front' in group_names"
   ansible.builtin.include_role:
-    name: setup_db_table
+    name: includes/create_db_table
   run_once: true
   vars:
     db_name: dovecot
@@ -212,7 +212,7 @@
 - name: Create table 'masters' in 'dovecot' database
   when: "'imap_front' in group_names"
   ansible.builtin.include_role:
-    name: setup_db_table
+    name: includes/create_db_table
   run_once: true
   vars:
     db_name: dovecot
@@ -233,7 +233,7 @@
 - name: Create table 'rate_limits' in 'dovecot' database
   when: features.use_policyd_rate_limit and 'imap_front' in group_names
   ansible.builtin.include_role:
-    name: setup_db_table
+    name: includes/create_db_table
   run_once: true
   vars:
     db_name: dovecot
@@ -251,7 +251,7 @@
 - name: Create table 'mail_count' in 'dovecot' database
   when: features.use_policyd_rate_limit and 'imap_front' in group_names
   ansible.builtin.include_role:
-    name: setup_db_table
+    name: includes/create_db_table
   run_once: true
   vars:
     db_name: dovecot
@@ -280,7 +280,7 @@
 - name: Create table 'limit_report' in 'dovecot' database
   when: features.use_policyd_rate_limit and 'imap_front' in group_names
   ansible.builtin.include_role:
-    name: setup_db_table
+    name: includes/create_db_table
   run_once: true
   vars:
     db_name: dovecot

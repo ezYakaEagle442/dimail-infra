@@ -9,7 +9,7 @@
 
 - name: Grant user prometheus permissions
   ansible.builtin.include_role:
-    name: db_user
+    name: includes/db_user
   vars:
     user_name: prometheus
     user_pass: "{{ mysql_prometheus_pwd }}"

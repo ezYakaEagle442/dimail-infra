@@ -11,7 +11,7 @@
 
 - name: Grant api user on api db, from api_server
   ansible.builtin.include_role:
-    name: db_user
+    name: includes/db_user
   vars:
     user_name: api
     user_pass: "{{ mysql_api_pwd }}"
@@ -22,7 +22,7 @@
 
 - name: Grant postfix user on postfix db, from api_server
   ansible.builtin.include_role:
-    name: db_user
+    name: includes/db_user
   vars:
     user_name: postfix
     user_pass: "{{ mysql_postfix_pwd }}"
@@ -33,7 +33,7 @@
 
 - name: Grant dovecot user on dovecot db, from api_server
   ansible.builtin.include_role:
-    name: db_user
+    name: includes/db_user
   vars:
     user_name: dovecot
     user_pass: "{{ mysql_dovecot_pwd }}"
@@ -44,7 +44,7 @@
 
 - name: Grant opendkim user on opendkim db, from api_server
   ansible.builtin.include_role:
-    name: db_user
+    name: includes/db_user
   vars:
     user_name: opendkim
     user_pass: "{{ mysql_opendkim_pwd }}"

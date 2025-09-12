@@ -1,7 +1,7 @@
 ---
 # Podman is needed for listing the existing containers *before* the setup
 # of the backup-sql containers, so we need to install it before including
-# the role setup_container
+# the role includes/podman_service
 - name: Install mariadb-client and podman
   ansible.builtin.apt:
     package:
@@ -13,7 +13,7 @@
 
 - name: Create backup-sql user
   ansible.builtin.include_role:
-    name: setup_user
+    name: includes/create_user
   vars:
     system_username: backup-sql
   tags: [mariadb]
@@ -65,7 +65,7 @@
 
 - name: Install mariadb container (backup)
   ansible.builtin.include_role:
-    name: setup_container
+    name: includes/podman_service
   vars:
     username: backup-sql
     container:
@@ -106,7 +106,7 @@
 
 - name: Setup the replication
   ansible.builtin.include_role:
-    name: setup_replication
+    name: includes/db_replication
   vars:
     master_name: "{{ xmaster_name }}"
   with_items: "{{ backup_sql_masters }}"
@@ -116,7 +116,7 @@
 
 - name: Ensure the monitoring user exists
   ansible.builtin.include_role:
-    name: db_user
+    name: includes/db_user
   vars:
     user_name: monitor
     user_pass: "{{ mysql_monitor_pwd }}"

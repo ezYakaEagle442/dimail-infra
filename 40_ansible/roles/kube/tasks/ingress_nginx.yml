@@ -19,6 +19,7 @@
       with_items:
         - kustomization.yaml
         - patch-nginx-service.yaml
+        - patch-nginx-configmap.yaml
       tags: [kube, kube_ingress]
 
     - name: "Install kubernetes ingress-nginx (kube={{ kube }})"

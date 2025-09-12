@@ -1,0 +1,27 @@
+# FIXME: Delete this block when every platforms are free of this repo
+- name: Remove broken helm repository
+  ansible.builtin.apt_repository:
+    repo: "deb [arch=amd64] https://baltocdn.com/helm/stable/debian/ all main"
+    state: absent
+  tags: [system, repo]
+
+- name: Download helm repository certificate
+  ansible.builtin.get_url:
+    url: https://packages.buildkite.com/helm-linux/helm-debian/gpgkey
+    dest: /etc/apt/keyrings/helm-repository.asc
+    mode: u=rw,g=r,o=r
+    checksum: sha256:dc6e3f91236491ab4af688c9cec2f5ea826817dc37181e59fc7a35e18800c4ab
+  when: "'kubectl' in group_names"
+  tags: [system, repo, kube, kubectl]
+
+- name: Add repo using key from URL
+  ansible.builtin.deb822_repository:
+    name: temurin
+    types: deb
+    uris: https://packages.buildkite.com/helm-linux/helm-debian/any/
+    suites: any
+    components: main
+    architectures: amd64
+    signed_by: /etc/apt/keyrings/helm-repository.asc
+  when: "'kubectl' in group_names"
+  tags: [system, repo, kube, kubectl]

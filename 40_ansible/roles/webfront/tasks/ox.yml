@@ -94,7 +94,7 @@
 # raison d'y être.
 - name: Clean entries in '/etc/nginx/conf.d'
   ansible.builtin.include_role:
-    name: clean_dir
+    name: includes/clean_dir
     apply:
       tags: [always]
   vars:
@@ -106,7 +106,7 @@
 
 - name: Clean entries in '/etc/nginx/webmail'
   ansible.builtin.include_role:
-    name: clean_dir
+    name: includes/clean_dir
   vars:
     dir_name: '/etc/nginx/webmail/'
     files_expected: '{{ known_webmail_list }}'
