@@ -11,7 +11,7 @@ inventory_hostname: name
 
 compose:
   is_public: true
-  roles: openstack.metadata.roles|split(',')
+  inventory_groups: openstack.metadata.roles|split(',') + [openstack.metadata.env_name]
   private_ip: openstack.addresses["backend-network"][0].addr
   priv_fqdn: openstack.metadata.priv_fqdn
   ansible_ssh_host: openstack.metadata.ssh
@@ -33,7 +33,7 @@ compose:
   # OX8 clusters
   ox8_clusters: '[] if openstack.metadata.ox8_clusters == "" else (openstack.metadata.ox8_clusters|split(","))'
 keyed_groups:
-  - key: roles
+  - key: inventory_groups 
 leading_separator: false
 groups:
   ovh: "'hosting-ovh' in (openstack.tags|list)"

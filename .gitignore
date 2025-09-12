@@ -60,7 +60,7 @@ vaultpasswd_file
 /40_ansible_single/venv/
 
 # libvirt work files
-30_libvirt/debian-bookworm.qcow2
+30_libvirt/*.qcow2
 30_libvirt/ansible/hosts
 30_libvirt/ssh_key.pub
 

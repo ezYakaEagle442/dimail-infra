@@ -56,6 +56,9 @@ locals {
           "imap_sql"             = can(server.imap_sql) ? server.imap_sql : null
           "smtp_sql"             = can(server.smtp_sql) ? server.smtp_sql : null
           "ox8_clusters"         = contains(server.roles,"webfront") ? join(",", [for name, cluster in var.ox8_clusters: name]) : ""
+          "env_name"             = var.env.name
+          "env_hosting"          = var.env.hosting
+          "env_type"             = var.env.type
         },
         contains(server.roles, "backup_sql") ? {
           "backup_sql_src" : join(",", server.backup_sql_src),
