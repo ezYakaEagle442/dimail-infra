@@ -41,7 +41,7 @@
       tags: [vars, cert, always]
     - name: Push ssh keys
       ansible.builtin.include_role:
-        name: setup_sshkeys
+        name: sshkeys
       tags: [ssh_keys]
 
 - name: Install base system everywhere
@@ -54,7 +54,7 @@
       tags: [always]
     - name: Setup the block devices
       ansible.builtin.include_role:
-        name: setup_disk
+        name: disks
       tags: [disk, system]
     - name: Setup the Debian repo
       ansible.builtin.include_role:
@@ -62,15 +62,15 @@
       tags: [repo, system, force_upgrade, kube, kubectl, ox, oxinit, imap, webfront, solr, mariadb]
     - name: Configure syslog
       ansible.builtin.include_role:
-        name: setup_logs
+        name: rsyslog 
       tags: [logs, system]
     - name: Create users to stick to existing uid
       ansible.builtin.include_role:
         name: sticky_users
       tags: [sticky_users, system]
-    - name: Setup the system
+    - name: Install basic stuff
       ansible.builtin.include_role:
-        name: setup_system
+        name: basic_stuff 
       tags: [home, system, dns, hostname]
     - name: Setup security
       ansible.builtin.include_role:
@@ -97,8 +97,6 @@
       ansible.builtin.include_role:
         name: perses
       tags: [monitor, perses]
-#    - role: grafana
-#      tags: [monitor]
 
 - name: Monitor the hosts
   hosts: mecol
@@ -171,7 +169,7 @@
   become: true
   tasks:
     - ansible.builtin.include_role:
-        name: db_user
+        name: includes/db_user
       vars:
         user_name: root
         user_pass: "{{ mysql_root_pwd }}"
@@ -225,7 +223,7 @@
   become: true
   tasks:
     - ansible.builtin.include_role:
-        name: setup_solr
+        name: solr
       tags: [imap, solr]
 
 - name: Install dovecot on imap_front and imap_store
@@ -306,7 +304,7 @@
   become: true
   tasks:
     - ansible.builtin.include_role:
-        name: setup_ohlala_api
+        name: ohlala_api
       tags: [ohlala, ohlala-api]
       when: features.use_dimail_plugins and 'ohlala' in plugins.web
 

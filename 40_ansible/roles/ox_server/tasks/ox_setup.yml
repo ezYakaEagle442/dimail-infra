@@ -28,7 +28,7 @@
 
 - name: "Grant {{ configdb_user }} on configdb and ox* databases, from remote"
   ansible.builtin.include_role:
-    name: db_user
+    name: includes/db_user
   vars:
     user_name: "{{ configdb_user }}"
     user_pass: "{{ configdb_pwd }}"

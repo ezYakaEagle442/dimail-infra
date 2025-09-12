@@ -1,9 +1,8 @@
 ---
-- name: Install temurin jdk
-  ansible.builtin.include_tasks: "{{ tem_task }}"
-  loop:
-    - repo_adoptium.yml
-    - packages.yml
-  loop_control:
-    loop_var: tem_task
+- name: Install Temurin Java Development Kit v8
+  ansible.builtin.apt:
+    package:
+      - temurin-8-jdk
+    state: latest
+    cache_valid_time: 600 # = 10 minutes
   tags: [always]

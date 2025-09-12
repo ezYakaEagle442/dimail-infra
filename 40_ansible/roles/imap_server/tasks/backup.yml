@@ -30,7 +30,7 @@
 - name: Configure les backups (kopia)
   when: features.use_kopia_for_backup and 'imap_store' in group_names
   ansible.builtin.include_role:
-    name: kopia_access
+    name: includes/kopia
     apply:
       tags: [imap]
   vars:

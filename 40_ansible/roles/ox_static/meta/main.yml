@@ -1,4 +1,3 @@
 ---
 dependencies:
   - role: temurin
-  - role: ox_repo

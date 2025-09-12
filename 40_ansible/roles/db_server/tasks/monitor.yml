@@ -1,7 +1,7 @@
 ---
 - name: Ensure the monitoring user exists
   ansible.builtin.include_role:
-    name: db_user
+    name: includes/db_user
   vars:
     user_name: monitor
     user_pass: "{{ mysql_monitor_pwd }}"

@@ -5,14 +5,14 @@
   block:
     - name: Create user for pebble
       ansible.builtin.include_role:
-        name: setup_user
+        name: includes/create_user
       vars:
         system_username: "pebble"
         system_linger: true
 
     - name: Install pebble container
       ansible.builtin.include_role:
-        name: setup_container
+        name: includes/podman_service
       vars:
         username: pebble
         container:

@@ -89,7 +89,7 @@
 
 - name: Clean directory '/etc/nginx/webfront'
   ansible.builtin.include_role:
-    name: clean_dir
+    name: includes/clean_dir
     apply:
       tags: [always]
   vars:

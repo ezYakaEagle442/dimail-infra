@@ -7,7 +7,7 @@
 
 - name: Create mysql user if needed
   ansible.builtin.include_role:
-    name: setup_user
+    name: includes/create_user
   vars:
     system_username: "mysql"
     system_uid: "{{ mysql_data_file.stat.uid | int }}"

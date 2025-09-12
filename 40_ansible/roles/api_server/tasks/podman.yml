@@ -1,7 +1,7 @@
 ---
 - name: Create api user
   ansible.builtin.include_role:
-    name: setup_user
+    name: includes/create_user
   vars:
     system_username: api
   tags: [api, apislave]
@@ -84,7 +84,7 @@
 
 - name: Install api container
   ansible.builtin.include_role:
-    name: setup_container
+    name: includes/podman_service
   vars:
     username: api
     container:

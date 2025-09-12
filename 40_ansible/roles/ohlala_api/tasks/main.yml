@@ -1,7 +1,7 @@
 ---
 - name: Create ohlala user
   ansible.builtin.include_role:
-    name: setup_user
+    name: includes/create_user
   vars:
     system_username: ohlala
   tags: [ohlala, ohlala-api]
@@ -18,7 +18,7 @@
 
 - name: Grant ohlala user on ohlala db
   ansible.builtin.include_role:
-    name: db_user
+    name: includes/db_user
   vars:
     user_name: ohlala
     user_pass: "{{ mysql_ohlala_pwd }}"
@@ -29,7 +29,7 @@
 
 - name: Create table 'accounts' in database 'ohlala'
   ansible.builtin.include_role:
-    name: setup_db_table
+    name: includes/create_db_table
     apply:
       tags: [ohlala, ohlala-api]
   run_once: true
@@ -50,7 +50,7 @@
 
 - name: Install ohlala-api container
   ansible.builtin.include_role:
-    name: setup_container
+    name: includes/podman_service
   vars:
     username: ohlala
     container:

@@ -14,13 +14,6 @@
     creates: /etc/bash_completion.d/kubectl
   tags: [kube, kubectl]
 
-- name: Add helm repository GPG Key
-  ansible.builtin.apt_key:
-    url: https://baltocdn.com/helm/signing.asc
-    id: 294AC4827C1A168A
-    state: present
-  tags: [kube, kubectl]
-
 - name: Install helm and python-kubernetes
   ansible.builtin.apt:
     name:

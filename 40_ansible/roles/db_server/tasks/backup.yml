@@ -53,7 +53,7 @@
 
 - name: Configure les backups avec kopia
   ansible.builtin.include_role:
-    name: kopia_access
+    name: includes/kopia
     apply:
       tags: [mariadb]
   vars:

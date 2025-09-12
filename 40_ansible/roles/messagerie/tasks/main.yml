@@ -1,6 +1,6 @@
 - name: Create messagerie user
   ansible.builtin.include_role:
-    name: setup_user
+    name: includes/create_user
   vars:
     system_username: messagerie
   tags: [messagerie]
@@ -17,7 +17,7 @@
 
 - name: Grant messagerie user on messagerie db, from api_server
   ansible.builtin.include_role:
-    name: db_user
+    name: includes/db_user
   vars:
     user_name: messagerie
     user_pass: "{{ mysql_messagerie_pwd }}"
@@ -37,7 +37,7 @@
 
 - name: Install messagerie container
   ansible.builtin.include_role:
-    name: setup_container
+    name: includes/podman_service
   vars:
     username: messagerie
     container:

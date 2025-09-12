@@ -14,7 +14,7 @@
 
 - name: Clean entries in '/etc/nginx/sites-enabled'
   ansible.builtin.include_role:
-    name: clean_dir
+    name: includes/clean_dir
     apply:
       tags: [always]
   vars:
@@ -32,7 +32,7 @@
 # fera une deuxième passe dans le rôle webfront quand l'upstream sera bon.
 - name: Clean entries in '/etc/nginx/conf.d'
   ansible.builtin.include_role:
-    name: clean_dir
+    name: includes/clean_dir
     apply:
       tags: [always]
   vars:
