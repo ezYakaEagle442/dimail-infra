@@ -1,5 +1,5 @@
 ---
-- name: Install Open-Xchange Packages & Temurin (common OX packages)
+- name: Install Temurin Java Development Kit v8
   ansible.builtin.apt:
     package:
       - temurin-8-jdk
