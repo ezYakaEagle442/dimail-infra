@@ -56,6 +56,10 @@
       ansible.builtin.include_role:
         name: setup_disk
       tags: [disk, system]
+    - name: Setup the Debian repo
+      ansible.builtin.include_role:
+        name: debian_repositories
+      tags: [repo, system, force_upgrade, kube, kubectl, ox, oxinit, imap, webfront, solr, mariadb]
     - name: Configure syslog
       ansible.builtin.include_role:
         name: setup_logs
@@ -64,10 +68,6 @@
       ansible.builtin.include_role:
         name: sticky_users
       tags: [sticky_users, system]
-    - name: Setup the Debian repo
-      ansible.builtin.include_role:
-        name: setup_repo
-      tags: [repo, system, force_upgrade]
     - name: Setup the system
       ansible.builtin.include_role:
         name: setup_system

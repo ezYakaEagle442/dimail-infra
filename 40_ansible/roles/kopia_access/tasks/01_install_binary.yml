@@ -1,18 +1,18 @@
 ---
-- name: Add Kopia repo key to trusted.gpg
-  ansible.builtin.apt_key:
-    url: https://kopia.io/signing-key
-    id: 7FB99DFD47809F0D5339D7D92273699AFD56A556
-    state: present
-  check_mode: false
-
-- name: Add Kopia to source list
-  ansible.builtin.apt_repository:
-    repo: deb http://packages.kopia.io/apt/ stable main
-    state: present
-    filename: kopia
-    update_cache: true
-  check_mode: false
+### - name: Add Kopia repo key to trusted.gpg
+###   ansible.builtin.apt_key:
+###     url: https://kopia.io/signing-key
+###     id: 7FB99DFD47809F0D5339D7D92273699AFD56A556
+###     state: present
+###   check_mode: false
+### 
+### - name: Add Kopia to source list
+###   ansible.builtin.apt_repository:
+###     repo: deb http://packages.kopia.io/apt/ stable main
+###     state: present
+###     filename: kopia
+###     update_cache: true
+###   check_mode: false
 
 - name: Install Kopia and dependencies
   ansible.builtin.apt:

@@ -21,12 +21,6 @@
     state: present
   tags: [kube, kubectl]
 
-- name: Add helm repository
-  ansible.builtin.apt_repository:
-    repo: "deb [arch=amd64] https://baltocdn.com/helm/stable/debian/ all main"
-    state: present
-  tags: [kube, kubectl]
-
 - name: Install helm and python-kubernetes
   ansible.builtin.apt:
     name:
