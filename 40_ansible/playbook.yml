@@ -62,7 +62,7 @@
       tags: [repo, system, force_upgrade, kube, kubectl, ox, oxinit, imap, webfront, solr, mariadb]
     - name: Configure syslog
       ansible.builtin.include_role:
-        name: rsyslog 
+        name: rsyslog
       tags: [logs, system]
     - name: Create users to stick to existing uid
       ansible.builtin.include_role:
@@ -70,7 +70,7 @@
       tags: [sticky_users, system]
     - name: Install basic stuff
       ansible.builtin.include_role:
-        name: basic_stuff 
+        name: basic_stuff
       tags: [home, system, dns, hostname]
     - name: Setup security
       ansible.builtin.include_role:

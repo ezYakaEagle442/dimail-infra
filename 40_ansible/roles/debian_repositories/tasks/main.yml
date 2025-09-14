@@ -26,7 +26,7 @@
     loop_var: unwanted_repo
   tags: [system, repo]
 
-- name: install all repos
+- name: Install all repos
   ansible.builtin.include_tasks: "{{ repo }}"
   with_items:
     - ox.yml
@@ -36,8 +36,8 @@
   loop_control:
     loop_var: repo
   tags: [system, repo, ox, oxinit, imap, solr, webfront, kube, kubectl, mariadb]
-    
-- name: upgrade all servers (dangerous)
+
+- name: Upgrade all servers (dangerous)
   ansible.builtin.include_tasks: upgrade.yml
   tags: [never, force_upgrade]
 

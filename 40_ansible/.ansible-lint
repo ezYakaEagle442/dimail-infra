@@ -5,6 +5,7 @@ skip_list:
   - name[missing]
   - yaml[colons]
   - jinja[spacing]
+  - role-name[path]
 
 exclude_paths:
   - roles/kube/files/

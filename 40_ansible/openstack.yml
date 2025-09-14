@@ -33,7 +33,7 @@ compose:
   # OX8 clusters
   ox8_clusters: '[] if openstack.metadata.ox8_clusters == "" else (openstack.metadata.ox8_clusters|split(","))'
 keyed_groups:
-  - key: inventory_groups 
+  - key: inventory_groups
 leading_separator: false
 groups:
   ovh: "'hosting-ovh' in (openstack.tags|list)"

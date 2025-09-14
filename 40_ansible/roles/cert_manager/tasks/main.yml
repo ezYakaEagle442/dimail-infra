@@ -38,8 +38,9 @@
         name: /opt/certs
         state: absent
 
-    - name: Get pebble CA from the container
+    - name: Get pebble CA from the container # noqa command-instead-of-shell
       ansible.builtin.shell: "podman cp pebble:/test/certs/pebble.minica.pem /home/pebble/pebble.minica.pem"
+      changed_when: true
       become: true
       become_user: pebble
 
@@ -48,10 +49,6 @@
         src: /home/pebble/pebble.minica.pem
         dest: /tmp/garbage
       register: pebble_ca_file
-
-    - name: print moi fort
-      ansible.builtin.debug:
-        var: pebble_ca_file
 
     - name: Copy pebble CA file on the whole cluster
       ansible.builtin.copy:
