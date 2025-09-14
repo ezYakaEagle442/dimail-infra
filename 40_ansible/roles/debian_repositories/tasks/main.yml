@@ -10,6 +10,22 @@
       Acquire::AllowReleaseInfoChange::Label "true";
   tags: [system, repo]
 
+- name: List all unwanted repos
+  ansible.builtin.find:
+    paths: /etc/apt/sources.list.d/
+    patterns: "*.list"
+  register: repos_to_delete
+  tags: [system, repo]
+
+- name: Remove all unwanted repos
+  ansible.builtin.file:
+    path: "{{ unwanted_repo.path }}"
+    state: absent
+  loop: "{{ repos_to_delete.files }}"
+  loop_control:
+    loop_var: unwanted_repo
+  tags: [system, repo]
+
 - name: install all repos
   ansible.builtin.include_tasks: "{{ repo }}"
   with_items:
