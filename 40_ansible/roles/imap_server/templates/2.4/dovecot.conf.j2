@@ -1,0 +1,324 @@
+# 2.3.4.1 (f79e8e7e4): /etc/dovecot/dovecot.conf
+# Pigeonhole version 0.5.4 ()
+# OS: Linux 4.19.0-23-cloud-amd64 x86_64 Debian 10.13 ext4
+# Hostname: ox-app-single-dev
+dovecot_config_version=2.4.1
+dovecot_storage_version=2.4.1
+
+first_valid_uid = 100
+mail_gid = dovenull
+{% if 'imap_store' in group_names %}
+mail_path = maildir:/var/mail/imap_mailboxes/%d/%2n/%n
+mail_home = /var/mail/sieve/%d/%2n/%n
+{% endif %}
+mail_privileged_group = mail
+mail_uid = dovenull
+mail_plugins = virtual
+{% if 'imap_store' in group_names and using_role.solr %}
+mail_plugins = $mail_plugins fts fts_solr
+{% endif %}
+
+default_process_limit = 100
+namespace inbox {
+  inbox = yes
+  fts_autoindex = yes
+  mailbox Drafts {
+    special_use = \Drafts
+    fts_autoindex = no
+  }
+  mailbox Brouillons {
+    special_use = \Drafts
+    fts_autoindex = no
+  }
+  mailbox Junk {
+    special_use = \Junk
+    fts_autoindex = no
+  }
+  mailbox Sent {
+    special_use = \Sent
+  }
+  mailbox "Sent Messages" {
+    special_use = \Sent
+  }
+  mailbox "Objets envoyés" {
+    special_use = \Sent
+  }
+  mailbox Trash {
+    special_use = \Trash
+    fts_autoindex = no
+  }
+  prefix =
+}
+
+{% if 'imap_store' in group_names %}
+namespace Virtual {
+  prefix = Virtual/
+  separator = /
+  hidden = yes
+  list = no
+  subscriptions = no
+  mail_path = virtual:/var/mail/virtual:INDEX=/var/mail/imap_mailboxes/%d/%2n/%n/virtual
+}
+{% endif %}
+
+auth_master_user_separator = *
+auth_proxy_self = {{ tech_fqdn }}, {{ priv_fqdn }}, 127.0.0.1, 127.0.1.1
+auth_mechanisms = plain login oauthbearer
+
+mysql {{ imap_sql_slave }} {
+  host = {{ hostvars[imap_sql_slave].private_ip }}
+  port = {{ imap_sql_slave_port }}
+  dbname = dovecot
+  user = dovecot
+  password = {{ mysql_dovecot_pwd }}
+}
+
+passdb proxymaster {
+  driver = passwd-file
+  passwd_file_path = /etc/dovecot/masters
+  master = yes
+  result_success = continue
+}
+
+{% if 'imap_front' in group_names or 'imap_store' in group_names %}
+
+{% if features.use_dimail_oidc %}
+{% for kube_app_name in kube_oidc.keys() %}
+passdb oauth2 {
+  driver = oauth2
+  mechanisms = oauthbearer
+  args = /etc/dovecot/dovecot-oauth2-{{ kube_app_name }}.conf.ext
+  master = yes
+  result_success = continue-ok
+  result_failure = continue-ok
+  result_internalfail = continue-ok
+}
+{% endfor %}
+{% endif %}
+
+{% if features.use_keycloak_oidc or features.use_dimail_oidc %}
+passdb oauth2 {
+  driver = oauth2
+  mechanisms = oauthbearer
+  args = /etc/dovecot/dovecot-oauth2.conf.ext
+  master = yes
+  result_success = continue-ok
+  result_failure = return-fail
+  result_internalfail = return-fail
+}
+{% endif %}
+
+{% if features.use_external_ldap %}
+{% for domain in external_ldap_domains %}
+passdb ldap {
+  args = /etc/dovecot/dovecot-ldap-external.{{ domain.domain_name }}.conf.ext
+  master = yes
+  result_success = continue-ok
+  result_failure = return-fail
+  result_internalfail = return-fail
+  driver = ldap
+  username_filter = *@{{ domain.domain_name }}
+}
+{% endfor %}
+{% endif %}
+
+passdb sql {
+  query = \
+    SELECT \
+      u.username AS username, \
+      u.domain AS domain, \
+      CASE WHEN u.proxy!='W' THEN u.password END AS password \
+    FROM users u \
+    INNER JOIN masters m on m.domain = u.domain AND m.username = u.username AND m.master_of = '%{login_user}' \
+    WHERE u.username = '%n' \
+      AND u.domain = '%d' \
+      AND u.active = 'Y'
+  master = yes
+  result_success = continue
+}
+
+{% if features.use_keycloak_oidc or features.use_dimail_oidc %}
+passdb oauth2 {
+  driver = oauth2
+  mechanisms = oauthbearer
+  args = /etc/dovecot/dovecot-oauth2.conf.ext
+  pass = yes
+}
+{% endif %}
+
+{% if features.use_dimail_oidc %}
+{% for kube_app_name in kube_oidc.keys() %}
+passdb oauth2 {
+  driver = oauth2
+  mechanisms = oauthbearer
+  args = /etc/dovecot/dovecot-oauth2-{{ kube_app_name }}.conf.ext
+  pass = yes
+}
+{% endfor %}
+{% endif %}
+
+{% if features.use_external_ldap %}
+{% for domain in external_ldap_domains %}
+passdb ldap {
+  args = /etc/dovecot/dovecot-ldap-external.{{ domain.domain_name }}.conf.ext
+  driver = ldap
+  username_filter = *@{{ domain.domain_name }}
+}
+{% endfor %}
+{% endif %}
+
+passdb sql {
+  query = SELECT \
+      u.username AS username, \
+      u.domain AS domain, \
+      CASE \
+        WHEN u.proxy!='W' THEN u.password \
+      END AS password, \
+      CASE \
+        WHEN u.proxy='Y' THEN 'Y' \
+        WHEN s.host is NOT NULL THEN 'Y' \
+        ELSE 'N' \
+      END AS proxy_maybe, \
+      CASE \
+        WHEN u.proxy='Y' THEN 'any-cert' \
+        WHEN s.host IS NOT NULL THEN 'any-cert' \
+      END AS starttls, \
+      CASE \
+        WHEN u.proxy='Y' AND d.host IS NOT NULL THEN d.host \
+        WHEN s.host IS NOT NULL THEN s.host \
+        ELSE '{{ tech_fqdn }}' \
+      END AS host, \
+      CASE \
+        WHEN u.proxy='Y' THEN 'smtp' \
+        WHEN s.host IS NOT NULL THEN 'smtp' \
+      END AS `protocol`, \
+      CASE \
+        WHEN u.proxy='Y' THEN d.master \
+        WHEN s.host IS NOT NULL THEN '{{ master.master.replace("%", "%%") }}' \
+      END AS master, \
+      CASE \
+        WHEN u.proxy='Y' THEN d.password \
+        WHEN s.host IS NOT NULL THEN '{{ master.pass.replace("%", "%%") }}' \
+      END AS pass \
+    FROM users u \
+    LEFT JOIN masters m ON CONCAT(m.username,'@',m.domain) = '%{auth_user}' AND m.master_of = '%u' \
+    LEFT JOIN domain_proxy d ON d.domain = u.domain \
+    LEFT JOIN store s ON s.name = u.store_name \
+    WHERE u.username = '%n' \
+      AND u.domain = '%d' \
+      AND u.active = 'Y' \
+      AND ('%{auth_user}' = '%u' OR m.username IS NOT NULL OR '%{auth_user}' = '{{ master.master.replace("%", "%%") }}')
+}
+
+userdb sql {
+  query =   SELECT \
+      '' AS home \
+    FROM users u \
+    LEFT JOIN masters m ON CONCAT(m.username,'@',m.domain) = '%{auth_user}' AND m.master_of = '%u' \
+    WHERE u.username = '%n' \
+      AND u.domain = '%d' \
+      AND u.active = 'Y' \
+      AND ('%{auth_user}' = '%u' OR m.username IS NOT NULL OR '%{auth_user}' = '{{ master.master.replace("%", "%%") }}')
+}
+{% endif %}
+
+protocols = "pop3 imap lmtp sieve"
+service auth {
+{% if 'imap_front' in group_names %}
+  # L'accès SASL pour postfix, nécessaire sur imap_front
+  unix_listener /var/spool/postfix/private/auth {
+    group = postfix
+    mode = 0660
+    user = postfix
+  }
+{% endif %}
+  process_limit = 1
+  # imap-login.process_limit == 2000
+  # + pop3-login.process_limit == 100
+  # + managesieve-login.process_limit == 100
+  # + imap-urlauth-login.process_limit == 100
+  # + de la marge (un peu)
+  client_limit = 2600
+}
+
+service anvil {
+  # Meme calcul que pour le service auth
+  client_limit = 2600
+}
+
+service lmtp {
+  inet_listener lmtp {
+    # address = 127.0.0.1
+    port = 25025
+  }
+}
+
+ssl_client_ca_dir = /etc/ssl/certs
+ssl_server_dh_file = /usr/share/dovecot/dh.pem
+
+# Certificate for the technical domain
+ssl_server_cert_file = /etc/letsencrypt/live/{{ tech_domain.cert_name }}/fullchain.pem
+ssl_server_key_file = /etc/letsencrypt/live/{{ tech_domain.cert_name }}/privkey.pem
+
+# Certificate for the clients domains
+{% if 'imap_front' in group_names %}
+{% for domain in mail_domains | selectattr('features','contains','mailbox') %}
+local_name {{ domain.imap_domain }} {
+  ssl_cert = </etc/letsencrypt/live/{{ domain.cert_name }}/fullchain.pem
+  ssl_key = </etc/letsencrypt/live/{{ domain.cert_name }}/privkey.pem
+}
+{% endfor %}
+{% endif %}
+
+# Implicite pour tous les services
+default_process_limit = 100
+
+protocol imap {
+  imap_capability = +XDOVECOT
+  mail_max_userip_connections = 50
+}
+
+service imap-login {
+  process_limit = 2000
+}
+
+service imap {
+  vsz_limit = 1024M
+}
+
+protocol lmtp {
+  mail_plugins = $mail_plugins sieve
+}
+
+service managesieve-login {
+  inet_listener sieve {
+    port = 4190
+  }
+  service_restart_request_count = 1
+  process_min_avail = 0
+}
+
+service managesieve {
+  process_limit = 1024
+}
+
+protocol sieve {
+}
+
+sieve_script personal {
+  path = /var/mail/sieve/%d/%2n/%n
+  active_path = /var/mail/sieve/%d/%2n/%n/active
+}
+
+{% if using_role.solr %}
+fts solr {
+  url = http://{{ hostvars[groups['solr'].0].priv_fqdn }}:8983/solr/dovecot/
+}
+{% endif %}
+
+{% if 'imap_front' in group_names %}
+{% if using_role.api_server %}
+!include_try /opt/certs/config/dovecot/*/{{ hostname }}.cfg
+{% endif %}
+{% endif %}
+!include /etc/dovecot/dovecot-metrics.conf

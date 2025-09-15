@@ -1,0 +1,46 @@
+define hostgroup {
+	hostgroup_name	imap-servers
+	alias		Imap servers
+	# IMAP is disabled on the slave servers
+	members		{{ ( groups['imap_front'] + groups['imap_store'] ) | map('extract', hostvars, ['hostname']) | sort | unique | join(', ') }}
+}
+
+define hostgroup {
+	hostgroup_name	imap-fronts
+	alias		Imap front servers
+	members		{{ groups['imap_front'] | map('extract', hostvars, ['hostname']) | join(', ') }}
+}
+
+# IMAP and IMAPs is checked on imap_front and imap_store
+define service {
+	use			dimail-service
+	service_description	IMAP service
+	hostgroup_name		imap-servers
+	check_command		check_imap
+}
+
+define service {
+	use			dimail-service
+	service_description	IMAP service over SSL
+	hostgroup_name		imap-servers
+	check_command		check_simap
+}
+
+# The SSL certs have to be checked only on imap-fronts
+define service {
+	use			dimail-service
+	service_description	IMAP cert - Tech - imap.{{ tech_domain.name }}
+	hostgroup_name		imap-fronts
+	check_command		check_ssl_cert!'-P imap -m imap.{{ tech_domain.name }} --ignore-host-cn'
+}
+
+{% for domain in mail_domains | selectattr('features','contains','mailbox') %}
+
+define service {
+	use			dimail-service
+	service_description	IMAP cert - Client {{ domain.cert_name }} - {{ domain.imap_domain }}
+	hostgroup_name		imap-fronts
+	check_command		check_ssl_cert!'-P imap -m {{ domain.imap_domain }} --sni {{ domain.imap_domain }} --ignore-host-cn'
+}
+{% endfor %}
+

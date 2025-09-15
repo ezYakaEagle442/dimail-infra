@@ -45,11 +45,27 @@
     - Restart dovecot
   tags: [imap]
 
+- name: Run dovecot --version
+  ansible.builtin.command: dovecot --version
+  tags: [imap]
+  check_mode: false
+  changed_when: false
+  register: dovecot_version_cmd
+
+- name: Extract dovecot version
+  ansible.builtin.set_fact: 
+    dovecot_version: "{{ dovecot_version_cmd.stdout | truncate(3, True, '') }}"
+  tags: [imap]
+
+- name: Print dovecot version
+  ansible.builtin.debug:
+    var: dovecot_version
+  tags: [imap]
 
 - name: Generate the sql passdb dovecot conf file
 #  when: "'imap_front' in group_names"
   ansible.builtin.template:
-    src: dovecot-sql.conf.ext.j2
+    src: "{{ dovecot_version }}/dovecot-sql.conf.ext.j2"
     dest: /etc/dovecot/dovecot-sql.conf.ext
     mode: u=rw,g=r,o=r
     owner: root
@@ -61,7 +77,7 @@
 - name: Generate the sql master passdb dovecot conf file
 #  when: "'imap_front' in group_names"
   ansible.builtin.template:
-    src: dovecot-sqlmaster.conf.ext.j2
+    src: "{{ dovecot_version }}/dovecot-sqlmaster.conf.ext.j2"
     dest: /etc/dovecot/dovecot-sqlmaster.conf.ext
     mode: u=rw,g=r,o=r
     owner: root
@@ -74,7 +90,7 @@
 #  when: "'imap_front' in group_names"
   when: features.use_keycloak_oidc or features.use_dimail_oidc
   ansible.builtin.template:
-    src: dovecot-oauth2.conf.ext.j2
+    src: "{{ dovecot_version }}/dovecot-oauth2.conf.ext.j2"
     dest: /etc/dovecot/dovecot-oauth2.conf.ext
     mode: u=rw,g=r,o=r
     owner: root
@@ -89,7 +105,7 @@
 - name: "Generate the oauth2 passdb dovecot conf file (kube_app={{ kube_app_name }})"
   when: features.use_dimail_oidc
   ansible.builtin.template:
-    src: dovecot-oauth2.conf.ext.j2 # Is it the same template ?
+    src: "{{ dovecot_version }}/dovecot-oauth2.conf.ext.j2" # Is it the same template ?
     dest: /etc/dovecot/dovecot-oauth2-{{ kube_app_name }}.conf.ext
     mode: u=rw,g=r,o=r
     owner: root
@@ -108,7 +124,7 @@
 # Utilisé par imap_store : il accepte imap_front comme master (proxy)
 - name: Generate the masters file
   ansible.builtin.template:
-    src: masters.j2
+    src: "{{ dovecot_version }}/masters.j2"
     dest: /etc/dovecot/masters
     mode: u=rw,g=r,o=r
     owner: root
@@ -119,7 +135,7 @@
 
 - name: Copy the dovecot-metrics.conf file
   ansible.builtin.copy:
-    src: dovecot-metrics.conf
+    src: "{{ dovecot_version }}/dovecot-metrics.conf"
     dest: /etc/dovecot/dovecot-metrics.conf
     mode: u=rw,g=r,o=r
     owner: root
@@ -130,7 +146,7 @@
 
 - name: Generate the main dovecot conf file
   ansible.builtin.template:
-    src: dovecot.conf.j2
+    src: "{{ dovecot_version }}/dovecot.conf.j2"
     dest: /etc/dovecot/dovecot.conf
     mode: u=rw,g=r,o=r
     owner: root
@@ -155,7 +171,7 @@
 - name: Generate the ldap.conf.ext files
   when: using_role.ldap_server
   ansible.builtin.template:
-    src: dovecot-ldap.conf.ext.j2
+    src: "{{ dovecot_version }}/dovecot-ldap.conf.ext.j2"
     dest: /etc/dovecot/dovecot-ldap.{{ domain }}.conf.ext
     mode: u=rw,g=r,o=r
     owner: root
@@ -170,7 +186,7 @@
 - name: Generate the ldap.conf.ext files for external_ldap domains
   when: features.use_external_ldap
   ansible.builtin.template:
-    src: dovecot-ldap-external.conf.ext.j2
+    src: "{{ dovecot_version }}/dovecot-ldap-external.conf.ext.j2"
     dest: /etc/dovecot/dovecot-ldap-external.{{ domain.domain_name }}.conf.ext
     mode: u=rw,g=r,o=r
     owner: root
