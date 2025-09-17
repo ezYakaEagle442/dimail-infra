@@ -52,6 +52,15 @@
     - Restart MariaDB
   tags: [mariadb]
 
+- name: Install logrotate configuration
+  ansible.builtin.template:
+    dest: /etc/logrotate.d/mariadb
+    src: logrotate.j2
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  tags: [mariadb]
+
 - name: Check if data folder is already initialized
   ansible.builtin.stat:
     path: /var/mysql/data/mysql
