@@ -79,7 +79,7 @@
       restart_policy: "no" # mandatory "no" string, other values conflicts with generate_systemd.restart_policy
       env:
         MYSQL_ROOT_PASSWORD: "{{ mysql_root_pwd }}"
-        MYSQL_ROOT_HOST: "10.0.2.2"
+        MYSQL_ROOT_HOST: 10.0.2.2
       command: "{{ mariadb_args + ['--server-id=' + backup_sql_ids[master_name]] | flatten }}"
       publish:
         - "{{ backup_sql_ports[master_name] }}:3306"

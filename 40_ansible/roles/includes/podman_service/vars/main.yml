@@ -1,5 +1,6 @@
 mandatory_podman_config:
   restart_policy: "no"
+  network: slirp4netns
   generate_systemd:
     no_header: true
     path: ~/.config/systemd/user

@@ -63,8 +63,16 @@
   tags: [always]
   register: config_yml
 
+- name: Get container info
+  containers.podman.podman_container_info:
+    name: "{{ container.name }}"
+  tags: [always]
+  become: true
+  become_user: "{{ username }}"
+  register: containers_info
+
 - name: Install or update container when needed
-  when: config_yml.changed or image.changed
+  when: config_yml.changed or image.changed or (containers_info.containers | length) == 0
   tags: [always]
   block:
     - name: Remove the container only if image is new or config is updated
