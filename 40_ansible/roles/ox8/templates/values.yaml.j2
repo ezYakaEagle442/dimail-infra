@@ -67,7 +67,10 @@ core-mw:
     io.ox/mail//features/unseenFolder: "true"
 
   properties:
-    # com.openexchange.secret.secretSource: '"<password>"'
+{% if not features.use_ox8_onboarding %}
+    com.openexchange.client.onboarding.enabled: "false"
+{% endif %}
+    com.openexchange.secret.secretSource: "<password>"
     com.openexchange.mail.loginSource: "mail"
     com.openexchange.mail.passwordSource: "session"
     com.openexchange.mail.mailServerSource: "global"

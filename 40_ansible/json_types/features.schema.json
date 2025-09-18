@@ -48,6 +48,9 @@
     },
     "use_dimail_plugins": {
       "type": "boolean"
+    },
+    "use_ox8_onboarding": {
+      "type": "boolean"
     }
   },
   "required": [
@@ -62,7 +65,8 @@
     "use_keycloak_oidc",
     "use_dimail_oidc",
     "use_custom_login",
-    "use_dimail_plugins"
+    "use_dimail_plugins",
+    "use_ox8_onboarding"
   ],
   "additionalProperties": false
 }
