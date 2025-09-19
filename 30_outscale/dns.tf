@@ -65,7 +65,7 @@ resource "ovh_domain_zone_record" "as_a_client_SPF" {
 
 resource "ovh_domain_zone_record" "as_a_client_DKIM" {
   zone      = data.ovh_domain_zone.host.name
-  subdomain = "ox2024._domainkey.testing"
+  subdomain = "${var.dkim_selector}._domainkey.testing"
   fieldtype = "TXT"
   ttl       = var.ttl
   target    = local.dkim_testing
@@ -101,7 +101,7 @@ resource "ovh_domain_zone_record" "system_SPF" {
 
 resource "ovh_domain_zone_record" "system_DKIM" {
   zone      = data.ovh_domain_zone.host.name
-  subdomain = "ox2024._domainkey.system"
+  subdomain = "${var.dkim_selector}._domainkey.system"
   fieldtype = "TXT"
   ttl       = var.ttl
   target    = local.dkim_system

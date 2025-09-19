@@ -267,4 +267,8 @@ variable "kube_apps" {
   }
 }
 
-
+variable "dkim_selector" {
+  description = "selecteur DKIM utilisé dans la création des domaines testing et system"
+  type = string
+  default = "ox2024"
+}
