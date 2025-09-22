@@ -5,12 +5,13 @@ set -o pipefail
 
 zcat --force /var/log/mail/mail.log.* \
 | podman run \
-  -e API_KEY={{ stats_data_gouv.api_key }} \
-  -e DATASET_ID={{ stats_data_gouv.dataset_id }} \
-  -e API_URL={{ stats_data_gouv.api_url }} \
-  -e RESOURCE_ID={{ stats_data_gouv.resource_id }} \
+  --env API_KEY={{ stats_data_gouv.api_key }} \
+  --env DATASET_ID={{ stats_data_gouv.dataset_id }} \
+  --env API_URL={{ stats_data_gouv.api_url }} \
+  --env RESOURCE_ID={{ stats_data_gouv.resource_id }} \
   --network=slirp4netns \
   --rm \
   --name=datagouv-stats \
-  -i {{ stats_data_gouv.container_image }}
+  --interactive \
+  {{ stats_data_gouv.container_image }}
 
