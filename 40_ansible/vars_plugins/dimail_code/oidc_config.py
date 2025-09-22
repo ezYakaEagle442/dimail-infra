@@ -34,7 +34,7 @@ def kube_oidc_config(groups, hostvars):
         if name not in secrets:
             raise Exception(f"Il me manque l'appli {name} dans ox8_secrets")
         if 'client_secret' not in secrets[name]:
-            raise Exception(f"Il me manque le client_secrt dans l'appli {name} dans ox8_secrets") 
+            raise Exception(f"Il me manque le client_secret dans l'appli {name} dans ox8_secrets") 
 
         host_domain = wf_hostvars["host_domain"]["name"]
         webmail_domain = f"{ name }.ox8-oidc.{ host_domain }"
@@ -46,7 +46,7 @@ def kube_oidc_config(groups, hostvars):
                 "client_secret":   secrets[name]['client_secret'],
                 "webmail_domain":  webmail_domain,
                 "failure_url":     cfg["failure_url"],
-                "url_after_logout":       True,
+                "url_after_logout":       "https://www.google.com",
                 "issuer":                 f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }",
                 "authorization_endpoint": f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }/protocol/openid-connect/auth",
                 "token_endpoint":         f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }/protocol/openid-connect/token",
@@ -99,9 +99,8 @@ def oidc_config(groups, hostvars):
             "client_id":       cfg["client_id"],
             "client_secret":   cfg["client_secret"],
             "webmail_domain":  cfg["webmail_domain"],
-#            "client_hosts":    cfg["client_hosts"],
             "failure_url":     cfg["failure_url"],
-            "url_after_logout": True,
+            "url_after_logout":  "https://www.google.fr",
             "issuer":                 f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }",
             "authorization_endpoint": f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }/protocol/openid-connect/auth",
             "token_endpoint":         f"https://{ cfg['keycloak_domain'] }/realms/{ cfg['keycloak_realm'] }/protocol/openid-connect/token",

@@ -24,7 +24,7 @@ server {
 	ssl_certificate_key /etc/letsencrypt/live/{{ domain.cert_name }}/privkey.pem;
 
 	include /etc/nginx/letsencrypt/*.conf;
-	include /etc/nginx/snippets/{{ snippet }};
+	include /etc/nginx/webmail/{{ webmail }};
 
 	location /assistance/ {
 		proxy_pass http://{{ox_server_docs_url}}/;

@@ -77,7 +77,8 @@ def cert_info(groups, hostvars):
 
     # host certs
     for host in groups['cert_manager'] + groups['cert_user']:
-        certs.append(cert_info_host(hostvars[host])) 
+        if hostvars[host]['is_public']:
+            certs.append(cert_info_host(hostvars[host])) 
 
     # api domain
     certs.append(cert_info_app('api', host_domain))

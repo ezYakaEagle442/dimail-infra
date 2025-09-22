@@ -81,12 +81,17 @@
         known_webmail_list: "{{ known_webmail_list + [ 'ox-7-oidc.conf' ] }}"
       changed_when: false
 
-- name: Link the default cluster to ox-server-generic.conf
+- name: Link the default cluster to ox-server-generic.conf and default_webmail.conf
   ansible.builtin.file:
     state: link
     src: "/etc/nginx/webmail/{{ default_webmail }}.conf"
-    dest: /etc/nginx/snippets/ox-server-generic.conf
+    dest: "{{ link_path }}"
     force: true
+  loop:
+    - /etc/nginx/snippets/ox-server-generic.conf
+    - /etc/nginx/webmail/default.conf
+  loop_control:
+    loop_var: link_path
   notify: Reload nginx
   tags: [webfront, ox, oxfront]
 
@@ -117,17 +122,17 @@
 - name: Configure each imap-auth domain for OX
   ansible.builtin.include_tasks: ox_domain.yml
   vars:
-    snippet: 'ox-server-generic.conf'
+    webmail: 'default.conf'
   loop: "{{ mail_domains | selectattr('features', 'contains', 'webmail') }}"
   loop_control:
     loop_var: domain
     label: "{{ domain.name }}"
   tags: [webfront, ox, oxfront]
 
-- name: Configure oidc-auth domain for OX
+- name: Configure oidc-auth domain for OX-7
   ansible.builtin.include_tasks: ox_domain.yml
   vars:
-    snippet: 'ox-server-oidc.conf'
+    webmail: 'ox-7-oidc.conf'
     domain:
       webmail_domain: "oidc.{{ tech_domain.name }}"
       name: "oidc.{{ tech_domain.name }}"
