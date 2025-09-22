@@ -1,7 +1,15 @@
 ---
+- name: Install Temurin Java Development Kit v11
+  ansible.builtin.apt:
+    package:
+      - temurin-11-jdk
+    state: latest
+    cache_valid_time: 600 # = 10 minutes
+  tags: [always]
+
 - name: Check solr archive
   ansible.builtin.stat:
-    path: /root/solr-8.9.0.tgz
+    path: /root/solr-9.9.0.tgz
   register: solr_source_tgz
   tags: [imap, solr]
 
@@ -11,9 +19,9 @@
   register: solr_install_script
   tags: [imap, solr]
 
-- name: Download solr 8.9.0
+- name: Download solr 9.9.0
   ansible.builtin.get_url:
-    url: https://archive.apache.org/dist/lucene/solr/8.9.0/solr-8.9.0.tgz
+    url: https://dlcdn.apache.org/solr/solr/9.9.0/solr-9.9.0.tgz
     dest: /root/
     mode: u=rw,g=r,o=r
     owner: root
@@ -22,7 +30,7 @@
   tags: [imap, solr]
 
 - name: Extract install script # noqa command-instead-of-module
-  ansible.builtin.command: tar xvf /root/solr-8.9.0.tgz -C /root --strip-components=2 solr-8.9.0/bin/install_solr_service.sh
+  ansible.builtin.command: tar xvf /root/solr-9.9.0.tgz -C /root --strip-components=2 solr-9.9.0/bin/install_solr_service.sh
   when: not solr_install_script.stat.exists or solr_install_script.stat.checksum != 'a444dba57c25c3f1d20b3c05c3b888b0c8587dab'
   changed_when: true
   tags: [imap, solr]
@@ -38,7 +46,7 @@
   tags: [imap, solr]
 
 - name: Install solr
-  ansible.builtin.command: /root/install_solr_service.sh /root/solr-8.9.0.tgz
+  ansible.builtin.command: /root/install_solr_service.sh /root/solr-9.9.0.tgz
   when: "'solr.service' not in ansible_facts.services"
   changed_when: true
   tags: [imap, solr]
