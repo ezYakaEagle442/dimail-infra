@@ -15,5 +15,5 @@
     system_home: "/home/api"
     system_shell: "/bin/bash"
     system_linger: true
-  when: api_data_file.stat.exists and 'cert_manager' in group_names
+  when: api_data_file.stat.exists and 'api_server' in group_names
   tags: [sticky_users, system]

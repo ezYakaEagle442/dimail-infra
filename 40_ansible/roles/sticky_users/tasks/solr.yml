@@ -1,0 +1,19 @@
+---
+- name: Look for api owned file
+  ansible.builtin.stat:
+    path: /var/solr/data
+  register: solr_data_file
+  tags: [sticky_users, system]
+
+- name: Create solr user if needed
+  ansible.builtin.include_role:
+    name: includes/create_user
+  vars:
+    system_username: "solr"
+    system_uid: "{{ solr_data_file.stat.uid | int }}"
+    system_gid: "{{ solr_data_file.stat.gid | int }}"
+    system_home: "/var/solr"
+    system_shell: "/bin/bash"
+    system_linger: true
+  when: solr_data_file.stat.exists
+  tags: [sticky_users, system]
