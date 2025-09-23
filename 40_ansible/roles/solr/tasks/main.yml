@@ -1,7 +1,15 @@
 ---
+- name: Install Temurin Java Development Kit v11
+  ansible.builtin.apt:
+    package:
+      - temurin-11-jdk
+    state: latest
+    cache_valid_time: 600 # = 10 minutes
+  tags: [always]
+
 - name: Check solr archive
   ansible.builtin.stat:
-    path: /root/solr-8.9.0.tgz
+    path: /root/solr-9.9.0.tgz
   register: solr_source_tgz
   tags: [imap, solr]
 
@@ -11,19 +19,19 @@
   register: solr_install_script
   tags: [imap, solr]
 
-- name: Download solr 8.9.0
+- name: Download solr 9.9.0
   ansible.builtin.get_url:
-    url: https://archive.apache.org/dist/lucene/solr/8.9.0/solr-8.9.0.tgz
+    url: https://dlcdn.apache.org/solr/solr/9.9.0/solr-9.9.0.tgz
     dest: /root/
     mode: u=rw,g=r,o=r
     owner: root
     group: root
-  when: not solr_source_tgz.stat.exists or solr_source_tgz.stat.checksum != '48fc59e2beb9df2a66214876e702ba105d0dfb3a'
+  when: not solr_source_tgz.stat.exists or solr_source_tgz.stat.checksum != '9b13276ae12e45b9ed49bf640da2d58f0affe9a3'
   tags: [imap, solr]
 
 - name: Extract install script # noqa command-instead-of-module
-  ansible.builtin.command: tar xvf /root/solr-8.9.0.tgz -C /root --strip-components=2 solr-8.9.0/bin/install_solr_service.sh
-  when: not solr_install_script.stat.exists or solr_install_script.stat.checksum != 'a444dba57c25c3f1d20b3c05c3b888b0c8587dab'
+  ansible.builtin.command: tar xvf /root/solr-9.9.0.tgz -C /root --strip-components=2 solr-9.9.0/bin/install_solr_service.sh
+  when: not solr_install_script.stat.exists or solr_install_script.stat.checksum != '424b3bf093bb679793bb2af0954676455503e1bf'
   changed_when: true
   tags: [imap, solr]
 
@@ -37,11 +45,30 @@
   register: solr_index
   tags: [imap, solr]
 
-- name: Install solr
-  ansible.builtin.command: /root/install_solr_service.sh /root/solr-8.9.0.tgz
+- name: Install solr (if new)
+  ansible.builtin.command: /root/install_solr_service.sh /root/solr-9.9.0.tgz
   when: "'solr.service' not in ansible_facts.services"
   changed_when: true
   tags: [imap, solr]
+
+- name: Is solr 9.9.0 already there ?
+  ansible.builtin.stat:
+    path: /opt/solr-9.9.0
+  register: solr_basedir
+  tags: [imap, solr]
+
+- name: Install solr (if upgrade)
+  ansible.builtin.command: /root/install_solr_service.sh /root/solr-9.9.0.tgz -f
+  when: "'solr.service' in ansible_facts.services and not solr_basedir.stat.exists"
+  changed_when: true
+  tags: [imap, solr]
+
+- name: Configure lib usage in service env
+  ansible.builtin.lineinfile: 
+    path: /etc/default/solr.in.sh
+    line: 'SOLR_OPTS="$SOLR_OPTS -Dsolr.config.lib.enabled=true"'
+  tags: [imap, solr]
+  notify: Restart solr
 
 - name: Enable solr service
   ansible.builtin.systemd:
@@ -67,9 +94,9 @@
     mode: u=rw,g=r,o=
   with_items:
     - file: "solrconfig.xml"
-      url: "https://raw.githubusercontent.com/dovecot/core/main/doc/solr-config-7.7.0.xml"
+      url: "https://raw.githubusercontent.com/dovecot/core/main/doc/solr-config-9.xml"
     - file: "schema.xml"
-      url: "https://raw.githubusercontent.com/dovecot/core/main/doc/solr-schema-7.7.0.xml"
+      url: "https://raw.githubusercontent.com/dovecot/core/main/doc/solr-schema-9.xml"
   tags: [imap, solr]
   notify: Restart solr
 
@@ -80,6 +107,7 @@
     force: true
     state: link
   tags: [imap, solr]
+  notify: Restart solr
 
 - name: Install nagios Solr config
   ansible.builtin.template:
