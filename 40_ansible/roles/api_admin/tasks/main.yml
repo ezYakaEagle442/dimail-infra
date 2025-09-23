@@ -22,3 +22,61 @@
   delay: 3
   when: not ansible_check_mode
   tags: [api, apiadmin]
+
+- name: "Create domain testing.{{ host_domain.name }}"
+  run_once: true
+  ansible.builtin.uri:
+    url: "https://api.{{ host_domain.name }}/domains/"
+    method: POST
+    validate_certs: "{{ not features.use_selfsigned_ca }}"
+    body:
+      name: "testing.{{ host_domain.name }}"
+      delivery: virtual
+      features: 
+        - webmail
+        - mailbox
+      context_name: testing
+      public_alias: false
+    force_basic_auth: true
+    body_format: json
+    user: "{{ api_password[env_name].user }}"
+    password: "{{ api_password[env_name].password }}"
+  register: api_testing_domain_result
+  failed_when: api_testing_domain_result.get('status') not in [201, 403, 409]
+  changed_when: api_testing_domain_result.get('status') == 201
+  when: not ansible_check_mode
+  tags: [api, apidomain]
+
+- name: "Fix domain testing.{{ host_domain.name }}"
+  run_once: true
+  ansible.builtin.uri:
+    url: "https://api.{{ host_domain.name }}/domains/testing.{{ host_domain.name }}/fix"
+    method: GET
+    validate_certs: "{{ not features.use_selfsigned_ca }}"
+    force_basic_auth: true
+    body_format: json
+    user: "{{ api_password[env_name].user }}"
+    password: "{{ api_password[env_name].password }}"
+  register: api_testing_domain_fix_result
+  failed_when: api_testing_domain_fix_result.get('status') not in [200]
+  changed_when: api_testing_domain_fix_result.get('status') == 200
+  when: not ansible_check_mode
+  tags: [api, apidomain]
+
+- name: "Activate domain testing.{{ host_domain.name }}"
+  run_once: true
+  ansible.builtin.uri:
+    url: "https://api.{{ host_domain.name }}/domains/testing.{{ host_domain.name }}"
+    method: PATCH
+    body:
+      active: true
+    validate_certs: "{{ not features.use_selfsigned_ca }}"
+    force_basic_auth: true
+    body_format: json
+    user: "{{ api_password[env_name].user }}"
+    password: "{{ api_password[env_name].password }}"
+  register: api_testing_domain_fix_result
+  failed_when: api_testing_domain_fix_result.get('status') not in [200]
+  changed_when: api_testing_domain_fix_result.get('status') == 200
+  when: not ansible_check_mode
+  tags: [api, apidomain] 

@@ -42,7 +42,7 @@ def kube_oidc_config(groups, hostvars):
         if use_keycloak:
             cfg = wf_hostvars['keycloak_oidc']
             oidc = {
-                "client_id":       name,
+                "client_id":       cfg['client_id'],
                 "client_secret":   secrets[name]['client_secret'],
                 "webmail_domain":  webmail_domain,
                 "failure_url":     cfg["failure_url"],

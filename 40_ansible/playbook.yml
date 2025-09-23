@@ -273,7 +273,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: api_admin
-      tags: [api, apiadmin]
+      tags: [api, apiadmin, apidomain]
 
 - name: Create test contexts and users
   hosts: ox

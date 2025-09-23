@@ -70,6 +70,7 @@ locals {
       { name = "rsync", proto = "tcp", from = "role:backup_mail", port = "873" },
       { name = "dovecot_prom", proto = "tcp", from = "role:monitor", port = "9900" },
       { name = "sftp_bastion", proto = "tcp", from = "role:sftp", port = "22" },
+      { name = "lmtp", proto = "tcp", from = "role:imap_front", port = "25025" },
     ],
     "keycloak" = [
       { name = "keycloak", proto = "tcp", from = "role:webfront", port = "8443" },
