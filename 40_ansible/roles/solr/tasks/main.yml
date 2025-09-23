@@ -45,7 +45,7 @@
   register: solr_index
   tags: [imap, solr]
 
-- name: Install solr
+- name: Install solr (if new)
   ansible.builtin.command: /root/install_solr_service.sh /root/solr-9.9.0.tgz
   when: "'solr.service' not in ansible_facts.services"
   changed_when: true
@@ -57,18 +57,13 @@
   register: solr_basedir
   tags: [imap, solr]
 
-- name: montre moi
-  ansible.builtin.debug:
-    var: solr_basedir
-  tags: [imap, solr]
-
-- name: Install solr
+- name: Install solr (if upgrade)
   ansible.builtin.command: /root/install_solr_service.sh /root/solr-9.9.0.tgz -f
   when: "'solr.service' in ansible_facts.services and not solr_basedir.stat.exists"
   changed_when: true
   tags: [imap, solr]
 
-- name: Configure lib usage
+- name: Configure lib usage in service env
   ansible.builtin.lineinfile: 
     path: /etc/default/solr.in.sh
     line: 'SOLR_OPTS="$SOLR_OPTS -Dsolr.config.lib.enabled=true"'

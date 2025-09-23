@@ -1,5 +1,5 @@
 ---
-- name: Look for api owned file
+- name: Look for solr owned file
   ansible.builtin.stat:
     path: /var/solr/data
   register: solr_data_file
