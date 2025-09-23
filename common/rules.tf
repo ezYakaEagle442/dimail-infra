@@ -150,6 +150,7 @@ locals {
       { name = "flannel", proto = "udp", port = "51820-51821" },
       { name = "etcd", proto = "tcp", port = "2379-2380" },
       { name = "registry", proto = "tcp", port = "5001" },
+      { name = "k3s_metrics", proto = "tcp", port = "10250" },
     ]
     rke2 = [
       { name = "api", proto = "tcp", port = "6443" },
