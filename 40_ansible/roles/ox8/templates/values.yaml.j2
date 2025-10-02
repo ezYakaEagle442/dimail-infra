@@ -65,9 +65,10 @@ core-mw:
 
   uiSettings:
     io.ox/mail//features/unseenFolder: "true"
+    io.ox/core//features/categories: "true"
 
   properties:
-    # com.openexchange.secret.secretSource: '"<password>"'
+    com.openexchange.secret.secretSource: '"<list>"'
     com.openexchange.mail.loginSource: "mail"
     com.openexchange.mail.passwordSource: "session"
     com.openexchange.mail.mailServerSource: "global"
@@ -116,15 +117,24 @@ core-mw:
     com.openexchange.mail.signature.maxImageLimit: "3"
     com.openexchange.dav.prefixPath: "/dav"
     com.openexchange.dav.proxyPrefixPath: "/"
+    com.openexchange.calendar.useIMipForInternalUsers: "true"
+    com.openexchange.calendar.notifyResourceAttendees: "false"
+    com.openexchange.calendar.enableCrossContextFreeBusy: "true"
+    com.openexchange.calendar.enableInternetFreeBusy: "true"
+    com.openexchange.calendar.publishInternetFreeBusy: "true"
+    com.openexchange.calendar.allowChangeOfOrganizer: "true"
     com.openexchange.caldav.enabled: "true"
     com.openexchange.caldav.tree: "0"
     com.openexchange.caldav.interval.start: "one_month"
     com.openexchange.caldav.interval.end: "one_year"
+    com.openexchange.caldav.url: "https://[hostname]/dav/caldav/[folderId]"
+    # com.openexchange.caldav.url: "/dav/caldav/[folderId]"
     com.openexchange.carddav.enabled: "true"
     com.openexchange.carddav.ignoreFolders: ""
     com.openexchange.carddav.tree: "0"
     com.openexchange.carddav.exposedCollections: "0"
     com.openexchange.carddav.userAgentForAggregatedCollection: ".*CFNetwork.*Darwin.*|.*AddressBook.*CardDAVPlugin.*Mac_OS_X.*|.*Mac OS X.*AddressBook.*|.*macOS.*AddressBook.*"
+    com.openexchange.find.basic.mail.allMessagesFolder: "Virtual/All"
     com.openexchange.passwordchange.webhook.enabled: "true"
     com.openexchange.passwordchange.webhook.endpoint: "http://dimail-api-egress/webhook/changepassword"
     com.openexchange.passwordchange.script.enabled: "false"
@@ -206,6 +216,12 @@ core-mw:
     com.openexchange.capability.spreadsheet: "false"
 
   yamlFiles:
+{% if kube_app in kube_app_vars and 'globaldb' in kube_app_vars[kube_app] and kube_app_vars[kube_app].globaldb %}
+    globaldb.yml:
+      default:
+        groups: [default]
+        id: 7
+{% endif %}
     app-password-apps.yml:
       caldav:
         displayName_t10e: Calendar Client (CalDAV)
@@ -219,6 +235,11 @@ core-mw:
         displayName_t10e: Calendar and Addressbook Client (CalDAV/CardDAV)
         restrictedScopes: [dav,read_caldav,write_caldav,read_carddav,write_carddav]
         sortOrder: 50
+
+  etcFiles:
+    secrets: |-
+      <password>
+      <user-id> + '{{ ox8_secrets[kube_app].password_secret }}' + <context-id>
 
   propertiesFiles:
     /opt/open-xchange/etc/imapauth.properties:
@@ -238,13 +259,22 @@ core-mw:
       MASTER_ACCOUNT_OVERRIDE: "true"
     /opt/open-xchange/etc/plugin/hosting.properties:
       AVERAGE_CONTEXT_SIZE: "0"
-
+{% if kube_app in kube_app_vars and 'dynamic_theme' in kube_app_vars[kube_app] %}
+    /opt/open-xchange/etc/dynamic-theme.properties:
+      com.openexchange.capability.dynamic-theme: "true"
+    /opt/open-xchange/etc/settings/open-xchange-dynamic-theme.properties:
+{% for property in dynamic_theme_properties %}
+{% if property in kube_app_vars[kube_app]['dynamic_theme'] %}
+      io.ox/dynamic-theme//{{ property }}: "{{ kube_app_vars[kube_app]['dynamic_theme'][property] }}"
+{% endif %}
+{% endfor %}
+{% endif %}
   asConfig:
     default:
       host: all
 {% if app == 'ox8' and features.use_custom_login %}
-      logoutLocation: '/customLogin?version=v0.0.12-1'
-      loginLocation: '/customLogin?version=v0.0.12-1'
+      logoutLocation: '/customLogin?version={{ dimail_login_version }}'
+      loginLocation: '/customLogin?version={{ dimail_login_version }}'
 {% endif %}
 {% if app == "ox8-oidc" %}
       oidcLogin: true

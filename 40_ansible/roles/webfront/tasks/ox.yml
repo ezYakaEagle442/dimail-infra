@@ -45,6 +45,7 @@
         group: root
       with_items:
         - logo.svg
+        - logo-dark.svg
         - favicon.ico
 
 - name: Generate the ox-7.conf config file (internal cluster)
