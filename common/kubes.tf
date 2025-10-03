@@ -23,6 +23,9 @@ locals {
     kube_name => concat([kube_name], workers)
   }
 
+  # List of the kube_app types
+  kube_app_types = ["ox8", "ox8-oidc"]
+
   # List of the kube_apps operating on an internal kube
   local_kube_apps = merge([
     for app_name, app in var.kube_apps :
@@ -44,6 +47,26 @@ locals {
   servers_for_kube_app = {
     for app_name, app in local.local_kube_apps :
     app_name => endswith(app.kube, ".") ? [] : local.servers_for_kube[app.kube]
+  }
+
+  # For each kube_app_type, all the kube_apps
+  # eg: <app_type> => [ <kube_app>, <kube_app>... ]
+  kube_apps_for_kube_app_type = {
+    for app_type in local.kube_app_types :
+    app_type => flatten([
+        for app_name, app in var.kube_apps: 
+        app.app == app_type ? [app] : []
+    ])
+  }
+
+  # For each kube_app_type, all the servers
+  # eg: <app_type> => [ <server_name>, <server_name>, <external hostname>... ]
+  servers_for_kube_app_type = {
+    for app_type, apps in local.kube_apps_for_kube_app_type :
+    app_type => toset(flatten([
+        for app in apps:
+            endswith(app.kube, ".") ? [] : local.servers_for_kube[app.kube]
+    ]))
   }
 
   # For each server, says of what kube_apps it is the control-plane
@@ -80,5 +103,3 @@ locals {
   }
 
 }
-
-

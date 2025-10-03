@@ -45,16 +45,28 @@ locals {
     ]) : app.source_cidrs
   }
 
+  ip_ranges_for_kube_app_type = {
+    for app_type, servers in local.servers_for_kube_app_type :
+    app_type => flatten([
+      for server_name in servers:
+      local.ip_ranges_for_server[server_name]
+    ])    
+  }
+
   # IP ranges for roles or kube_app or kube or server
   # eg:
-  #  "role:<role_name>"     => [ 1.2.3.4/32, ... ]
-  #  "kube_app:<app_name>"  => [ 1.2.3.4/32, ... ]
-  #  "kube:<kube_name>"     => [ 1.2.3.4/32, ... ]
-  #  "server:<server_name>" => [ private_ip/32, public_ip/32 ]
+  #  "role:<role_name>"         => [ 1.2.3.4/32, ... ]
+  #  "kube_app_type:<app_type>" => [ 1.2.3.4/32, ... ]
+  #  "kube_app:<app_name>"      => [ 1.2.3.4/32, ... ]
+  #  "kube:<kube_name>"         => [ 1.2.3.4/32, ... ]
+  #  "server:<server_name>"     => [ private_ip/32, public_ip/32 ]
   all_ip_ranges = merge(
     {
       for role_name, ip_ranges in local.ip_ranges_for_role :
       "role:${role_name}" => ip_ranges
+      }, {
+      for app_type, ip_ranges in local.ip_ranges_for_kube_app_type :
+      "kube_app_type:${app_type}" => ip_ranges
       }, {
       for app_name, ip_ranges in local.ip_ranges_for_kube_app :
       "kube_app:${app_name}" => ip_ranges
@@ -371,4 +383,3 @@ output "rules_for_server" {
 output "sgrules_for_server" {
   value = local.sgrules_for_server
 }
-

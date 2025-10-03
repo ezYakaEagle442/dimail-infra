@@ -128,7 +128,6 @@ core-mw:
     com.openexchange.caldav.interval.start: "one_month"
     com.openexchange.caldav.interval.end: "one_year"
     com.openexchange.caldav.url: "https://[hostname]/dav/caldav/[folderId]"
-    # com.openexchange.caldav.url: "/dav/caldav/[folderId]"
     com.openexchange.carddav.enabled: "true"
     com.openexchange.carddav.ignoreFolders: ""
     com.openexchange.carddav.tree: "0"
@@ -210,10 +209,13 @@ core-mw:
     com.openexchange.capability.presenter: "false"
     com.openexchange.capability.spreadsheet: "false"
     com.openexchange.capability.text: "true"
-    com.openexchange.capability.document_preview: "false"
-    com.openexchange.capability.guard-docs: "false"
-    com.openexchange.capability.presenter: "false"
-    com.openexchange.capability.spreadsheet: "false"
+    com.openexchange.spamhandler.spamassassin.spamd: "true"
+    com.openexchange.spamhandler.spamassassin.hostname: "spam.priv.{{ host_domain.name }}"
+    com.openexchange.spamhandler.spamassassin.port: "783"
+    com.openexchange.spamhandler.spamassassin.timeout: "10"
+    com.openexchange.spamhandler.spamassassin.retries: "1"
+    com.openexchange.spamhandler.spamassassin.retrysleep: "1"
+    com.openexchange.spamhandler.spamassassin.unsubscribeSpamFolders: "true"
 
   yamlFiles:
 {% if kube_app in kube_app_vars and 'globaldb' in kube_app_vars[kube_app] and kube_app_vars[kube_app].globaldb %}

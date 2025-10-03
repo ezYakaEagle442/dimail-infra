@@ -4,6 +4,7 @@ locals {
   # - a cidr value (1.2.3.4/5), as a string
   # - role:<role_name>
   # - kube_app:<app_name>
+  # - kube_app_type:<app_type>
   # - kube:<kube_name>
   # - server:<server_name>
 
@@ -86,6 +87,8 @@ locals {
       { name = "amavis", proto = "tcp", from = "role:smtp", port = "10024" },
       { name = "postfix-spam", proto = "tcp", from = "role:smtp", port = "783" },
       { name = "ox-spam", proto = "tcp", from = "role:ox", port = "783" },
+      { name = "ox8-spam", proto = "tcp", from = "kube_app_type:ox8", port = "783" },
+      { name = "ox8-oidc-spam", proto = "tcp", from = "kube_app_type:ox8-oidc", port = "783" },
     ],
     "monitor" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
