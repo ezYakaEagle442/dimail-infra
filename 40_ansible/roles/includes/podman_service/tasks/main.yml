@@ -1,47 +1,15 @@
 ---
-- name: Install podman
-  ansible.builtin.apt:
-    package:
-      - podman
-      - containers-storage
-      - acl
-    cache_valid_time: 600
-    state: latest
+- name: Installe et configure Podman
+  ansible.builtin.include_role:
+    name: includes/podman
   tags: [always]
 
-- name: Create podman container configuration directory
+- name: Nettoie les anciennes configs
   ansible.builtin.file:
-    path: "/home/{{ username }}/.config/containers"
-    state: directory
-    mode: u=rwx,g=rx,o=rx
-    owner: "{{ username }}"
-    group: "{{ username }}"
-  tags: [always]
-
-- name: Install the storage.conf file
-  ansible.builtin.copy:
-    src: "storage.conf"
-    dest: "/home/{{ username }}/.config/containers/storage.conf"
-    owner: "{{ username }}"
-    group: "{{ username }}"
-    mode: u=rw,g=r,o=r
-  register: copy_storage_conf
-  tags: [always]
-
-- name: Install the containers.conf file
-  ansible.builtin.copy:
-    src: "containers.conf"
-    dest: "/home/{{ username }}/.config/containers/containers.conf"
-    owner: "{{ username }}"
-    group: "{{ username }}"
-    mode: u=rw,g=r,o=r
-  tags: [always]
-
-- name: Remove libpod db file if too old # noqa no-handler
-  when: copy_storage_conf.changed
-  ansible.builtin.file:
-    dest: "/home/{{ username }}/.local/share/containers/storage/libpod/bolt_state.db"
-    state: absent
+    path: /home/{{ username }}/.config/containers/{{ item }}
+  with_items:
+    - containers.conf
+    - storage.conf
   tags: [always]
 
 - name: Pull the container image "{{ container.image }}"

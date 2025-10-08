@@ -1,0 +1,26 @@
+---
+- name: Install podman
+  ansible.builtin.apt:
+    package:
+      - podman
+      - containers-storage
+      - acl
+    cache_valid_time: 600
+    state: latest
+  tags: [always]
+
+- name: Install the storage.conf file
+  ansible.builtin.copy:
+    src: "storage.conf"
+    dest: "/usr/share/containers/storage.conf"
+    mode: u=rw,g=r,o=r
+  register: copy_storage_conf
+  tags: [always]
+
+- name: Install the containers.conf file
+  ansible.builtin.copy:
+    src: "containers.conf"
+    dest: "/usr/share/containers/containers.conf"
+    mode: u=rw,g=r,o=r
+  tags: [always]
+
