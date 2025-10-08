@@ -1,14 +1,14 @@
 ---
 - name: Create the group {{ system_username }}
   ansible.builtin.group:
-    name: "{{ system_username }}"
+    name: "{{ system_group | default(system_username, true) }}"
     gid: "{{ system_gid | default(omit) }}"
   tags: [always]
 
 - name: Create the user {{ system_username }}
   ansible.builtin.user:
     name: "{{ system_username }}"
-    group: "{{ system_username }}"
+    group: "{{ system_group | default(system_username, true) }}"
     uid: "{{ system_uid | default(omit) }}"
     shell: "{{ system_shell | default('/bin/bash') }}"
     home: "{{ system_home | default(omit) }}"
