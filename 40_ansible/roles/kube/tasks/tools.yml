@@ -1,7 +1,7 @@
 ---
 - name: Install Kubectl
   ansible.builtin.get_url:
-    url: https://dl.k8s.io/release/v1.32.0/bin/linux/amd64/kubectl
+    url: https://dl.k8s.io/release/v1.34.0/bin/linux/amd64/kubectl
     dest: /usr/local/bin/kubectl
     owner: root
     group: root
@@ -64,7 +64,7 @@
 
 - name: Install k9s
   ansible.builtin.unarchive:
-    src: https://github.com/derailed/k9s/releases/download/v0.50.6/k9s_Linux_amd64.tar.gz
+    src: https://github.com/derailed/k9s/releases/download/v0.50.13/k9s_Linux_amd64.tar.gz
     dest: /usr/local/bin
     include:
       - k9s
