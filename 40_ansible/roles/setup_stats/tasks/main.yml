@@ -1,6 +1,19 @@
 ---
-- name: Publie les stats sur DataGouv
+- name: Configure la lecture des stats SMTP
   when: '"smtp" in group_names'
-  ansible.builtin.include_tasks: datagouv.yml
+  block:
+    - name: Crée l'utilisateur 'stats'
+      ansible.builtin.include_role:
+        name: includes/create_user
+      vars:
+        system_username: "stats"
+        system_group: "adm" # pour pouvoir lire les logs de dovecot
+        system_home: "/home/stats"
+        system_linger: true
+    - name: Installe et configure Podman
+      ansible.builtin.include_role:
+        name: includes/podman
+    - name: Configure la publication sur Datagouv
+      ansible.builtin.include_tasks: datagouv.yml
   tags: [stats]
 
