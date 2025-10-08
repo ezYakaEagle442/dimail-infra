@@ -6,29 +6,29 @@
     system_username: api
   tags: [api, apislave]
 
-- name: Add the /opt/certs/config directory, owned by user api, on cert_manager
-  run_once: true
-  delegate_to: "{{ groups['cert_manager'].0 }}"
-  ansible.builtin.file:
-    path: /opt/certs/config
-    state: directory
-    owner: api
-    group: api
-    mode: u=rwx,g=rx,o=rx
-  become: true
-  tags: [api, apislave]
-
-- name: Add the /opt/certs/config/nagios directory, owned by user api, on cert_manager
-  run_once: true
-  delegate_to: "{{ groups['cert_manager'].0 }}"
-  ansible.builtin.file:
-    path: /opt/certs/config/nagios
-    state: directory
-    owner: api
-    group: api
-    mode: u=rwx,g=rx,o=rx
-  become: true
-  tags: [api, apislave]
+# - name: Add the /opt/certs/config directory, owned by user api, on cert_manager
+#   run_once: true
+#   delegate_to: "{{ groups['cert_manager'].0 }}"
+#   ansible.builtin.file:
+#     path: /opt/certs/config
+#     state: directory
+#     owner: api
+#     group: api
+#     mode: u=rwx,g=rx,o=rx
+#   become: true
+#   tags: [api, apislave]
+# 
+# - name: Add the /opt/certs/config/nagios directory, owned by user api, on cert_manager
+#   run_once: true
+#   delegate_to: "{{ groups['cert_manager'].0 }}"
+#   ansible.builtin.file:
+#     path: /opt/certs/config/nagios
+#     state: directory
+#     owner: api
+#     group: api
+#     mode: u=rwx,g=rx,o=rx
+#   become: true
+#   tags: [api, apislave]
 
 - name: Add the /opt/certs/config/nagios/<host> directory, owner by user api, for every host in monitor group, on cert_manager
   run_once: true
@@ -39,6 +39,7 @@
     owner: api
     group: api
     mode: u=rwx,g=rx,o=rx
+    recurse: true
   with_items: "{{ groups['monitor'] }}"
   loop_control:
     loop_var: monitor_host
@@ -151,3 +152,20 @@
     state: present
     key: "{{ podman_api_ssh_key.stdout }}"
   tags: [api]
+
+- name: Ajoute le certificat root de pebble dans le cacert de l'API
+  when: features.use_selfsigned_ca
+  become: true
+  become_user: api
+  tags: [api]
+  block:
+    - name: Récupère le chemin du cacert utilisé par l'API
+      containers.podman.podman_container_exec:
+        name: dimail-api
+        command: "python3 -c 'import certifi; print(certifi.where());'"
+      register: podman_api_cacert
+    - name: Remplace cacert par celui auto-signé
+      containers.podman.podman_container_copy:
+        container: dimail-api
+        src: /home/pebble/pebble.crt
+        dest: "{{ podman_api_cacert.stdout | trim }}"

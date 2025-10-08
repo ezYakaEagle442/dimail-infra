@@ -37,23 +37,55 @@
       ansible.builtin.file:
         name: /opt/certs
         state: absent
-
-    - name: Get pebble CA from the container # noqa command-instead-of-shell
-      ansible.builtin.shell: "podman cp pebble:/test/certs/pebble.minica.pem /home/pebble/pebble.minica.pem"
-      changed_when: true
+    
+    - name: Get Pebble CA from the container
+      containers.podman.podman_container_copy:
+        container: pebble
+        src: /test/certs/pebble.minica.pem
+        dest: /home/pebble/
+        from_container: true
       become: true
       become_user: pebble
 
-    - name: Read the pebble CA file content
+    - name: Read Pebble CA file content
       ansible.builtin.fetch:
         src: /home/pebble/pebble.minica.pem
         dest: /tmp/garbage
       register: pebble_ca_file
-
-    - name: Copy pebble CA file on the whole cluster
+      changed_when: false
+  
+    - name: Copy Pebble CA file on the whole cluster
       ansible.builtin.copy:
         src: "{{ pebble_ca_file.dest }}"
         dest: /usr/local/share/ca-certificates/pebble-root.crt
+        owner: root
+        group: root
+        mode: "u=rw,g=r,o=r"
+      with_items: '{{ groups["mecol"] }}'
+      loop_control:
+        loop_var: host
+      delegate_to: "{{ host }}"
+ 
+    - name: Update CA certificates (obligatoire pour que Ansible via Python puisse récupérer le certificat Pebble dans l'étape d'après)
+      ansible.builtin.command: update-ca-certificates --fresh
+
+    - name: Get Pebble certificate from the container
+      ansible.builtin.get_url:
+        url: https://localhost:15000/roots/0
+        dest: /home/pebble/pebble.crt
+        mode: u=r,g=r,o=r
+        # client_key: pas réussi à le faire fonctionner d'où l'étape précédente
+        # client_cert: pas réussi à le faire fonctionner non plus d'où létape précédente
+
+    - name: Lit le certificat Pebble
+      ansible.builtin.slurp:
+        src: /home/pebble/pebble.crt
+      register: pebble_intermediate
+
+    - name: Copy Pebble certificate on the whole cluster
+      ansible.builtin.copy:
+        content: "{{ pebble_intermediate['content'] | b64decode }}"
+        dest: /usr/local/share/ca-certificates/pebble.crt
         owner: root
         group: root
         mode: "u=rw,g=r,o=r"
