@@ -210,10 +210,15 @@ core-mw:
     com.openexchange.capability.presenter: "false"
     com.openexchange.capability.spreadsheet: "false"
     com.openexchange.capability.text: "true"
-    com.openexchange.capability.document_preview: "false"
-    com.openexchange.capability.guard-docs: "false"
-    com.openexchange.capability.presenter: "false"
-    com.openexchange.capability.spreadsheet: "false"
+{% if groups['mail_filter'] | length > 0 %}
+    com.openexchange.spamhandler.spamassassin.spamd: "true"
+    com.openexchange.spamhandler.spamassassin.hostname: "spam.priv.{{ host_domain.name }}"
+    com.openexchange.spamhandler.spamassassin.port: "783"
+    com.openexchange.spamhandler.spamassassin.timeout: "40"
+    com.openexchange.spamhandler.spamassassin.retries: "2"
+    com.openexchange.spamhandler.spamassassin.retrysleep: "3"
+    com.openexchange.spamhandler.spamassassin.unsubscribeSpamFolders: "true"
+{% endif %}
 
   yamlFiles:
 {% if kube_app in kube_app_vars and 'globaldb' in kube_app_vars[kube_app] and kube_app_vars[kube_app].globaldb %}
