@@ -49,6 +49,7 @@
       restart_policy: "no" # mandatory "no" string, other values conflicts with generate_systemd.restart_policy
       env:
         DIMAIL_SSL: "no"
+        DIMAIL_TOKEN_KEY: "{{ dimail_oidc.token_key }}"
         DIMAIL_COOKIE_KEY: "{{ dimail_oidc.cookie_key }}"
         DIMAIL_COOKIE_SEED: "{{ dimail_oidc.cookie_seed }}"
         DIMAIL_COOKIE_NAME: "{{ dimail_oidc.cookie_name }}"
