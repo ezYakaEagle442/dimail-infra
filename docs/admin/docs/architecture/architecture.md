@@ -15,19 +15,20 @@ Vue par composants et flux fonctionnels.
 
 ## Architecture stockage et backups
 
-Description des données stockées et de la gestion des sauvegardes.
-Les services sans état ne sont pas représentés.
+Description des données stockées et de la gestion des sauvegardes.  
+Les services sans état ne sont pas représentés.  
+Les états de service non sauvegardés peuvent être reconstruits.  
 
 | Composant                      | Stockage           | Données                                                         | Backup                                                                 |
 | ------------------------------ | ------------------ | --------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Webmail backend (Open-Xchange) | Filesystem         | cache, upload PJ, drive                                         | ❌                                                                      |
-| Webmail backend (Open-Xchange) | MySQL (2 réplicas) | Comptes locaux, autres service (agenda, carnet d'adresse, …), … | `mysqldump` et `rclone` 1/j vers un bucket S3                          |
-| API                            | MySQL (1 réplica)  | Domaines                                                        | ❌                                                                      |
-| cert-manager                   | Filesystem         | certificats, fragments de conf NGINX, postfix, dovecot          | ❌                                                                      |
-| Mail server (Postfix)          | Filesystem         | Domaines                                                        | ❌                                                                      |
-| Mail server (Postfix)          | MySQL (2 réplicas) | alias, relay                                                    | `mysqldump` et `rclone` 1/j vers un bucket S3                          |
-| IMAP server (Dovecot)          | Filesystem         | emails, dossiers, …                                             | `rsync` 1/h vers une instance backup et `rclone` 1/j vers un bucket S3 |
-| IMAP server (Dovecot)          | MySQL (2 réplicas) | comptes                                                         | `mysqldump` et `rclone` 1/j vers un bucket S3                          |
+| Webmail backend (Open-Xchange) | Filesystem         | cache, upload PJ, drive                                         | ×                                                                      |
+| Webmail backend (Open-Xchange) | MySQL (2 réplicas) | Comptes locaux, autres service (agenda, carnet d'adresse, …), … | `mysqldump` et `kopia` (1/j)                                           |
+| API                            | MySQL (2 réplicas) | Domaines                                                        | `mysqldump` et `kopia` (1/j)                                           |
+| cert-manager                   | Filesystem         | certificats, fragments de conf NGINX, postfix, dovecot          | ×                                                                      |
+| Mail server (Postfix)          | Filesystem         | Domaines                                                        | ×                                                                      |
+| Mail server (Postfix)          | MySQL (2 réplicas) | alias, relay                                                    | `mysqldump` et `kopia` (1/j)                                           |
+| IMAP server (Dovecot)          | Filesystem         | emails, dossiers, …                                             | `rsync` 1/h et `kopia`                                                 |
+| IMAP server (Dovecot)          | MySQL (2 réplicas) | comptes                                                         | `mysqldump` et `kopia`                                                 |
 
 ## Architecture migration de domaine
 
