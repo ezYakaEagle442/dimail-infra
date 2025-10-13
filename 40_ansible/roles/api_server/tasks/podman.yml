@@ -6,30 +6,6 @@
     system_username: api
   tags: [api, apislave]
 
-# - name: Add the /opt/certs/config directory, owned by user api, on cert_manager
-#   run_once: true
-#   delegate_to: "{{ groups['cert_manager'].0 }}"
-#   ansible.builtin.file:
-#     path: /opt/certs/config
-#     state: directory
-#     owner: api
-#     group: api
-#     mode: u=rwx,g=rx,o=rx
-#   become: true
-#   tags: [api, apislave]
-# 
-# - name: Add the /opt/certs/config/nagios directory, owned by user api, on cert_manager
-#   run_once: true
-#   delegate_to: "{{ groups['cert_manager'].0 }}"
-#   ansible.builtin.file:
-#     path: /opt/certs/config/nagios
-#     state: directory
-#     owner: api
-#     group: api
-#     mode: u=rwx,g=rx,o=rx
-#   become: true
-#   tags: [api, apislave]
-
 - name: Add the /opt/certs/config/nagios/<host> directory, owner by user api, for every host in monitor group, on cert_manager
   run_once: true
   delegate_to: "{{ groups['cert_manager'].0 }}"
@@ -48,7 +24,6 @@
 
 - name: Rsync /opt/certs on all hosts in group monitor
   run_once: true
-#  ansible.builtin.command: rsync -av {{ hostvars[groups['cert_manager'].0].piv_fqdn }}::certs /opt/certs/
   ansible.posix.synchronize:
     src: rsync://{{ hostvars[groups['cert_manager'].0].priv_fqdn }}/certs
     dest: /opt/certs
@@ -115,6 +90,7 @@
         DIMAIL_OTHERS: "{{ [api_password] | map('compute_api_others', platforms, env_name) | first | to_json }}"
         DIMAIL_LOG: "normal"
         DIMAIL_DEFAULT_IMAP_STORE: "{{ groups['imap_store'].0 }}"
+        SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
       publish:
         - "8000:8000"
       stop_signal: 9 # SIGKILL
@@ -155,17 +131,9 @@
 
 - name: Ajoute le certificat root de pebble dans le cacert de l'API
   when: features.use_selfsigned_ca
-  become: true
-  become_user: api
   tags: [api]
-  block:
-    - name: Récupère le chemin du cacert utilisé par l'API
-      containers.podman.podman_container_exec:
-        name: dimail-api
-        command: "python3 -c 'import certifi; print(certifi.where());'"
-      register: podman_api_cacert
-    - name: Remplace cacert par celui auto-signé
-      containers.podman.podman_container_copy:
-        container: dimail-api
-        src: /home/pebble/pebble.crt
-        dest: "{{ podman_api_cacert.stdout | trim }}"
+  ansible.builtin.include_role:
+    name: cert_self_signed
+  vars:
+    container_name: "dimail-api"
+    container_user: "api"
