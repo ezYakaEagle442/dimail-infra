@@ -9,7 +9,7 @@
 - name: Debug
   debug: 
     var: pebble_exists
-  tags: [always]
+  tags: [debug]
 
 - name: Installe les certificats auto-signés sur la plateforme
   when: pebble_exists.state is not defined or pebble_exists.state != "present"
