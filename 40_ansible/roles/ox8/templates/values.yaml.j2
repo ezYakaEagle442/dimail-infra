@@ -68,6 +68,9 @@ core-mw:
     io.ox/core//features/categories: "true"
 
   properties:
+{% if not features.use_ox8_onboarding %}
+    com.openexchange.client.onboarding.enabled: "false"
+{% endif %}
     com.openexchange.secret.secretSource: '"<list>"'
     com.openexchange.mail.loginSource: "mail"
     com.openexchange.mail.passwordSource: "session"
