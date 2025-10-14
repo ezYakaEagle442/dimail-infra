@@ -52,6 +52,7 @@
       - python3-pip
       - python3-pymysql
       - prometheus-node-exporter
+      - acl
     state: latest
     cache_valid_time: 600 # = 10 minutes
   tags: [repo, system]

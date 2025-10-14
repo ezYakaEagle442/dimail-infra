@@ -5,6 +5,7 @@
     login_password: "{{ mysql_root_pwd }}"
     login_host: 127.0.0.1
     login_port: "{{ db_server.port }}"
+    force_context: true # session attached to mysql database, prevents create user replication that breaks process.
     name: "{{ user_name }}"
     host: "{{ user_from }}"
     password: "{{ user_pass }}"

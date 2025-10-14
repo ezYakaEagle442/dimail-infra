@@ -5,11 +5,13 @@ define service {
 	check_command		check_nrpe!check_systemd_nginx
 }
 
+{% if is_public %}
+# Host with public IP have a Tech domain cert.
 define service {
 	use			dimail-service
 	service_description	HTTP cert - Tech - {{ tech_fqdn }}
 	host_name		{{ hostname }}_public
 	check_command		check_ssl_cert!'-P https -m {{ tech_fqdn }} --ignore-host-cn'
 }
-
+{% endif %}
 

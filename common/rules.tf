@@ -70,6 +70,7 @@ locals {
       { name = "rsync", proto = "tcp", from = "role:backup_mail", port = "873" },
       { name = "dovecot_prom", proto = "tcp", from = "role:monitor", port = "9900" },
       { name = "sftp_bastion", proto = "tcp", from = "role:sftp", port = "22" },
+      { name = "lmtp", proto = "tcp", from = "role:imap_front", port = "25025" },
     ],
     "keycloak" = [
       { name = "keycloak", proto = "tcp", from = "role:webfront", port = "8443" },
@@ -149,6 +150,7 @@ locals {
       { name = "flannel", proto = "udp", port = "51820-51821" },
       { name = "etcd", proto = "tcp", port = "2379-2380" },
       { name = "registry", proto = "tcp", port = "5001" },
+      { name = "k3s_metrics", proto = "tcp", port = "10250" },
     ]
     rke2 = [
       { name = "api", proto = "tcp", port = "6443" },

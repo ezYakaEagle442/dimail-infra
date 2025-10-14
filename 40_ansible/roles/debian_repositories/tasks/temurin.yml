@@ -4,7 +4,7 @@
     dest: /etc/apt/keyrings/adoptium.asc
     mode: u=rw,g=r,o=r
     checksum: sha256:a46d5d3ab75c3c86dddf1bfd2957a067a24b1c6b2d2ed2bc69294bf970c5160b
-  when: "'ox' in group_names or 'solr' in group_names"
+  when: "'ox' in group_names or 'solr' in group_names or 'webfront' in group_names"
   tags: [imap, solr, ox, oxinit, system, repo]
 
 - name: Add repo using key from URL
@@ -16,5 +16,5 @@
     components: main
     architectures: amd64
     signed_by: /etc/apt/keyrings/adoptium.asc
-  when: "'ox' in group_names or 'solr' in group_names"
+  when: "'ox' in group_names or 'solr' in group_names or 'webfront' in group_names"
   tags: [imap, solr, ox, oxinit, system, repo]

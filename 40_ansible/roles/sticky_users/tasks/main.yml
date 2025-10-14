@@ -5,4 +5,5 @@
     - mysql.yml
     - api.yml
     - dovecot.yml
+    - solr.yml
   tags: [sticky_users, system]

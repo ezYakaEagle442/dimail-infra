@@ -27,6 +27,16 @@
     job: "{{ db_server_mariadb_backup_tmp_dir }}/backup-mariadb.sh"
   tags: [mariadb]
 
+- name: Configure cron to compress previous backups
+  ansible.builtin.cron:
+    cron_file: backup-mariadb-gzip
+    user: backup
+    name: compress previous backups
+    minute: "20"
+    hour: "2"
+    job: "/usr/bin/find {{ db_server_mariadb_backup_tmp_dir }} -name '*.sql' -type f -mtime +1 -exec /usr/bin/gzip -9 '{}' ';'"
+  tags: [mariadb]
+
 - name: Configure cron to clean old backups
   ansible.builtin.cron:
     cron_file: backup-mariadb-clean
@@ -34,7 +44,7 @@
     name: remove old backups
     minute: "15"
     hour: "2"
-    job: "/usr/bin/find {{ db_server_mariadb_backup_tmp_dir }} -name '*.sql' -type f -mtime +50 -exec /bin/rm '{}' ';'"
+    job: "/usr/bin/find {{ db_server_mariadb_backup_tmp_dir }} -name '*.sql.gz' -type f -mtime +50 -exec /bin/rm '{}' ';'"
   tags: [mariadb]
 
 - name: Configure cron Rclone that store MariaDB backup to bucket
