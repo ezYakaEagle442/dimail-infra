@@ -9,7 +9,7 @@
 
 - name: Add repo using key from URL
   ansible.builtin.deb822_repository:
-    name: temurin
+    name: helm
     types: deb
     uris: https://packages.buildkite.com/helm-linux/helm-debian/any/
     suites: any
