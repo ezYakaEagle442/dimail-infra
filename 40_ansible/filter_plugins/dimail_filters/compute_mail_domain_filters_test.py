@@ -34,7 +34,7 @@ def relay_client_domain():
         "dkim_private_key_file": "testdata/key",
         "dkim_public_key_file": "testdata/public",
         "platform": "pf2"
-    } 
+    }
 
 @pytest.fixture
 def raw_client_domain():
@@ -72,12 +72,12 @@ def platforms():
                 "name": "pf2.host.example.com",
             }
         }
-    }        
+    }
 
 @pytest.fixture
 def masters():
     return [
-        {   
+        {
             "platform": "pf1",
             "master": "pf1_master_user",
             "pass": "pf1_master_pass",
@@ -116,7 +116,7 @@ def test_mail_domain(mailbox_client_domain, platforms, masters, pf1, pf2):
 
     mail_domain_not_on_target_pf = compute_mail_domain.compute_mail_domain(mailbox_client_domain, platforms, masters, pf2)
     assert mail_domain_not_on_target_pf == []
-    
+
 
 def test_relay_domain(relay_client_domain, platforms, masters, pf1, pf2):
     mail_domain_on_target_pf = compute_mail_domain.compute_mail_domain(relay_client_domain, platforms, masters, pf2)
@@ -222,7 +222,7 @@ def test_proxy_from_domain(mailbox_client_domain, platforms, masters, pf1, pf2):
             'pass': 'pf1_master_pass'
         },
     }
- 
+
 def test_proxy_to_platform(mailbox_client_domain, platforms, masters, pf1, pf2):
     platforms[pf1]['proxy_to'] = pf2
     platforms[pf1]['context_id_map'] = {

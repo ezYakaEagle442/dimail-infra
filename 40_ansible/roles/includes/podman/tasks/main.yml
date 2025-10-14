@@ -23,4 +23,3 @@
     dest: "/usr/share/containers/containers.conf"
     mode: u=rw,g=r,o=r
   tags: [always]
-

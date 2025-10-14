@@ -5,16 +5,16 @@
   "properties": {
     "api_key": {
       "type": "string",
-       "minLength": 160,
-       "pattern": "^[a-zA-Z0-9.-_]+$"
+      "minLength": 160,
+      "pattern": "^[a-zA-Z0-9.-_]+$"
     },
     "api_url": {
       "$ref": "./url.schema.json",
     },
     "dataset_id": {
-       "type": "string",
-       "minLength": 20,
-       "pattern": "^[a-z0-9]+$"
+      "type": "string",
+      "minLength": 20,
+      "pattern": "^[a-z0-9]+$"
     },
     "resource_id": {
       "type": "string",

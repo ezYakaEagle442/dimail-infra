@@ -24,7 +24,7 @@
     - { name: oidc,
         when: "{{ features.use_keycloak_oidc or features.use_dimail_oidc }}" }
     - { name: stats_data_gouv,
-	when: "{{ stats_data_gouv is defined }}" }
+        when: "{{ stats_data_gouv is defined }}" }
   loop_control:
     loop_var: var
     label: "Variable {{ var.name }}"

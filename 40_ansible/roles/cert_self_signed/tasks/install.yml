@@ -36,7 +36,7 @@
       ansible.builtin.file:
         name: /opt/certs
         state: absent
-    
+
     - name: Get Pebble CA from the container
       containers.podman.podman_container_copy:
         container: pebble
@@ -52,7 +52,7 @@
         dest: /tmp/garbage
       register: pebble_ca_file
       changed_when: false
-  
+
     - name: Copy Pebble CA file on the whole cluster
       ansible.builtin.copy:
         src: "{{ pebble_ca_file.dest }}"
@@ -64,7 +64,7 @@
       loop_control:
         loop_var: host
       delegate_to: "{{ host }}"
- 
+
     - name: Update CA certificates (obligatoire pour que Ansible via Python puisse récupérer le certificat Pebble dans l'étape d'après)
       ansible.builtin.command: update-ca-certificates --fresh
       with_items: '{{ groups["mecol"] }}'
@@ -104,4 +104,3 @@
       loop_control:
         loop_var: host
       delegate_to: "{{ host }}"
-

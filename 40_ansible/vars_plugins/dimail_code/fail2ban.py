@@ -4,7 +4,7 @@ def list_ignoreip(groups, hostvars):
     ignoreip_list = []
     oxs = groups['ox']
     for ox in oxs:
-        ignoreip_list.append(hostvars[ox]['tech_fqdn'])  
+        ignoreip_list.append(hostvars[ox]['tech_fqdn'])
 
     webfronts = groups['webfront']
     for webfront in webfronts:

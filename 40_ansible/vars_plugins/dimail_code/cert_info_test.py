@@ -19,7 +19,7 @@ def tech_domain():
         "name": "tech.example.com",
         "cert_name": "tech_example_com"
     }
-        
+
 @pytest.fixture
 def host_domain():
     return {
@@ -52,7 +52,7 @@ def hostvars(tech_domain, host_domain, mail_domains):
             "host_domain": host_domain,
             "mail_domains": mail_domains,
             "ox8_kube_apps": ["test", "test_ailleurs"],
-            "kube_apps": ["test", "test_not_ox8"], 
+            "kube_apps": ["test", "test_not_ox8"],
             "test_kube": "main",
             "test_app": "ox8",
             "test_not_ox8_kube": "main",
@@ -64,41 +64,40 @@ def hostvars(tech_domain, host_domain, mail_domains):
             "host_domain": host_domain,
             "mail_domains": mail_domains,
         },
-   }
+    }
 
 def test_cert_info(groups, hostvars):
     actual = cert_info(groups, hostvars)
 
     expected = [{
-           'domains': [],
-           'domain': 'tech.example.com',
-           'cert_name': 'tech_example_com'
-       }, {
-           'domain': 'mail.test.example.com',
-           'cert_name': 'client_example_com',
-           'domains': ['imap.mail.test.example.com', 'smtp.mail.test.example.com', 'webmail.mail.test.example.com']
-       }, {
-           'domains': ['main.host.example.com'],
-           'domain': 'host.example.com',
-           'cert_name': 'tech_main'
-       }, {
-           'domains': ['main.host.example.com'],
-           'domain': 'host.example.com',
-           'cert_name': 'tech_main'
-       }, {
-           'domains': ['api.host.example.com'],
-           'domain': 'api.host.example.com',
-           'cert_name': 'webfront_api'
-       }, {
-           'domains': ['test.ox8.host.example.com'],
-           'domain': 'test.ox8.host.example.com',
-           'cert_name': 'webfront_test.ox8'
-       }, {
-           'domains': ['test_not_ox8.apps.host.example.com'],
-           'domain': 'test_not_ox8.apps.host.example.com',
-           'cert_name': 'webfront_test_not_ox8.apps'
-       }]
-
+            'domains': [],
+            'domain': 'tech.example.com',
+            'cert_name': 'tech_example_com'
+        }, {
+            'domain': 'mail.test.example.com',
+            'cert_name': 'client_example_com',
+            'domains': ['imap.mail.test.example.com', 'smtp.mail.test.example.com', 'webmail.mail.test.example.com']
+        }, {
+            'domains': ['main.host.example.com'],
+            'domain': 'host.example.com',
+            'cert_name': 'tech_main'
+        }, {
+            'domains': ['main.host.example.com'],
+            'domain': 'host.example.com',
+            'cert_name': 'tech_main'
+        }, {
+            'domains': ['api.host.example.com'],
+            'domain': 'api.host.example.com',
+            'cert_name': 'webfront_api'
+        }, {
+            'domains': ['test.ox8.host.example.com'],
+            'domain': 'test.ox8.host.example.com',
+            'cert_name': 'webfront_test.ox8'
+        }, {
+            'domains': ['test_not_ox8.apps.host.example.com'],
+            'domain': 'test_not_ox8.apps.host.example.com',
+            'cert_name': 'webfront_test_not_ox8.apps'
+        }]
     assert actual == expected
 
-   
+

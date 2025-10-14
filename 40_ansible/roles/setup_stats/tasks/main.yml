@@ -1,6 +1,7 @@
 ---
 - name: Configure la lecture des stats SMTP
   when: '"smtp" in group_names'
+  tags: [stats]
   block:
     - name: Crée l'utilisateur 'stats'
       ansible.builtin.include_role:
@@ -15,5 +16,3 @@
         name: includes/podman
     - name: Configure la publication sur Datagouv
       ansible.builtin.include_tasks: datagouv.yml
-  tags: [stats]
-

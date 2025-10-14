@@ -116,18 +116,18 @@ class FilterModule(object):
                         if dep not in platform:
                             raise AnsibleFilterError(
                                 f"platform '{pfname}' is missing '{dep}' property"
-                            ) 
+                            )
                     if not platform[prop] in platforms:
-                         print(pfname, prop, platform[prop])
-                         raise AnsibleFilterError(
-                             f"'{platform[prop]}' referenced as '{prop}' for platform '{pfname}' does not exist"
-                         )
+                        print(pfname, prop, platform[prop])
+                        raise AnsibleFilterError(
+                            f"'{platform[prop]}' referenced as '{prop}' for platform '{pfname}' does not exist"
+                        )
                     if pfname == env_name:
                         for context_id in context_ids:
                             if context_id not in platform['context_id_map']:
                                 raise AnsibleFilterError(
                                     f"context_id '{context_id}' does not exists for platform '{pfname}' in '{env_name}' context_id_map"
-                                )  
+                                )
                         for context_id in platform['context_id_map']:
                             if context_id not in context_ids:
                                 raise AnsibleFilterError(

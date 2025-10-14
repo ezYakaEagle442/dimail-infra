@@ -1,13 +1,13 @@
 ---
 - name: Vérifie qu'on doit lancer l'installation
   ansible.builtin.user:
-    name: pebble 
+    name: pebble
   check_mode: true
   register: pebble_exists
   tags: [always]
 
 - name: Debug
-  debug: 
+  ansible.builtin.debug:
     var: pebble_exists
   tags: [debug]
 
@@ -23,4 +23,3 @@
     container: "{{ container_name }}"
     user: "{{ container_user }}"
   tags: [always]
-

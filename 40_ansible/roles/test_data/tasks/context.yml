@@ -14,11 +14,11 @@
 - name: List domains for this context (+ defaultcontext for cid=1)
   ansible.builtin.set_fact:
     context_domains: "{{ mail_domains
-                         | selectattr('features', 'contains', 'webmail')
-                         | selectattr('ox_cluster', 'equalto', ox_name)
-                         | selectattr('context_id', 'equalto', context.id)
-                         | map(attribute = 'name')
-                         | list + ([] if context.id != '1' else ['defaultcontext']) }}" # noqa jinja[spacing]
+                        | selectattr('features', 'contains', 'webmail')
+                        | selectattr('ox_cluster', 'equalto', ox_name)
+                        | selectattr('context_id', 'equalto', context.id)
+                        | map(attribute = 'name')
+                        | list + ([] if context.id != '1' else ['defaultcontext']) }}" # noqa jinja[spacing]
   tags: [test_data]
 
 - name: "Create context : {{ context.id + ' - ' + context.name }}"

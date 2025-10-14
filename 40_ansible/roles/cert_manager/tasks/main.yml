@@ -2,7 +2,7 @@
 - name: Install selfsigned CA
   when: "features.use_selfsigned_ca"
   tags: [cert]
-  ansible.builtin.include_role: 
+  ansible.builtin.include_role:
     name: cert_self_signed
 
 - name: Launch tasks for certificates management
@@ -15,4 +15,3 @@
   loop_control:
     loop_var: cert_task
   tags: [cert, certvars]
-

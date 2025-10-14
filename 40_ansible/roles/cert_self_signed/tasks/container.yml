@@ -1,4 +1,4 @@
-- name: Ajoute le certificat root de pebble dans {{ container }} 
+- name: Ajoute le certificat root de pebble dans {{ container }}
   become: true
   become_user: "{{ user }}"
   tags: [always]

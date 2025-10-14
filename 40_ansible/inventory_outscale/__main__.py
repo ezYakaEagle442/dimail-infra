@@ -53,22 +53,22 @@ def get_instances_config(outscale_fcu):
 
 
 role_specific_tags = {
-  "sql_master":  [ "sql_server_id" ],
-  "imap_front":  [ "imap_sql" ],
-  "imap_store":  [ "imap_sql" ],
-  "smtp":        [ "smtp_sql" ],
-  "mx":          [ "smtp_sql" ],
-  "api_server":  [ "api_sql" ],
-  "ox":          [ "ox_sql", "ox_name", "ox_store" ],
-  "kube":        [ "kube_flavor" ],
-  "kube_worker": [ "control_plane" ],
+    "sql_master":  [ "sql_server_id" ],
+    "imap_front":  [ "imap_sql" ],
+    "imap_store":  [ "imap_sql" ],
+    "smtp":        [ "smtp_sql" ],
+    "mx":          [ "smtp_sql" ],
+    "api_server":  [ "api_sql" ],
+    "ox":          [ "ox_sql", "ox_name", "ox_store" ],
+    "kube":        [ "kube_flavor" ],
+    "kube_worker": [ "control_plane" ],
 }
 
 role_specific_lists = {
-  "ox":           [ "ox_params" ],
-  "backup_sql" :  [ "backup_sql_src" ],
-  "backup_mail" : [ "backup_mail_src" ],
-  "kubectl":      [ "kubes", "kube_app_names" ],
+    "ox":           [ "ox_params" ],
+    "backup_sql" :  [ "backup_sql_src" ],
+    "backup_mail" : [ "backup_mail_src" ],
+    "kubectl":      [ "kubes", "kube_app_names" ],
 }
 
 def build_inventory(instances, volumes):
@@ -168,8 +168,8 @@ def build_inventory(instances, volumes):
                         "kube": get_tag(instance, f"{kube_app_name}_kube"),
                         "services": get_tag_as_array(instance, f"{kube_app_name}_services"),
                         "targets": get_tag_as_array(instance, f"{kube_app_name}_targets"),
-                        "app": app, 
-                    } 
+                        "app": app,
+                    }
                 hostvars["kube_apps"] = kube_apps
 
             inventory.inventory["_meta"]["hostvars"][name] = hostvars

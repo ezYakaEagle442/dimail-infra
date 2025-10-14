@@ -27,14 +27,14 @@ def kube_oidc_config(groups, hostvars):
 
     res = {}
     secrets = wf_hostvars['ox8_secrets']
-    
+
     for name, kube_app in wf_hostvars["kube_apps"].items():
         if kube_app['app'] != 'ox8-oidc':
             continue
         if name not in secrets:
             raise Exception(f"Il me manque l'appli {name} dans ox8_secrets")
         if 'client_secret' not in secrets[name]:
-            raise Exception(f"Il me manque le client_secret dans l'appli {name} dans ox8_secrets") 
+            raise Exception(f"Il me manque le client_secret dans l'appli {name} dans ox8_secrets")
 
         host_domain = wf_hostvars["host_domain"]["name"]
         webmail_domain = f"{ name }.ox8-oidc.{ host_domain }"
