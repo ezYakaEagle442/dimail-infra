@@ -6,7 +6,9 @@ ignoreip = smtp.ox.numerique.gouv.fr
 {%- for ip in fail2ban_ignoreip_list %}
            {{ ip }}
 {% endfor %}
-
+{%- for ip in fail2ban_additional_ignoreip_list | default([]) %}
+           {{ ip }}
+{% endfor %}
 [dovecot-pop3imap]
 ignoreip = imap.ox.numerique.gouv.fr 
 {%- for ip in fail2ban_ignoreip_list %}

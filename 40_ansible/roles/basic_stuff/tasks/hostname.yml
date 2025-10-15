@@ -11,4 +11,5 @@
     mode: u=rw,g=r,o=r
     owner: root
     group: root
+  when: features.set_system_hosts
   tags: [system, hostname]
