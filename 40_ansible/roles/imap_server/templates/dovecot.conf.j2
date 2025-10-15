@@ -65,6 +65,13 @@ passdb {
   pass = yes
 }
 
+passdb {
+  driver = sql
+  args = /etc/dovecot/dovecot-sqlmaster.conf.ext
+  master = yes
+  pass = yes
+}
+
 {% if 'imap_front' in group_names or 'imap_store' in group_names %}
 
 {% if features.use_dimail_oidc %}
@@ -107,13 +114,6 @@ passdb {
 {% endfor %}
 {% endif %}
 
-
-passdb {
-  driver = sql
-  args = /etc/dovecot/dovecot-sqlmaster.conf.ext
-  master = yes
-  pass = yes
-}
 
 {% if features.use_keycloak_oidc or features.use_dimail_oidc %}
 passdb {

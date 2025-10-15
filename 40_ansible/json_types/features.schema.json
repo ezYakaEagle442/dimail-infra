@@ -51,6 +51,9 @@
     },
     "use_ox8_onboarding": {
       "type": "boolean"
+    },
+    "set_system_hosts": {
+      "type": "boolean"
     }
   },
   "required": [
@@ -66,7 +69,8 @@
     "use_dimail_oidc",
     "use_custom_login",
     "use_dimail_plugins",
-    "use_ox8_onboarding"
+    "use_ox8_onboarding",
+    "set_system_hosts"
   ],
   "additionalProperties": false
 }
