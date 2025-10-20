@@ -21,14 +21,15 @@ Les états de service non sauvegardés peuvent être reconstruits.
 
 | Composant                      | Stockage           | Données                                                         | Backup                                                                 |
 | ------------------------------ | ------------------ | --------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Webmail backend (Open-Xchange) | Filesystem         | cache, upload PJ, drive                                         | ×                                                                      |
 | Webmail backend (Open-Xchange) | MySQL (2 réplicas) | Comptes locaux, autres service (agenda, carnet d'adresse, …), … | `mysqldump` et `kopia` (1/j)                                           |
 | API                            | MySQL (2 réplicas) | Domaines                                                        | `mysqldump` et `kopia` (1/j)                                           |
-| cert-manager                   | Filesystem         | certificats, fragments de conf NGINX, postfix, dovecot          | ×                                                                      |
-| Mail server (Postfix)          | Filesystem         | Domaines                                                        | ×                                                                      |
+| cert-manager                   | Filesystem         | certificats, fragments de conf NGINX, postfix, dovecot          | ❌                                                                     |
+| Messagerie (OIDC)              | MySQL (2 replicas) | Sessions ProConnect                                             | `mysqldump` et `kopia` (1/j)                                           |
+| Mail server (Postfix)          | Filesystem         | Domaines                                                        | ❌                                                                     |
 | Mail server (Postfix)          | MySQL (2 réplicas) | alias, relay                                                    | `mysqldump` et `kopia` (1/j)                                           |
-| IMAP server (Dovecot)          | Filesystem         | emails, dossiers, …                                             | `rsync` 1/h et `kopia`                                                 |
-| IMAP server (Dovecot)          | MySQL (2 réplicas) | comptes                                                         | `mysqldump` et `kopia`                                                 |
+| IMAP server (Dovecot)          | Filesystem         | emails, dossiers, …                                             | `rsync` 1/h et `kopia` (1/j)                                           |
+| IMAP server (Dovecot)          | MySQL (2 réplicas) | comptes                                                         | `mysqldump` et `kopia` (1/j)                                           |
+| Indexation Solr (Dovecot)      | Filesystem         | indexations du contenu des mails (full-text)                    | ❌                                                                     |
 
 ## Architecture migration de domaine
 
