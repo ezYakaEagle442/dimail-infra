@@ -1,16 +1,17 @@
 ---
+- name: Vérifie que le user {{ username }} existe
+  ansible.builtin.user:
+    name: "{{ username }}"
+  check_mode: true
+  register: _container_user
+  failed_when: _container_user.state is not defined or _container_user.state != "present"
+  tags: [always]
+
 - name: Installe et configure Podman
   ansible.builtin.include_role:
     name: includes/podman
-  tags: [always]
-
-- name: Nettoie les anciennes configs
-  ansible.builtin.file:
-    path: /home/{{ username }}/.config/containers/{{ item }}
-    state: absent
-  with_items:
-    - containers.conf
-    - storage.conf
+  vars:
+    container_user: "{{ username }}"
   tags: [always]
 
 - name: Pull the container image "{{ container.image }}"
@@ -70,7 +71,7 @@
       delay: 2
       until: "result is not failed"
       environment:
-        XDG_RUNTIME_DIR: "/run/user/{{ container_user.uid }}"
+        XDG_RUNTIME_DIR: "/run/user/{{ _container_user.uid }}"
       become: true
       become_user: "{{ username }}"
       tags: [always]

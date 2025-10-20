@@ -1,18 +1,6 @@
 ---
-- name: Vérifie qu'on doit lancer l'installation
-  ansible.builtin.user:
-    name: pebble
-  check_mode: true
-  register: pebble_exists
-  tags: [always]
-
-- name: Debug
-  ansible.builtin.debug:
-    var: pebble_exists
-  tags: [debug]
-
 - name: Installe les certificats auto-signés sur la plateforme
-  when: pebble_exists.state is not defined or pebble_exists.state != "present"
+  when: container_name is not defined
   ansible.builtin.include_tasks: install.yml
   tags: [always]
 
