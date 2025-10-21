@@ -121,7 +121,7 @@ resource "openstack_networking_port_v2" "frontnet" {
 }
 
 resource "openstack_networking_floatingip_associate_v2" "public_ip_association" {
-  for_each = { for key, value in local.servers : key => value if value.public_ip != "" }
+  for_each = { for key, value in local.servers : key => value if var.networks[var.servers[key].network].is_public }
 
   floating_ip = each.value.public_ip
   region      = each.value.region
