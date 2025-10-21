@@ -1,7 +1,7 @@
 locals {
   vms_with_public_ip = {
-    for key, value in local.servers:
-      key => value if var.networks[value.network].is_public
+    for key, value in var.servers:
+      key => local.servers[key] if var.networks[value.network].is_public
   }
   frontnet_subnets_by_region = module.frontnet_subnets_addrs.network_cidr_blocks
   frontnet_network_id_by_region = {
