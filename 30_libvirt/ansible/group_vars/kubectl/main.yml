@@ -1,5 +1,6 @@
 kubes: "{{ groups['kube'] }}"
 kube_app_names: ['virtox8']
+kube_app_vars: {}
 
 virtox8_kube: "{{ groups['kube'].0 }}"
 virtox8_app: "ox8"
