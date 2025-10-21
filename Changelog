@@ -4,6 +4,8 @@ Nouveau dans la v0.0.7 (WIP):
   * Fix: les `reverse proxy` et `ingress` sont paramétrés pour accepter des requêtes d'au plus 256M
   * Nouveau: features.set_system_hosts permet d'activer/désactiver la configuration d'`/etc/hosts`
   * Nouveau: nouvelle variable (liste) fail2ban_additional_ignoreip_list ansible pour ajouter les hosts arbitraires dans la whitelist postfix de fail2ban
+  * Nouveau: activation des modèles de mail dans OX8 par défaut
+  * Nouveau: configuration du Token Lifetime dans le déploiement de dimail-oidc
 
 Nouveau dans la v0.0.6:
   * Changement: ox8_kube_secrets disparaît au profit de ox8_secrets qui intègre de nouvelles variables pour les templates ox8
