@@ -64,7 +64,7 @@
   tags: [imap, solr]
 
 - name: Configure lib usage in service env
-  ansible.builtin.lineinfile: 
+  ansible.builtin.lineinfile:
     path: /etc/default/solr.in.sh
     line: 'SOLR_OPTS="$SOLR_OPTS -Dsolr.config.lib.enabled=true"'
   tags: [imap, solr]

@@ -44,6 +44,7 @@ def kube_oidc_config(groups, hostvars):
             oidc = {
                 "client_id":       cfg['client_id'],
                 "client_secret":   secrets[name]['client_secret'],
+                "token_lifetime":  cfg['token_lifetime'],
                 "webmail_domain":  webmail_domain,
                 "failure_url":     cfg["failure_url"],
                 "url_after_logout":       "https://www.google.com",
@@ -64,6 +65,7 @@ def kube_oidc_config(groups, hostvars):
             oidc = {
                 "client_id":       name,
                 "client_secret":   secrets[name]['client_secret'],
+                "token_lifetime":  cfg['token_lifetime'],
                 "failure_url":     cfg["failure_url"],
                 "webmail_domain":  webmail_domain,
                 "url_after_logout":       f"{ base_url }",
@@ -98,6 +100,7 @@ def oidc_config(groups, hostvars):
         return {
             "client_id":       cfg["client_id"],
             "client_secret":   cfg["client_secret"],
+            "token_lifetime":  cfg['token_lifetime'],
             "webmail_domain":  cfg["webmail_domain"],
             "failure_url":     cfg["failure_url"],
             "url_after_logout":  "https://www.google.fr",
@@ -118,6 +121,7 @@ def oidc_config(groups, hostvars):
         return {
             "client_id":       cfg['ox7_client_id'],
             "client_secret":   cfg['ox7_client_secret'],
+            "token_lifetime":  cfg['token_lifetime'],
             "failure_url":     cfg["failure_url"],
             "webmail_domain":  cfg['webmail_domain'],
             "url_after_logout":       f"{ base_url }",

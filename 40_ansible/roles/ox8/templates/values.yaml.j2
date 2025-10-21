@@ -66,6 +66,7 @@ core-mw:
   uiSettings:
     io.ox/mail//features/unseenFolder: "true"
     io.ox/core//features/categories: "true"
+    io.ox/core//features/templates: "true"
 
   properties:
 {% if not features.use_ox8_onboarding %}
@@ -180,7 +181,7 @@ core-mw:
     com.openexchange.oidc.tryRecoverStoredTokens: "true"
     com.openexchange.oidc.contextLookupClaim: "email"
     com.openexchange.oidc.userLookupClaim: "email"
-    com.openexchange.oidc.oauthRefreshTime: "60000"
+    com.openexchange.oidc.oauthRefreshTime: "{{ 1000 * (kube_oidc[kube_app].token_lifetime / 4) | int}}"
     com.openexchange.mail.authType: "oauthbearer"
     com.openexchange.mail.transport.authType: "oauthbearer"
     com.openexchange.mail.secondary.authType: "oauthbearer"
