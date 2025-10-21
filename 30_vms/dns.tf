@@ -130,7 +130,7 @@ resource "ovh_domain_zone_record" "client_testing_SPF_record" {
 }
 
 data "local_file" "dkim_testing" {
-  filename = "${var.config_path}/assets/dkim_keys/testing.${var.host_domain}_ox2024.txt"
+  filename = "${var.config_path}/assets/dkim_keys/testing.${var.host_domain}_${var.dkim_selector}.txt"
 }
 
 locals {
@@ -141,7 +141,7 @@ locals {
 
 resource "ovh_domain_zone_record" "client_testing_DKIM_record" {
   zone      = data.ovh_domain_zone.host_domain.name
-  subdomain = "ox2024._domainkey.testing"
+  subdomain = "${var.dkim_selector}._domainkey.testing"
   fieldtype = "TXT"
   ttl       = var.ttl
   target    = local.dkim_testing
@@ -195,7 +195,7 @@ resource "ovh_domain_zone_record" "client_system_SPF_record" {
 }
 
 data "local_file" "dkim_system" {
-  filename = "${var.config_path}/assets/dkim_keys/system.${var.host_domain}_ox2024.txt" 
+  filename = "${var.config_path}/assets/dkim_keys/system.${var.host_domain}_${var.dkim_selector}.txt" 
 }
 
 locals {
@@ -206,7 +206,7 @@ locals {
 
 resource "ovh_domain_zone_record" "client_system_DKIM_record" {
   zone      = data.ovh_domain_zone.host_domain.name
-  subdomain = "ox2024._domainkey.system"
+  subdomain = "${var.dkim_selector}._domainkey.system"
   fieldtype = "TXT"
   ttl       = var.ttl
   target    = local.dkim_system
