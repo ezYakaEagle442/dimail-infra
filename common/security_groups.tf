@@ -372,3 +372,6 @@ output "sgrules_for_server" {
   value = local.sgrules_for_server
 }
 
+output "sgrules_for_sgname" {
+  value = local.sgrules_for_sgname
+}
