@@ -32,7 +32,7 @@
     body:
       name: "testing.{{ host_domain.name }}"
       delivery: virtual
-      features: 
+      features:
         - webmail
         - mailbox
       context_name: testing
@@ -79,4 +79,4 @@
   failed_when: api_testing_domain_fix_result.get('status') not in [200]
   changed_when: api_testing_domain_fix_result.get('status') == 200
   when: not ansible_check_mode
-  tags: [api, apidomain] 
+  tags: [api, apidomain]

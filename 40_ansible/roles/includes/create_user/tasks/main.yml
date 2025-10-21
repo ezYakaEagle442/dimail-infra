@@ -32,6 +32,9 @@
     path: "~/.bashrc"
     line: "export XDG_RUNTIME_DIR=/run/user/$(id -u)"
     create: true
+    owner: "{{ system_username }}"
+    group: "{{ system_username }}"
+    mode: u=rw,g=r,o=r
   become: true
   become_user: "{{ system_username }}"
   when: system_linger | default(true)
