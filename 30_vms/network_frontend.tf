@@ -1,5 +1,8 @@
 locals {
-  vms_with_public_ip         = { for key, value in local.servers : key => value if can(value.public_ip) }
+  vms_with_public_ip = {
+    for key, value in local.servers:
+      key => value if var.networks[value.network].is_public
+  }
   frontnet_subnets_by_region = module.frontnet_subnets_addrs.network_cidr_blocks
   frontnet_network_id_by_region = {
     for region in local.regions : upper(region) => [for network in ovh_cloud_project_network_private.frontnet[region].regions_attributes : network.openstackid if network.region == region][0]
