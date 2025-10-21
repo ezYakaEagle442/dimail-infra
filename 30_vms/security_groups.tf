@@ -10,6 +10,10 @@ locals {
   ]...)
 }
 
+output "ovh_secgroups" {
+  value = local.ovh_secgroups
+}
+
 resource "openstack_networking_secgroup_v2" "secgroup" {
   for_each    = local.ovh_secgroups
   name        = each.key #"${each.value.name}-${each.value.region}"
