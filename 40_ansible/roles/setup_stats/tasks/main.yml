@@ -14,5 +14,8 @@
     - name: Installe et configure Podman
       ansible.builtin.include_role:
         name: includes/podman
+      vars:
+        container_user: stats
+        container_group: adm
     - name: Configure la publication sur Datagouv
       ansible.builtin.include_tasks: datagouv.yml
