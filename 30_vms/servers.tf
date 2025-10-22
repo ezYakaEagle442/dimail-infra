@@ -113,12 +113,12 @@ locals {
         } : {},
         contains(server.roles, "kubectl") ? {
           "kubes": join(",", var.servers[name].kubes),
-        } : {},
-        contains(server.roles, "kube_worker") ? {
-          "control_plane": var.servers[name].control_plane,
           "kube_app_names" : join(",", flatten([for ap_name, app in var.kube_apps :
             contains(var.servers[name].kubes, app.kube) ? [ap_name] : []
           ]))
+        } : {},
+        contains(server.roles, "kube_worker") ? {
+          "control_plane": var.servers[name].control_plane,
         } : {},
         contains(server.roles, "kubectl") ? merge(flatten([
           for ap_name, app in var.kube_apps :
