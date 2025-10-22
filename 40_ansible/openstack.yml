@@ -16,7 +16,7 @@ compose:
   priv_fqdn: openstack.metadata.priv_fqdn|default('')
   ansible_ssh_host: openstack.metadata.ssh|default('')
   tech_fqdn: openstack.metadata.ssh|default('')
-  hostname: openstack.metadata.hostname|default(inventory_hostname)
+  hostname: openstack.metadata.hostname|default('none-of-my-business')
   # OX Parameters
   ox_name: 'openstack.metadata.ox_name if "ox_name" in openstack.metadata else ""'
   ox_store: 'openstack.metadata.ox_store if "ox_store" in openstack.metadata else ""'
