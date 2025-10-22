@@ -14,7 +14,7 @@ compose:
   inventory_groups: openstack.metadata.roles|default('norole')|split(',') + [openstack.metadata.env_name|default('other')]
   private_ip: openstack.addresses["backend-network"][0].addr if 'backend-network' in openstack.addresses else ''
   priv_fqdn: openstack.metadata.priv_fqdn|default('noprivip')
-  ansible_ssh_host: openstack.metadata.ssh|default('nossh')
+  ansible_ssh_host: openstack.metadata.priv_fqdn|default('nossh')
   tech_fqdn: openstack.metadata.ssh|default('nossh')
   hostname: openstack.metadata.hostname|default('none-of-my-business')
   # OX Parameters
