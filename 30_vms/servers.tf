@@ -109,22 +109,22 @@ locals {
           "${app_name}_services" => join(",", app.services)
         } : {},
         contains(server.roles, "kube") ? {
-          "kube_flavor": server.kube_flavor,
+          "kube_flavor": var.servers[name].kube_flavor,
         } : {},
         contains(server.roles, "kubectl") ? {
-          "kubes": server.kubes,
+          "kubes": join(",", var.servers[name].kubes),
         } : {},
         contains(server.roles, "kube_worker") ? {
-          "control_plane": server.control_plane,
-          "kube_app_names" : join(",", flatten([for name, app in var.kube_apps :
-            contains(server.kubes, app.kube) ? [name] : []
+          "control_plane": var.servers[name].control_plane,
+          "kube_app_names" : join(",", flatten([for ap_name, app in var.kube_apps :
+            contains(var.servers[name].kubes, app.kube) ? [ap_name] : []
           ]))
         } : {},
         contains(server.roles, "kubectl") ? merge(flatten([
-          for name, app in var.kube_apps :
-          contains(server.kubes, app.kube) ?
-          [{ "${name}_app" = app.app
-          "${name}_kube" = app.kube }] : []
+          for ap_name, app in var.kube_apps :
+          contains(var.servers[name].kubes, app.kube) ?
+          [{ "${ap_name}_app" = app.app
+          "${ap_name}_kube" = app.kube }] : []
         ])...) : {},
         {
           for ox8_name, cluster in var.ox8_clusters:
