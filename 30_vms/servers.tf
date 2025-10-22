@@ -76,6 +76,56 @@ locals {
           "ox_store" : server.ox_store,
           "ox_params" : join(",", server.ox_params),
         } : {},
+        contains(server.roles, "webfront") ? {
+          "kube_apps" : join(",", [for app_name, app in var.kube_apps : app_name]),
+        } : {},
+        contains(server.roles, "webfront") ? {
+          for app_name, app in var.kube_apps :
+          "${app_name}_access" => contains(local.all_kubes, app.kube) ? "internal" : "external"
+        } : {},
+        # on ajoute le nom de l'app
+        contains(server.roles, "webfront") ? { 
+          for app_name, app in var.kube_apps :
+          "${app_name}_app" => app.app
+        } : {},
+        # on ajoute l de sources_cidr des kube_apps
+        contains(server.roles, "webfront") ? {
+          for app_name, app in var.kube_apps :
+          "${app_name}_source_cidrs" => can(join(",", app.source_cidrs)) ? join(",", app.source_cidrs) : ""
+        } : {},
+        # on ajoute le kube host des kube_app
+        contains(server.roles, "webfront") ? {
+          for app_name, app in var.kube_apps :
+          "${app_name}_kube" => app.kube
+        } : {},
+        # on ajoute les targets
+        contains(server.roles, "webfront") ? {
+          for app_name, app in var.kube_apps :
+          "${app_name}_targets" => join(",", app.targets)
+        } : {},
+        # on ajoute les services
+        contains(server.roles, "webfront") ? {
+          for app_name, app in var.kube_apps :
+          "${app_name}_services" => join(",", app.services)
+        } : {},
+        contains(server.roles, "kube") ? {
+          "kube_flavor": server.kube_flavor,
+        } : {},
+        contains(server.roles, "kubectl") ? {
+          "kubes": server.kubes,
+        } : {},
+        contains(server.roles, "kube_worker") ? {
+          "control_plane": server.control_plane,
+          "kube_app_names" : join(",", flatten([for name, app in var.kube_apps :
+            contains(server.kubes, app.kube) ? [name] : []
+          ]))
+        } : {},
+        contains(server.roles, "kubectl") ? merge(flatten([
+          for name, app in var.kube_apps :
+          contains(server.kubes, app.kube) ?
+          [{ "${name}_app" = app.app
+          "${name}_kube" = app.kube }] : []
+        ])...) : {},
         {
           for ox8_name, cluster in var.ox8_clusters:
             "${ox8_name}_access" => "external"
