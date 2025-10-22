@@ -31,7 +31,7 @@ compose:
   ox_sql: 'openstack.metadata.ox_sql if "ox_sql" in openstack.metadata else ""'
   sql_server_id: 'openstack.metadata.sql_server_id if "sql_server_id" in openstack.metadata else ""'
   # OX8 clusters
-  ox8_clusters: '[] if openstack.metadata.ox8_clusters == "" else (openstack.metadata.ox8_clusters|split(","))'
+  ox8_clusters: openstack.metadata.ox8_clusters|default('')|split(",")
 keyed_groups:
   - key: inventory_groups
 leading_separator: false
