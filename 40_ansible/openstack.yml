@@ -11,11 +11,11 @@ inventory_hostname: name
 
 compose:
   is_public: true
-  inventory_groups: openstack.metadata.roles|default('')|split(',') + [openstack.metadata.env_name]
+  inventory_groups: openstack.metadata.roles|default('norole')|split(',') + [openstack.metadata.env_name]
   private_ip: openstack.addresses["backend-network"][0].addr if 'backend-network' in openstack.addresses else ''
-  priv_fqdn: openstack.metadata.priv_fqdn|default('')
-  ansible_ssh_host: openstack.metadata.ssh|default('')
-  tech_fqdn: openstack.metadata.ssh|default('')
+  priv_fqdn: openstack.metadata.priv_fqdn|default('noprivip')
+  ansible_ssh_host: openstack.metadata.ssh|default('nossh')
+  tech_fqdn: openstack.metadata.ssh|default('nossh')
   hostname: openstack.metadata.hostname|default('none-of-my-business')
   # OX Parameters
   ox_name: 'openstack.metadata.ox_name if "ox_name" in openstack.metadata else ""'
@@ -31,7 +31,7 @@ compose:
   ox_sql: 'openstack.metadata.ox_sql if "ox_sql" in openstack.metadata else ""'
   sql_server_id: 'openstack.metadata.sql_server_id if "sql_server_id" in openstack.metadata else ""'
   # OX8 clusters
-  ox8_clusters: openstack.metadata.ox8_clusters|default('')|split(",")
+  ox8_clusters: openstack.metadata.ox8_clusters|default('nocluster')|split(",")
 keyed_groups:
   - key: inventory_groups
 leading_separator: false
