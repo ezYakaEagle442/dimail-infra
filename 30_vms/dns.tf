@@ -216,3 +216,26 @@ resource "ovh_domain_zone_record" "client_system_DKIM_record" {
     ]
   }
 }
+
+# We make a CNAME in host_domain for k8s
+
+locals {
+  apps_dns = merge([
+    for app_name, app in var.kube_apps:
+      contains(local.all_kubes, app.kube) ?
+        { "${app_name}.${app.app}" : "webmail.${var.tech_domain}.",
+          "${app_name}.${app.app}.priv" : "${app.kube}.priv.${var.host_domain}." } :
+        { "${app_name}.${app.app}" : app.kube }
+  ]...)
+
+}
+
+resource "ovh_domain_zone_record" "apps" {
+  for_each  = local.apps_dns
+  zone      = data.ovh_domain_zone.host_domain.name
+  subdomain = each.key
+  fieldtype = "CNAME"
+  ttl       = var.ttl
+  target    = each.value
+}
+
