@@ -32,6 +32,10 @@ compose:
   sql_server_id: 'openstack.metadata.sql_server_id if "sql_server_id" in openstack.metadata else ""'
   # OX8 clusters
   ox8_clusters: openstack.metadata.ox8_clusters|default('nocluster')|split(",")
+  # Kubisme
+  control_plane: openstack.metadata.control_plane|default('')
+  kube_apps: openstack.metadata.kube_apps|default('')
+  kube_flavor: openstack.metadata.kube_flavor|default('')
 keyed_groups:
   - key: inventory_groups
 leading_separator: false
