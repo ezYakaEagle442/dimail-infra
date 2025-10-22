@@ -34,8 +34,8 @@ compose:
   ox8_clusters: openstack.metadata.ox8_clusters|default('nocluster')|split(",")
   # Kubisme
   control_plane: openstack.metadata.control_plane|default('')
-  kube_apps: openstack.metadata.kube_apps|default('')
   kube_flavor: openstack.metadata.kube_flavor|default('')
+  kubes: openstack.metadata.kubes|default('')|split(",")
 keyed_groups:
   - key: inventory_groups
 leading_separator: false

@@ -2,5 +2,27 @@
 - name: Set facts # noqa no-free-form
   when: "'ovh' in group_names and 'webfront' in group_names"
   ansible.builtin.set_fact:
+    kube_apps: "{{ dimail_code.kube_apps_for_ovh(hostvars[inventory_hostname]) }}"
     ox8_access: "{{ dimail_code.ox8_access_for_ovh(hostvars[inventory_hostname]) }}"
+  tags: [always]
+
+- name: Set facts (kube_app_names)
+  when: "'ovh' in group_names and 'kubectl' in group_names"
+  ansible.builtin.set_fact:
+    kube_app_names: "{{ openstack['metadata']['kube_app_names']|split(',') }}"
+  tags: [always]
+
+- name: Set facts (kube_app_facts)
+  when: "'ovh' in group_names and 'kubectl' in group_names"
+  ansible.builtin.set_fact:
+    kube_app_facts: "{{ dimail_code.kube_app_facts_for_ovh(hostvars[inventory_hostname]) }}"
+  tags: [always]
+
+- name: Set facts (the facts in kube_app_facts)
+  when: "'ovh' in group_names and 'kubectl' in group_names"
+  ansible.builtin.set_fact:
+    "{{ fact.key }}": "{{ fact.value }}"
+  with_items: "{{ kube_app_facts | dict2items }}"
+  loop_control:
+    loop_var: fact
   tags: [always]
