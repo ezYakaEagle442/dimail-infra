@@ -12,7 +12,7 @@ command[check_systemd_ox]=/usr/lib/nagios/plugins/check_systemd -u open-xchange
 command[check_disk_/]=/usr/lib/nagios/plugins/check_disk -w 20% -c 10% -p /
 {% if in_ovh %}
 {% for vol in openstack.volumes %}
-command[check_disk_{{ vol.metadata.mount_dir }}]=/usr/lib/nagios/plugins/check_disk -w 20% -c 10% -u GB -p {{ vol.metadata.mount_dir }}
+command[check_disk_{{ openstack.metadata['mount_'+vol.attachments[0].id] }}]=/usr/lib/nagios/plugins/check_disk -w 20% -c 10% -u GB -p {{ openstack.metadata['mount_'+vol.attachments[0].id] }}
 {% endfor %}
 {% endif %}
 {% if in_outscale %}
