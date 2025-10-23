@@ -24,6 +24,7 @@ locals {
       image = server.image
       size = server.size
       public_ip = local.server_public_ip[name]
+      is_public = var.networks[server.network].is_public
       sql_server_id = can(server.sql_server_id) ? server.sql_server_id : ""
       api_sql = can(server.api_sql) ? server.api_sql : ""
       imap_sql = can(server.imap_sql) ? server.imap_sql : ""
@@ -160,8 +161,11 @@ ssh_authorized_keys:%{for name, ssh_public_key in local.ssh_authorized_keys}
 EOF
 
   tags = concat([for r in each.value.roles : "rle-${r}"], ["archi-mecol", "hosting-ovh", "env-${var.env.name}"])
-  network {
-    port = openstack_networking_port_v2.frontnet[each.key].id
+  dynamic "network" {
+    for_each = flatten([ each.value.is_public ? [ "oui" ] : [] ])
+    content {
+      port = openstack_networking_port_v2.frontnet[each.key].id
+    }
   }
 
   lifecycle {

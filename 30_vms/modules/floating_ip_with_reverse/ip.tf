@@ -9,6 +9,6 @@ resource "openstack_networking_floatingip_v2" "ip" {
   region = var.region
 
   lifecycle {
-    prevent_destroy = true
+#    prevent_destroy = true
   }
 }
