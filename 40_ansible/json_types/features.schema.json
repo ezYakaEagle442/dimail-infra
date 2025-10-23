@@ -53,6 +53,8 @@
       "type": "boolean"
     },
     "set_system_hosts": {
+      "type": "boolean"
+    },
     "publish_stats_to_datagouv": {
       "type": "boolean"
     }
