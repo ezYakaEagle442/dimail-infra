@@ -8,11 +8,17 @@ locals {
 
   # For each server, the associated ip_ranges (private_ip/32 + maybe public_ip/32)
   # eg: <server_name> => [ private_ip/32, public_ip/32 ]
+  ip_for_ipname = merge(flatten([
+    for server_name, server in var.servers: [
+      { "private_ip:${server_name}": "${local.server_private_ip[server_name]}/32" },
+      var.networks[server.network].is_public ? [ { "public_ip:${server_name}": "${local.server_public_ip[server_name]}/32" } ] : []
+    ]
+  ])...)
   ip_ranges_for_server = {
     for server_name, server in var.servers :
     server_name => flatten([
-      "${local.server_private_ip[server_name]}/32",
-      local.server_public_ip[server_name] != "" ? [ "${local.server_public_ip[server_name]}/32" ] : []
+      "private_ip:${server_name}",
+      var.networks[server.network].is_public ? [ "public_ip:${server_name}" ] : []
     ])
   }
 
@@ -251,7 +257,7 @@ locals {
   # The port is splitted in port_min and port_max instead of "<port_min>-<port_max>"
 
   # 1. iprules_for_all -> sgrules_for_all
-  sgrules_for_all = distinct([
+  _sgrules_for_all = distinct([
     for rule in local.iprules_for_all : {
       port      = rule.port
       port_min  = strcontains(rule.port, "-") ? split("-", rule.port)[0] : rule.port
@@ -268,8 +274,22 @@ locals {
     }
   ])
 
+  sgrules_for_all = [
+    for rule in local._sgrules_for_all : {
+      port      = rule.port
+      port_min  = rule.port_min
+      port_max  = rule.port_max
+      ip_ranges = [
+        for ip in rule.ip_ranges:
+          contains(keys(local.ip_for_ipname), ip) ? local.ip_for_ipname[ip] : ip
+      ]
+      name      = rule.name
+      proto     = rule.proto
+    }
+  ]
+
   # 2. iprules_for_role -> sgrules_for_role
-  sgrules_for_role = {
+  _sgrules_for_role = {
     for role_name, rules in local.iprules_for_role :
     role_name => distinct([
       for rule in rules : {
@@ -289,8 +309,25 @@ locals {
     ])
   }
 
+  sgrules_for_role = {
+    for role_name, rules in local._sgrules_for_role:
+    role_name => [
+      for rule in rules : {
+        port      = rule.port
+        port_min  = rule.port_min
+        port_max  = rule.port_max
+        ip_ranges = [
+          for ip in rule.ip_ranges:
+            contains(keys(local.ip_for_ipname), ip) ? local.ip_for_ipname[ip] : ip
+        ]
+        name      = rule.name
+        proto     = rule.proto
+      }
+    ]
+  }
+
   # 3. iprules_for_kube -> sgrules_for_kube
-  sgrules_for_kube = {
+  _sgrules_for_kube = {
     for kube_name, rules in local.iprules_for_kube :
     kube_name => distinct([
       for rule in rules : {
@@ -310,9 +347,26 @@ locals {
     ])
   }
 
+  sgrules_for_kube = {
+    for kube_name, rules in local._sgrules_for_kube:
+    kube_name => [
+      for rule in rules : {
+        port      = rule.port
+        port_min  = rule.port_min
+        port_max  = rule.port_max
+        ip_ranges = [
+          for ip in rule.ip_ranges:
+            contains(keys(local.ip_for_ipname), ip) ? local.ip_for_ipname[ip] : ip
+        ]
+        name      = rule.name
+        proto     = rule.proto
+      }
+    ]
+  }
+
   # 4. sgrules_for_server
   # eg: <server_name> => [ { proto, ip_ranges, port } ... ]
-  sgrules_for_server = {
+  _sgrules_for_server = {
     for name, rules in local.iprules_for_server :
     name => distinct([
       for rule in rules : {
@@ -330,6 +384,23 @@ locals {
         proto = rule.proto
       }
     ])
+  }
+
+  sgrules_for_server = {
+    for name, rules in local._sgrules_for_server :
+    name => [
+      for rule in rules : {
+        port      = rule.port
+        port_min  = rule.port_min
+        port_max  = rule.port_max
+        ip_ranges = [
+          for ip in rule.ip_ranges:
+            contains(keys(local.ip_for_ipname), ip) ? local.ip_for_ipname[ip] : ip
+        ]
+        name      = rule.name
+        proto     = rule.proto
+      }
+    ]
   }
 
   # Used when we will have multiple security groups for each server,
@@ -368,10 +439,3 @@ output "rules_for_server" {
   value = local.rules_for_server
 }
 
-output "sgrules_for_server" {
-  value = local.sgrules_for_server
-}
-
-output "sgrules_for_sgname" {
-  value = local.sgrules_for_sgname
-}

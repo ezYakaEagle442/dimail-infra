@@ -3,9 +3,9 @@
 locals {
   # Those locals are to be computed in the provider-specific part.
 
-  # For each server having a public_ip:
+  # For each server having a public IP address:
   # server_public_ip[<server_name>] = "1.2.3.4"
-  # server_public_ip[<server_name>] = "" if not a public_ip server
+  # server_public_ip[<server_name>] = "" if not a public IP server
   server_public_ip = {
     for server_name, server in var.servers :
       server_name => var.networks[server.network].is_public ? module.public_ips[server_name].ip : ""
