@@ -47,10 +47,9 @@ features:
   use_keycloak_oidc: false
   # will setup the oidc instance of OX to use an oidc OP provided by keycloak, need
   # some customization in direct_oidc.yml to setup the various secrets and urls
-  use_dimail_plugins: false
-  # will deploy 
   use_custom_login: false
-  
+  use_ox8_onboarding: false 
+  set_system_hosts: true
   
 
 # default_webmail, possible values:
@@ -61,3 +60,6 @@ default_webmail: "virtox8"
 # By default, the plugins list is empty
 plugins:
   web: []
+
+
+kube_app_vars: {}
