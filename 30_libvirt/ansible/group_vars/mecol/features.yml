@@ -50,6 +50,7 @@ features:
   use_custom_login: false
   use_ox8_onboarding: false 
   set_system_hosts: true
+  publish_stats_to_datagouv: false
   
 
 # default_webmail, possible values:
