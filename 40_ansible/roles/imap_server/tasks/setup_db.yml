@@ -110,6 +110,14 @@
             AND column_name = 'store_name'
             AND table_schema = 'dovecot'
         update_query: "ALTER TABLE users ADD COLUMN store_name VARCHAR(40)"
+      - name: "Add 'quota' column to table 'users'"
+        need_query: >
+          SELECT count(*) = 0 as update_needed
+          FROM information_schema.columns
+          WHERE table_name = 'users'
+            AND column_name = 'quota'
+            AND table_schema = 'dovecot'
+        update_query: "ALTER TABLE users ADD COLUMN quota VARCHAR(20)"
   tags: [imap, imapdb]
 
 # The 'need_query' is a query that does return a single line with a single column named

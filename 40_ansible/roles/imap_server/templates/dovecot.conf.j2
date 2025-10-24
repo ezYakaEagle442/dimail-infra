@@ -14,6 +14,9 @@ mail_plugins = virtual
 {% if 'imap_store' in group_names and using_role.solr %}
 mail_plugins = $mail_plugins fts fts_solr
 {% endif %}
+{% if features.use_imap_quota %}
+mail_plugins = $mail_plugins quota
+{% endif %}
 
 default_process_limit = 100
 namespace inbox {
@@ -208,6 +211,9 @@ local_name {{ domain.imap_domain }} {
 default_process_limit = 100
 
 protocol imap {
+{% if features.use_imap_quota %}
+  mail_plugins = $mail_plugins imap_quota
+{% endif %}
   imap_capability = +XDOVECOT
   mail_max_userip_connections = 50
 }
@@ -242,6 +248,15 @@ protocol sieve {
 plugin {
   sieve = file:/var/mail/sieve/%d/%2n/%n;active=/var/mail/sieve/%d/%2n/%n/active
 
+{% if features.use_imap_quota %}
+  quota = maildir:User quota
+  quota_rule = *:ignore
+  quota_rule2 = Trash:storage=+100M
+  quota_status_success = DUNNO
+  quota_status_nouser = DUNNO
+  quota_status_overquota = "552 5.2.2 Boîte mail pleine"
+
+{% endif %}
 {% if using_role.solr %}
   fts = solr
   fts_solr = url=http://{{ hostvars[groups['solr'].0].priv_fqdn }}:8983/solr/dovecot/

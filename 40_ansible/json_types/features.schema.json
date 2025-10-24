@@ -54,6 +54,9 @@
     },
     "set_system_hosts": {
       "type": "boolean"
+    },
+    "use_imap_quota": {
+      "type": "boolean"
     }
   },
   "required": [
@@ -70,7 +73,8 @@
     "use_custom_login",
     "use_dimail_plugins",
     "use_ox8_onboarding",
-    "set_system_hosts"
+    "set_system_hosts",
+    "use_imap_quota"
   ],
   "additionalProperties": false
 }
