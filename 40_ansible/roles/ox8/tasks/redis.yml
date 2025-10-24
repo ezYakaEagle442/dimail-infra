@@ -27,19 +27,15 @@
       when: "not ansible_check_mode"
       changed_when: not helm_redis_upgrade.status == "Already deploy"
 
-    - name: Setup base dir for apps (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+    - name: Crée le répertoire {{ app_basedir }}
       ansible.builtin.file:
-        name: "/home/kube_{{ kube }}/{{ item }}"
+        name: "{{ app_basedir }}"
         state: directory
         owner: "kube_{{ kube }}"
         group: "kube_{{ kube }}"
         mode: u=rwx,g=rx,o=
-      with_items:
-        - "apps"
-        - "apps/{{ kube_app }}"
-        - "apps/{{ kube_app }}/extra"
-        - "apps/{{ kube_app }}/extra/templates"
-      tags: [kube_apps, ox8]
+        recurse: true
+      tags: [always]
 
     - name: Download OX8 charts (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       ansible.builtin.unarchive:

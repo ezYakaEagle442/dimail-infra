@@ -1,10 +1,10 @@
 {
- "$id": "file://{{ playbook_dir }}/json_types/list_of_emails.schema.json",
- "$schema": "https://json-schema.org/draft/2020-12/schema",
- "type": "array",
+  "$id": "file://{{ playbook_dir }}/json_types/list_of_emails.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
   "items": {
-   "$ref": "./email.schema.json"
+    "$ref": "./email.schema.json"
   },
- "minItems": 1
+  "minItems": 1
 }
 

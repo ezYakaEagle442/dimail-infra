@@ -11,11 +11,11 @@ def cert_info_tech_domain(tech_domain, groups, hostvars):
         subdomains.append('soap')
 
     oidc = False
-    
+
     for hostvar in hostvars.values():
-      if 'ox_params' in hostvar:
-        if 'oidc' in hostvar['ox_params']:
-          oidc = True
+        if 'ox_params' in hostvar:
+            if 'oidc' in hostvar['ox_params']:
+                oidc = True
     if oidc:
         subdomains.append('oidc')
 
@@ -78,7 +78,7 @@ def cert_info(groups, hostvars):
     # host certs
     for host in groups['cert_manager'] + groups['cert_user']:
         if hostvars[host]['is_public']:
-            certs.append(cert_info_host(hostvars[host])) 
+            certs.append(cert_info_host(hostvars[host]))
 
     # api domain
     certs.append(cert_info_app('api', host_domain))

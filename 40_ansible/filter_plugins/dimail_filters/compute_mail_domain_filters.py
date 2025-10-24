@@ -25,7 +25,7 @@ class FilterModule(object):
                 if "webmail" in client_domain["features"]:
                     client_domain['proxy_ox_cluster'] = client_domain.get('proxy_ox_cluster', platform['ox_cluster_map'][client_domain['ox_cluster']])
                     client_domain['proxy_context_id'] = client_domain.get('proxy_context_id', platform['context_id_map'][client_domain['context_id']])
-        
+
         if 'proxy_to' in client_domain or 'proxy_from' in client_domain:
             if 'webmail' in client_domain["features"]:
                 if not 'proxy_context_id' in client_domain:
@@ -36,7 +36,7 @@ class FilterModule(object):
         # we can't do this consistency check before
         if 'proxy_to' in client_domain and 'proxy_from' in client_domain:
             raise AnsibleFilterError(f"error: proxy_to and proxy_from for {client_name} ? Only Chuck Norris can make it happen.")
-        
+
         # if we think about it, proxy_to is a nice shorcut for platform and proxy_from swap.
         if 'proxy_to' in client_domain:
             client_domain['platform'], client_domain['proxy_from'] = client_domain['proxy_to'], client_domain['platform']
@@ -52,7 +52,7 @@ class FilterModule(object):
             if master['platform']==platform:
                 return master
         raise AnsibleFilterError(f"error: master password is missing for {platform}, see group_vars/all/masters.yml")
- 
+
     def compute_mail_domain(self, client_domain, platforms, masters, env_name):
         if "__dimail_check" not in client_domain:
             raise AnsibleFilterError("error: client_domain has not been filtered with dimail_check_client_domain")

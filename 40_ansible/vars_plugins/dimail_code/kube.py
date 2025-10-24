@@ -9,4 +9,4 @@ def kubes_info(groups, hostvars):
             kube_info['workers'].append(worker_name)
         kube_info['nb_hosts'] = len(kube_info['workers'])+1
         res[kube_name] = kube_info
-    return res 
+    return res

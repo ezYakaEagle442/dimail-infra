@@ -1,47 +1,17 @@
 ---
-- name: Install podman
-  ansible.builtin.apt:
-    package:
-      - podman
-      - containers-storage
-      - acl
-    cache_valid_time: 600
-    state: latest
+- name: Vérifie que le user {{ username }} existe
+  ansible.builtin.user:
+    name: "{{ username }}"
+  check_mode: true
+  register: _container_user
+  failed_when: _container_user.state is not defined or _container_user.state != "present"
   tags: [always]
 
-- name: Create podman container configuration directory
-  ansible.builtin.file:
-    path: "/home/{{ username }}/.config/containers"
-    state: directory
-    mode: u=rwx,g=rx,o=rx
-    owner: "{{ username }}"
-    group: "{{ username }}"
-  tags: [always]
-
-- name: Install the storage.conf file
-  ansible.builtin.copy:
-    src: "storage.conf"
-    dest: "/home/{{ username }}/.config/containers/storage.conf"
-    owner: "{{ username }}"
-    group: "{{ username }}"
-    mode: u=rw,g=r,o=r
-  register: copy_storage_conf
-  tags: [always]
-
-- name: Install the containers.conf file
-  ansible.builtin.copy:
-    src: "containers.conf"
-    dest: "/home/{{ username }}/.config/containers/containers.conf"
-    owner: "{{ username }}"
-    group: "{{ username }}"
-    mode: u=rw,g=r,o=r
-  tags: [always]
-
-- name: Remove libpod db file if too old # noqa no-handler
-  when: copy_storage_conf.changed
-  ansible.builtin.file:
-    dest: "/home/{{ username }}/.local/share/containers/storage/libpod/bolt_state.db"
-    state: absent
+- name: Installe et configure Podman
+  ansible.builtin.include_role:
+    name: includes/podman
+  vars:
+    container_user: "{{ username }}"
   tags: [always]
 
 - name: Pull the container image "{{ container.image }}"
@@ -101,7 +71,7 @@
       delay: 2
       until: "result is not failed"
       environment:
-        XDG_RUNTIME_DIR: "/run/user/{{ container_user.uid }}"
+        XDG_RUNTIME_DIR: "/run/user/{{ _container_user.uid }}"
       become: true
       become_user: "{{ username }}"
       tags: [always]

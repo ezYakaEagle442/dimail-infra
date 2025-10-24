@@ -32,13 +32,13 @@ def platforms():
 @pytest.fixture
 def client_contexts():
     return [{
-      "id": "1",
-      "cluster": "cluster_pf1",
-      "name": "dinum",
-      "tags": ["early_adopter", "rapid_release"],
-      "access_combination": "groupware_premium",
-      "admin_username": "ox_admin_username",
-      "admin_password": "ox_admin_password",
+        "id": "1",
+        "cluster": "cluster_pf1",
+        "name": "dinum",
+        "tags": ["early_adopter", "rapid_release"],
+        "access_combination": "groupware_premium",
+        "admin_username": "ox_admin_username",
+        "admin_password": "ox_admin_password",
     }]
 
 def test_empty_client_domain():
@@ -143,7 +143,7 @@ def test_proxy_dependency_proxy_to(client_domain):
 
     with pytest.raises(AnsibleFilterError) as exception:
         check_vars.check_client_domain(proxy_to)
-    assert "is missing" in str(exception.value) 
+    assert "is missing" in str(exception.value)
 
     proxy_to['proxy_context_id']="1"
 
@@ -156,7 +156,7 @@ def test_proxy_dependency_proxy_to(client_domain):
     with pytest.raises(AnsibleFilterError) as exception:
         check_vars.check_client_domain(proxy_from)
     assert "is missing" in str(exception.value)
-    
+
     proxy_from['proxy_context_id']="1"
 
     with pytest.raises(AnsibleFilterError) as exception:
@@ -168,12 +168,12 @@ def test_check_platforms(platforms,client_contexts):
 
     # check_platforms return the platforms object unmodified
     checked_platforms = check_vars.check_platforms(platforms, client_contexts, env_name)
-    assert checked_platforms==platforms 
+    assert checked_platforms==platforms
 
     # check_platforms detects a missing proxy_to dependency
     pfs = deepcopy(platforms)
     pfs['pf1']['proxy_to']='pf3'
-    pfs['pf1']['context_id_map']={"1":"1"} 
+    pfs['pf1']['context_id_map']={"1":"1"}
     with pytest.raises(AnsibleFilterError) as exception:
         check_vars.check_platforms(pfs, client_contexts, env_name)
     assert "platform 'pf1' is missing 'ox_cluster_map'" in str(exception.value)
@@ -198,7 +198,7 @@ def test_check_platforms(platforms,client_contexts):
 
     # check_platforms detects a missing context_id in client_context with proxy_to
     pfs = deepcopy(platforms)
-    pfs['pf2']['proxy_to']='pf1' 
+    pfs['pf2']['proxy_to']='pf1'
     pfs['pf2']['context_id_map']={"1":"2"}
     pfs['pf2']['ox_cluster_map']={"cluster_pf2":"cluster_pf1"}
     with pytest.raises(AnsibleFilterError) as exception:

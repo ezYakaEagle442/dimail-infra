@@ -1,0 +1,13 @@
+---
+- name: Installe les certificats auto-signés sur la plateforme
+  when: container_name is not defined
+  ansible.builtin.include_tasks: install.yml
+  tags: [always]
+
+- name: Installe les certificats auto-signés sur un container
+  when: container_name is defined
+  ansible.builtin.include_tasks: container.yml
+  vars:
+    container: "{{ container_name }}"
+    user: "{{ container_user }}"
+  tags: [always]

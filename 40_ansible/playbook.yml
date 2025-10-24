@@ -209,6 +209,9 @@
     - ansible.builtin.include_role:
         name: smtp_server
       tags: [amavis, smtpdb, smtp, dkim, monitor, monitorsmtp]
+    - ansible.builtin.include_role:
+        name: stats
+      tags: [stats]
 
 - name: Install the mail filtering servers
   hosts: mail_filter

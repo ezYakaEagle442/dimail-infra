@@ -1,7 +1,7 @@
 # issued by filter_plugins/dimail_filters/compute_mail_domain_filters.py
 checked_client_domains: "{{ client_domains | map('dimail_check_client_domain') }}"
-mail_domains: "{{ checked_client_domains | map('dimail_check_dkim_key', assets_path + '/dkim_keys')
-                                         | map('dimail_compute_mail_domain', platforms, masters, env_name) | flatten }}"
+mail_domains: "{{ checked_client_domains  | map('dimail_check_dkim_key', assets_path + '/dkim_keys')
+                                          | map('dimail_compute_mail_domain', platforms, masters, env_name) | flatten }}"
 
 # issued by filter_plugins/dimail_filters/cert_info_filters.py
 checked_tech_domain: "{{ tech_domain | dimail_check_tech_domain }}"

@@ -1,18 +1,17 @@
 ---
 - name: Create the group {{ system_username }}
   ansible.builtin.group:
-    name: "{{ system_username }}"
+    name: "{{ system_group | default(system_username, true) }}"
     gid: "{{ system_gid | default(omit) }}"
   tags: [always]
 
 - name: Create the user {{ system_username }}
   ansible.builtin.user:
     name: "{{ system_username }}"
-    group: "{{ system_username }}"
+    group: "{{ system_group | default(system_username, true) }}"
     uid: "{{ system_uid | default(omit) }}"
     shell: "{{ system_shell | default('/bin/bash') }}"
     home: "{{ system_home | default(omit) }}"
-  register: container_user
   tags: [always]
 
 - name: Verify {{ system_username }} user lingering
@@ -32,10 +31,8 @@
     path: "~/.bashrc"
     line: "export XDG_RUNTIME_DIR=/run/user/$(id -u)"
     create: true
-    owner: "{{ system_username }}"
-    group: "{{ system_username }}"
-    mode: u=rw,g=r,o=r
+    mode: "u=rw,g=r,o=r"
   become: true
-  become_user: "{{ system_username }}"
+  become_user:  "{{ system_username }}"
   when: system_linger | default(true)
   tags: [always]

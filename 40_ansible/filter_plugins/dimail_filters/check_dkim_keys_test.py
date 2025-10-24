@@ -24,7 +24,7 @@ def test_good_dkim_key(good_client_domain):
 
 def test_wrong_selector_dkim_key(good_client_domain):
     # given
-    good_client_domain['dkim_selector']="bad_selector" 
+    good_client_domain['dkim_selector']="bad_selector"
     # when
     with pytest.raises(AnsibleFilterError) as context:
         check_dkim_keys.check_dkim_key(good_client_domain, 'check_dkim_keys')

@@ -1,0 +1,50 @@
+---
+- name: Vérifie que le rôle est applicable
+  ansible.builtin.assert:
+    that:
+      - container_user is defined
+      - container_user | length > 0
+      - container_group is not defined or container_group | length > 0
+    quiet: true
+    fail_msg: "Les variables utilisées par le rôle (container_user, container_group) ne sont pas définies, ou bien sont mal définies"
+  tags: [always]
+
+- name: Vérifie que le user {{ container_user }} existe
+  ansible.builtin.user:
+    name: "{{ container_user }}"
+  check_mode: true
+  register: _user_exists
+  failed_when: _user_exists.state is not defined or _user_exists.state != "present"
+  tags: [always]
+
+- name: Installe podman
+  ansible.builtin.apt:
+    package:
+      - podman
+      - containers-storage
+      - acl
+    cache_valid_time: 600
+    state: latest
+  tags: [always]
+
+- name: Crée le répertoire de configuration des containers
+  ansible.builtin.file:
+    path: "/home/{{ container_user }}/.config/containers"
+    state: directory
+    mode: u=rwx,g=rx,o=rx
+    owner: "{{ container_user }}"
+    group: "{{ container_group | default(container_user,  true) }}"
+    recurse: true
+  tags: [always]
+
+- name: Install the storage.conf file
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/home/{{ container_user }}/.config/containers/"
+    mode: u=rw,g=r,o=r
+    owner: "{{ container_user }}"
+    group: "{{ container_group | default(container_user,  true) }}"
+  with_items:
+    - containers.conf
+    - storage.conf
+  tags: [always]

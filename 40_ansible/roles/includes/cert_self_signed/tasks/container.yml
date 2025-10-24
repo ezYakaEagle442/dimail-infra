@@ -1,0 +1,14 @@
+- name: Ajoute le certificat root de pebble dans {{ container }}
+  become: true
+  become_user: "{{ user }}"
+  tags: [always]
+  block:
+    - name: Ajoute le certificat Pebble dans {{ container }}
+      containers.podman.podman_container_copy:
+        container: "{{ container }}"
+        src: /home/pebble/pebble.crt
+        dest: /usr/local/share/ca-certificates/
+    - name: Mets à jour les certificats de {{ container }}
+      containers.podman.podman_container_exec:
+        name: "{{ container }}"
+        command: update-ca-certificates

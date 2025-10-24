@@ -1,0 +1,107 @@
+---
+- name: Install selfsigned CA on cert_manager
+  tags: [always]
+  block:
+    - name: Create user for pebble
+      ansible.builtin.include_role:
+        name: includes/create_user
+      vars:
+        system_username: "pebble"
+        system_linger: true
+
+    - name: Install pebble container
+      ansible.builtin.include_role:
+        name: includes/podman_service
+      vars:
+        username: pebble
+        container:
+          name: pebble
+          image: ghcr.io/letsencrypt/pebble:latest
+          pull: newer
+          conmon_pidfile: "/home/pebble/container-pebble.pid"
+          restart_policy: "no"
+          no_hosts: true
+          env:
+            PEBBLE_VA_ALWAYS_VALID: 1
+            PEBBLE_WFE_NONCEREJECT: 0
+          volumes:
+            - "/etc/hosts:/etc/hosts"
+          publish:
+            - "14000:14000"
+            - "15000:15000"
+          stop_signal: 9
+          hostname: pebble
+
+    - name: Reset certbot
+      ansible.builtin.file:
+        name: /opt/certs
+        state: absent
+
+    - name: Get Pebble CA from the container
+      containers.podman.podman_container_copy:
+        container: pebble
+        src: /test/certs/pebble.minica.pem
+        dest: /home/pebble/
+        from_container: true
+      become: true
+      become_user: pebble
+
+    - name: Read Pebble CA file content
+      ansible.builtin.fetch:
+        src: /home/pebble/pebble.minica.pem
+        dest: /tmp/garbage
+      register: pebble_ca_file
+      changed_when: false
+
+    - name: Copy Pebble CA file on the whole cluster
+      ansible.builtin.copy:
+        src: "{{ pebble_ca_file.dest }}"
+        dest: /usr/local/share/ca-certificates/pebble-root.crt
+        owner: root
+        group: root
+        mode: "u=rw,g=r,o=r"
+      with_items: '{{ groups["mecol"] }}'
+      loop_control:
+        loop_var: host
+      delegate_to: "{{ host }}"
+
+    - name: Update CA certificates (obligatoire pour que Ansible via Python puisse récupérer le certificat Pebble dans l'étape d'après)
+      ansible.builtin.command: update-ca-certificates --fresh
+      with_items: '{{ groups["mecol"] }}'
+      loop_control:
+        loop_var: host
+      delegate_to: "{{ host }}"
+      changed_when: true
+
+    - name: Get Pebble certificate from the container
+      ansible.builtin.get_url:
+        url: https://localhost:15000/roots/0
+        dest: /home/pebble/pebble.crt
+        mode: u=r,g=r,o=r
+        # client_key: pas réussi à le faire fonctionner d'où l'étape précédente
+        # client_cert: pas réussi à le faire fonctionner non plus d'où létape précédente
+
+    - name: Lit le certificat Pebble
+      ansible.builtin.slurp:
+        src: /home/pebble/pebble.crt
+      register: pebble_intermediate
+
+    - name: Copy Pebble certificate on the whole cluster
+      ansible.builtin.copy:
+        content: "{{ pebble_intermediate['content'] | b64decode }}"
+        dest: /usr/local/share/ca-certificates/pebble.crt
+        owner: root
+        group: root
+        mode: "u=rw,g=r,o=r"
+      with_items: '{{ groups["mecol"] }}'
+      loop_control:
+        loop_var: host
+      delegate_to: "{{ host }}"
+
+    - name: Update CA certificates
+      ansible.builtin.command: update-ca-certificates --fresh
+      with_items: '{{ groups["mecol"] }}'
+      changed_when: true
+      loop_control:
+        loop_var: host
+      delegate_to: "{{ host }}"

@@ -1,6 +1,6 @@
 force_replication: false
 mysql_ignore_db:
- - mysql
- - sys
- - information_schema
- - performance_schema
+  - mysql
+  - sys
+  - information_schema
+  - performance_schema

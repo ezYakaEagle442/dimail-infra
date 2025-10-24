@@ -16,16 +16,12 @@
 
     - name: Setup base dir for apps (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       ansible.builtin.file:
-        name: "/home/kube_{{ kube }}/{{ item }}"
+        name: "{{ app_basedir }}/extra/templates"
         state: directory
         owner: "kube_{{ kube }}"
         group: "kube_{{ kube }}"
         mode: u=rwx,g=rx,o=
-      with_items:
-        - "apps"
-        - "apps/{{ kube_app }}"
-        - "apps/{{ kube_app }}/extra"
-        - "apps/{{ kube_app }}/extra/templates"
+        recurse: true
       tags: [kube_apps, ox8]
 
     - name: Copy helm files (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
