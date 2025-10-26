@@ -250,7 +250,7 @@ plugin {
 
 {% if features.use_imap_quota %}
   quota = maildir:User quota
-  quota_rule = *:ignore
+  quota_rule = *:{{ 'ignore' if not (default_imap_quota | default(False)) else 'storage=' + default_imap_quota }}
   quota_rule2 = Trash:storage=+100M
   quota_status_success = DUNNO
   quota_status_nouser = DUNNO

@@ -6,6 +6,9 @@ Nouveau dans la v0.0.7 (WIP):
   * Nouveau: nouvelle variable (liste) fail2ban_additional_ignoreip_list ansible pour ajouter les hosts arbitraires dans la whitelist postfix de fail2ban
   * Nouveau: activation des modèles de mail dans OX8 par défaut
   * Nouveau: configuration du Token Lifetime dans le déploiement de dimail-oidc
+  * Nouveau: configuration de quotas imap via sql, ajouter features.use_imap_quota (bool) dans les variables ansible.
+    * Par défaut le quota n'est pas fixé, mais peut prendre la valeur indiquée par la variable use_imap_quota.default_quota.
+    * Cette valeur sert à construire une règle de quota `*:storage=<valeur>`
 
 Nouveau dans la v0.0.6:
   * Changement: ox8_kube_secrets disparaît au profit de ox8_secrets qui intègre de nouvelles variables pour les templates ox8
