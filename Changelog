@@ -9,6 +9,10 @@ Nouveau dans la v0.0.7 (WIP):
   * Nouveau: configuration de quotas imap via sql, ajouter features.use_imap_quota (bool) dans les variables ansible.
     * Par défaut le quota n'est pas fixé, mais peut prendre la valeur indiquée par la variable use_imap_quota.default_quota.
     * Cette valeur sert à construire une règle de quota `*:storage=<valeur>`
+  * Changement: OpenXchange 8 bascule à la version 8.42
+  * Fix: Une instance openXchange 8 configurée en oidc suffit pour configurer une plateforme avec de l'oidc. Il fallait avant avoir une instance ox7 en oidc.
+  * Nouveau: Ajout de la propriété obligatoire `token_lifetime` (nombre de secondes) pour oidc (keycloak_oidc.token_lifetime ou dimail_oidc.token_lifetime)
+  * Nouveau: Prise en compte de la propriété iops dans les volumes outscale (pour permettre l'usage d'io1)
 
 Nouveau dans la v0.0.6:
   * Changement: ox8_kube_secrets disparaît au profit de ox8_secrets qui intègre de nouvelles variables pour les templates ox8

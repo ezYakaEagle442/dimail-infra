@@ -3,6 +3,7 @@ resource "outscale_volume" "volumes" {
   subregion_name = var.regions[each.value.region]
   size           = each.value.size
   volume_type    = each.value.type
+  iops           = can(each.value.iops) ? each.value.iops : null
   dynamic "tags" {
     for_each = merge(var.global_tags, {
       Name = each.key

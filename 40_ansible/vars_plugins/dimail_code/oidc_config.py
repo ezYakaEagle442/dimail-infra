@@ -1,5 +1,11 @@
 
 def have_ox_oidc_server(groups, hostvars) -> bool:
+    webfront = groups['webfront'][0]
+    wf_hostvars = hostvars[webfront]
+    if 'kube_apps' in wf_hostvars:
+        for name, kube_app in wf_hostvars['kube_apps'].items():
+             if kube_app['app'] == 'ox8-oidc':
+                 return True
     if 'ox' not in groups:
         raise Exception("The is no OX server, but you activated OIDC. Too weird for me.")
     for ox in groups['ox']:
@@ -7,6 +13,7 @@ def have_ox_oidc_server(groups, hostvars) -> bool:
             raise Exception(f"There is an OX server, {ox}, which does not have an 'ox_params'. Can't handle that.")
         if 'oidc' in hostvars[ox]['ox_params']:
             return True
+    
     return False
 
 def kube_oidc_config(groups, hostvars):
