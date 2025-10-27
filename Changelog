@@ -1,4 +1,4 @@
-Nouveau dans la v0.0.7 (WIP):
+Nouveau dans la v0.0.7:
   * Nouveau: le dossier imap "Objets envoyés" est désormais étiquetté `\Sent`
   * Nouveau: le dossier imap "Brouillons" est désormais étiquetté `\Drafts`
   * Fix: les `reverse proxy` et `ingress` sont paramétrés pour accepter des requêtes d'au plus 256M
