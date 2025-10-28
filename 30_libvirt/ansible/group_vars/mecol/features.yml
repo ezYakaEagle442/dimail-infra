@@ -50,6 +50,7 @@ features:
   use_custom_login: false
   use_ox8_onboarding: false 
   set_system_hosts: true
+  use_imap_quota: true
   
 
 # default_webmail, possible values:

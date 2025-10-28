@@ -1,3 +1,6 @@
+Nouveau dans la v0.0.8:
+  * Changement: version conseillée pour dimail-api: v0.5.3
+
 Nouveau dans la v0.0.7:
   * Nouveau: le dossier imap "Objets envoyés" est désormais étiquetté `\Sent`
   * Nouveau: le dossier imap "Brouillons" est désormais étiquetté `\Drafts`
