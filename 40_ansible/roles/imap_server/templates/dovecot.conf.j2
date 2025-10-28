@@ -76,7 +76,6 @@ passdb {
 }
 
 {% if 'imap_front' in group_names or 'imap_store' in group_names %}
-
 {% if features.use_dimail_oidc %}
 {% for kube_app_name in kube_oidc.keys() %}
 passdb {
@@ -88,9 +87,9 @@ passdb {
   result_failure = continue-ok
   result_internalfail = continue-ok
 }
+
 {% endfor %}
 {% endif %}
-
 {% if features.use_keycloak_oidc or features.use_dimail_oidc %}
 passdb {
   driver = oauth2
@@ -101,8 +100,8 @@ passdb {
   result_failure = return-fail
   result_internalfail = return-fail
 }
-{% endif %}
 
+{% endif %}
 {% if features.use_external_ldap %}
 {% for domain in external_ldap_domains %}
 passdb {
@@ -114,10 +113,9 @@ passdb {
   driver = ldap
   username_filter = *@{{ domain.domain_name }}
 }
+
 {% endfor %}
 {% endif %}
-
-
 {% if features.use_keycloak_oidc or features.use_dimail_oidc %}
 passdb {
   driver = oauth2
@@ -125,6 +123,7 @@ passdb {
   args = /etc/dovecot/dovecot-oauth2.conf.ext
   pass = yes
 }
+
 {% endif %}
 
 {% if features.use_dimail_oidc %}
@@ -135,19 +134,20 @@ passdb {
   args = /etc/dovecot/dovecot-oauth2-{{ kube_app_name }}.conf.ext
   pass = yes
 }
+
 {% endfor %}
 {% endif %}
-
 {% if features.use_external_ldap %}
 {% for domain in external_ldap_domains %}
 passdb {
   args = /etc/dovecot/dovecot-ldap-external.{{ domain.domain_name }}.conf.ext
   driver = ldap
   username_filter = *@{{ domain.domain_name }}
+  pass = yes
 }
+
 {% endfor %}
 {% endif %}
-
 passdb {
   args = /etc/dovecot/dovecot-sql.conf.ext
   driver = sql
@@ -157,8 +157,8 @@ userdb {
   args = /etc/dovecot/dovecot-sql.conf.ext
   driver = sql
 }
-{% endif %}
 
+{% endif %}
 protocols = "pop3 imap lmtp sieve"
 service auth {
 {% if 'imap_front' in group_names %}
