@@ -48,10 +48,12 @@ features:
   # will setup the oidc instance of OX to use an oidc OP provided by keycloak, need
   # some customization in direct_oidc.yml to setup the various secrets and urls
   use_custom_login: false
-  use_ox8_onboarding: false 
+  use_ox8_onboarding: false
   set_system_hosts: true
   use_imap_quota: true
-  
+  # will use cyberwatch security analysis
+  # if true, need defining `cyberwatch` variable (see json_schema)
+  use_cyberwatch: false
 
 # default_webmail, possible values:
 # - "ox-7", OX version 7 as installed on servers having the "ox" role

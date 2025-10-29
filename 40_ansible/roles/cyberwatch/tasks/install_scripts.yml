@@ -5,7 +5,7 @@
     owner: cyberwatch
     group: cyberwatch
     dest: "/home/cyberwatch/"
-    mode: u=rx,g=rx,o=r
+    mode: u=rx,g=rx,o=rx
   tags: [cyberwatch, run_cyberwatch]
 
 - name: Find runnables scripts
@@ -28,22 +28,6 @@
     liste_des_scripts: "{{ scripts_to_run.files }}"
   tags: [cyberwatch, run_cyberwatch]
 
-- name: Ritualizes CyberWatch run and sanytize (old)
-  ansible.builtin.cron:
-    name: "{{ item.name }}"
-    weekday: "0" # Dimanche, c'est bien le dimanche
-    minute: "0"
-    hour: "8"
-    job: "{{ item.job }}"
-    user: "root"
-    state: absent
-  tags: [cyberwatch, run_cyberwatch]
-  loop:
-    - { name: "Exécution des scripts Cyberwatch",
-        job: "cd /home/cyberwatch/scripts/ && bash /home/cyberwatch/scripts/run_cyberwatch.sh;" }
-    - { name: "Nettoyage des vieilles archives des scripts Cyberwatch",
-        job: 'find . -type f -name "{{ archive_name_prefix }}*" -mtime +120 -exec rm {} +' }
-
 - name: Ritualizes CyberWatch run and sanytize
   ansible.builtin.cron:
     name: "{{ item.name }}"
@@ -58,4 +42,4 @@
     - { name: "Exécution des scripts Cyberwatch",
         job: "cd /home/cyberwatch/scripts/ && bash /home/cyberwatch/scripts/run_cyberwatch.sh;" }
     - { name: "Nettoyage des vieilles archives des scripts Cyberwatch",
-        job: 'find . -type f -name "{{ archive_name_prefix }}*" -mtime +120 -exec rm {} +' }
+        job: 'find . -type f -name "{{ archive_name_prefix }}*" -mtime +20 -exec rm "{}" +' }

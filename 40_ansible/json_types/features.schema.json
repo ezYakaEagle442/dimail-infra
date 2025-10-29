@@ -57,6 +57,9 @@
     },
     "use_imap_quota": {
       "type": "boolean"
+    },
+    "use_cyberwatch": {
+      "type": "boolean"
     }
   },
   "required": [
@@ -74,7 +77,8 @@
     "use_dimail_plugins",
     "use_ox8_onboarding",
     "set_system_hosts",
-    "use_imap_quota"
+    "use_imap_quota",
+    "use_cyberwatch"
   ],
   "additionalProperties": false
 }

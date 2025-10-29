@@ -317,6 +317,7 @@
   gather_facts: true
   tasks:
     - name: Cyberwatch
+      when: features.use_cyberwatch
       ansible.builtin.include_role:
         name: cyberwatch
       tags: [cyberwatch, run_cyberwatch]

@@ -31,13 +31,13 @@
   ansible.builtin.file:
     path: "/home/{{ container_user }}/.config/containers"
     state: directory
-    mode: u=rwx,g=rx,o=rx
+    mode: u=rw,g=r,o=r
     owner: "{{ container_user }}"
     group: "{{ container_group | default(container_user,  true) }}"
     recurse: true
   tags: [always]
 
-- name: Install the storage.conf file
+- name: Install the .conf files
   ansible.builtin.copy:
     src: "{{ item }}"
     dest: "/home/{{ container_user }}/.config/containers/"

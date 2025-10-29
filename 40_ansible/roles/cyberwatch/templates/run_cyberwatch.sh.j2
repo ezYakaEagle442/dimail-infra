@@ -29,15 +29,25 @@ for script in ${SCRIPTS_LIST}; do
 
   # Fichiers pour la sortie standard et d'erreur
   RESULT_FILE_NAME="$(basename $(dirname ${script}))"
-  STDOUT_FILE="${RESULTS_DIR}/${RESULT_FILE_NAME}-$(basename ${script})_stdout.log"
-  STDERR_FILE="${RESULTS_DIR}/${RESULT_FILE_NAME}-$(basename ${script})_stderr.log"
+  STDOUT_FILE="$(realpath ${RESULTS_DIR}/${RESULT_FILE_NAME}-$(basename ${script})_stdout.txt)"
+  STDERR_FILE="$(realpath ${RESULTS_DIR}/${RESULT_FILE_NAME}-$(basename ${script})_stderr.txt)"
 
-  # Lance le script et capturer la sortie
+  echo "Lance le script et capture la sortie dans => ${STDOUT_FILE}"
   bash "${script}" > "${STDOUT_FILE}" 2> "${STDERR_FILE}"
 
   # S'assure qu'il n'y a pas eu de d'erreur
   if [ $? -eq 0 ]; then
       echo "Ran ${script} succeed."
+      echo "Rename HOSTNAME in results"
+      sudo sed -i "s/HOSTNAME:.*/HOSTNAME:{{tech_fqdn}}/" "${STDOUT_FILE}"
+      # Envoie les résultats à l'API
+      echo "Send results to Cyberwatch"
+      podman run  \
+        --env API_URL="{{ cyberwatch.api.url }}" \
+        --env API_KEY="{{ cyberwatch.api.key }}" \
+        --env API_SECRET="{{ cyberwatch.api.secret }}" \
+        --volume "${STDOUT_FILE}:/rapport.txt" \
+        {{ cyberwatch.container }}
   else
       echo "Ran ${script} failed. Look at ${STDERR_FILE}"
   fi

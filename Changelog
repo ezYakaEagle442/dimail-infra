@@ -1,5 +1,7 @@
-Nouveau dans la v0.0.8:
+Nouveau dans la v0.0.8 [WIP]:
   * Changement: version conseillée pour dimail-api: v0.5.3
+  * Nouveau: utilise une feature `use_cyberwatch` pour configurer ou non le lancement des scripts de scan sécurité de Cyberwatch
+  * Nouveau: envoie automatiquement les rapports de sécurité  vers le serveur d'analyse
 
 Nouveau dans la v0.0.7:
   * Nouveau: le dossier imap "Objets envoyés" est désormais étiquetté `\Sent`
@@ -43,7 +45,7 @@ Nouveau dans la v0.0.4:
   * Changement: retire la variable `terraform` **`ox8_clusters`**, toute la configuration doit passer par les variables kube_apps
   * Nouveau: ajoute une variable `terraform` **`kube_apps`** avec son format où l'on décrit l'ensemble des apps qui seront publiées dans des kubes, terne ou externe (cf `30_outscale/variables.tf`)
   * Nouveau: terraform/outscale: crée les tags liés aux propriétés de la variable **`kube_apps`** (cf `30_outscale/virtual_machines.tf`)
-  * Nouveau: terraform/outscale: ajoute dans l'inventaire l'ensemble des propriétés de la variable **`kube_apps`** 
+  * Nouveau: terraform/outscale: ajoute dans l'inventaire l'ensemble des propriétés de la variable **`kube_apps`**
   * Nouveau: ajoute 3 filtres Ansible pour les string (cf `40_ansible/filter_plugins/dimail_filters/strings.py`)
   * Nouveau: ajoute les ip des kube hébergeant des kube_apps `ox8` à la liste des ip à ne pas bannir (cf `40_ansible/roles/secure_vms/templates/ignore.conf.j2`)
   * Nettoyage: retire le rôle `keycloak`
@@ -66,9 +68,9 @@ Nouveau dans la v0.0.2:
 
 Nouveau dans la v0.0.1:
   * Nouveau: Changelog :)
-  * Nouveau: Il est maintenant possible de déployer un environnement de développement/testing grandeur nature sur une machine locale avec libvirt (voir LAB_QUICKSTART.md) 
+  * Nouveau: Il est maintenant possible de déployer un environnement de développement/testing grandeur nature sur une machine locale avec libvirt (voir LAB_QUICKSTART.md)
   * Nouveau: Ajout de features.use_local_resolver_for_kube qui indique aux clusters kubernetes d'utiliser un resolver local, nécessaire dans le cas d'un déploiement local
   * Nouveau: de features.use_selfsigned_ca qui provoque la mise en marche d'un conteneur Pebble pour délivrer des certificats auto-signés dans le cadre d'un déploiement local
   * Nouveau: features.use_inventory_for_hosts ajoute les noms des machines de la plateforme dans /etc/hosts sur toutes les machines.
   * Nouveau: Configuration d'une zone example.com au niveau des resolvers locaux dans le cas d'un déploiement local
-  * Nouveau: Tag ansible `reset_kube` pour supprimer les clusters kube. 
+  * Nouveau: Tag ansible `reset_kube` pour supprimer les clusters kube.

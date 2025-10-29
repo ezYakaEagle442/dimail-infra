@@ -25,6 +25,8 @@
         when: "{{ features.use_keycloak_oidc or features.use_dimail_oidc }}" }
     - { name: stats_data_gouv,
         when: "{{ stats_data_gouv is defined }}" }
+    - { name: cyberwatch,
+        when: "{{ features.use_cyberwatch }}" }
   loop_control:
     loop_var: var
     label: "Variable {{ var.name }}"
