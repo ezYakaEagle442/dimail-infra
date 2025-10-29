@@ -1,8 +1,27 @@
 ---
-- name: Launch all tasks to configure and run Cyberwatch
-  ansible.builtin.include_tasks: "{{ item }}"
-  loop:
-    - create_user.yml
-    - install_scripts.yml
-    - launch_and_fetch_results.yml
+- name: Crée le user Cyberwatch
+  ansible.builtin.include_role:
+    name: includes/create_user
+  vars:
+    system_username: cyberwatch
+    system_shell: /usr/bin/nologin
+    system_linger: false
   tags: [cyberwatch, run_cyberwatch]
+
+- name: Installe Podman
+  ansible.builtin.include_role:
+    name: includes/podman
+  vars:
+    container_user: cyberwatch
+  tags: [cyberwatch, run_cyberwatch]
+
+- name: Launch all tasks to configure and run Cyberwatch
+  ansible.builtin.include_tasks: install_scripts.yml
+  tags: [cyberwatch, run_cyberwatch]
+
+- name: Lance une exécution de Cyberwatch
+  ansible.builtin.command:
+    cmd: "/home/cyberwatch/scripts/run_cyberwatch.sh"
+    chdir: "/home/cyberwatch/scripts/"
+  changed_when: true
+  tags: [never, run_cyberwatch]
