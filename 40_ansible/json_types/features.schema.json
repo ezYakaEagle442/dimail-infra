@@ -60,7 +60,7 @@
     },
     "use_cyberwatch": {
       "type": "boolean"
-    }
+    },
     "use_auditbeat": {
       "type": "boolean"
     }
