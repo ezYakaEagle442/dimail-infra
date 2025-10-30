@@ -75,7 +75,7 @@
     - name: Setup security
       ansible.builtin.include_role:
         name: secure_vms
-      tags: [security, system]
+      tags: [security, system, auditbeat]
 
 - name: Install monitoring basic tools
   hosts: monitor

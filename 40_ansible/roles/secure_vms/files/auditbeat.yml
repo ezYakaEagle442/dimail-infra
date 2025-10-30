@@ -1,0 +1,184 @@
+# Limitation nombre vCPU
+max_procs: 1 
+auditbeat.modules: 
+# Configuration module auditd
+- module: auditd 
+  audit_rule_files: [ '${path.config}/audit.rules.d/*.conf' ]
+  audit_rules: |
+
+    -w /sbin/insmod -p x
+    -w /sbin/modprobe -p x
+    -w /sbin/rmmod -p x
+    -w /bin/kmod -p x
+    -a exit,always -S mount -S umount2
+    -a exit,always -S get_kernel_syms -S ptrace
+    -a exit,always -F arch=b64 -S execve ,execveat
+    -a exit,always -F arch=b32 -S execve ,execveat
+    -a exit,always -F arch=b64 -S init_module -S delete_module
+    -a exit,always -F arch=b64 -S finit_module
+# Configuration module file_integrity
+- module: file_integrity
+  paths:
+  - /etc
+  - /boot
+  - /opt
+  - /root
+  scan_at_start: true
+  scan_rate_per_sec: 10 MiB
+  max_file_size: 500 MiB
+  hash_types: [sha512]
+  recursive: true
+# Configuration du module system (loggue les process, authentifications et ajout/modif/suppression de packages)
+- module: system
+  datasets:
+    - package 
+    - process
+    - login
+  period: 30s
+  state.period: 12h
+  user.detect_password_changes: true
+  login.wtmp_file_pattern: /var/log/wtmp*
+  login.btmp_file_pattern: /var/log/btmp*
+# Configuration de l'output vers un fichier local avec rotation auto par auditbeat
+output.file:
+  path: "/var/log/"
+  filename: auditbeat
+  number_of_files: 2
+# Configuration des traitements appliqués sur les events avant leur écriture dans le fichier de log
+processors:
+  - add_host_metadata:
+  # Ajout des infos liés à l'environnement docker 
+  - add_docker_metadata: ~
+  # Ajout des infos du processus parent
+  - add_process_metadata:
+      match_pids: [process.ppid]
+      target: process.parent
+  # Suppression de champs inutiles et pouvant générer des logs de taille conséquente
+  - drop_fields:
+      fields: ["agent", "host.mac", "host.os", "host.geo"]
+  # Suppression totale de l'event sur certaines conditions (process inutiles et très verbeux en nombre d'exécution)
+  - drop_event:  
+      when:     
+        or:
+          - contains:
+              process.parent.process.title: "timeout 5 tcpdump -i any -nn"
+          - and:
+            - equals:
+                process.parent.process.name: "bash"
+            - equals:
+                process.name: "timeout"
+          - and:
+            - equals:
+                process.parent.process.name: "timeout"
+            - equals:
+                process.name: "timeout"
+          - and:
+            - regexp :
+                host.name: ".*siem.*"
+            - regexp :
+                process.name: ".*grep.*"
+          - and:
+            - equals:
+                process.parent.process.name: "nrpe"
+            - equals:
+                process.name: "ld"
+          - and:
+            - equals:
+                process.name: "6"
+            - equals:
+                process.parent.process.name: "runc"
+          - and:
+            - equals:
+                process.name: "readiness-probe"
+            - equals:
+                process.parent.process.name: "containerd-shim"
+          - and:
+            - equals:
+                process.name: "timeout"
+            - equals:
+                process.parent.process.name: "timeout"
+          - and:
+            - equals:
+                process.name: "timeout"
+            - equals:
+                process.parent.process.name: "bash"
+          - and:
+            - equals:
+                process.name: tcpdump
+            - equals:
+                process.parent.process.name: timeout
+          - and:
+            - equals:
+                process.name: "ldconfig"
+            - equals:
+                process.parent.process.name: "ceph"
+          - and:
+            - equals:
+                process.name: "ceph"
+            - equals:
+                process.parent.process.name: "containerd-shim"
+          - equals:
+              process.name: "date"
+          - equals:
+              process.parent.process.name: "keepalived"
+          - and:
+            - equals:
+                process.parent.process.name: "bash"
+            - equals:
+                process.name: "ionice"
+          - and:
+            - equals :
+                process.executable: "/usr/bin/bash"
+            - contains :
+                process.parent.process.args: "etc/nagios/checks/"
+          - and:
+            - equals :
+                process.parent.process.name: "nrpe"
+            - contains :
+                process.args: "nagios"
+          - and:
+            - equals :
+                process.parent.process.name: "nrpe"
+            - contains :
+                process.parent.process.args: "nagios"
+          - and:
+            - equals :
+                process.parent.process.name: "nrpe"
+            - equals :
+                process.name: "ldconfig"
+          - and:
+            - equals :
+                process.parent.process.name: "nrpe"
+            - equals :
+                process.name: "ntpq"
+          - and:
+            - regexp :
+                process.name: ".*runc.*"
+          - and:
+            - equals:
+                process.name: "exe"
+            - equals:
+                process.parent.process.name: "runc"
+          - and:
+            - equals:
+                process.name: "healthcheck.sh"
+          - and:
+            - equals:
+                process.name: "check_nrpe"
+            - equals:
+                process.parent.process.name: "nagios4"
+          - and:
+            - contains:
+                file.path: "/usr/lib/nagios/plugins"
+            - equals:
+                process.parent.process.name: "nagios4"
+          - and:
+            - contains:
+                file.path: "/usr/lib/nagios/plugins"
+            - equals:
+                process.parent.process.name: "nagios4"
+          - and:
+            - contains:
+                file.path: "/etc/nagios/checks"
+            - equals:
+                process.parent.process.name: "nagios4"
