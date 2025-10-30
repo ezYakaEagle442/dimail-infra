@@ -2,6 +2,7 @@ Nouveau dans la v0.0.8 [WIP]:
   * Changement: version conseillée pour dimail-api: v0.5.3
   * Nouveau: utilise une feature `use_cyberwatch` pour configurer ou non le lancement des scripts de scan sécurité de Cyberwatch
   * Nouveau: envoie automatiquement les rapports de sécurité  vers le serveur d'analyse
+  * Fix: libvirt utilise maintenant le même modèle de CPU que l'hôte
 
 Nouveau dans la v0.0.7:
   * Nouveau: le dossier imap "Objets envoyés" est désormais étiquetté `\Sent`

@@ -17,6 +17,9 @@ resource "libvirt_domain" "domain" {
   name = "${each.key}"
   memory = local.sizes[each.value.size].memory
   vcpu = local.sizes[each.value.size].vcpu
+  cpu {
+    mode = "host-model"
+  }
 
   disk {
     volume_id = libvirt_volume.os_image[each.key].id
