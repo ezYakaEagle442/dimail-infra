@@ -3,6 +3,8 @@ Nouveau dans la v0.0.8 [WIP]:
   * Nouveau: utilise une feature `use_cyberwatch` pour configurer ou non le lancement des scripts de scan sécurité de Cyberwatch
   * Nouveau: envoie automatiquement les rapports de sécurité  vers le serveur d'analyse
   * Fix: libvirt utilise maintenant le même modèle de CPU que l'hôte
+  * Nouveau: déploiement d'auditbeat (config DINUM), nouvelle variable features.use_auditbeat
+  * Fix: permet aux instances imap de valider les certificats SSL avec les certificats CA de l'hôte
 
 Nouveau dans la v0.0.7:
   * Nouveau: le dossier imap "Objets envoyés" est désormais étiquetté `\Sent`

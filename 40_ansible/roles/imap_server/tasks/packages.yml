@@ -28,7 +28,9 @@
 - name: Install dovecot-ldap sur mailfront (si ldap)
   when: "'imap_front' in group_names and ( using_role.ldap_server or features.use_external_ldap )"
   ansible.builtin.apt:
-    package: dovecot-ldap
+    package:
+      - dovecot-ldap
+      - libldap-common
     state: latest
     cache_valid_time: 600
   notify:
