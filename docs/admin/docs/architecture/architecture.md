@@ -133,17 +133,51 @@ Description des données stockées et de la gestion des sauvegardes.
 Les services sans état ne sont pas représentés.  
 Les états de service non sauvegardés peuvent être reconstruits.  
 
-| Composant                      | Stockage           | Données                                                         | Backup                                                                 |
-| ------------------------------ | ------------------ | --------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Webmail backend (Open-Xchange) | MySQL (2 réplicas) | Comptes locaux, autres service (agenda, carnet d'adresse, …), … | `mysqldump` et `kopia` (1/j)                                           |
-| API                            | MySQL (2 réplicas) | Domaines                                                        | `mysqldump` et `kopia` (1/j)                                           |
-| cert-manager                   | Filesystem         | certificats, fragments de conf NGINX, postfix, dovecot          | ❌                                                                     |
-| Messagerie (OIDC)              | MySQL (2 replicas) | Sessions ProConnect                                             | `mysqldump` et `kopia` (1/j)                                           |
-| Mail server (Postfix)          | Filesystem         | Domaines                                                        | ❌                                                                     |
-| Mail server (Postfix)          | MySQL (2 réplicas) | alias, relay                                                    | `mysqldump` et `kopia` (1/j)                                           |
-| IMAP server (Dovecot)          | Filesystem         | emails, dossiers, …                                             | `rsync` 1/h et `kopia` (1/j)                                           |
-| IMAP server (Dovecot)          | MySQL (2 réplicas) | comptes                                                         | `mysqldump` et `kopia` (1/j)                                           |
-| Indexation Solr (Dovecot)      | Filesystem         | indexations du contenu des mails (full-text)                    | ❌                                                                     |
+| Composant                      | Stockage           | Données                                                         | Backup                                      |
+| ------------------------------ | ------------------ | --------------------------------------------------------------- | --------------------------------------------|
+| Webmail backend (Open-Xchange) | MySQL (2 réplicas) | Comptes locaux, autres service (agenda, carnet d'adresse, …), … | `mysqldump` et `kopia` (1/j)                |
+| API                            | MySQL (2 réplicas) | Domaines                                                        | `mysqldump` et `kopia` (1/j)                |
+| cert-manager                   | Filesystem         | certificats, fragments de conf NGINX, postfix, dovecot          | réplication en zone backup (role cert_user) |
+| Messagerie (OIDC)              | MySQL (2 replicas) | Sessions ProConnect                                             | `mysqldump` et `kopia` (1/j)                |
+| Mail server (Postfix)          | Filesystem         | Spools, queues                                                  | aucun, données très périssables             |
+| Mail server (Postfix)          | MySQL (2 réplicas) | alias, relay                                                    | `mysqldump` et `kopia` (1/j)                |
+| IMAP server (Dovecot)          | Filesystem         | emails, dossiers, …                                             | `rsync` 1/h et `kopia` (1/j)                |
+| IMAP server (Dovecot)          | MySQL (2 réplicas) | comptes                                                         | `mysqldump` et `kopia` (1/j)                |
+| Indexation Solr (Dovecot)      | Filesystem         | indexations du contenu des mails (full-text)                    | aucun, données très périssabes              |
+
+### Segmentation des volumes à prévoir
+Les rôles attribués aux instances ont un impact immédiat sur les emplacements de stockage des données. 
+Les deux tableaux ci-dessous doivent vous permettre de 
+#### Volumes de la région principale
+
+| role de l'instance    | chemin                             | données                    | impact                                 | donnée reconstructible |
+|-----------------------|------------------------------------|----------------------------|----------------------------------------|------------------------|
+| smtp, mx              | /var/spool/postfix                 | queues postfix             | isolation (performance, saturation)    | inutile                |
+| cert_manager          | /opt/certs                         | certificats ssl            | persistence                            | oui                    |
+| sql_master            | /var/mysql                         | bases de données           | isolation + persistence                | non                    |
+| imap_store            | /var/mail                          | contenu des mailboxes      | isolation + persistence                | non                    |
+| solr                  | /var/solr                          | indexation de la recherche | isolation                              | oui                    |
+| imap_store imap_front | /var/log/mail                      | journaux d'activité imap   | isolatio                               | inutile                |
+| smtp mx mail_filter   | /var/log/mail                      | journaux d'activité smtp   | conservation des logs                  | inutile                |
+| webfront              | /var/log                           | journaux du reverse proxy  | conservation des logs                  | inutile                |
+
+#### Volumes de la région backup
+
+
+| role de l'instance    | chemin                             | données                    | 
+|-----------------------|------------------------------------|----------------------------|
+| backup_sql            | /backup/mysql/<instance répliquée> | réplica mysql              |
+| backup_mail           | /backup/mail/<instance répliquée>  | mailboxes                  |
+
+## Plan de Reprise d'Activité (PRA)
+
+L'architecture de cette infrastructure prévoit des stratégies de plan de reprise d'activité:
+- reconstruction d'une ou plusieurs machines défaillantes (de quelques minutes à quelques heures)
+- reconstruction d'une plateforme sur une zone de backup (de quelques heures à 24h)
+- reconstruction d'une plateforme complète depuis une sauvegarde déconnectée (+24h)
+
+Les conditions de réalisation de ces stratégies sont détaillées dans le document [Plan de Reprise d'Activité](./plan_reprise_activite.md)
+
 
 ## Architecture migration de domaine
 

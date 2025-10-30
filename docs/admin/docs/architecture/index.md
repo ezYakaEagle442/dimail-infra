@@ -41,7 +41,7 @@ Ces possibilités offrent différents compromis selon les exigences formulées p
 - **Kopia** : Outil en ligne de commande pour synchroniser et sauvegarder des données vers des services de stockage cloud.
 - **Let's Encrypt** : Autorité de certification gratuite et automatisée pour sécuriser les sites web avec des certificats SSL/TLS.
 - **MariaDB** : Base de données portant les différents référentiels (authentification, api, calendriers, etc.)
- **Nagios** : Outil de surveillance IT permettant de superviser les services, systèmes et infrastructures.
+- **Nagios** : Outil de surveillance IT permettant de superviser les services, systèmes et infrastructures.
 - **Nginx** : Serveur web et proxy inverse performant, souvent utilisé pour le load balancing.
 - **Open Xchange** : Suite collaborative open source offrant des fonctionnalités de messagerie, calendrier, contacts et gestion de documents. Disponible en v7 et v8.
 - **Perses** : Interface de consultation des données Prometheus (analyse des métriques)
