@@ -37,10 +37,6 @@
     loop_var: repo
   tags: [system, repo, ox, oxinit, imap, solr, webfront, kube, kubectl, mariadb]
 
-- name: Upgrade all servers (dangerous)
-  ansible.builtin.include_tasks: upgrade.yml
-  tags: [never, force_upgrade]
-
 - name: Install basic tools
   ansible.builtin.apt:
     update_cache: true

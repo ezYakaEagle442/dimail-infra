@@ -1,0 +1,21 @@
+- name: Empty all nginx configuration directories (dangerous)
+  ansible.builtin.include_role:
+    name: includes/clean_dir
+#    apply:
+#      tags: [always]
+  vars:
+    dir_name: "{{ destroyed_dir }}"
+    files_expected: []
+    may_notify: []
+  loop:
+    - /etc/nginx/prometheus
+    - /etc/nginx/nagios4
+    - /etc/nginx/letsencrypt
+    - /etc/nginx/ldapadmin
+    - /etc/nginx/webfront
+    - /etc/nginx/webmail
+    - /etc/nginx/webmail-clients
+    - /etc/nginx/kube_apps
+  loop_control:
+    loop_var: "destroyed_dir"
+  tags: [never, destroy_nginx]
