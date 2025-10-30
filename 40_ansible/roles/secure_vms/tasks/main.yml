@@ -8,3 +8,8 @@
   loop_control:
     loop_var: secure_vm_task
   tags: [security, system]
+
+- name: Install auditbeat if features.use_auditbeat == true
+  ansible.builtin.include_tasks: auditbeat.yml
+  when: features.get('use_auditbeat')
+  tags: [security, system, auditbeat]

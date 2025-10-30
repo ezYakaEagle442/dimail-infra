@@ -1,0 +1,24 @@
+- name: Download auditbeat binary package (for security. :)
+  ansible.builtin.get_url:
+    url: https://artifacts.elastic.co/downloads/beats/auditbeat/auditbeat-9.2.0-amd64.deb
+    dest: /root/auditbeat-9.2.0-amd64.deb
+    checksum: "sha256:8eab91e0d2c5d830be95095e0a83df0a26ac8f6850a11db9f70d982f721d516a"
+    owner: root
+    group: root
+    mode: o=r,g=,o=
+  check_mode: false
+  tags: [security, system, auditbeat]
+
+- name: Install package
+  ansible.builtin.apt:
+    deb: /root/auditbeat-9.2.0-amd64.deb
+  tags: [security, system, auditbeat]
+
+- name: Install configuration file
+  ansible.builtin.copy:
+    src: "auditbeat.yml"
+    dest: "/etc/auditbeat/auditbeat.yml"
+    owner: root
+    group: root
+    mode: o=rw,g=,o=
+  tags: [security, system, auditbeat]
