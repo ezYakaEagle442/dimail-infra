@@ -31,7 +31,7 @@
   ansible.builtin.file:
     path: "/home/{{ container_user }}/.config/containers"
     state: directory
-    mode: u=rw,g=r,o=r
+    mode: u=rwx,g=rx,o=rx
     owner: "{{ container_user }}"
     group: "{{ container_group | default(container_user,  true) }}"
     recurse: true
