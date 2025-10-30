@@ -35,6 +35,25 @@
   notify: Reload nginx
   tags: [always]
 
+- name: Testing if nginx configuration is actually valid
+  ansible.builtin.command: nginx -t
+  failed_when: false
+  register: nginx_config_ok
+  changed_when: false
+  check_mode: false
+  tags: [always]
+
+- name: Install minimal nginx.conf file if nginx configuration is not valid
+  ansible.builtin.template:
+    src: nginx.conf.minimal.j2
+    dest: /etc/nginx/nginx.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify: Reload nginx
+  when: nginx_config_ok.rc != 0
+  tags: [always]
+
 - name: Disable default nginx config file
   ansible.builtin.file:
     path: /etc/nginx/sites-enabled/default
