@@ -4,18 +4,49 @@ Ce type d'installation ne doit pas être utilisé en production sans subir de gr
 - le réseau entre les VMs est totalement ouvert
 - tous les secrets sont en clair, publics, et très simples
 
+## Ressources nécessaires
+- 17Go de ram à allouer aux machines virtuelles
+- ~20Go de disque pour une installation à blanc, les 3 volumes sont limités à 25Go maximum
+- 2 cœurs minimum (4 conseillés)
+
 ## Dépendances
-open-tofu (tested with 1.9)
-libvirt
-make
-ansible
-cdrkit
-nushell
+Ce chapitre détaille les éléments à mettre en œuvre pour configurer votre machine.
+Les étapes ultérieures font mention de [dimail-infra-template](https://gitlab.mim-libre.fr/dimail/dimail-infra-template) que vous devrez également cloner.
 
-17Go de RAM
-Jusqu'à 75Go d'espace disque (mais plutôt 20 pour une installation typique).
+### Environnement Nixos
+Vous avez besoin d'activer la virtualisation avec libvirtd et de supporter les flakes, inscrivez ces paramètres au besoin dans votre configuration:
+```
+virtualisation.libvirtd.enable = true;
+nix.settings.experimental-features = [ "nix-command" "flakes" ];
+```
 
-le dépôt https://gitlab.mim-libre.fr/dimail/dimail-infra-template
+Pour lancer un shell de développement disposant de toutes les dépendances nécessaires:
+```
+cd /path/to/dimail-infra/tools/nix
+nix develop
+```
+
+### Autre environnement
+Vous aurez besoin des logiciels suivants:
+- open-tofu (tested with 1.9)
+- libvirt
+- make
+- ansible (=2.18)
+- cdrkit
+- nushell
+- python3 & python3-pip & python3-venv
+
+Installez les dépendances dans un venv
+```
+python3 -m venv venv
+source venv/bin/activate
+python3-pip install -r requirements.txt
+```
+
+Installez les modules ansible
+```
+ansible-galaxy install -r requirements.yml
+```
 
 ## Pas à pas
 ### Fournir une clé publique ssh
@@ -117,12 +148,3 @@ $ client post mailboxes testing.libvirt.example.com example example mailbox "Exa
 
 ### Accès au webmail
 Dans votre navigateur: https://webmail.testing.libvirt.example.com avec les identifiants récupérés à l'étape précédente.
-
-## Customisation de la plateforme de développement
-### Changer l'adresse de sous-réseau libvirt
-Le préfixe de réseau est placé dans `30_libvirt/variable.tf`, et doit décrire les 24 premiers bits de l'adresse. Le réseau instancié sera toujours en /24, car c'est écrit en dur dans le code.
-Dans le cas d'un changement d'adresse, veillez à rester alignés dans /etc/hosts si c'est la méthode que vous avez retenue.
-### Changer les VMs (taille, répartition des roles)
-Dans le même fichier `30_libvirt/variable.tf`, la variable hosts décrit l'architecture souhaitée du cluster. De façon peu surprenante, l'attribution des rôles de chaque machine se configure dans la propriété `roles`, et peut être modifiée à loisir.
-Il est également possible d'instancier plus ou moins de machines, pour voir comment la couche ansible s'adapte. Il n'existe aucune contrainte de nom de machine, ce sont les rôles qui décident d'absolument tous les déploiements. Les rôles sont documentés dans ROLES.md.
-Le champ adresse contient les 8 derniers bits de l'adresse de la machine. 
