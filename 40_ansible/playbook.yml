@@ -260,7 +260,7 @@
       tags: [imap, monitor, monitorrsync]
 
 - name: Ensure nginx is fully configured
-  hosts: mecol
+  hosts: cert_manager, cert_user
   become: true
   tasks:
     - ansible.builtin.include_role:
