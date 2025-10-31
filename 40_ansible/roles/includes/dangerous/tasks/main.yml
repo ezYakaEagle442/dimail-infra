@@ -1,0 +1,6 @@
+- name: Dangerous tasks must run alone
+  ansible.builtin.fail:
+    msg: "Dangerous tasks must run alone. Too many tags used: {{ ansible_run_tags }}"
+  when: (ansible_run_tags | length) > 1
+  check_mode: false
+  tags: [always]

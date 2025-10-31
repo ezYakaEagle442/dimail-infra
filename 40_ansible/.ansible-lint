@@ -10,3 +10,4 @@ skip_list:
 exclude_paths:
   - roles/kube/files/
   - roles/ox8/files/
+  - roles/secure_vms/files/

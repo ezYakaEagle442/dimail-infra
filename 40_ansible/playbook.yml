@@ -44,6 +44,20 @@
         name: sshkeys
       tags: [ssh_keys]
 
+- name: Uncommon dangerous things
+  hosts: mecol
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: reboot_vm
+      tags: [never, reboot_vm]
+    - ansible.builtin.include_role:
+        name: destroy_nginx
+      tags: [never, destroy_nginx]
+    - ansible.builtin.include_role:
+        name: force_upgrade
+      tags: [never, force_upgrade]
+
 - name: Install base system everywhere
   hosts: mecol
   become: true
@@ -245,6 +259,14 @@
         name: backup_mail
       tags: [imap, monitor, monitorrsync]
 
+- name: Ensure nginx is fully configured
+  hosts: cert_manager, cert_user
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: nginx_server
+      tags: [api]
+
 - name: Setup Messagerie
   hosts: api_server
   become: true
@@ -321,13 +343,6 @@
       ansible.builtin.include_role:
         name: cyberwatch
       tags: [cyberwatch, run_cyberwatch]
-
-- name: Reboot VMs
-  hosts: mecol
-  tasks:
-    - ansible.builtin.include_role:
-        name: reboot_vm
-  tags: [never, reboot]
 
 # - name: Display the address to go to
 #   hosts: mecol
