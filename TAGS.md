@@ -38,8 +38,6 @@ si on lance le playbook sur le tag **check** les tâches portant les tags **chec
     (`mysql`, `dovenull`, `api`, etc) pour assurer que les services seront déployés avec
     les bons uid, ce que Debian ne peut pas garantir seul.
   - **repo**: installe les différents dépôts Debian utilisés
-  - **force_upgrade**: (n'est pas joué par défaut), fait un `apt upgrade` sur l'ensemble
-    des machines
   - **security**: installe quelques éléments de sécurité (`fail2ban`, configuration ssh, etc)
 - **monitor**: installe et configure tout le nécessaire pour que `nagios` puisse superviser
   l'ensemble de la plateforme
@@ -99,5 +97,7 @@ si on lance le playbook sur le tag **check** les tâches portant les tags **chec
   explicitement arrêtés alors qu'un autre job du playbook a pu les redémarrer)
 - **cyberwatch**: install les outils de CyberWatch (???)
   - **run_cyberwatch**: ???
-- **reboot**: (pas joué par défaut) reboot l'ensemble des machines
+- **reboot**: (pas joué par défaut) reboot l'ensemble des machines. Doit être exécuté seul, et 2 fois de suite (parce que reboot des bastions).
+- **destroy_nginx**: (pas joué par défaut) suppression des configurations d'nginx, doit être exécuté seul et être suivi d'une exécution totale du playbook pour reconstituer les configurations.
+- **force_upgrade**: (pas joué par défaut) doit être exécuté seul, applique tous les upgrades proposés par apt sur toutes les machines.
 
