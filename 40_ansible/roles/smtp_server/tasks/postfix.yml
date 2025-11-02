@@ -101,6 +101,7 @@
     - relay_domains_mysql.cf
     - sender_login_map_mysql.cf
     - transport
+    - transport_mysql_inactive_domain.cf
     - transport_mysql_domain.cf
     - transport_mysql_user.cf
     - transport_mysql_wait.cf
