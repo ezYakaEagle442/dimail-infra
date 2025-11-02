@@ -19,7 +19,7 @@ variable "env" {
     hosting = string 
   })
   validation {
-    condition = contains(["libvirt", "ovh", "outscale", "scaleway"], var.env.hosting)
+    condition = contains(["libvirt", "ovh", "outscale", "scaleway", "proxmox"], var.env.hosting)
     error_message = "Invalid env hosting (must be one of 'libvirt', 'ovh', 'scaleway' or 'outscale')"
   }
   validation {
