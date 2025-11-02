@@ -1,3 +1,7 @@
+#output host {
+#  value = proxmox_virtual_environment_vm.debian_vm
+#}
+
 resource "proxmox_virtual_environment_vm" "debian_vm" {
   for_each = var.servers
   name      = each.key
@@ -30,7 +34,8 @@ resource "proxmox_virtual_environment_vm" "debian_vm" {
   }
   
   network_device {
-    bridge = "vmbr0"
+    bridge = "${proxmox_virtual_environment_sdn_vnet.virtual_network[each.value.network].id}"
+    model = "virtio"
   }
 }
 
@@ -41,7 +46,7 @@ resource "proxmox_virtual_environment_file" "cloudinit" {
   node_name    = var.regions[each.value.region]     # The Proxmox node where the file will be uploaded
 
   source_raw {
-    file_name = "vm.cloud-config.yaml" # The name of the snippet file
+    file_name = "${each.key}.cloud-config.yaml" # The name of the snippet file
     data      = <<-EOF
         #cloud-config
         ssh_pwauth: false # disable password authentication

@@ -16,12 +16,8 @@ terraform {
 }
 
 provider "proxmox" {
-  endpoint  = "<redacted>"
-  insecure = true
-  api_token = "<redacted>"
   ssh {
     agent    = true
-    username = "<redacted>"
   }
 }
 
