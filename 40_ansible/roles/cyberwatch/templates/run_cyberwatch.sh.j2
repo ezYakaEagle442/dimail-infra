@@ -47,6 +47,9 @@ for script in ${SCRIPTS_LIST}; do
         --env API_KEY="{{ cyberwatch.api.key }}" \
         --env API_SECRET="{{ cyberwatch.api.secret }}" \
         --volume "${STDOUT_FILE}:/rapport.txt" \
+        --network=slirp4netns \
+        --rm \
+        --name=cyberwatch-${DATE}\
         {{ cyberwatch.container }}
   else
       echo "Ran ${script} failed. Look at ${STDERR_FILE}"
