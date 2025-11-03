@@ -78,5 +78,5 @@
   register: api_testing_domain_fix_result
   failed_when: api_testing_domain_fix_result.get('status') not in [200]
   changed_when: api_testing_domain_fix_result.get('status') == 200
-  when: not ansible_check_mode
+  when: not ansible_check_mode and 'example.com' not in tech_domain.name
   tags: [api, apidomain]

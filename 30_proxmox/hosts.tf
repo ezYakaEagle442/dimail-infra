@@ -1,6 +1,23 @@
-#output host {
-#  value = proxmox_virtual_environment_vm.debian_vm
-#}
+locals {
+  vm_size = {
+    small = {
+      cpu = 1
+      memory = 1024
+    }
+    normal = {
+      cpu = 2 
+      memory = 2048
+    },
+    big = {
+      cpu = 3 
+      memory = 4096 
+    },
+    huge = {
+      cpu = 4
+      memory = 8192
+    },
+  }
+}
 
 resource "proxmox_virtual_environment_vm" "debian_vm" {
   for_each = var.servers
@@ -19,6 +36,15 @@ resource "proxmox_virtual_environment_vm" "debian_vm" {
     size         = 25
   }
 
+  cpu {
+    cores        = local.vm_size[each.value.size].cpu
+    type         = "x86-64-v2-AES"  # recommended for modern CPUs
+  }
+
+  memory {
+    dedicated = local.vm_size[each.value.size].memory
+    floating  = local.vm_size[each.value.size].memory
+  }
 
   initialization {
     # uncomment and specify the datastore for cloud-init disk if default `local-lvm` is not available
@@ -40,7 +66,7 @@ resource "proxmox_virtual_environment_vm" "debian_vm" {
   }
 
   description = jsonencode(local.metadata[each.key])
-  tags = concat(each.value.roles, [var.env.name])
+  tags = concat(each.value.roles, [var.env.name, "mecol"])
 }
 
 resource "proxmox_virtual_environment_file" "cloudinit" {
