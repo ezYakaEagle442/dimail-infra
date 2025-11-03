@@ -26,7 +26,8 @@ resource "proxmox_virtual_environment_vm" "debian_vm" {
     user_data_file_id = proxmox_virtual_environment_file.cloudinit[each.key].id
     ip_config {
       ipv4 {
-        address = "dhcp"
+        address = "${cidrhost(var.networks[each.value.network].ip_range, each.value.private_ip_num)}/24"
+        gateway = cidrhost(var.networks[each.value.network].ip_range, 1)
       }
     }
 
@@ -37,6 +38,9 @@ resource "proxmox_virtual_environment_vm" "debian_vm" {
     bridge = "${proxmox_virtual_environment_sdn_vnet.virtual_network[each.value.network].id}"
     model = "virtio"
   }
+
+  description = jsonencode(local.metadata[each.key])
+  tags = concat(each.value.roles, [var.env.name])
 }
 
 resource "proxmox_virtual_environment_file" "cloudinit" {
