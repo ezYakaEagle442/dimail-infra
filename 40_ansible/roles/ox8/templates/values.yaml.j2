@@ -139,10 +139,12 @@ core-mw:
     com.openexchange.carddav.exposedCollections: "0"
     com.openexchange.carddav.userAgentForAggregatedCollection: ".*CFNetwork.*Darwin.*|.*AddressBook.*CardDAVPlugin.*Mac_OS_X.*|.*Mac OS X.*AddressBook.*|.*macOS.*AddressBook.*"
     com.openexchange.find.basic.mail.allMessagesFolder: "Virtual/All"
+{% if app == 'ox8' %}
     com.openexchange.passwordchange.webhook.enabled: "true"
-    com.openexchange.passwordchange.webhook.endpoint: "http://dimail-api-egress/webhook/changepassword"
+    com.openexchange.passwordchange.webhook.endpoint: "https://api.{{ host_domain.name }}/webhook/changepassword"
     com.openexchange.passwordchange.script.enabled: "false"
     com.openexchange.passwordchange.db.enabled: "false"
+{% endif %}
 {% for filestore_id in filestore_s3 %}
     com.openexchange.filestore.s3.{{ filestore_id }}.endpoint: "{{ filestore_s3[filestore_id].endpoint }}"
     com.openexchange.filestore.s3.{{ filestore_id }}.region: "{{ filestore_s3[filestore_id].region }}"
@@ -460,5 +462,4 @@ extraUIManifestURLs:
 {% endif %}
 
 dimail:
-  api_host: api.{{ host_domain.name }}
   plugin_image: registry.mim-libre.fr/dimail/dimail-ui-8:v0.0.2

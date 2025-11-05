@@ -24,6 +24,17 @@
         recurse: true
       tags: [kube_apps, ox8]
 
+    - name: Clean helm files directory (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+      ansible.builtin.include_role:
+        name: includes/clean_dir
+      vars:
+        dir_name: '{{ app_basedir }}'
+        files_expected:
+          - extra/Chart.yaml
+          - extra/templates/dimail-ui-8.yaml
+        may_notify: []
+      tags: [webfront_kube_apps, webfront, kube_apps]
+
     - name: Copy helm files (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       ansible.builtin.copy:
         src: "{{ item }}"
@@ -33,7 +44,6 @@
         mode: u=rw,g=r,o=
       with_items:
         - extra/Chart.yaml
-        - extra/templates/dimail-api-egress.yaml
         - extra/templates/dimail-ui-8.yaml
       tags: [kube_apps, ox8]
 
