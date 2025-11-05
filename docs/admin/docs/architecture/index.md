@@ -41,7 +41,7 @@ Ces possibilités offrent différents compromis selon les exigences formulées p
 - **Kopia** : Outil en ligne de commande pour synchroniser et sauvegarder des données vers des services de stockage cloud.
 - **Let's Encrypt** : Autorité de certification gratuite et automatisée pour sécuriser les sites web avec des certificats SSL/TLS.
 - **MariaDB** : Base de données portant les différents référentiels (authentification, api, calendriers, etc.)
- **Nagios** : Outil de surveillance IT permettant de superviser les services, systèmes et infrastructures.
+- **Nagios** : Outil de surveillance IT permettant de superviser les services, systèmes et infrastructures.
 - **Nginx** : Serveur web et proxy inverse performant, souvent utilisé pour le load balancing.
 - **Open Xchange** : Suite collaborative open source offrant des fonctionnalités de messagerie, calendrier, contacts et gestion de documents. Disponible en v7 et v8.
 - **Perses** : Interface de consultation des données Prometheus (analyse des métriques)
@@ -68,7 +68,15 @@ Ces possibilités offrent différents compromis selon les exigences formulées p
 - Segmentation des volumes de stockage doit permettre la mobilité des données vers de nouvelles instances, à titre d'exemple:
   - les instances portant le rôle `imap_store` stockent les mailboxes dans `/var/mail/imap_mailboxes`
   - les instances portant le rôle `sql_master` stockent les bases de données dans `/var/mysql`
-  - etc.
+
+#### Plan de Reprise d'Activité (PRA)
+L'architecture de cette infrastructure prévoit des stratégies de plan de reprise d'activité:
+- reconstruction d'une ou plusieurs machines défaillantes (de quelques minutes à quelques heures)
+- reconstruction d'une plateforme sur une zone de backup (de quelques heures à 24h)
+- reconstruction d'une plateforme complète depuis une sauvegarde déconnectée (+24h)
+
+Pour s'assurer que l'application d'un tel plan est possible, il faut structurer les volumes comme indiqué comme dans [la documentation d'architecture](./architecture.md).
+Les conditions de réalisation de ces stratégies sont détaillées dans le document [Plan de Reprise d'Activité](./plan_reprise_activite.md)
 
 #### Disponibilité
 

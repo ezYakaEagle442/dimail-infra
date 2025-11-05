@@ -87,16 +87,6 @@ pouvoir être dissociés.
 | backup_sql            | /backup/mysql/<instance répliquée> | réplica mysql              |
 | backup_mail           | /backup/mail/<instance répliquée>  | mailboxes                  |
 
-## Plan de Reprise d'Activité (PRA)
-
-L'architecture de cette infrastructure prévoit des stratégies de plan de reprise d'activité:
-- reconstruction d'une ou plusieurs machines défaillantes (de quelques minutes à quelques heures)
-- reconstruction d'une plateforme sur une zone de backup (de quelques heures à 24h)
-- reconstruction d'une plateforme complète depuis une sauvegarde déconnectée (+24h)
-
-Les conditions de réalisation de ces stratégies sont détaillées dans le document [Plan de Reprise d'Activité](./plan_reprise_activite.md)
-
-
 ## Architecture migration de domaine
 
 ![Schéma d'architecture de migration de domaine](../../static/img/architecture-migration-domaine.excalidraw.png)

@@ -1,15 +1,8 @@
-## Sur les serveurs sql
-
-Les variables **smtp_sql**, **imap_sql**, **api_sql** et **ox_sql** permettent de dire
-sur quel serveur sql doivent se connecter les services concernés.
-
-Syntaxes possibles:
-- **master**: La machine **master** doit avoir le rôle **sql_master**, le service s'y
-  connectera pour ses écritures et pour ses lectures
-- **master on slave**: La machine **master** doit avoir le rôle **sql_master**, la machine
-  **slave** doit avoir le rôle **backup_sql** et doit lister **master** dans les machines
-  qu'elle réplique. Le service se connectera sur le conteneur slave pour ses lectures et
-  sur le serveur master pour ses écritures (quand ça a du sens).
+# Rôles
+Les rôles permettent de distribuer les fonctionnalités sur la plateforme.
+Ils impactent automatiquement:
+- les autorisations de flux réseau (selon l'hébergement choisi)
+- l'installation et la configuration des modules logiciels
 
 ## Rôles des machines (groupes dans l'inventaire)
 
@@ -103,6 +96,19 @@ Le trajet d'un mail entrant est le suivant (un peu aberrant pour le moment):
 - **imap_store**: reçoit le mail en LMTP et le stock dans la boîte, le fait
   indexer par...
 - **solr**: fait l'indexation du nouveau mail
+
+## Configuration des connections sql
+
+Les variables **smtp_sql**, **imap_sql**, **api_sql** et **ox_sql** permettent de déclarer
+sur quel serveur sql doivent se connecter les services concernés.
+
+Valueurs possibles:
+- **nom_du_master**: La machine **nom_du_master** doit avoir le rôle **sql_master**, le service s'y
+  connectera pour ses écritures et pour ses lectures
+- **master on slave**: La machine **master** doit avoir le rôle **sql_master**, la machine
+  **slave** doit avoir le rôle **backup_sql** et doit lister **master** dans les machines
+  qu'elle réplique. Le service se connectera sur le conteneur slave pour ses lectures et
+  sur le serveur master pour ses écritures (quand ça a du sens).
 
 ## Déroulement du playbook et rôles ansible
 ### Vérification de l'environnement 
