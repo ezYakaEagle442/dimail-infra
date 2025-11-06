@@ -28,12 +28,12 @@
       ansible.builtin.include_role:
         name: includes/clean_dir
       vars:
-        dir_name: '{{ app_basedir }}'
+        dir_name: '{{ app_basedir }}/extra/'
         files_expected:
-          - extra/Chart.yaml
-          - extra/templates/dimail-ui-8.yaml
+          - Chart.yaml
+          - templates/dimail-ui-8.yaml
         may_notify: []
-      tags: [webfront_kube_apps, webfront, kube_apps]
+      tags: [kube_apps, ox8]
 
     - name: Copy helm files (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       ansible.builtin.copy:
