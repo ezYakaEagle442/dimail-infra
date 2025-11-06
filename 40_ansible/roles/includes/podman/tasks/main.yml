@@ -41,7 +41,7 @@
   ansible.builtin.copy:
     src: "{{ item }}"
     dest: "/home/{{ container_user }}/.config/containers/"
-    mode: u=rwx,g=rx,o=rx
+    mode: u=rw,g=r,o=r
     owner: "{{ container_user }}"
     group: "{{ container_group | default(container_user,  true) }}"
   with_items:
