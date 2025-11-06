@@ -14,6 +14,17 @@
     - Restart dovecot
   tags: [imap]
 
+- name: Install dovecot-auth-lua (si features.use_app_passwords_for_sasl)
+  when: "features.use_app_passwords_for_sasl"
+  ansible.builtin.apt:
+    package:
+      - dovecot-auth-lua
+    state: latest
+    cache_valid_time: 600
+  notify:
+    - Restart dovecot
+  tags: [imap, solr]
+
 - name: Install dovecot-solr sur imap_store (si solr)
   when: "'imap_store' in group_names and using_role.solr"
   ansible.builtin.apt:
