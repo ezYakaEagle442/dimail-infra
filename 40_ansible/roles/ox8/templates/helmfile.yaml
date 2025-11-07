@@ -12,7 +12,7 @@ releases:
       - values.yaml
       - values.secret.yaml
   - name: ox8
-    version: 8.42.359
+    version: 8.43.399
     namespace: "{{ kube_app }}"
     chart: ox8/appsuite
     values:

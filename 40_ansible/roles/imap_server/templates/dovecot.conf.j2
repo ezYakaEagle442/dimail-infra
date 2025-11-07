@@ -18,6 +18,9 @@ mail_plugins = $mail_plugins fts fts_solr
 mail_plugins = $mail_plugins quota
 {% endif %}
 
+# add matched passdb in login logs
+login_log_format_elements = user=<%u> method=%m rip=%r lip=%l mpid=%e %c session=<%{session}> passdb=%{passdb:match_passdb}
+
 default_process_limit = 100
 namespace inbox {
   inbox = yes
@@ -66,6 +69,7 @@ passdb {
   args = /etc/dovecot/masters
   master = yes
   pass = yes
+  default_fields = match_passdb=file-masters
 }
 
 passdb {
@@ -73,6 +77,7 @@ passdb {
   args = /etc/dovecot/dovecot-sqlmaster.conf.ext
   master = yes
   pass = yes
+  default_fields = match_passdb=sql-master
 }
 
 {% if 'imap_front' in group_names or 'imap_store' in group_names %}
@@ -86,6 +91,7 @@ passdb {
   result_success = continue-ok
   result_failure = continue-ok
   result_internalfail = continue-ok
+  default_fields = match_passdb=oauth2-master-{{ kube_app_name }}
 }
 
 {% endfor %}
@@ -99,6 +105,7 @@ passdb {
   result_success = continue-ok
   result_failure = return-fail
   result_internalfail = return-fail
+  default_fields = match_passdb=oauth2-master-ox7
 }
 
 {% endif %}
@@ -112,6 +119,7 @@ passdb {
   result_internalfail = return-fail
   driver = ldap
   username_filter = *@{{ domain.domain_name }}
+  default_fields = match_passdb=ldap-master-{{ domain.domain_name }}
 }
 
 {% endfor %}
@@ -122,6 +130,7 @@ passdb {
   mechanisms = oauthbearer
   args = /etc/dovecot/dovecot-oauth2.conf.ext
   pass = yes
+  default_fields = match_passdb=oauth2-ox7
 }
 
 {% endif %}
@@ -133,6 +142,7 @@ passdb {
   mechanisms = oauthbearer
   args = /etc/dovecot/dovecot-oauth2-{{ kube_app_name }}.conf.ext
   pass = yes
+  default_fields = match_passdb=oauth2-{{ kube_app_name }}
 }
 
 {% endfor %}
@@ -144,13 +154,23 @@ passdb {
   driver = ldap
   username_filter = *@{{ domain.domain_name }}
   pass = yes
+  default_fields = match_passdb=ldap-{{ domain.domain_name }}
 }
 
 {% endfor %}
 {% endif %}
+{% if features.use_ox_app_passwords_for_imap %}
+passdb {
+  driver = sql
+  args = /etc/dovecot/dovecot-sql-ox.conf.ext
+  pass = yes
+}
+
+{% endif %}
 passdb {
   args = /etc/dovecot/dovecot-sql.conf.ext
   driver = sql
+  default_fields = match_passdb=sql
 }
 
 userdb {

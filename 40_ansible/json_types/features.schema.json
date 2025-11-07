@@ -63,6 +63,9 @@
     },
     "use_auditbeat": {
       "type": "boolean"
+    },
+    "use_ox_app_passwords_for_imap": {
+      "type": "boolean"
     }
   },
   "required": [
@@ -81,7 +84,8 @@
     "use_ox8_onboarding",
     "set_system_hosts",
     "use_imap_quota",
-    "use_cyberwatch"
+    "use_cyberwatch",
+    "use_ox_app_passwords_for_imap"
   ],
   "additionalProperties": false
 }

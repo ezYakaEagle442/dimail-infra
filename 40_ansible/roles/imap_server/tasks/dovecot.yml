@@ -58,6 +58,19 @@
     - Restart dovecot
   tags: [imap]
 
+- name: Generate the sql passdb for ox application passwords dovecot conf file
+#  when: "'imap_front' in group_names"
+  ansible.builtin.template:
+    src: dovecot-sql-ox.conf.ext.j2
+    dest: /etc/dovecot/dovecot-sql-ox.conf.ext
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  when: features.use_ox_app_passwords_for_imap
+  notify:
+    - Restart dovecot
+  tags: [imap]
+
 - name: Generate the sql master passdb dovecot conf file
 #  when: "'imap_front' in group_names"
   ansible.builtin.template:

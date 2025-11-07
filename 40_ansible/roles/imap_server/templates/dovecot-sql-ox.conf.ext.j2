@@ -1,0 +1,34 @@
+driver = mysql
+connect = host={{ hostvars[hostvars[groups['ox'].0].ox_sql_master].priv_fqdn }} port=3306 dbname=oxdatabase_5 user={{ configdb_user }} password={{ configdb_pwd }}
+
+default_pass_scheme = MD5-CRYPT
+
+### naïve implentation without updating… read first !
+### password_query = SELECT '{PLAIN}%{password}' as password, concat('ox:', name) as match_passdb \
+###     FROM app_passwords \
+###     WHERE TO_BASE64(UNHEX(SHA2(CONCAT(salt, '%{password}'), 256))) = passHash \
+###     AND login = '%u' AND appType = 'imap';
+
+### insert in app_passwords_history shows last connexion in OX frontend
+### returning values permits login for dovecot
+### hash validation is done by mysql because OX mech is quite exotic
+
+password_query = INSERT INTO app_passwords_history (uuid, cid, user, timestamp, client, userAgent, ip) \
+    SELECT \
+      uuid,  \
+      cid,  \
+      user, \
+      UNIX_TIMESTAMP(NOW(3))*1000, \
+      '%{client_id}', \
+      name, \
+      '%{remote_ip}' \
+    FROM app_passwords \
+    WHERE TO_BASE64(UNHEX(SHA2(CONCAT(salt, '%{password}'), 256))) = passHash \
+        AND login = '%u' AND appType = 'imap' \
+    ON DUPLICATE KEY UPDATE \
+        timestamp = UNIX_TIMESTAMP(NOW(3))*1000, \
+        client = '%{client_id}', \
+        userAgent = name, \
+        ip = '%{remote_ip}' \
+    RETURNING \
+       null as password, 'Y' as nopassword, concat('ox:', userAgent) as match_passdb
