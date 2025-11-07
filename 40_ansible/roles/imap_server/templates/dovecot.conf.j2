@@ -90,7 +90,7 @@ passdb {
   result_success = continue-ok
   result_failure = continue-ok
   result_internalfail = continue-ok
-  default_fields = match_passdb=oauth2-master-{{ kube_app_name }}
+  default_fields = match_passdb=oauth2-master-{{ kube_app_name }}:%u
 }
 
 {% endfor %}
@@ -104,7 +104,7 @@ passdb {
   result_success = continue-ok
   result_failure = return-fail
   result_internalfail = return-fail
-  default_fields = match_passdb=oauth2-master-ox7
+  default_fields = match_passdb=oauth2-master-ox7:%u
 }
 
 {% endif %}
@@ -118,7 +118,7 @@ passdb {
   result_internalfail = return-fail
   driver = ldap
   username_filter = *@{{ domain.domain_name }}
-  default_fields = match_passdb=ldap-master-{{ domain.domain_name }}
+  default_fields = match_passdb=ldap-master-{{ domain.domain_name }}:%u
 }
 
 {% endfor %}
