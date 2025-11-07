@@ -6,7 +6,8 @@ password_query = \
   SELECT \
     u.username AS username, \
     u.domain AS domain, \
-    CASE WHEN u.proxy!='W' THEN u.password END AS password \
+    CASE WHEN u.proxy!='W' THEN u.password END AS password, \
+    'sqlmaster' as match_passdb \
   FROM users u \
   INNER JOIN masters m on m.domain = u.domain AND m.username = u.username AND m.master_of = '%{login_user}' \
   WHERE u.username = '%n' \

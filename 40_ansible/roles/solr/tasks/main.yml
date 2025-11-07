@@ -69,7 +69,7 @@
     src: solr.in.sh
     dest: /etc/default/solr.in.sh
     owner: root
-    group: root
+    group: solr
     mode: u=rw,g=r,o=
   tags: [imap, solr]
   notify: Restart solr

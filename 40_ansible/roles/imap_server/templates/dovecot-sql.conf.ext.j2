@@ -35,7 +35,8 @@ password_query = \
       WHEN u.proxy='Y' THEN d.password \
       WHEN s.host IS NOT NULL THEN '{{ master.pass.replace("%", "%%") }}' \
     END AS pass, \
-    concat('*:storage=', u.quota) as userdb_quota_rule \
+    concat('*:storage=', u.quota) as userdb_quota_rule, \
+    '%{passdb:match_passdb:sql}' as match_passdb \
   FROM users u \
   LEFT JOIN masters m ON CONCAT(m.username,'@',m.domain) = '%{auth_user}' AND m.master_of = '%u' \
   LEFT JOIN domain_proxy d ON d.domain = u.domain \
