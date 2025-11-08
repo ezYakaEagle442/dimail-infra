@@ -21,7 +21,8 @@
 
 - name: Download solr 9.9.0
   ansible.builtin.get_url:
-    url: https://dlcdn.apache.org/solr/solr/9.9.0/solr-9.9.0.tgz
+#   url: https://dlcdn.apache.org/solr/solr/9.9.0/solr-9.9.0.tgz <--- reported missing in action
+    url: https://archive.apache.org/dist/solr/solr/9.9.0/solr-9.9.0.tgz
     dest: /root/
     mode: u=rw,g=r,o=r
     owner: root
@@ -63,10 +64,13 @@
   changed_when: true
   tags: [imap, solr]
 
-- name: Configure lib usage in service env
-  ansible.builtin.lineinfile:
-    path: /etc/default/solr.in.sh
-    line: 'SOLR_OPTS="$SOLR_OPTS -Dsolr.config.lib.enabled=true"'
+- name: Configure solr service
+  ansible.builtin.copy:
+    src: solr.in.sh
+    dest: /etc/default/solr.in.sh
+    owner: root
+    group: solr
+    mode: u=rw,g=r,o=
   tags: [imap, solr]
   notify: Restart solr
 
