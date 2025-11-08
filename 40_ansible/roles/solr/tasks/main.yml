@@ -21,7 +21,7 @@
 
 - name: Download solr 9.9.0
   ansible.builtin.get_url:
-#   url: https://dlcdn.apache.org/solr/solr/9.9.0/solr-9.9.0.tgz <--- reported missing in action 
+#   url: https://dlcdn.apache.org/solr/solr/9.9.0/solr-9.9.0.tgz <--- reported missing in action
     url: https://archive.apache.org/dist/solr/solr/9.9.0/solr-9.9.0.tgz
     dest: /root/
     mode: u=rw,g=r,o=r
