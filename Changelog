@@ -12,6 +12,7 @@ Nouveau dans la v0.0.8 [WIP]:
   * Nouveau: les logs dovecot tracent désormais le mécanisme d'authentification
   * Nouveau: authentification multifacteur par one-time-password dans ox8 (features.use_ox8_totp = true)
   * Fix: les passdb masters cohabitent mieux
+  * Fix: dovecot-virtual désigne mieux les dossiers
 
 Nouveau dans la v0.0.7:
   * Nouveau: le dossier imap "Objets envoyés" est désormais étiquetté `\Sent`

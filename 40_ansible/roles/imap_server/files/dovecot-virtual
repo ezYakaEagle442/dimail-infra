@@ -1,6 +1,7 @@
 *
--INBOX/Trash
--INBOX/Trash/*
--Pourriel
--Pourriel/*
-  all
+-Trash
+-Trash/*
+-Spam
+-Spam/*
+-Virtual/*
+  all not deleted
