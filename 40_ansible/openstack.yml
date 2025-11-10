@@ -11,6 +11,7 @@ inventory_hostname: name
 
 compose:
   is_public: true
+  public_ip: openstack.metadata.public_ip|default('') 
   inventory_groups: openstack.metadata.roles|default('norole')|split(',') + [openstack.metadata.env_name|default('other')]
   private_ip: openstack.addresses["backend-network"][0].addr if 'backend-network' in openstack.addresses else ''
   priv_fqdn: openstack.metadata.priv_fqdn|default('noprivip')

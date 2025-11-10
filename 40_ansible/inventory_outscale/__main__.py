@@ -104,6 +104,11 @@ def build_inventory(instances, volumes):
                 "tech_fqdn": get_tag(instance, "tech_fqdn"),
                 "priv_fqdn": get_tag(instance, "priv_fqdn"),
             }
+            # populate public ip
+            public_ip = get_tag(instance, "public_ip")
+            if public_ip != None:
+                hostvars["public_ip"] = public_ip
+
             # populate env and hostname
             hostvars["env"] = get_tag(instance, "env")
             hostvars["hostname"] = name

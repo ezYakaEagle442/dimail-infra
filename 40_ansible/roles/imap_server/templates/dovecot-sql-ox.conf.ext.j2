@@ -25,6 +25,7 @@ password_query = INSERT INTO app_passwords_history (uuid, cid, user, timestamp, 
     FROM app_passwords \
     WHERE TO_BASE64(UNHEX(SHA2(CONCAT(salt, '%{password}'), 256))) = passHash \
         AND login = '%u' AND appType = 'imap' \
+        AND '%{real_remote_ip}' NOT IN ('{{ all_platform_ips | join("', '") }}') \
     ON DUPLICATE KEY UPDATE \
         timestamp = UNIX_TIMESTAMP(NOW(3))*1000, \
         client = '%{client_id}', \

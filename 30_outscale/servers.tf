@@ -41,6 +41,7 @@ locals {
         },
         var.networks[server.network].is_public ? {
           "osc.fcu.eip.auto-attach" : outscale_public_ip.public_ips[name].public_ip,
+          "public_ip" : outscale_public_ip.public_ips[name].public_ip,
           "Is_public" : "yes",
           } : {
           "Is_public" : "no",

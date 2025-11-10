@@ -61,6 +61,9 @@ locals {
           "env_hosting"          = var.env.hosting
           "env_type"             = var.env.type
         },
+        can(server.public_ip) ? { 
+          "public_ip" = server.public_ip
+        } : {},
         contains(server.roles, "backup_sql") ? {
           "backup_sql_src" : join(",", server.backup_sql_src),
         } : {
