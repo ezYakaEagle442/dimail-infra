@@ -10,6 +10,8 @@ Nouveau dans la v0.0.8 [WIP]:
     * Il est obligatoire de rouler tout le playbook après l'opération pour recréer les configurations nécessaires.
   * Nouveau: la variable features.use_ox_app_passwords_for_imap permet d'exploiter les app_passwords en imap
   * Nouveau: les logs dovecot tracent désormais le mécanisme d'authentification
+  * Nouveau: authentification multifacteur par one-time-password dans ox8 (features.use_ox8_totp = true)
+  * Fix: les passdb masters cohabitent mieux
 
 Nouveau dans la v0.0.7:
   * Nouveau: le dossier imap "Objets envoyés" est désormais étiquetté `\Sent`
