@@ -123,6 +123,18 @@ passdb {
 
 {% endfor %}
 {% endif %}
+{% if features.use_ox_app_passwords_for_imap %}
+passdb {
+  driver = sql
+  master = yes
+  result_success = continue-ok
+  result_failure = return-fail
+  result_internalfail = return-fail
+  args = /etc/dovecot/dovecot-sql-ox.conf.ext
+  pass = yes
+}
+
+{% endif %}
 {% if features.use_keycloak_oidc or features.use_dimail_oidc %}
 passdb {
   driver = oauth2

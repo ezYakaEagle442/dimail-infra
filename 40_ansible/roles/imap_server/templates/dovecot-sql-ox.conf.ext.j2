@@ -1,5 +1,5 @@
 driver = mysql
-connect = host={{ hostvars[hostvars[groups['ox'].0].ox_sql_master].priv_fqdn }} port=3306 dbname=oxdatabase_5 user={{ configdb_user }} password={{ configdb_pwd }}
+connect = host={{ hostvars[hostvars[groups['ox'].0].ox_sql_master].priv_fqdn }} port=3306 dbname={{ oxdatabase | default('oxdatabase_5') }} user={{ configdb_user }} password={{ configdb_pwd }}
 
 default_pass_scheme = MD5-CRYPT
 
