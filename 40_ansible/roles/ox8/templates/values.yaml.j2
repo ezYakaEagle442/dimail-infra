@@ -59,7 +59,9 @@ core-mw:
 {% else %}
       {{ non_existing_var_will_create_an_error }}
 {% endif %}
-
+{% if features.use_ox8_totp and app == 'ox8' %}
+      open-xchange-multifactor: enabled
+{% endif %}
   # using this will cause an initjob invoke initconfigdb
   enableInitialization: false
 
@@ -71,6 +73,11 @@ core-mw:
   properties:
 {% if not features.use_ox8_onboarding %}
     com.openexchange.client.onboarding.enabled: "false"
+{% endif %}
+{% if features.use_ox8_totp and app == 'ox8' %}
+    com.openexchange.multifactor.backupString.enabled: "true"
+    com.openexchange.capability.multifactor: "true"
+    com.openexchange.multifactor.totp.enabled: "true"
 {% endif %}
     com.openexchange.secret.secretSource: '"<list>"'
     com.openexchange.mail.loginSource: "mail"

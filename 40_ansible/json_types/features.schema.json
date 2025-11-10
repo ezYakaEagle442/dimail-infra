@@ -66,6 +66,9 @@
     },
     "use_ox_app_passwords_for_imap": {
       "type": "boolean"
+    },
+    "use_ox8_totp": {
+      "type": "boolean"
     }
   },
   "required": [
@@ -85,7 +88,8 @@
     "set_system_hosts",
     "use_imap_quota",
     "use_cyberwatch",
-    "use_ox_app_passwords_for_imap"
+    "use_ox_app_passwords_for_imap",
+    "use_ox8_totp"
   ],
   "additionalProperties": false
 }
