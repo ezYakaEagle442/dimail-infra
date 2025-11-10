@@ -28,11 +28,6 @@ variable "private_network_name" {
   type        = string
 }
 
-variable "os_k8s_ip_range" {
-  description = "The IP range of kube on OS"
-  type        = string
-}
-
 variable "dns_nameservers" {
   description = "List of DNS servers"
   type        = list(string)
