@@ -6,12 +6,6 @@
     ox8_access: "{{ dimail_code.ox8_access_for_ovh(hostvars[inventory_hostname]) }}"
   tags: [always]
 
-- name: Set facts (kube_app_names)
-  when: "'ovh' in group_names and 'kubectl' in group_names"
-  ansible.builtin.set_fact:
-    kube_app_names: "{{ openstack['metadata']['kube_app_names']|split(',') }}"
-  tags: [always]
-
 - name: Set facts (kube_app_facts)
   when: "'ovh' in group_names and 'kubectl' in group_names"
   ansible.builtin.set_fact:

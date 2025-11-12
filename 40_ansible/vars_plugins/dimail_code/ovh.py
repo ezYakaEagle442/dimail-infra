@@ -8,7 +8,10 @@ def ox8_access_for_ovh(hostvar):
 def kube_apps_for_ovh(hostvar):
     kube_apps = {}
     meta = hostvar['openstack']['metadata']
-    for app_name in meta['kube_apps'].split(","):
+    apps = []
+    if len(meta['kube_apps']) > 0:
+        apps = meta['kube_apps'].split(",")
+    for app_name in apps:
         app = meta[f"{app_name}_app"]
         kube_apps[app_name] = {
             "access": meta[f"{app_name}_access"],
@@ -41,7 +44,13 @@ def kube_apps_for_ovh(hostvar):
 def kube_app_facts_for_ovh(hostvar):
     meta = hostvar['openstack']['metadata']
     facts = {}
-    for app_name in hostvar['kube_app_names']:
+
+    kube_app_names = []
+    if len(meta['kube_app_names']) > 0:
+        kube_app_names = meta['kube_app_names'].split(',')
+    facts['kube_app_names'] = kube_app_names
+
+    for app_name in kube_app_names:
         facts[f"{app_name}_app"] = meta[f"{app_name}_app"]
         facts[f"{app_name}_kube"] = meta[f"{app_name}_kube"]
     return facts
