@@ -69,6 +69,16 @@ core-mw:
     io.ox/mail//features/unseenFolder: "true"
     io.ox/core//features/categories: "true"
     io.ox/core//features/templates: "true"
+    io.ox/core//features/signatureDesigner: "true"
+    io.ox/core//apps/quickLaunchCount: "4"
+    io.ox/core//apps/quickLaunch: "io.ox/mail/main,io.ox/calendar/main,io.ox/contacts/main,io.ox/tasks/main"
+    io.ox/mail//autoSelectNewestSeenMessage: "false"
+    io.ox/mail//contactCollectOnMailTransport: "true"
+    io.ox/mail//contactCollectOnMailAccess: "true"
+    io.ox/mail//features/flagging/virtualFolder: "true"
+    io.ox/mail//features/authenticity: "true"
+    io.ox/mail//features/cleanSubjects: "true"
+    io.ox/contacts//mapService: "osm"
 
   properties:
 {% if not features.use_ox8_onboarding %}
@@ -79,6 +89,7 @@ core-mw:
     com.openexchange.capability.multifactor: "true"
     com.openexchange.multifactor.totp.enabled: "true"
 {% endif %}
+    com.openexchange.mail.authenticity.enabled: "true"
     com.openexchange.secret.secretSource: '"<list>"'
     com.openexchange.mail.loginSource: "mail"
     com.openexchange.mail.passwordSource: "session"
@@ -296,6 +307,11 @@ core-mw:
   asConfig:
     default:
       host: all
+      pwa:
+        enabled: "true"
+        shortName: "Messagerie"
+        name: "Messagerie de la Suite Numérique"
+        icon: "/favicon.ico"
 {% if app == 'ox8' and features.use_custom_login %}
       logoutLocation: '/customLogin?version={{ dimail_login_version }}'
       loginLocation: '/customLogin?version={{ dimail_login_version }}'

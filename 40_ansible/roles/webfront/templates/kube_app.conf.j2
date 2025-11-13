@@ -37,4 +37,34 @@ server {
         location /appsuite/api/init {
             rewrite ^/appsuite/api/init(.*) /ajax/oidc/init$1 last;
         }
+
+        location = /favicon.ico {
+            root /var/www/html;
+            try_files /favicon.ico =404;
+        }
+
+        location = /appsuite/favicon.ico {
+            root /var/www/html;
+            try_files /favicon.ico =404;
+        }
+
+        location = /appsuite/favicon.svg {
+            root /var/www/html;
+            try_files /logo.svg =404;
+        }
+ 
+        location = /logo.svg {
+            root /var/www/html;
+            try_files /logo.svg =404;
+        }
+ 
+        location = /logo-dark.svg {
+            root /var/www/html;
+            try_files /logo-dark.svg =404;
+        }
+ 
+        location = /appsuite/themes/default/logo-dynamic.svg {
+            root /var/www/html;
+            try_files /logo.svg =404;
+        }
 }

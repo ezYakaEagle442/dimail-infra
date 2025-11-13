@@ -1,4 +1,4 @@
-New in v0.0.8 [WIP]:
+New in v0.0.8:
   * Change: recommended version for dimail-api: v0.5.3
   * New: uses a `use_cyberwatch` feature to configure whether or not to launch
          Cyberwatch security scan scripts
@@ -20,6 +20,7 @@ New in v0.0.8 [WIP]:
          (features.use_ox8_totp = true)
   * Fix: passdb masters coexist better
   * Fix: dovecot-virtual better designates folders
+  * New: enable various options in OX8 (pwa, more icons in bar, don't open mails when opening a folder, etc.)
 
 New in v0.0.7:
   * New: the IMAP folder “Sent Items” is now labeled `\Sent`
