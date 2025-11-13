@@ -45,6 +45,7 @@ locals {
           "Is_public" : "yes",
           } : {
           "Is_public" : "no",
+          "public_ip" : outscale_public_ip.nat_ip.public_ip,
         },
         server.sql_server_id != null ? {
           "sql_server_id" : server.sql_server_id,
