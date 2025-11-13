@@ -1,91 +1,113 @@
-# Guide d'Onboarding
+# Onboarding guide
 
-Bienvenue dans notre projet ! Ce guide vous aidera à configurer votre environnement et à comprendre les bases du projet.
+Welcome in dimail-infra ! This guide shall help you to configure your environment and understand basics of this project.
 
-## Prérequis
+## Prerequisites
 
-1. **Git** - Assurez-vous d'avoir Git installé sur votre machine.
-2. **Terraform** - Installez Terraform pour gérer l'infrastructure.
-3. **Ansible** - Installez Ansible pour l'automatisation des configurations.
-4. **Nix** (optionnel) - Installez Nix pour la gestion des dépendances.
+1. **Git**
+2. **OpenTofu**
+3. **Python 3** - with pip and venv
 
-## Configuration de l'Environnement
+## Configure your environment
 
-1. **Cloner le dépôt**
-
-    ```sh
-    git clone <URL_DU_DEPOT>
-    cd <NOM_DU_DEPOT>
-    ```
-
-2. **Configurer les fichiers d'environnement**
-
-Pour configurer votre environnment il vous faut concevoir un dossier sur votre machine nommé `dimail-infra-config`.
-
-Ce dernier contiendra vos dossier pour chaque plateforme que vous souhaitez initialiser grâce à `dimail-infra`.
-
-3. **Installer les dépendances avec Nix (optionnel)**
-
-    Si vous avez installé Nix, vous pouvez l'utiliser pour gérer les dépendances :
+1. **Cloner this repository**
 
     ```sh
-    nix-shell
+    git clone <REPOSITORY_URL>
+    cd <REPOSITORY_NAME> 
     ```
 
-## Ajouter votre clé SSH
+2. **Clone config repository**
+   ```sh
+   git clone <CONFIG_REPOSITORY_URL>
+   cd <CONFIG_REPOSITORY_NAME>
+   ```
 
-Pour pouvoir vous connecter aux serveurs générés par Terraform, vous devez ajouter votre clé SSH au projet.
+> https://gitlab.mim-libre.fr/dimail/dimail-infra-template is a bare config repository with examples.
+> A configuration repository is intended to contain all variables and secrets of your project.
+> This is a sensitive repository, ask your team to grant you access.
 
-1. **Générer une clé SSH (si vous n'en avez pas déjà une)**
+3. **Configure dependencies**
+
+Any linux or macos system should be able to run this
+    ```sh
+    cd <CONFIG_REPOSITORY_URL>/
+    python -m venv .venv
+    source .venv/bin/activate
+    cd 40_ansible/
+    python3 -m pip install -r requirements.txt
+    ansible-galaxy install -r requirements.yml
+
+    ```
+
+In case you use nix-shell, a flake containing a working env is provided in /tools/nix:
+    ```nix
+    cd /tools/nix
+    nix develop
+    ``` 
+
+## Add your SSH key to config repository
+This action will install your credentials on servers, you need someone who's already granted to help you.
+
+1. **Generate ssh key**
 
     ```sh
-    ssh-keygen -t rsa -b 4096 -C "votre_email@example.com"
+    ssh-keygen -t rsa -b 4096  -C "votre_email@example.com"
     ```
 
-    Suivez les instructions et enregistrez la clé dans le répertoire par défaut (`~/.ssh/id_rsa`).
+    Feel free to adapt you're key parameters (-t rsa -b 4096 above) to follow your security guidelines.
 
-2. **Ajouter votre clé SSH publique au projet**
-
-    Copiez le contenu de votre clé publique :
+2. **Add your public ssh key to config repository**
 
     ```sh
-    cat ~/.ssh/id_rsa.pub
+    cp ~/.ssh/<your_key>.pub CONFIG_REPOSITORY/assets/ssh_keys/<your_name>
     ```
 
-    Ajoutez cette clé au répertoire [ssh_keys](./assets/ssh_keys/) :
+3. **Ask someone who trusts you to dispatch your key on platforms**
+    
+    ```
+    cd REPOSITORY_NAME/40_ansible/
+    ansible-playbook playbook.yml -t ssh_keys --check --diff
+    ```
+
+## **Main folders of the project**
+
+### Tofu stacks
+- [30_vms](./30_vms/)
+- [30_outscale](./30_outscale/)
+- [30_scaleway](./30_scaleway/)
+- [30_proxmox](./30_proxmox/), WIP
+- [30_libvirt](./30_libvirt/), small dev lab stack, not intended for production
+
+### Ansible
+- [40_ansible](./40_ansible/)
+- [docs](./docs/)
+- [tools](./tools/) : Some misc tools for the project.
+
+## Useful commands
+- **initialize Terraform**
 
     ```sh
-    echo "votre_clé_publique_ici" > assets/ssh_keys/votre_nom
+    make init
     ```
 
-## Structure du Projet
-
-- [.github](./.github) : Contient les workflows GitHub Actions.
-- [10_backend_ovh](./10_backend_ovh/), [20_network](./20_network/), [30_outscale](./30_outscale/), [30_vms](./30_vms/) : Contiennent le code lié à Terraform.
-- [40_ansible](./40_ansible/) : Contient le code pour Ansible.
-- [docs](./docs/) : Documentation du projet.
-- [tools](./tools/) : Scripts et outils utiles pour le projet.
-
-## Commandes Utiles
-
-- **Construire le projet**
+- **apply changes**
 
     ```sh
-    make build
+    make apply
     ```
 
-- **Déployer l'infrastructure**
+- **destroy everything**
 
     ```sh
-    make deploy
+    make destroy
     ```
 
-- **Exécuter les tests**
+- **run some tests**
 
     ```sh
     make test
     ```
 
 ## Documentation
-
-Pour plus de détails, consultez le fichier [README.md](./README.md).
+See README.md
