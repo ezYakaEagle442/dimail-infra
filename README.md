@@ -98,6 +98,10 @@ We do not plan to:
 > Documentation on accesses is [here](./docs/admin/docs/access)
 
 ## Deploy and Configure
+This stack aims to provide a simple way to manage your upgrades and configurations by keeping
+all parameters centralized in a unique place and dispatch all necessary configuration on 
+instances with a few commands.
+Here are the principals
 
 ### Opentofu
 
@@ -107,11 +111,19 @@ We do not plan to:
 - **Autres Commandes**: `make check` checks environment, every operation launch it for you.
 - **Tests**: `make test` runs some tests on the ansible stack
 
-### Install and configuration of your computer and environment
+### Ansible
+    ```sh
+    ansible-playbook playbook.yml -t sometag_if_you_dont_want_a_full_run
+    ```
+
+## Install and configuration of your computer and environment
 see ONBOARDING.md
 
-### Installation locale libvirt
+## Install a local development lab
 A local dev environment is provided to discover the solution in `30_libvirt`.
+This environment replicates all the components of a real plateform, allowing you
+to fiddle with parameters and platform provisionning.
+
 See `LAB_QUICKSTART.md` for instructions.
 
 ## Dig deeper
