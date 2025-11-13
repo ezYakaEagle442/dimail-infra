@@ -1,87 +1,145 @@
-Nouveau dans la v0.0.8 [WIP]:
-  * Changement: version conseillée pour dimail-api: v0.5.3
-  * Nouveau: utilise une feature `use_cyberwatch` pour configurer ou non le lancement des scripts de scan sécurité de Cyberwatch
-  * Nouveau: envoie automatiquement les rapports de sécurité  vers le serveur d'analyse
-  * Fix: libvirt utilise maintenant le même modèle de CPU que l'hôte
-  * Nouveau: déploiement d'auditbeat (config DINUM), nouvelle variable features.use_auditbeat
-  * Fix: permet aux instances imap de valider les certificats SSL avec les certificats CA de l'hôte
-  * Nouveau: le rôle destroy_nginx permet de supprimer la configuration nginx.
-    * L'opération est très destructive et n'est pas conseillée dans un autre cas que des changements de noms des domaines tech et host.
-    * Il est obligatoire de rouler tout le playbook après l'opération pour recréer les configurations nécessaires.
-  * Nouveau: la variable features.use_ox_app_passwords_for_imap permet d'exploiter les app_passwords en imap
-  * Nouveau: les logs dovecot tracent désormais le mécanisme d'authentification
-  * Nouveau: authentification multifacteur par one-time-password dans ox8 (features.use_ox8_totp = true)
-  * Fix: les passdb masters cohabitent mieux
-  * Fix: dovecot-virtual désigne mieux les dossiers
+New in v0.0.8 [WIP]:
+  * Change: recommended version for dimail-api: v0.5.3
+  * New: uses a `use_cyberwatch` feature to configure whether or not to launch
+         Cyberwatch security scan scripts
+  * New: automatically sends security reports to the analysis server
+  * Fix: libvirt now uses the same CPU model as the host
+  * New: auditbeat deployment (DINUM config), new variable
+         features.use_auditbeat
+  * Fix: allows imap instances to validate SSL certificates with the host's CA
+         certificates
+  * New: the destroy_nginx role allows you to delete the nginx configuration.
+	 This operation is very destructive and is not recommended in any case
+         other than changing tech and host domain names.
+	 It is mandatory to run the entire playbook after the operation to
+         recreate the necessary configurations.
+  * New: the features.use_ox_app_passwords_for_imap variable allows
+         app_passwords to be used in imap
+  * New: dovecot logs now track the authentication mechanism
+  * New: multi-factor authentication via one-time password in ox8
+         (features.use_ox8_totp = true)
+  * Fix: passdb masters coexist better
+  * Fix: dovecot-virtual better designates folders
 
-Nouveau dans la v0.0.7:
-  * Nouveau: le dossier imap "Objets envoyés" est désormais étiquetté `\Sent`
-  * Nouveau: le dossier imap "Brouillons" est désormais étiquetté `\Drafts`
-  * Fix: les `reverse proxy` et `ingress` sont paramétrés pour accepter des requêtes d'au plus 256M
-  * Nouveau: features.set_system_hosts permet d'activer/désactiver la configuration d'`/etc/hosts`
-  * Nouveau: nouvelle variable (liste) fail2ban_additional_ignoreip_list ansible pour ajouter les hosts arbitraires dans la whitelist postfix de fail2ban
-  * Nouveau: activation des modèles de mail dans OX8 par défaut
-  * Nouveau: configuration du Token Lifetime dans le déploiement de dimail-oidc
-  * Nouveau: configuration de quotas imap via sql, ajouter features.use_imap_quota (bool) dans les variables ansible.
-    * Par défaut le quota n'est pas fixé, mais peut prendre la valeur indiquée par la variable use_imap_quota.default_quota.
-    * Cette valeur sert à construire une règle de quota `*:storage=<valeur>`
-  * Changement: OpenXchange 8 bascule à la version 8.42
-  * Fix: Une instance openXchange 8 configurée en oidc suffit pour configurer une plateforme avec de l'oidc. Il fallait avant avoir une instance ox7 en oidc.
-  * Nouveau: Ajout de la propriété obligatoire `token_lifetime` (nombre de secondes) pour oidc (keycloak_oidc.token_lifetime ou dimail_oidc.token_lifetime)
-  * Nouveau: Prise en compte de la propriété iops dans les volumes outscale (pour permettre l'usage d'io1)
+New in v0.0.7:
+  * New: the IMAP folder “Sent Items” is now labeled `\Sent`
+  * New: the IMAP folder “Drafts” is now labeled `\Drafts`
+  * Fix: `reverse proxy` and `ingress` are configured to accept requests of up
+         to 256M
+  * New: features.set_system_hosts allows you to enable/disable the
+         configuration of `/etc/hosts`
+  * New: new variable (list) fail2ban_additional_ignoreip_list ansible to add
+         arbitrary hosts to the fail2ban postfix whitelist
+  * New: activation of mail templates in OX8 by default
+  * New: Token Lifetime configuration in dimail-oidc deployment.
+  * New: imap quota configuration via sql, add features.use_imap_quota (bool)
+         in ansible variables.
+	 By default, the quota is not set, but can take the value specified by
+         the variable use_imap_quota.default_quota.
+         This value is used to build a quota rule `*:storage=<value>`
+  * Change: OpenXchange 8 switches to version 8.42
+  * Fix: An openXchange 8 instance configured in oidc is sufficient to
+	 configure a platform with oidc. Previously, an ox7 instance in oidc
+         was required.
+  * New: Addition of the mandatory `token_lifetime` property (number of
+	 seconds) for oidc (keycloak_oidc.token_lifetime or
+         dimail_oidc.token_lifetime).
+  * New: Consideration of the iops property in outscale volumes (to allow the
+         use of io1).
 
-Nouveau dans la v0.0.6:
-  * Changement: ox8_kube_secrets disparaît au profit de ox8_secrets qui intègre de nouvelles variables pour les templates ox8
-  * Nouveau: dimail_oidc.default_client_id porte bien son nom
-  * Fix: protection des mots de passes complexes dans l'initialisation d'ox7
-  * Nouveau: option permettant de choisir l'installation de custom login et des plugins ox (features.use_custom_login et features.use_dimail_plugins)
-  * Fix: protection du mot de passe mysql dans les secrets d'ox8
-  * Fix: protection des mots de passe dans les configuration dovecot
-  * Fix: active le module des mots de passe applicatifs dans ox8
+New in v0.0.6:
+  * Change: ox8_kube_secrets is replaced by ox8_secrets, which includes new
+            variables for ox8 templates.
+  * New: dimail_oidc.default_client_id is now self-explanatory.
+  * Fix: protection of complex passwords in ox7 initialization.
+  * New: option to choose whether to install custom login and ox plugins
+         see features.use_custom_login and features.use_dimail_plugins.
+  * Fix: protection of the mysql password in ox8 secrets.
+  * Fix: protection of passwords in dovecot configurations.
+  * Fix: activates the application password module in ox8.
 
-Nouveau dans la v0.0.5:
-  * Nouveau: un service 'messagerie' utilisant l'application 'dimail-oidc' s'appuie sur pro-connect pour authentifier l'utilisateur, et sert de serveur oidc-op pour open-xchange, permettant à un utilisateur pro-connect d'accéder à des boites open-xchange
-  * Nouveau: ajout de features.use_keycloak_oidc (quand on utilise keycloak pour faire de l'open-id sur ox7)
-  * Nouveau: ajout de features.use_dimail_oidc (quand on utilise l'application 'messagerie'). Les deux options sont exclusives l'une de l'autre. On peut mettre les deux à faux. Si on active l'une des deux, et qu'il n'y a aucun serveur OX ayant 'oidc' dans ses ox_params, il ne va pas se passer grand chose (l'appli 'messagerie' peut tourner, mais elle ne fera pas grand chose)
-  * Nouveau: on ajoute une colonne postfix.domains.active, par défaut à 'N'
-  * Attention: tous les domaines vont être coupés lors de la mise en prod.
-  * Procédure:
-    * Tourner ansible sur le tag 'smtpdb' (ajoute la colonne, default N, postfix n'en tient pas compte)
-    * Activer les domaines qui doivent l'être (en mysql à la main)
-    * Tourner ansible sur le tag 'smtp' pour que postfix tienne compte de la nouvelle colonne
-  * Attention: puisque cette release casse tout, ajouter le code KC42PFX dans les validation_codes
+New in v0.0.5:
+  * New: a ‘messaging’ service using the ‘dimail-oidc’ application relies on
+	 pro-connect to authenticate the user, and serves as an oidc-op server
+	 for open-xchange, allowing a pro-connect user to access open-xchange
+         mailboxes
+  * New: addition of features.use_keycloak_oidc (when using keycloak for
+         open-id on ox7)
+  * New: addition of features.use_dimail_oidc (when using the ‘messaging’
+	 application). The two options are mutually exclusive. Both can be set
+	 to false. If one of the two is enabled and there is no OX server with
+	 ‘oidc’ in its ox_params, not much will happen (the ‘messaging’ app can
+         run, but it won't do much).
+  * New: we are adding a postfix.domains.active column, defaulted to ‘N’.
+         Warning: all domains will be cut off when going live.
+         * Procedure:
+	     * Run ansible on the ‘smtpdb’ tag (adds the column, default N,
+	       postfix ignores it).
+	     * Activate the domains that need to be activated (manually in
+	       MySQL).
+	     * Run Ansible on the ‘smtp’ tag so that Postfix takes the new
+	       column into account.
+  * Warning: since this release breaks everything, add the code KC42PFX to the
+             validation_codes.
 
-Nouveau dans la v0.0.4:
-  * Nouveau: formate le code `terraform` selon `tf-lint`
-  * Changement: retire la variable `terraform` **`ox8_clusters`**, toute la configuration doit passer par les variables kube_apps
-  * Nouveau: ajoute une variable `terraform` **`kube_apps`** avec son format où l'on décrit l'ensemble des apps qui seront publiées dans des kubes, terne ou externe (cf `30_outscale/variables.tf`)
-  * Nouveau: terraform/outscale: crée les tags liés aux propriétés de la variable **`kube_apps`** (cf `30_outscale/virtual_machines.tf`)
-  * Nouveau: terraform/outscale: ajoute dans l'inventaire l'ensemble des propriétés de la variable **`kube_apps`**
-  * Nouveau: ajoute 3 filtres Ansible pour les string (cf `40_ansible/filter_plugins/dimail_filters/strings.py`)
-  * Nouveau: ajoute les ip des kube hébergeant des kube_apps `ox8` à la liste des ip à ne pas bannir (cf `40_ansible/roles/secure_vms/templates/ignore.conf.j2`)
-  * Nettoyage: retire le rôle `keycloak`
-  * Nouveau: ajoute un rôle `kube_apps` pour déployer les kube_apps
-  * Nouveau: ajoute automatiquement les configs nginx correspondantes aux kube_apps déclarées
-  * Attention: cette version demande une intervention sur les variables ox8_clusters et kube_apps.
-  * Nouveau: pour éviter les catastrophes, nous ajoutons un système de code de validation pour nous assurez que vous lisez cette gazette.
-  * Nécessaire: créez la variable `validation_codes` dans le groupe mecol sous forme de liste, et ajoutez le code AZ39CC en première occurence.
+New in v0.0.4:
+  * New: formats `terraform` code according to `tf-lint`
+  * Change: removes the `terraform` variable **`ox8_clusters`**; all
+            configuration must now go through the kube_apps variables
+  * New: adds a `terraform` variable **`kube_apps`** with its format, which
+	 describes all the apps that will be published in kubes, whether
+         internal or external (see `30_outscale/variables.tf`)
+  * New: terraform/outscale: creates tags linked to the properties of the
+         **`kube_apps`** variable (see `30_outscale/virtual_machines.tf`)
+  * New: terraform/outscale: adds all the properties of the **`kube_apps`**
+         variable to the inventory
+  * New: adds 3 Ansible filters for strings (see
+         `40_ansible/filter_plugins/dimail_filters/strings.py`)
+  * New: adds the IP addresses of the kubes hosting kube_apps `ox8` to the list
+         of IP addresses not to be banned (see
+        `40_ansible/roles/secure_vms/templates/ignore.conf.j2`)
+  * Cleanup: removes the `keycloak` role
+  * New: adds a `kube_apps` role to deploy kube_apps
+  * New: automatically adds the corresponding nginx configurations to the
+         declared kube_apps
+  * Warning: this version requires intervention on the ox8_clusters and
+             kube_apps variables.
+  * New: to avoid disasters, we are adding a validation code system to ensure
+         that you are reading this newsletter.
+  * Required: Create the variable `validation_codes` in the mecol group as a
+              list, and add the code AZ39CC as the first entry.
 
-Nouveau dans la v0.0.3:
-  * Nouveau: Provisionne un endpoint soap.<tech_domain> pour recevoir les appels SOAP vers OpenXchange
-  * Nouveau: Ajout de la colonne description dans la table postfix.aliases (nécessaire pour l'api >= v0.4.1)
-  * Nouveau: Installe le package d'administration SOAP d'OpenXchange. Provoque un redémarrage du service OX.
+New in v0.0.3:
+  * New: Provisions a soap.<tech_domain> endpoint to receive SOAP calls to
+         OpenXchange
+  * New: Added the description column to the postfix.aliases table (required
+         for API >= v0.4.1)
+  * New: Installs the OpenXchange SOAP administration package. Causes the OX
+         service to restart.
 
-Nouveau dans la v0.0.2:
-  * Amélioration: L'écriture des ox8_clusters disparaît au profit d'une augmentation des possibilités des kube_apps (terraform/outscale)
-  * Amélioration: Le statut externe ou interne d'un cluster ox8 est directement exprimé dans l'inventaire (ox8_access)
-  * Ça fait plaisir: les vars_plugins permettent l'utilisation de fonctions python directement dans Ansible (voir 40_ansible/vars_plugins et 40_ansible/roles/cert_manager/tasks/make_certs.yml pour un exemple)
-  * Nouveau: Génère un certificat SSL pour chaque application kube installée
+New in v0.0.2:
+  * Improvement: Writing ox8_clusters is no longer necessary due to increased
+                 capabilities of kube_apps (terraform/outscale)
+  * Improvement: The external or internal status of an ox8 cluster is directly
+                 expressed in the inventory (ox8_access)
+  * Nice to know: vars_plugins allow the use of Python functions directly in
+		  Ansible (see 40_ansible/vars_plugins and
+		  40_ansible/roles/cert_manager/tasks/make_certs.yml for an
+                  example).
+  * New: Generates an SSL certificate for each installed kube application.
 
-Nouveau dans la v0.0.1:
-  * Nouveau: Changelog :)
-  * Nouveau: Il est maintenant possible de déployer un environnement de développement/testing grandeur nature sur une machine locale avec libvirt (voir LAB_QUICKSTART.md)
-  * Nouveau: Ajout de features.use_local_resolver_for_kube qui indique aux clusters kubernetes d'utiliser un resolver local, nécessaire dans le cas d'un déploiement local
-  * Nouveau: de features.use_selfsigned_ca qui provoque la mise en marche d'un conteneur Pebble pour délivrer des certificats auto-signés dans le cadre d'un déploiement local
-  * Nouveau: features.use_inventory_for_hosts ajoute les noms des machines de la plateforme dans /etc/hosts sur toutes les machines.
-  * Nouveau: Configuration d'une zone example.com au niveau des resolvers locaux dans le cas d'un déploiement local
-  * Nouveau: Tag ansible `reset_kube` pour supprimer les clusters kube.
+New in v0.0.1:
+  * New: Changelog :)
+  * New: It is now possible to deploy a full-scale development/testing
+         environment on a local machine with libvirt (see LAB_QUICKSTART.md)
+  * New: Added features.use_local_resolver_for_kube, which tells Kubernetes
+         clusters to use a local resolver, necessary in the case of a local
+         deployment
+  * New: features.use_selfsigned_ca, which causes a Pebble container to be
+	 started to deliver self-signed certificates as part of a local
+         deployment
+  * New: features.use_inventory_for_hosts adds the names of the platform
+         machines to /etc/hosts on all machines.
+  * New: Configuration of an example.com zone at the local resolver level in
+         the case of a local deployment.
+  * New: Ansible tag `reset_kube` to delete kube clusters.

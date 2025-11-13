@@ -265,7 +265,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: nginx_server
-      tags: [api]
+      tags: [always, ensure_nginx]
 
 - name: Setup Messagerie
   hosts: api_server
