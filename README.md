@@ -21,19 +21,6 @@ Main folders are:
 - [docs](./docs/) - documentation
 - [tools](./tools/) - Some misc tools for the project.
 
-## SOMMAIRE
-
-1. [Introduction](#introduction)
-1. [Description](#description)
-2. [Arborescence du Projet](#arborescence-du-projet)
-3. [Accès et Configuration](#accès-et-configuration)
-4. [Déploiement et Configuration](#déploiement-et-configuration)
-   1. [Déploiement Terraform](#déploiement-terraform)
-   2. [Installation et Configuration Ansible](#installation-et-configuration-ansible)
-   3. [Installation locale libvirt](#installation-locale-libvirt)
-5. [Environnements](#environnements)
-6. [Liens Utiles](#liens-utiles)
-
 ## Introduction
 
 The platform deployed by dimail-infra is based on the following free software:
@@ -58,7 +45,7 @@ The platform deployed by dimail-infra is based on the following free software:
 This project uses Opentofu to automate infrastructure deployment and
 Ansible to deploy and configure the infrastructure required for the platform.
 
-## Description de la solution
+## Description
 
 The platform installed by `dimail-infra` offers a complete messaging system
 (mailbox management, IMAP exposure for users of heavy clients
@@ -108,11 +95,11 @@ We do not plan to:
 
 ## Access and documentation
 
-> Documentation on acceses is [here](./docs/admin/docs/access)
+> Documentation on accesses is [here](./docs/admin/docs/access)
 
-## Déploiement et Configuration
+## Deploy and Configure
 
-### Déploiement Opentofu
+### Opentofu
 
 - **Init**: `make init`
 - **Plan**: `make plan`
@@ -126,32 +113,6 @@ see ONBOARDING.md
 ### Installation locale libvirt
 A local dev environment is provided to discover the solution in `30_libvirt`.
 See `LAB_QUICKSTART.md` for instructions.
-
-## Environnements
-
-## Adresse IP privée sur les machines OVH
-
-Pendant le boot de la machine, les interfaces sont configurées par netplan.
-
-Pour des raisons incompréhensibles, les adresses supplémentaires liées au réseau
-privé ne montent pas toutes seules.
-
-Il faut:
-- regarder le nom de la nouvelle interface et son adresse mac `ip a l`, souvent, c'est `ens7`
-- éditer le fichier /etc/netplan/50-cloud-init.yaml
-- ajouter une interface (en plus de celle déjà configurée, souvent `ens3`), par exemple:
-```
-        ens7:
-          dhcp4: true
-          match:
-            macaddress: fa:16:3e:67:00:c8
-          mtu: 1500
-          set-name: ens7
-          dhcp4-overrides:
-            use-dns: false
-            use-routes: false
-```
-- reboot
 
 ## Dig deeper
 
