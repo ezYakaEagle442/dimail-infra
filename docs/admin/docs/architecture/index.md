@@ -127,7 +127,7 @@ Davantage d'informations sur l'architecture interne et son implémentation sont 
 - [Architecture migration de domaine](./architecture.md#architecture-migration-de-domaine)
 - [Architecture API](./architecture.md#architecture-api)
 
-D'autres éléments sont documentés en détail :
+D'autres éléments sont documentés en détail:
 
 - [Gestion des certificats](./certificats.md)
 - [Intégration ProConnect](./integration-proconnect.md)

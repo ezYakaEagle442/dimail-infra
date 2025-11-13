@@ -1,7 +1,6 @@
-# Architecture
+# Architecture technique
 
-## Architecture technique
-Le système de déploiement permet d'attribure des rôles aux différentes instances. Voici un aperçu de ces roles:
+Le système de déploiement permet d'attribuer des rôles fonctionnels aux différentes instances. Voici un aperçu de ces roles:
 
 - **monitor**: groupe obligatoire, contient une seule machine, qui fait la supervision
 - **cert_manager**: la machine qui produit les certificats
@@ -26,12 +25,7 @@ Le système de déploiement permet d'attribure des rôles aux différentes insta
 Ces rôles permettent de construire un inventaire distribuant les fonctionnalités sur les instances de la plateforme.
 Une documentation complète de ces rôles et de leur utilisation est disponible dans [ROLES.md](../../../../ROLES.md)
 
-## Matrice de flux
-Les flux réseaux sont dérivés de la répartition des roles dans l'inventaire des machines.
-
-Le calcul de la matrice de flux est effectué par Terraform et appliqué sur l'infrastructure dès qu'un changement est nécessaire.
-Un outil permettant de générer cette matrice au format csv ou mermaid est fourni dans /tools/network_matrix_generator.
-Un exemple d'utilisation est disponible dans la documentation [matrice_de_flux.md](./matrice_de_flux.md)
+Il en découle une architecture répartie sur les différentes machines de l'inventaire 
 
 ## Architecture fonctionnelle
 
@@ -101,7 +95,7 @@ L'API Dimail centralise la gestion de la configuration de la plateforme et perme
 
 L’utilisation d’appels HTTP facilite l’intégration avec d'autres outils ou scripts, permettant d'automatiser les tâches d'administration courantes. Par ailleurs, les journaux d'activité assurent la traçabilité des actions réalisées.
 
-La spécification OpenAPI est disponible [ici](https://api.ox.numerique.gouv.fr/docs).
+La spécification OpenAPI est disponible [ici](https://api.osprod.dimail1.numerique.gouv.fr/docs).
 
 Responsabilité et flux fonctionnels de l'API:
 
