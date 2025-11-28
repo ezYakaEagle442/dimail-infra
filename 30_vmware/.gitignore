@@ -1,0 +1,8 @@
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.backup
+*.swp
+terraform.tfvars
+terraform.tfvars.vmware
+terraform.tfvars.cs
