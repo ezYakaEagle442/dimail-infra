@@ -17,31 +17,34 @@ $ORIGIN example.com. ; base domain-name
 ns1                            IN   A          {{ hostvars[groups['mecol'].0].public_ip }}
 
 ; mail server
-                               IN   MX      10 mx.tech.example.com.
+                               IN   MX      10 mx.{{ tech_domain.name }}.
 
 ; technical records
-mx.tech                        IN   A          {{ hostvars[groups['smtp'].0].public_ip }}
-imap.tech                      IN   A          {{ hostvars[groups['imap_front'].0].public_ip }}
-smtp.tech                      IN   A          {{ hostvars[groups['smtp'].0].public_ip }}
-webmail.tech                   IN   A          {{ hostvars[groups['webfront'].0].public_ip}}
-soap.tech                      IN   A          {{ hostvars[groups['webfront'].0].public_ip }}
+mx.{{ tech_domain.name }}.       IN   A     {{ hostvars[groups['smtp'].0].public_ip }}
+imap.{{ tech_domain.name }}.     IN   A     {{ hostvars[groups['imap_front'].0].public_ip }}
+smtp.{{ tech_domain.name }}.     IN   A     {{ hostvars[groups['smtp'].0].public_ip }}
+webmail.{{ tech_domain.name }}.  IN   A     {{ hostvars[groups['webfront'].0].public_ip}}
+soap.{{ tech_domain.name }}.     IN   A     {{ hostvars[groups['webfront'].0].public_ip }}
 
 ; host records
 {% for host in groups['mecol'] %}
-{{ host }}.libvirt            IN   A          {{ hostvars[host].public_ip }}
-{{ host }}.priv.libvirt       IN   A          {{ hostvars[host].private_ip }}
+{{ host }}.{{ host_domain.name }}.     IN   A     {{ hostvars[host].public_ip }}
+{{ host }}.priv.{{ host_domain.name}}. IN   A     {{ hostvars[host].private_ip }}
 {% endfor %}
 
 ; email records
-testing.libvirt                IN   MX         10  mx.tech.example.com.
-testing.libvirt                IN   TXT        "v=spf1 include:_spf.tech.example.com -all"
+testing.{{ host_domain.name }}.        IN   MX         10  mx.{{ tech_domain.name }}.
+testing.{{ host_domain.name }}.        IN   TXT        "v=spf1 include:_spf.{{ tech_domain.name }} -all"
 
 ; services records
-api.libvirt                    IN   A          {{ hostvars[groups['api_server'].0].public_ip }} 
-webmail.testing.libvirt        IN   CNAME      webmail.tech.example.com.
-imap.testing.libvirt           IN   CNAME      imap.tech.example.com.
-smtp.testing.libvirt           IN   CNAME      smtp.tech.example.com.
+api.{{ host_domain.name }}.                    IN   A          {{ hostvars[groups['api_server'].0].public_ip }} 
+webmail.testing.{{ host_domain.name }}.        IN   CNAME      webmail.{{ tech_domain.name }}.
+imap.testing.{{ host_domain.name }}.           IN   CNAME      imap.{{ tech_domain.name }}.
+smtp.testing.{{ host_domain.name }}.           IN   CNAME      smtp.{{ tech_domain.name }}.
+
+{% if 'kubectl' in group_names %}
 {% for kube_app_name in hostvars[groups['kubectl'].0].kube_app_names %}
-{{ kube_app_name }}.{{ hostvars[groups['webfront'].0].kube_apps[kube_app_name].app }}.libvirt            IN   CNAME      webmail.tech.example.com.
-{{ kube_app_name }}.{{ hostvars[groups['webfront'].0].kube_apps[kube_app_name].app }}.priv.libvirt       IN   CNAME      webmail.tech.example.com.
+{{ kube_app_name }}.{{ hostvars[groups['webfront'].0].kube_apps[kube_app_name].app }}.{{ host_domain.name }}.            IN   CNAME      webmail.{{ tech_domain.name }}.
+{{ kube_app_name }}.{{ hostvars[groups['webfront'].0].kube_apps[kube_app_name].app }}.priv.{{ host_domain.name }}.       IN   CNAME      webmail.{{ tech_domain.name }}..
 {% endfor %}
+{% endif %}

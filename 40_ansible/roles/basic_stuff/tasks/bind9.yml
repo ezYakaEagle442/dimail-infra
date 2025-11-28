@@ -27,7 +27,7 @@
   tags: [system, dns]
 
 - name: Install example.com zone if needed
-  when: "tech_domain.name == 'tech.example.com'"
+  when: "'example.com' in tech_domain.name"
   tags: [system, dns]
   block:
     - name: Copy the zone file
