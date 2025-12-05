@@ -311,3 +311,27 @@
             AND column_name = 'id'
         update_query: "ALTER TABLE limit_report MODIFY COLUMN id VARCHAR(256)"
   tags: [imap, imapdb]
+
+# - name: Create table 'codes' in 'dovecot' database
+#   when: "'imap_front' in group_names"
+#   ansible.builtin.include_role:
+#     name: includes/create_db_table
+#     apply:
+#       tags: [imap, imapdb]
+#   run_once: true
+#   vars:
+#     db_name: dovecot
+#     db_server: "{{ imap_sql_master }}"
+#     table_name: codes
+#     create_table_query: |
+#       CREATE TABLE `codes` ( 
+#         `code` VARCHAR(64) NOT NULL,
+#         `username` VARCHAR(128) NOT NULL,
+#         `domain` VARCHAR(128) NOT NULL,
+#         `expires_at` INT NULL DEFAULT NULL ,
+#         `retries` INT NULL DEFAULT NULL ,
+#          PRIMARY KEY (`code`),
+#         CONSTRAINT `codes_ibfk_1` FOREIGN KEY (`username`, `domain`) REFERENCES `users` (`username`, `domain`) ON DELETE CASCADE ON UPDATE CASCADE
+#       )
+#     updates: []
+#   tags: [imap, imapdb]

@@ -41,123 +41,125 @@ role_specific_lists = {
 }
 
 def get(path):
-    r = requests.get(f"{PROXMOX_VE_ENDPOINT}{path}", headers=headers, verify=not PROXMOX_VE_INSECURE)
+    r = requests.get(
+        f"{PROXMOX_VE_ENDPOINT}{path}",
+        headers=headers,
+        verify=not PROXMOX_VE_INSECURE
+    )
     r.raise_for_status()
     return r.json()["data"]
 
 def build_inventory():
     inventory = Inventory()
     hosts = []
-    nodes = get("nodes")
+    resources = get("cluster/resources?type=vm")
+
+    vms = [n for n in resources if "mecol" in (n.get("tags", "").split(";"))]
 
     inventory.inventory["all"] = {
         "vars": {}
     }
-
     for group in ["mecol", os.environ["DIMAIL_HOSTING"], os.environ["DIMAIL_ENV"]]:
         inventory.inventory[group] = {"hosts": hosts}
 
     inventory.inventory["_meta"] = {"hostvars": {}}
 
-    for node in nodes:
-        node_name = node["node"]
-        try:
-            vms = get(f"/nodes/{node_name}/qemu")
-        except:
-            continue
+    for vm in vms:
+         node_name = vm["node"]
+         vmid = vm["vmid"]
+         name = vm["name"]
 
-        for vm in vms:
-            vmid = vm["vmid"]
-            name = vm["name"]
+         config = get(f"/nodes/{node_name}/qemu/{vmid}/config")
+         tags = config.get("tags", "")
+         try:
+             description = json.loads(config.get("description"))
+         except:
+             continue
+         # Essaye de détecter l’IP principale depuis ipconfig0
+         # TODO: cela ne va pas gérer correctement l'hypothèse d'ip publiques…
+         ipconfig = config.get("ipconfig0", "")
+         ip = None
+         if "ip=" in ipconfig:
+             ip = ipconfig.split("ip=")[1].split(",")[0][0:-3]
 
-            config = get(f"/nodes/{node_name}/qemu/{vmid}/config")
-            tags = config.get("tags", "")
-            description = json.loads(config.get("description"))
-            # Essaye de détecter l’IP principale depuis ipconfig0
-            # TODO: cela ne va pas gérer correctement l'hypothèse d'ip publiques…
-            ipconfig = config.get("ipconfig0", "")
-            ip = None
-            if "ip=" in ipconfig:
-                ip = ipconfig.split("ip=")[1].split(",")[0][0:-3]
+         # Crée une liste de groupes à partir des tags
+         roles = [t.strip() for t in tags.split(";") if t.strip()]
 
-            # Crée une liste de groupes à partir des tags
-            roles = [t.strip() for t in tags.split(";") if t.strip()]
+         # Premières hostvars
+         hostvars = {
+             "private_ip": ip,
+             "public_ip": ip,
+             "ansible_ssh_host": ip,
+             "tech_fqdn": description['tech_fqdn'],
+             "priv_fqdn": description['priv_fqdn'],
+             "env": description['env'],
+             "hostname": name,
+         }
 
-            # Premières hostvars
-            hostvars = {
-                "private_ip": ip,
-                "public_ip": ip,
-                "ansible_ssh_host": ip,
-                "tech_fqdn": description['tech_fqdn'],
-                "priv_fqdn": description['priv_fqdn'],
-                "env": description['env'],
-                "hostname": name,
-            }
+         # Populate roles in inventory
+         for role in roles:
+             if role not in inventory.inventory:
+                 inventory.inventory[role] = {
+                     "hosts": []
+                 }
+             inventory.inventory[role]["hosts"].append(name)
+             if role in role_specific_tags:
+                 for tag in role_specific_tags[role]:
+                     val = description[tag]
+                     if val == "" or val is None:
+                         raise Exception(f"Pour le role '{role}' du serveur '{name}', il faut un '{tag}'")
+                     hostvars[tag] = val
+             if role in role_specific_lists:
+                 for tag in role_specific_lists[role]:
+                     val = description[tag]
+                     if len(val) == 0:
+                         raise Exception(f"Pour le role '{role}' du server '{name}', il faut une liste '{tag}'")
+                     hostvars[tag] = val
+         inventory.inventory["_meta"]["hostvars"][name] = hostvars
 
-            # Populate roles in inventory
-            for role in roles:
-                if role not in inventory.inventory:
-                    inventory.inventory[role] = {
-                        "hosts": []
-                    }
-                inventory.inventory[role]["hosts"].append(name)
-                if role in role_specific_tags:
-                    for tag in role_specific_tags[role]:
-                        val = description[tag]
-                        if val == "" or val is None:
-                            raise Exception(f"Pour le role '{role}' du serveur '{name}', il faut un '{tag}'")
-                        hostvars[tag] = val
-                if role in role_specific_lists:
-                    for tag in role_specific_lists[role]:
-                        val = description[tag]
-                        if len(val) == 0:
-                            raise Exception(f"Pour le role '{role}' du server '{name}', il faut une liste '{tag}'")
-                        hostvars[tag] = val
-            inventory.inventory["_meta"]["hostvars"][name] = hostvars
+         if "kubectl" in roles:
+             for app_name in hostvars["kube_app_names"]:
+                 hostvars[f"{app_name}_app"] = description[f"{app_name}_app"]
+                 hostvars[f"{app_name}_kube"] = description[f"{app_name}_kube"]
 
-            if "kubectl" in roles:
-                for app_name in hostvars["kube_app_names"]:
-                    hostvars[f"{app_name}_app"] = get_tag(instance, f"{app_name}_app")
-                    hostvars[f"{app_name}_kube"] = get_tag(instance, f"{app_name}_kube")
+         # TODO: populate storage information
+         # outscale way of life below
+         # blocks = instance["BlockDeviceMappings"]
+         # hostvars["block_dev"] = []
+         # for block in blocks:
+         #     device_name = block["DeviceName"]
+         #     vid = block["Ebs"]["VolumeId"]
+         #     if vid not in volume_ids:
+         #         # Si ce n'est pas un volume externe, ça ne nous intéresse pas.
+         #         continue
+         #     mount_point = get_tag(instance, f"Mount[{device_name}]")
+         #
+         #     hostvars["block_dev"].append({
+         #         "device": device_name,
+         #         "mount": mount_point,
+         #     })
 
-            # TODO: populate storage information
-            # outscale way of life below
-            # blocks = instance["BlockDeviceMappings"]
-            # hostvars["block_dev"] = []
-            # for block in blocks:
-            #     device_name = block["DeviceName"]
-            #     vid = block["Ebs"]["VolumeId"]
-            #     if vid not in volume_ids:
-            #         # Si ce n'est pas un volume externe, ça ne nous intéresse pas.
-            #         continue
-            #     mount_point = get_tag(instance, f"Mount[{device_name}]")
-            #
-            #     hostvars["block_dev"].append({
-            #         "device": device_name,
-            #         "mount": mount_point,
-            #     })
+         if "webfront" in roles:
+             kube_apps = {}
+             kube_apps_names = description["kube_apps"]
+             for kube_app_name in kube_apps_names:
+                 app = description[f"{kube_app_name}_app"]
+                 kube_apps[kube_app_name] = {
+                     "access": description[f"{kube_app_name}_access"],
+                     "source_cidrs": description[f"{kube_app_name}_source_cidrs"],
+                     "kube": description[f"{kube_app_name}_kube"],
+                     "services": description[f"{kube_app_name}_services"],
+                     "targets": description[f"{kube_app_name}_targets"],
+                     "app": app,
+                 }
+             hostvars["kube_apps"] = kube_apps
 
-            if "webfront" in roles:
-                kube_apps = {}
-                kube_apps_names = description["kube_apps"]
-                for kube_app_name in kube_apps_names:
-                    app = get_tag(instance, f"{kube_app_name}_app")
-                    kube_apps[kube_app_name] = {
-                        "access": description[f"{kube_app_name}_access"],
-                        "source_cidrs": description[f"{kube_app_name}_source_cidrs"],
-                        "kube": description[f"{kube_app_name}_kube"],
-                        "services": description[f"{kube_app_name}_services"],
-                        "targets": description[f"{kube_app_name}_targets"],
-                        "app": app,
-                    }
-                hostvars["kube_apps"] = kube_apps
-
-            # check for public IP
-            is_public =  description["Is_public"]
-            if is_public is not None and is_public == "no":
-                hostvars["is_public"] = False
-            else:
-                hostvars["is_public"] = True
+         # check for public IP
+         is_public =  description["Is_public"]
+         if is_public is not None and is_public == "no":
+             hostvars["is_public"] = False
+         else:
+             hostvars["is_public"] = True
     return inventory
 
 

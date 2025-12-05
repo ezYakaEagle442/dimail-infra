@@ -66,7 +66,7 @@ resource "proxmox_virtual_environment_vm" "debian_vm" {
   }
 
   description = jsonencode(local.metadata[each.key])
-  tags = concat(each.value.roles, [var.env.name, "mecol"])
+  tags = sort(concat(each.value.roles, [var.env.name, "mecol"]))
 }
 
 resource "proxmox_virtual_environment_file" "cloudinit" {

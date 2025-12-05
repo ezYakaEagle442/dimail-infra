@@ -25,7 +25,7 @@ locals {
       # on ajoute l de sources_cidr des kube_apps
       contains(server.roles, "webfront") ? {
         for app_name, app in var.kube_apps :
-        "${app_name}_source_cidrs" => can(app.source_cidrs) ? app.source_cidrs : ""
+        "${app_name}_source_cidrs" => can(app.source_cidrs) ? app.source_cidrs : []
       } : {},
       # on ajoute le kube host des kube_app
       contains(server.roles, "webfront") ? {
