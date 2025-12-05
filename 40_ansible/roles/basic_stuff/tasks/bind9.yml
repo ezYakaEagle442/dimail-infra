@@ -27,23 +27,18 @@
   tags: [system, dns]
 
 - name: Install example.com zone if needed
-  when: "'example.com' in tech_domain.name"
+  when: "{{ features.use_selfsigned_ca }}"
   tags: [system, dns]
   block:
-    - name: Copy the zone file
+    - name: Generate the bind files
       ansible.builtin.template:
-        src: db.example.com.j2
-        dest: /etc/bind/db.example.com
+        src: "{{ item }}.j2"
+        dest: "/etc/bind/{{ item }}"
         mode: u=rw,g=r,o=r
         owner: root
         group: root
       notify: Restart bind
-
-    - name: Include the zone file in bind configuration
-      ansible.builtin.copy:
-        src: named.conf.local
-        dest: /etc/bind/named.conf.local
-        mode: u=rw,g=r,o=r
-        owner: root
-        group: root
-      notify: Restart bind
+      with_items:
+        - db.host_domain
+        - db.tech_domain
+        - named.conf.local

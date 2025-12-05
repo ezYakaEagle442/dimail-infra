@@ -6,7 +6,14 @@
 // organization
 //include "/etc/bind/zones.rfc1918";
 
-zone "example.com" {
+zone "{{ host_domain.name }}" { 
         type master;
-        file "/etc/bind/db.example.com";
+        file "/etc/bind/db.host_domain";
 };
+
+zone "{{ tech_domain.name }}" {
+        type master;
+        file "/etc/bind/db.tech_domain";
+};
+
+
