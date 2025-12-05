@@ -1,17 +1,3 @@
-; base zone file for {{ host_domain.name }}
-
-$TTL 2d    ; default TTL for zone
-$ORIGIN {{ host_domain.name }}. ; base domain-name
-
-; Start of Authority RR defining the key characteristics of the zone (domain)
-@         IN      SOA   ns1.{{ host_domain.name }}. hostmaster.{{ host_domain.name }}. (
-                                2003080800 ; serial number
-                                12h        ; refresh
-                                15m        ; update retry
-                                3w         ; expiry
-                                2h         ; minimum
-                                )
-
 ; name server
                                IN   NS         ns1.{{ host_domain.name }}.
 ns1                            IN   A          {{ hostvars[groups['mecol'].0].public_ip }}

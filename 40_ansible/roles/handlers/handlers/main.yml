@@ -183,3 +183,6 @@
     name: bind9
     state: restarted
     enabled: true
+
+- name: Reload bind
+  ansible.builtin.shell: cd /etc/bind; make

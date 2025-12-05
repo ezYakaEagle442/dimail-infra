@@ -1,0 +1,13 @@
+
+default: db.{{ host_domain.name }} db.{{ tech_domain.name }}
+
+db.%: zone.%
+	if [ ! -f $@ ]; then \
+		cp db.generic $@; \
+		name=`echo $@ | sed -e 's/^db.//'`; \
+		sed -e "s/example.com/$$name/g" -i $@; \
+	fi
+	serial=`grep 'serial number' $@ | sed 's/^.*\([0-9][0-9]*\).*$$/\1/'` && next=$$(($$serial + 1)) && sed -e "s/$$serial ; serial number/$$next ; serial number/" -i $@
+	rndc reload
+
+

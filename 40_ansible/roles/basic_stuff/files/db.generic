@@ -1,0 +1,15 @@
+; base zone file for example.com
+
+$TTL 2d    ; default TTL for zone
+$ORIGIN example.com. ; base domain-name
+
+; Start of Authority RR defining the key characteristics of the zone (domain)
+@         IN      SOA   ns1.example.com. hostmaster.example.com. (
+                                4 ; serial number
+                                12h        ; refresh
+                                15m        ; update retry
+                                3w         ; expiry
+                                2h         ; minimum
+                                )
+
+$INCLUDE "zone.example.com"

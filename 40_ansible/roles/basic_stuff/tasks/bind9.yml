@@ -30,15 +30,26 @@
   when: "{{ features.use_selfsigned_ca }}"
   tags: [system, dns]
   block:
-    - name: Generate the bind files
-      ansible.builtin.template:
-        src: "{{ item }}.j2"
+    - name: Copy the default files
+      ansible.builtin.copy:
+        src: "{{ item }}"
         dest: "/etc/bind/{{ item }}"
         mode: u=rw,g=r,o=r
         owner: root
         group: root
       notify: Restart bind
+      tags: [system. dns]
+
+    - name: Generate the bind zone files
+      ansible.builtin.template:
+        src: "{{ item.src }}.j2"
+        dest: "/etc/bind/{{ item.dest }}"
+        mode: u=rw,g=r,o=r
+        owner: root
+        group: root
+      notify: Reload bind
       with_items:
-        - db.host_domain
-        - db.tech_domain
-        - named.conf.local
+        - { src: Makefile, dest: Makefile }
+        - { src: zone.host_domain, dest: "zone.{{ host_domain.name }}" }
+        - { src: zone.tech_domain, dest: "zone.{{ tech_domain.name }}" }
+        - { src: named.conf.local, dest: named.conf.local }
