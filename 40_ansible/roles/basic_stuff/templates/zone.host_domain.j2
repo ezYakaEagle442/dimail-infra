@@ -24,6 +24,6 @@ smtp.testing.{{ host_domain.name }}.           IN   CNAME      smtp.{{ tech_doma
 {% if 'kubectl' in groups %}
 {% for kube_app_name in hostvars[groups['kubectl'].0].kube_app_names %}
 {{ kube_app_name }}.{{ hostvars[groups['webfront'].0].kube_apps[kube_app_name].app }}.{{ host_domain.name }}.            IN   CNAME      webmail.{{ tech_domain.name }}.
-{{ kube_app_name }}.{{ hostvars[groups['webfront'].0].kube_apps[kube_app_name].app }}.priv.{{ host_domain.name }}.       IN   CNAME      webmail.{{ tech_domain.name }}..
+{{ kube_app_name }}.{{ hostvars[groups['webfront'].0].kube_apps[kube_app_name].app }}.priv.{{ host_domain.name }}.       IN   CNAME      webmail.{{ tech_domain.name }}.
 {% endfor %}
 {% endif %}

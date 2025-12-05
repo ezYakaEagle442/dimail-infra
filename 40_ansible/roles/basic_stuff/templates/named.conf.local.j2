@@ -8,12 +8,12 @@
 
 zone "{{ host_domain.name }}" { 
         type master;
-        file "/etc/bind/db.host_domain";
+        file "/etc/bind/db.{{ host_domain.name }}";
 };
 
 zone "{{ tech_domain.name }}" {
         type master;
-        file "/etc/bind/db.tech_domain";
+        file "/etc/bind/db.{{ tech_domain.name }}";
 };
 
 

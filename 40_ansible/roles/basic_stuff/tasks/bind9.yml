@@ -37,6 +37,8 @@
         mode: u=rw,g=r,o=r
         owner: root
         group: root
+      with_items:
+        - db.generic
       notify: Restart bind
       tags: [system. dns]
 
