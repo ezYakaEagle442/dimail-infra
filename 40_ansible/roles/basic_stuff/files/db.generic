@@ -12,4 +12,4 @@ $ORIGIN example.com. ; base domain-name
                                 2h         ; minimum
                                 )
 
-$INCLUDE "zone.example.com"
+$INCLUDE "/etc/bind/zone.example.com"
