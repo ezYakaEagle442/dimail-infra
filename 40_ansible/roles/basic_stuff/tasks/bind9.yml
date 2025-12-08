@@ -55,3 +55,4 @@
         - { src: zone.host_domain, dest: "zone.{{ host_domain.name }}" }
         - { src: zone.tech_domain, dest: "zone.{{ tech_domain.name }}" }
         - { src: named.conf.local, dest: named.conf.local }
+      tags: [system, dns]
