@@ -78,3 +78,9 @@ variable "closed_network_name" {
   description = "Name of the closed/private network"
   type        = string
 }
+
+variable "os_type" {
+  description = "Operating system type (ubuntu or debian)"
+  type        = string
+  default     = "ubuntu"
+}

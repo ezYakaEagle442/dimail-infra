@@ -9,12 +9,12 @@ create_hostname_file: true
 # https://cloudinit.readthedocs.io/en/latest/reference/modules.html#users-and-groups
 users:
   - name: root
-    plain_text_passwd: aqwzsxedc
+    plain_text_passwd: aqwzsxedcrfv
     lock_passwd: false
   - name: ansible
     ssh_authorized_keys:
-     - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIqdwY5X2QaryVTBnC792fX+5KnHkt1c5QV67me2Er3z stefan
-    plain_text_passwd: aqwzsxedc
+     - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCY3tklelKe0dk0isKHTllsEvRnseGTpKcFIZ74DUI4pef1czpWlSnwl1gXAagtL3D2tvT/OLDVd5yFY4tdywAzgAFS44PtxQZNa1JfLmkXNsqdNCBadFZtdgDxpA/lKWiAwJk+2YHqhgtTIyh1Zv0y0z1bu6FI7SmMFAmuacl/Mq8Cm7Tf4+bZ6H3g0sKDpaCuVo4+ew0Fd9cjQwD8COiWgJUsceQV5iNP49xC64E9/8qHGpdAM/2M7IGytLMav+R7h9Q7JP9vdFcJy6L6yAu++TJuHv/b1jTLsVaY2qQOPIHkb+P/Ejg+tL3O9Vm1pEWUIMe0ZqWDQ7CkE+Rgc+o/ ecp\bedreags@SPDE5500344
+    plain_text_passwd: aqwzsxedcrfv
     lock_passwd: false
     sudo: ['ALL=(ALL) NOPASSWD:ALL']
     groups: sudo

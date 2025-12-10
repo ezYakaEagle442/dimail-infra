@@ -1,20 +1,30 @@
+locals {
+  cloudinit_tpl = var.os_type == "debian" ? "${path.module}/cloudinit_debian_networkd.tpl" : "${path.module}/cloudinit_ubuntu_netplan.tpl"
+}
+
 data "template_file" "cloudinit" {
   for_each = var.vms
 
-  template = file("${path.module}/cloudinit.tpl")
+  template = file(local.cloudinit_tpl)
   vars = {
-    hostname    = "${each.value.hostname}"
-    ip           = "${each.value.ip}"
-    gateway      = "${each.value.gateway}"
-    dns          = "${each.value.dns}"
-    private_ip_1 = "${each.value.private_ip_1}"
-    gateway_private_1 = "${each.value.gateway_private_1}"
-    private_ip_2 = "${each.value.private_ip_2}"
-    gateway_private_2 = "${each.value.gateway_private_2}"
+    hostname             = each.value.hostname
+    ip                   = each.value.ip
+    ip_v4                = each.value.ip_v4
+    netmask_v4           = each.value.netmask_v4
+    gateway              = each.value.gateway
+    dns                  = each.value.dns
+    private_ip_1         = each.value.private_ip_1
+    private_ip_1_v4      = each.value.private_ip_1_v4
+    private_netmask_1_v4 = each.value.private_netmask_1_v4
+    gateway_private_1    = each.value.gateway_private_1
+    private_ip_2         = each.value.private_ip_2
+    private_ip_2_v4      = each.value.private_ip_2_v4
+    private_netmask_2_v4 = each.value.private_netmask_2_v4
+    gateway_private_2    = each.value.gateway_private_2
   }
 }
 
-# Cf. : https://registry.terraform.io/providers/hashicorp/vsphere/latest/docs/resources/virtual_machine#general-options
+# https://registry.terraform.io/providers/hashicorp/vsphere/latest/docs/resources/virtual_machine#general-options
 resource "vsphere_virtual_machine" "allvms" {
   for_each = var.vms
 

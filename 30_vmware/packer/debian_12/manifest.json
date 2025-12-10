@@ -1,0 +1,75 @@
+{
+  "builds": [
+    {
+      "name": "debian",
+      "builder_type": "qemu",
+      "build_time": 1765045794,
+      "files": [
+        {
+          "name": "output-debian-12/debian-12-template",
+          "size": 3476553728
+        }
+      ],
+      "artifact_id": "VM",
+      "packer_run_uuid": "ef979694-faae-e20e-0e45-0dbe1efee701",
+      "custom_data": null
+    },
+    {
+      "name": "debian",
+      "builder_type": "qemu",
+      "build_time": 1765050506,
+      "files": [
+        {
+          "name": "output-debian-12/debian-12-template",
+          "size": 3428581376
+        }
+      ],
+      "artifact_id": "VM",
+      "packer_run_uuid": "76a9348a-6a82-0609-8684-47b1cd81b817",
+      "custom_data": null
+    },
+    {
+      "name": "debian",
+      "builder_type": "qemu",
+      "build_time": 1765098811,
+      "files": [
+        {
+          "name": "debian-12-template",
+          "size": 0
+        }
+      ],
+      "artifact_id": "VM",
+      "packer_run_uuid": "7c274af3-2427-ccb8-fc9e-2fbdd69be38e",
+      "custom_data": null
+    },
+    {
+      "name": "debian",
+      "builder_type": "qemu",
+      "build_time": 1765199818,
+      "files": [
+        {
+          "name": "debian-12-template",
+          "size": 0
+        }
+      ],
+      "artifact_id": "VM",
+      "packer_run_uuid": "2ff82022-3a65-e2b2-cd05-2419cb7f29b7",
+      "custom_data": null
+    },
+    {
+      "name": "debian",
+      "builder_type": "qemu",
+      "build_time": 1765284900,
+      "files": [
+        {
+          "name": "debian-12-template",
+          "size": 0
+        }
+      ],
+      "artifact_id": "VM",
+      "packer_run_uuid": "6feebee5-9e6e-090f-b918-916e17268977",
+      "custom_data": null
+    }
+  ],
+  "last_run_uuid": "6feebee5-9e6e-090f-b918-916e17268977"
+}
