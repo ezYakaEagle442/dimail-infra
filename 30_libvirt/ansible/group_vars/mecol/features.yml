@@ -54,6 +54,8 @@ features:
   # will use cyberwatch security analysis
   # if true, need defining `cyberwatch` variable (see json_schema)
   use_cyberwatch: false
+  use_ox_app_passwords_for_imap: true
+  use_ox8_totp: true
 
 # default_webmail, possible values:
 # - "ox-7", OX version 7 as installed on servers having the "ox" role
