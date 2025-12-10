@@ -1,0 +1,51 @@
+# Example variables for 30_dynamic_vmware
+
+vsphere_server      = "vcsa.example.local"
+vsphere_user        = "terraform@example.local"
+vsphere_password    = "CHANGE_ME"
+datacenter          = "DC-NAME"
+datastore           = "DATASTORE-NAME"
+folder              = "FOLDER/PATH"
+cluster             = "CLUSTER-NAME"
+resource_pool       = "RESOURCE-POOL-NAME"
+esxi_host           = "esxi01.example.local"
+template_name       = "ubuntu-22.04-template"
+env                 = "dev"
+host_domain         = "example.local"
+os_type             = "ubuntu" # or "debian"
+
+admin_user          = "root"
+admin_pass          = "CHANGE_ME"
+ansible_pass        = "CHANGE_ME"
+
+networks = {
+  frontend = { name = "VM Network", ip_range = "192.168.1.0/24" }
+  backend  = { name = "Backend Network", ip_range = "10.0.0.0/24" }
+  cluster  = { name = "Cluster Network", ip_range = "172.16.0.0/24" }
+}
+
+ssh_public_keys = {
+  user1 = "ssh-rsa AAAA..."
+  user2 = "ssh-rsa BBBB..."
+}
+
+vms = {
+  vm1 = {
+    hostname       = "vm1"
+    size           = "normal"
+    disk_size      = 40
+    network        = "frontend"
+    private_ip_num = 10
+    roles          = ["web"]
+    region         = "default"
+  }
+  vm2 = {
+    hostname       = "vm2"
+    size           = "big"
+    disk_size      = 80
+    network        = "backend"
+    private_ip_num = 20
+    roles          = ["db"]
+    region         = "default"
+  }
+}
