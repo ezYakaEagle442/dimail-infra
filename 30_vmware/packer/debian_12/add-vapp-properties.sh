@@ -1,4 +1,6 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# filepath: add-vapp-properties.sh
+
 set -euo pipefail
 
 if [ $# -ne 1 ]; then

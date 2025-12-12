@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -euo pipefail
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; BLUE='\033[0;34m'; NC='\033[0m'
@@ -59,12 +59,14 @@ export GOVC_INSECURE=1
 header "Uploading OVF Template to vSphere"
 
 info "Importing OVF as template..."
+echo $TEMPLATE_NAME
+echo $vcenter_folder
 govc import.ovf \
   -name="$TEMPLATE_NAME" \
   -folder="$vcenter_folder" \
   -pool="$vcenter_resource_pool" \
   "$OUTPUT_DIR/$OVF_FILE"
-
+echo je suis mort avant
 info "Locating imported VM..."
 RAW_VM_PATH=$(govc find -type m -name "$TEMPLATE_NAME" | grep "$vcenter_folder" | head -n1 || true)
 if [ -z "$RAW_VM_PATH" ]; then
