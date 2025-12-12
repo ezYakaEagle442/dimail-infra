@@ -1,6 +1,4 @@
 #!/bin/bash
-# filepath: add-vapp-properties.sh
-
 set -euo pipefail
 
 if [ $# -ne 1 ]; then
@@ -10,9 +8,10 @@ fi
 
 OVF="$1"
 TMP="${OVF}.tmp"
+VAPP_TMP="$(mktemp /tmp/vapp.XXXXXX)"
 
-# Define the ProductSection to insert, after the end after VirtualHardwareSection
-read -r -d '' VAPP_SECTION <<'EOF'
+echo "Step 1: Preparing ProductSection..."
+cat > "$VAPP_TMP" <<EOF
     <ProductSection>
       <Info>Cloud-init vApp properties</Info>
       <Property ovf:key="user-data" ovf:type="string" ovf:userConfigurable="true" ovf:value=""/>
@@ -21,20 +20,47 @@ read -r -d '' VAPP_SECTION <<'EOF'
     </ProductSection>
 EOF
 
-# Ensure SCSI controller is set to VirtualSCSI
-sed -i.bak 's/<rasd:ResourceSubType>.*<\/rasd:ResourceSubType>/<rasd:ResourceSubType>VirtualSCSI<\/rasd:ResourceSubType>/g' "$OVF"
-
-# Add ovf:transport="iso" to VirtualHardwareSection if not present
-if ! grep -q '<VirtualHardwareSection[^>]*ovf:transport="iso"' "$OVF"; then
-  sed -i '' 's/<VirtualHardwareSection>/<VirtualHardwareSection ovf:transport="iso">/' "$OVF"
+# Detect OS for sed/awk/ed compatibility
+if [[ "$(uname)" == "Darwin" ]]; then
+  SED_INPLACE="sed -i ''"
+  USE_ED=true
+else
+  SED_INPLACE="sed -i"
+  USE_ED=false
 fi
 
-# Insert before </VirtualSystem>
-awk -v section="$VAPP_SECTION" '
-  /<\/VirtualSystem>/ && !x { print section; x=1 }
+echo "Step 2: Setting SCSI controller to VirtualSCSI..."
+$SED_INPLACE 's/<rasd:ResourceSubType>.*<\/rasd:ResourceSubType>/<rasd:ResourceSubType>VirtualSCSI<\/rasd:ResourceSubType>/g' "$OVF" && echo "  SCSI controller set."
+
+echo "Step 3: Adding ovf:transport=\"iso\" if missing..."
+if ! grep -q '<VirtualHardwareSection[^>]*ovf:transport="iso"' "$OVF"; then
+  $SED_INPLACE 's/<VirtualHardwareSection>/<VirtualHardwareSection ovf:transport="iso">/' "$OVF" && echo "  ovf:transport=\"iso\" added."
+else
+  echo "  ovf:transport=\"iso\" already present."
+fi
+
+echo "Step 4: Inserting ProductSection before </VirtualSystem>..."
+awk -v vapp="$VAPP_TMP" '
+  BEGIN {
+    while ((getline line < vapp) > 0) {
+      section[++n] = line
+    }
+    close(vapp)
+  }
+  /<\/VirtualSystem>/ && !x {
+    for (i = 1; i <= n; i++) print section[i]
+    x = 1
+  }
   { print }
 ' "$OVF" > "$TMP"
-
 mv "$TMP" "$OVF"
 
-echo "vApp properties inserted into $OVF"
+rm -f "$VAPP_TMP"
+
+echo "Step 5: Verifying insertion..."
+if grep -q "ProductSection" "$OVF"; then
+  echo "SUCCESS: vApp properties inserted into $OVF"
+else
+  echo "FAILURE: vApp properties NOT found in $OVF"
+  exit 1
+fi

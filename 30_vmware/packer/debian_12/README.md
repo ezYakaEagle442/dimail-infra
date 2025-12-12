@@ -91,44 +91,20 @@ The VMDK will be created in `output-debian-12/debian-12-template.vmdk`
 
 ### Step 4: Inject vApp Properties for Cloud-Init
 
-To enable vApp properties (`user-data`, `meta-data`, `hostname`) for cloud-init in vSphere, follow these steps after building your VMDK:
+After building your VMDK, run the following from the `packer` directory:
 
-1. **Create a minimal VMX file (if not present):**
-   ```bash
-   cat > output-debian-12/debian-12-template.vmx <<EOF
-   .encoding = "UTF-8"
-   config.version = "8"
-   virtualHW.version = "14"
-   guestOS = "debian10-64"
-   displayName = "debian-12-template"
-   memsize = "2048"
-   numvcpus = "2"
-   scsi0.present = "TRUE"
-   scsi0.virtualDev = "lsilogic"
-   scsi0:0.present = "TRUE"
-   scsi0:0.fileName = "debian-12-template.vmdk"
-   ethernet0.present = "TRUE"
-   ethernet0.virtualDev = "vmxnet3"
-   ethernet0.networkName = "VM Network"
-   ethernet0.addressType = "generated"
-   EOF
-   ```
+```bash
+cd ../packer
+./inject-vapp-and-create-ovf.sh debian_12
+```
 
-2. **Convert to OVF using OVF Tool:**
-   ```bash
-   ./VMware\ OVF\ Tool/ovftool output-debian-12/debian-12-template.vmx output-debian-12/debian-12-template.ovf
-   ```
+This script will:
+- Create a minimal VMX if missing
+- Generate an OVF from the VMX
+- Patch the OVF for SCSI, ISO transport, and vApp properties
+- Save intermediate OVF files as `stepX.ovf` in `debian_12/output-debian-12/` for debugging
 
-3. **Inject vApp properties:**
-   ```bash
-   ./VMware\ OVF\ Tool/add-vapp-properties.sh output-debian-12/debian-12-template.ovf
-   ```
-   The script will insert a `<ProductSection>` with `user-data`, `meta-data`, and `hostname` properties for cloud-init.
-
-4. **(Optional) Convert to OVA:**
-   ```bash
-   ./VMware\ OVF\ Tool/ovftool output-debian-12/debian-12-template.ovf output-debian-12/debian-12-template.ova
-   ```
+The final OVF (`debian-12-template.ovf`) will be ready for upload to vSphere, with vApp properties for cloud-init.
 
 ### Step 5: Upload to vSphere
 ```bash

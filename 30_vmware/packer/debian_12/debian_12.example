@@ -10,7 +10,7 @@ vm_cpus   = 2
 disk_size = "20G"
 
 # QEMU Configuration
-accelerator  = "hvf"
+accelerator  = "hvf"                # Use "hvf" for macOS, "kvm" for Linux, or "tcg" for software emulation
 qemu_binary  = "qemu-system-x86_64"
 headless     = true
 display      = "none"
@@ -18,7 +18,7 @@ boot_wait    = "10s"
 ssh_timeout  = "2h"
 cpu_type     = "host"
 
-# vSphere Configuration - Copy this file to packer.pkrvars.hcl and fill in your values
+# vSphere Configuration - Copy this section to packer.pkrvars.hcl and fill in your values
 vsphere_server   = "vcsa-67.example.local"
 vsphere_user     = "terraform@vsphere.local"
 vsphere_password = "CHANGE_ME"
@@ -33,3 +33,10 @@ template_name    = "debian-12-template"
 
 # OS Type for Terraform (ubuntu or debian)
 os_type = "debian"
+
+# After building, inject vApp properties and create OVF:
+#   cd ../packer
+#   ./inject-vapp-and-create-ovf.sh debian_12
+#
+# This will generate step-by-step OVF files in debian_12/output-debian-12/
+# and produce debian-12-template.ovf ready for upload to vSphere.

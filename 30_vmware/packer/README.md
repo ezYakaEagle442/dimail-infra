@@ -6,8 +6,6 @@ Build Linux VM templates locally with QEMU, then upload to vSphere.
 
 - **debian_12** - Debian 12 (Bookworm) - Stable
 - **debian_13** - Debian 13 (Trixie) - Testing
-- **ubuntu_22** - Ubuntu 22.04 LTS (Jammy)
-- **ubuntu_24** - Ubuntu 24.04 LTS (Noble)
 
 ## Quick Start
 
@@ -28,8 +26,9 @@ sudo apt-get install packer qemu-system-x86 qemu-utils
 
 **VMware OVF Tool**
 - Download from [VMware](https://developer.vmware.com/web/tool/ovf)
-- On macOS, extract to `VMware OVF Tool/` in your repo or set the path accordingly.
-- On Linux, extract and add to your `$PATH` or reference the binary directly.
+- **Place the extracted OVF Tool in the `packer/VMware OVF Tool/` directory** (so the path is `packer/VMware OVF Tool/ovftool`).
+- The injection scripts expect the OVF Tool to be in this location.
+- On Linux, you may also add it to your `$PATH` or reference the binary directly, but by default the scripts use the bundled path.
 
 ### Configuration
 
@@ -39,8 +38,6 @@ Each distribution needs a `packer.pkrvars.hcl` file:
 # Copy example for each distribution
 cd debian_12 && cp packer.pkrvars.hcl.example packer.pkrvars.hcl
 cd ../debian_13 && cp packer.pkrvars.hcl.example packer.pkrvars.hcl
-cd ../ubuntu_22 && cp packer.pkrvars.hcl.example packer.pkrvars.hcl
-cd ../ubuntu_24 && cp packer.pkrvars.hcl.example packer.pkrvars.hcl
 cd ..
 ```
 
@@ -158,9 +155,7 @@ packer/
 ├── upload-all.sh         # Upload all distributions
 ├── README.md             # This file
 ├── debian_12/            # Debian 12 configuration
-├── debian_13/            # Debian 13 configuration
-├── ubuntu_22/            # Ubuntu 22.04 configuration
-└── ubuntu_24/            # Ubuntu 24.04 configuration
+└── debian_13/            # Debian 13 configuration
 ```
 
 ## Features
@@ -175,57 +170,69 @@ packer/
 
 ## vApp Property Injection for Cloud-Init Templates
 
-To enable vApp properties (`user-data`, `meta-data`, `hostname`) for cloud-init in vSphere, follow these steps after building your VMDK:
+After building your VMDK, use the provided script to generate and patch the OVF with vApp properties.
 
-1. **Create a minimal VMX file (if not present):**
-   ```bash
-   cat > output-<distro>/<distro>-template.vmx <<EOF
-   .encoding = "UTF-8"
-   config.version = "8"
-   virtualHW.version = "14"
-   guestOS = "debian10-64"
-   displayName = "<distro>-template"
-   memsize = "2048"
-   numvcpus = "2"
-   scsi0.present = "TRUE"
-   scsi0.virtualDev = "lsilogic"
-   scsi0:0.present = "TRUE"
-   scsi0:0.fileName = "<distro>-template.vmdk"
-   ethernet0.present = "TRUE"
-   ethernet0.virtualDev = "vmxnet3"
-   ethernet0.networkName = "VM Network"
-   ethernet0.addressType = "generated"
-   EOF
-   ```
+### Script Locations and Usage
 
-2. **Convert to OVF using OVF Tool:**
-   ```bash
-   ./VMware\ OVF\ Tool/ovftool output-<distro>/<distro>-template.vmx output-<distro>/<distro>-template.ovf
-   ```
+- **Script location:**
+  `packer/inject-vapp-and-create-ovf.sh` (portable, POSIX)
+  `packer/inject-vapp-and-create-ovf-macos.sh` (macOS-specific, uses bash)
 
-3. **Inject vApp properties:**
-   ```bash
-   ./VMware\ OVF\ Tool/add-vapp-properties.sh output-<distro>/<distro>-template.ovf
-   ```
-   The script will insert a `<ProductSection>` with `user-data`, `meta-data`, and `hostname` properties for cloud-init.
+- **Typical usage:**
+  From the `packer` directory, run:
+  ```bash
+  ./inject-vapp-and-create-ovf.sh debian_12
+  ```
+  or, on macOS:
+  ```bash
+  ./inject-vapp-and-create-ovf-macos.sh debian_12
+  ```
 
-4. **(Optional) Convert to OVA:**
-   ```bash
-   ./VMware\ OVF\ Tool/ovftool output-<distro>/<distro>-template.ovf output-<distro>/<distro>-template.ova
-   ```
+- **Output directory:**
+  The script operates on the corresponding distro subdirectory, e.g. `debian_12/output-debian-12/`.
 
-5. **Import into vSphere:**
-   - Use the vSphere GUI or:
-     ```bash
-     govc import.ova -name="<distro>-template" -folder="SANDBOX" output-<distro>/<distro>-template.ova
-     ```
+- **Step files:**
+  After each major patching step, the script saves a snapshot of the OVF as `stepX.ovf` (e.g. `step4.ovf`) in the output directory.
+  This allows you to inspect the OVF at every stage for debugging and validation.
 
-### Notes
+### Steps Performed by the Script
 
-- The vApp properties will appear as editable fields in the vSphere UI when deploying a VM from the template.
-- You can customize the `add-vapp-properties.sh` script to add more or different properties as needed.
-- The process is identical on macOS and Linux; just ensure you use the correct QEMU and OVF Tool binaries for your platform.
+1. **Create minimal VMX** (if missing) in the output directory.
+2. **Generate OVF** from the VMX using OVF Tool.
+3. **Check for existing ProductSection** (aborts if already present).
+4. **Patch SCSI controller** to use `VirtualSCSI`.
+5. **Add `ovf:transport="iso"`** to the `<VirtualHardwareSection>`.
+6. **Insert ProductSection** for vApp/cloud-init properties.
+7. **Verify insertion** of ProductSection.
+8. **Regenerate manifest** for the OVF.
 
+After each step, a file like `step4.ovf` is saved in the output directory for debugging and validation.
+
+### Example
+
+```bash
+cd packer
+./inject-vapp-and-create-ovf.sh debian_12
+```
+
+This will produce:
+- `debian_12/output-debian-12/step2.ovf` (after OVF generation)
+- `debian_12/output-debian-12/step4.ovf` (after SCSI patch)
+- `debian_12/output-debian-12/step5.ovf` (after ovf:transport patch)
+- `debian_12/output-debian-12/step6.ovf` (after ProductSection insertion)
+- ...and so on, up to `step8.ovf`.
+
+**You can inspect these files to debug or verify each patching step.**
+
+The final OVF (e.g. `debian-12-template.ovf`) will be ready for upload to vSphere, with vApp properties for cloud-init.
+
+---
+
+**Note:**
+- Use the script from the `packer` directory and pass the distribution name as an argument.
+- The macOS-specific script is only needed if you encounter issues with the portable script on macOS.
+
+---
 ## Troubleshooting
 
 - Use appropriate accelerator per platform
@@ -239,5 +246,3 @@ To enable vApp properties (`user-data`, `meta-data`, `hostname`) for cloud-init 
 For detailed docs:
 - [Debian 12 README](debian_12/README.md)
 - [Debian 13 README](debian_13/README.md)
-- [Ubuntu 22.04 README](ubuntu_22/README.md)
-- [Ubuntu 24.04 README](ubuntu_24/README.md)

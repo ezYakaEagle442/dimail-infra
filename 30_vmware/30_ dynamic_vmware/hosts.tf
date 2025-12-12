@@ -109,6 +109,9 @@ resource "vsphere_virtual_machine" "vm" {
     }
   }
 
-  tags       = concat(each.value.roles, [var.env, "vmware"])
+  tags = concat(
+    [for role in each.value.roles : vsphere_tag.role[role].id],
+    [vsphere_tag.env.id, vsphere_tag.role["vmware"].id]
+  )
   annotation = local.metadata[each.key]
 }
