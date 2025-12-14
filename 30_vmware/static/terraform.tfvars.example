@@ -1,0 +1,94 @@
+# Copy this file to terraform.tfvars and fill in real values.
+
+vsphere_server      = "vcsa.example.local"
+vsphere_user        = "terraform@example.local"
+vsphere_password    = "CHANGE_ME"
+datacenter          = "DC-NAME"
+datastore           = "DATASTORE-NAME"
+folder              = "FOLDER/PATH"
+cluster             = "CLUSTER-NAME"
+resource_pool       = "RESOURCE-POOL-NAME"
+network_name        = "PORTGROUP-DMZ"
+ubuntu_name         = "ubuntu-focal-20.04-cloudimg"
+num_cpus            = 4
+memory              = 8192
+disk_size           = 100
+os_type             = "ubuntu" # or "debian"
+
+vms = {
+  ox-bastion = {
+    hostname           = "ox-bastion"
+    ip                 = "198.51.100.140/24"   # example public/test net
+    ip_v4              = "198.51.100.140"
+    netmask_v4         = "255.255.255.0"
+    gateway            = "198.51.100.1"
+    dns                = "1.1.1.1,8.8.8.8"
+    private_ip_1       = "10.0.1.10/24"
+    private_ip_1_v4    = "10.0.1.10"
+    private_netmask_1_v4 = "255.255.255.0"
+    gateway_private_1  = "10.0.1.1"
+    private_ip_2       = "10.0.2.10/24"
+    private_ip_2_v4    = "10.0.2.10"
+    private_netmask_2_v4 = "255.255.255.0"
+    gateway_private_2  = "10.0.2.1"
+  }
+  ox-backup = {
+    hostname           = "ox-backup"
+    ip                 = "198.51.100.141/24"
+    ip_v4              = "198.51.100.141"
+    netmask_v4         = "255.255.255.0"
+    gateway            = "198.51.100.1"
+    dns                = "1.1.1.1,8.8.8.8"
+    private_ip_1       = "10.0.1.11/24"
+    private_ip_1_v4    = "10.0.1.11"
+    private_netmask_1_v4 = "255.255.255.0"
+    gateway_private_1  = "10.0.1.1"
+    private_ip_2       = "10.0.2.11/24"
+    private_ip_2_v4    = "10.0.2.11"
+    private_netmask_2_v4 = "255.255.255.0"
+    gateway_private_2  = "10.0.2.1"
+  }
+  ox-kube = {
+    hostname           = "ox-kube"
+    ip                 = "198.51.100.142/24"
+    gateway            = "198.51.100.1"
+    dns                = "1.1.1.1,8.8.8.8"
+    private_ip_1       = "10.0.1.12/24"
+    gateway_private_1  = "10.0.1.1"
+    private_ip_2       = "10.0.2.12/24"
+    gateway_private_2  = "10.0.2.1"
+  }
+  ox-worker = {
+    hostname           = "ox-worker"
+    ip                 = "198.51.100.143/24"
+    gateway            = "198.51.100.1"
+    dns                = "1.1.1.1,8.8.8.8"
+    private_ip_1       = "10.0.1.13/24"
+    gateway_private_1  = "10.0.1.1"
+    private_ip_2       = "10.0.2.13/24"
+    gateway_private_2  = "10.0.2.1"
+  }
+  ox-main = {
+    hostname           = "ox-main"
+    ip                 = "198.51.100.144/24"
+    gateway            = "198.51.100.1"
+    dns                = "1.1.1.1,8.8.8.8"
+    private_ip_1       = "10.0.1.14/24"
+    gateway_private_1  = "10.0.1.1"
+    private_ip_2       = "10.0.2.14/24"
+    gateway_private_2  = "10.0.2.1"
+  }
+  ox-monitor = {
+    hostname           = "ox-monitor"
+    ip                 = "198.51.100.145/24"
+    gateway            = "198.51.100.1"
+    dns                = "1.1.1.1,8.8.8.8"
+    private_ip_1       = "10.0.1.15/24"
+    gateway_private_1  = "10.0.1.1"
+    private_ip_2       = "10.0.2.15/24"
+    gateway_private_2  = "10.0.2.1"
+  }
+}
+
+esxi_host           = "esxi01.example.local"
+closed_network_name = "CLOSED NETWORK"
