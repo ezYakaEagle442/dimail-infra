@@ -1,24 +1,14 @@
 #cloud-config
-
-# https://cloudinit.readthedocs.io/en/latest/reference/modules.html#update-hostname
-fqdn: ${fqdn}
-hostname: ${hostname}
+ssh_pwauth: false # disable password authentication
+disable_root: true # disable root login
+hostname: "${hostname}"
+fqdn: "${fqdn}"
 prefer_fqdn_over_hostname: true
-create_hostname_file: true
+ssh_authorized_keys:%{for name, ssh_public_key in jsondecode(ssh_authorized_keys)}
+   - ${ssh_public_key}
+%{endfor}
 
 # https://cloudinit.readthedocs.io/en/latest/reference/modules.html#users-and-groups
-users:
-  - name: ${admin_user}
-    plain_text_passwd: ${admin_pass}
-    lock_passwd: false
-  - name: ansible
-    ssh_authorized_keys:
-${ssh_keys}
-    plain_text_passwd: ${ansible_pass}
-    lock_passwd: false
-    sudo: ['ALL=(ALL) NOPASSWD:ALL']
-    groups: sudo
-    shell: /bin/bash
 
 # XXX Workaround for https://bugs.launchpad.net/cloud-images/+bug/2018225
 # XXX Debian 12 cloud images currently do not support cloud-init’s native network: block (see Debian bug #1039812).

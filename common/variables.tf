@@ -19,7 +19,7 @@ variable "env" {
     hosting = string 
   })
   validation {
-    condition = contains(["libvirt", "ovh", "outscale", "scaleway", "proxmox"], var.env.hosting)
+    condition = contains(["libvirt", "ovh", "outscale", "scaleway", "proxmox", "vmware"], var.env.hosting)
     error_message = "Invalid env hosting (must be one of 'libvirt', 'ovh', 'scaleway' or 'outscale')"
   }
   validation {
@@ -36,6 +36,7 @@ variable "config_path" {
 variable "regions" {
   description = "The regions in which we do have servers, volumes and networks. At least two."
   type = map(string)
+  default = {}
 }
 
 variable "host_domain" {
@@ -59,13 +60,15 @@ variable "ttl" {
 variable "network_range" {
   description = "CIDR range in which... something ?"
   type = string
+  default = ""
 }
 
 variable "networks" {
   type = map(object({
+    name      = optional(string)
     ip_range  = string
     region    = string
-    is_public = bool
+    is_public = optional(bool)
   }))
   default = {}
   validation {

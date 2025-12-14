@@ -1,5 +1,6 @@
 locals {
   vm_size = {
+    tiny   = { cpu = 1, memory = 512 }
     small  = { cpu = 1, memory = 1024 }
     normal = { cpu = 2, memory = 2048 }
     big    = { cpu = 3, memory = 4096 }
@@ -8,20 +9,20 @@ locals {
 
   # Compute IPs and netmasks for each VM and each interface
   vm_network = {
-    for name, vm in var.vms : name => {
+    for name, server in var.servers : name => {
       # DMZ (frontend)
-      dmz_ip_v4      = cidrhost(var.networks["frontend"].ip_range, vm.private_ip_num)
+      dmz_ip_v4      = cidrhost(var.networks["frontend"].ip_range, server.private_ip_num)
       dmz_netmask_v4 = cidrnetmask(var.networks["frontend"].ip_range)
       dmz_gateway    = cidrhost(var.networks["frontend"].ip_range, 1)
       dmz_dns        = "138.195.194.23,138.195.194.24"
 
       # Private network 1 (backend)
-      priv1_ip_v4      = cidrhost(var.networks["backend"].ip_range, vm.private_ip_num)
+      priv1_ip_v4      = cidrhost(var.networks["backend"].ip_range, server.private_ip_num)
       priv1_netmask_v4 = cidrnetmask(var.networks["backend"].ip_range)
       priv1_gateway    = cidrhost(var.networks["backend"].ip_range, 1)
 
       # Private network 2 (cluster)
-      priv2_ip_v4      = cidrhost(var.networks["cluster"].ip_range, vm.private_ip_num)
+      priv2_ip_v4      = cidrhost(var.networks["cluster"].ip_range, server.private_ip_num)
       priv2_netmask_v4 = cidrnetmask(var.networks["cluster"].ip_range)
       priv2_gateway    = cidrhost(var.networks["cluster"].ip_range, 1)
     }
@@ -29,11 +30,10 @@ locals {
 
   cloudinit_tpl = var.os_type == "debian" ? "${path.module}/cloudinit_debian_networkd.tpl" : "${path.module}/cloudinit_ubuntu_netplan.tpl"
 
-  ssh_keys = join("\n", [for k in values(var.ssh_public_keys) : "      - ${k}"])
 }
 
 data "template_file" "cloudinit" {
-  for_each = var.vms
+  for_each = var.servers
   template = file(local.cloudinit_tpl)
   vars = {
     hostname             = each.value.hostname
@@ -51,15 +51,12 @@ data "template_file" "cloudinit" {
     private_ip_2_v4      = local.vm_network[each.key].priv2_ip_v4
     private_netmask_2_v4 = local.vm_network[each.key].priv2_netmask_v4
     gateway_private_2    = local.vm_network[each.key].priv2_gateway
-    ssh_keys             = local.ssh_keys
-    admin_user           = var.admin_user
-    admin_pass           = var.admin_pass
-    ansible_pass         = var.ansible_pass
+    ssh_authorized_keys  = jsonencode(local.ssh_authorized_keys)
   }
 }
 
 resource "vsphere_virtual_machine" "vm" {
-  for_each = var.vms
+  for_each = var.servers
 
   name             = each.key
   resource_pool_id = data.vsphere_resource_pool.pool.id
@@ -72,9 +69,9 @@ resource "vsphere_virtual_machine" "vm" {
 
   disk {
     label            = "disk0"
-    size             = each.value.disk_size
+    size             = 20
     eagerly_scrub    = false
-    thin_provisioned = true
+    thin_provisioned = false
   }
 
   # DMZ interface
@@ -109,9 +106,6 @@ resource "vsphere_virtual_machine" "vm" {
     }
   }
 
-  tags = concat(
-    [for role in each.value.roles : vsphere_tag.role[role].id],
-    [vsphere_tag.env.id, vsphere_tag.role["vmware"].id]
-  )
-  annotation = local.metadata[each.key]
+  tags = [for role in each.value.roles : vsphere_tag.role[role].id]
+  annotation = jsonencode(local.vmware_metadata[each.key])
 }
