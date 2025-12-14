@@ -53,9 +53,6 @@ write_files:
         for dns_server in $(echo "${dns}" | tr ',' ' '); do
           echo "nameserver $dns_server" >> /etc/resolv.conf
         done
-
-        systemctl restart networking
-
 runcmd:
   - /usr/bin/sed -i 's/XKBLAYOUT="us"/XKBLAYOUT="fr"/' /etc/default/keyboard
   - /usr/bin/bash /tmp/manual-network.sh

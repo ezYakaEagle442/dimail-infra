@@ -53,6 +53,11 @@ class Inventory():
     def to_json(self):
         return json.dumps(self.inventory)
 
+VSPHERE_USER = os.getenv("VSPHERE_USER")
+VSPHERE_PASSWORD = os.getenv("VSPHERE_PASSWORD")
+VSPHERE_SERVER = os.getenv("VSPHERE_SERVER")
+VSPHERE_ALLOW_UNVERIFIED_SSL = os.getenv("VSPHERE_ALLOW_UNVERIFIED_SSL") == "true"
+
 if VSPHERE_ALLOW_UNVERIFIED_SSL:
     context = ssl._create_unverified_context()
 else:
@@ -135,6 +140,21 @@ def build_inventory(resource_pool="resource"):
         except json.JSONDecodeError:
             print(f"Warning: VM '{name}' has invalid JSON annotation, skipping.", file=sys.stderr)
             continue
+
+def build_inventory():
+    inventory = Inventory()
+    hosts = []
+    pool = get_obj(content, [vim.ResourcePool], "resource")
+
+    if pool is None:
+        raise("Resource poolintrouvable")
+
+    for group in ["mecol", os.environ["DIMAIL_HOSTING"], os.environ["DIMAIL_ENV"]]:
+        inventory.inventory[group] = {"hosts": hosts}
+ 
+    for vm in pool.vm:
+        name = vm.config.name
+        description = json.loads(vm.config.annotation)
 
         # Premières hostvars
         hostvars = {
@@ -277,6 +297,7 @@ def list_resource_pools(content):
         pools.append(obj.name)
     return pools
 
+    return inventory
 
 if __name__ == '__main__':
     DIMAIL_CONFIG_PATH = os.environ['DIMAIL_CONFIG_PATH']
@@ -312,6 +333,9 @@ if __name__ == '__main__':
 
     if len(sys.argv) == 1 or sys.argv[1] == '--list':
         inventory = build_inventory(resource_pool=RESOURCE_POOL)
+
+    if len(sys.argv) == 1 or sys.argv[1] == '--list':
+        inventory = build_inventory()
         sys.stdout.write(inventory.to_json())
     else:
         sys.stdout.write("{}")
