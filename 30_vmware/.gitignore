@@ -1,0 +1,51 @@
+# Terraform files
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.terraform/
+.terraform.lock.hcl
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+terraform.tfvars.*
+# Keep the example tfvars files
+!terraform.tfvars.example
+
+# Packer files
+**/*.pkrvars.hcl
+!**/*.pkrvars.hcl.example
+packer_cache/
+*.box
+
+# Packer output directories
+packer/**/output-*/
+
+# VMware OVF Tool folders in packer or elsewhere
+packer/**/VMware OVF Tool/
+**/VMware OVF Tool/
+
+# Sensitive data
+*.pem
+*.key
+*.crt
+secrets/
+credentials/
+
+# IDE/Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS files
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log

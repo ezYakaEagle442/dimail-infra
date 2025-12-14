@@ -1,0 +1,19 @@
+{
+  "builds": [
+    {
+      "name": "debian",
+      "builder_type": "qemu",
+      "build_time": 1765534546,
+      "files": [
+        {
+          "name": "debian-13-template",
+          "size": 0
+        }
+      ],
+      "artifact_id": "VM",
+      "packer_run_uuid": "33b6393d-2d50-9ce2-d88b-55fb62f20bdd",
+      "custom_data": null
+    }
+  ],
+  "last_run_uuid": "33b6393d-2d50-9ce2-d88b-55fb62f20bdd"
+}
