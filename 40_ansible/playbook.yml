@@ -3,6 +3,10 @@
   hosts: mecol
   gather_facts: false
   tasks:
+    - name: Check network
+      ansible.builtin.include_role:
+        name: check_dns
+      tags: [check, check_dns, always]
     - name: Set ox8 facts for ovh
       when: "'ovh' in groups"
       ansible.builtin.include_role:
