@@ -1,3 +1,6 @@
+New in v0.0.9:
+  * Fix: backup of all the sql db instead of only the 3 that were listed before
+
 New in v0.0.8:
   * Change: recommended version for dimail-api: v0.5.3
   * New: uses a `use_cyberwatch` feature to configure whether or not to launch
