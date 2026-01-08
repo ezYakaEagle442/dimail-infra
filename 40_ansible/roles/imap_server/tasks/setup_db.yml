@@ -118,6 +118,22 @@
             AND column_name = 'quota'
             AND table_schema = 'dovecot'
         update_query: "ALTER TABLE users ADD COLUMN quota VARCHAR(20)"
+      - name: "Add 'password2' column to table 'users'"
+        need_query: >
+          SELECT count(*) = 0 as update_needed
+          FROM information_schema.columns
+          WHERE table_name = 'users'
+            AND column_name = 'password2'
+            AND table_schema = 'dovecot'
+        update_query: "ALTER TABLE users ADD COLUMN password2 VARCHAR(150)"
+      - name: "Add 'oldpass' column to table 'users'"
+        need_query: >
+          SELECT count(*) = 0 as update_needed
+          FROM information_schema.columns
+          WHERE table_name = 'users'
+            AND column_name = 'oldpass'
+            AND table_schema = 'dovecot'
+        update_query: "ALTER TABLE users ADD COLUMN oldpass VARCHAR(150)"
   tags: [imap, imapdb]
 
 # The 'need_query' is a query that does return a single line with a single column named
@@ -312,26 +328,27 @@
         update_query: "ALTER TABLE limit_report MODIFY COLUMN id VARCHAR(256)"
   tags: [imap, imapdb]
 
-# - name: Create table 'codes' in 'dovecot' database
-#   when: "'imap_front' in group_names"
-#   ansible.builtin.include_role:
-#     name: includes/create_db_table
-#     apply:
-#       tags: [imap, imapdb]
-#   run_once: true
-#   vars:
-#     db_name: dovecot
-#     db_server: "{{ imap_sql_master }}"
-#     table_name: codes
-#     create_table_query: |
-#       CREATE TABLE `codes` ( 
-#         `code` VARCHAR(64) NOT NULL,
-#         `username` VARCHAR(128) NOT NULL,
-#         `domain` VARCHAR(128) NOT NULL,
-#         `expires_at` INT NULL DEFAULT NULL ,
-#         `retries` INT NULL DEFAULT NULL ,
-#          PRIMARY KEY (`code`),
-#         CONSTRAINT `codes_ibfk_1` FOREIGN KEY (`username`, `domain`) REFERENCES `users` (`username`, `domain`) ON DELETE CASCADE ON UPDATE CASCADE
-#       )
-#     updates: []
-#   tags: [imap, imapdb]
+- name: Create table 'codes' in 'dovecot' database
+  when: "'imap_front' in group_names"
+  ansible.builtin.include_role:
+    name: includes/create_db_table
+    apply:
+      tags: [imap, imapdb]
+  run_once: true
+  vars:
+    db_name: dovecot
+    db_server: "{{ imap_sql_master }}"
+    table_name: codes
+    create_table_query: |
+      CREATE TABLE `codes` ( 
+        `code` VARCHAR(64),
+        `username` VARCHAR(128) NOT NULL,
+        `domain` VARCHAR(128) NOT NULL,
+        `expires_at` INT NULL DEFAULT NULL,
+        `maxuse` INT NULL DEFAULT NULL,
+        `nbuse` INT NOT NULL DEFAULT 0,
+         PRIMARY KEY (`code`),
+        CONSTRAINT `codes_ibfk_1` FOREIGN KEY (`username`, `domain`) REFERENCES `users` (`username`, `domain`) ON DELETE CASCADE ON UPDATE CASCADE
+      )
+    updates: []
+  tags: [imap, imapdb]
