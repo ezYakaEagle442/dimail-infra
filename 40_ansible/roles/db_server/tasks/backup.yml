@@ -74,5 +74,6 @@
     backup_hour: "4"
     backup_ignore:
       - backup-mariadb-*
+      - "!*-latest.sql"
   when: features.use_kopia_for_backup
   tags: [mariadb]

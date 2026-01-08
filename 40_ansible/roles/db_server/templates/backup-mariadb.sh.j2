@@ -2,22 +2,22 @@
 
 # Répertoire où les dumps sont stockés
 DUMP_DIR="{{ db_server_mariadb_backup_tmp_dir }}"
+DATE=`date +\%Y\%m\%dT\%H\%M\%S`
+CURRENT_DUMP="$DUMP_DIR/backup-mariadb-`date +\%Y\%m\%dT\%H\%M\%S`.sql"
 
-CURRENT_DUMP="{{ db_server_mariadb_backup_tmp_dir }}/backup-mariadb-`date +\%Y\%m\%dT\%H\%M\%S`.sql"
+mysql -u root -p"{{ mysql_root_pwd }}" -e 'show databases' -B -N |\
+grep -v '^\(performance_schema\|sys\|mysql\|information_schema\)$' |\
+while read db_name; do
+	DUMP="$DUMP_DIR/backup-mariadb-$db_name-$DATE.sql"
+	/usr/bin/mysqldump \
+		--single-transaction \
+		--user=root \
+		--password="{{ mysql_root_pwd }}" \
+		--databases $db_name \
+		> "${DUMP}"
 
-# Crée le dump MySQL
-/usr/bin/mysqldump \
-      --single-transaction \
-      --host={{ db_server_mariadb_backup_host }} \
-      --port={{ db_server_mariadb_backup_port }} \
-      --user={{ db_server_mariadb_backup_user }} \
-      --password={{ db_server_mariadb_backup_password }} \
-      --databases {{ db_server_mariadb_backup_databases | join(' ') }} \
-      > "${CURRENT_DUMP}"
+	LATEST="$DUMP_DIR/backup-mariadb-$db_name-latest.sql"
+	ln --force "$DUMP" "$LATEST"
+done
 
-# Chemin du lien symbolique
-LATEST_PATH="$DUMP_DIR/latest-backup-mariadb.sql"
-
-# Créer ou mettre à jour le lien symbolique
-ln --force "$CURRENT_DUMP" "$LATEST_PATH"
 
