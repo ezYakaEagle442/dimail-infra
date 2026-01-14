@@ -3,8 +3,8 @@ locals {
     tiny   = { cpu = 1, memory = 512 }
     small  = { cpu = 1, memory = 1024 }
     normal = { cpu = 2, memory = 2048 }
-    big    = { cpu = 3, memory = 4096 }
-    huge   = { cpu = 4, memory = 8192 }
+    big    = { cpu = 2, memory = 4096 }
+    huge   = { cpu = 2, memory = 8192 }
   }
 
   # Compute IPs and netmasks for each VM and each interface
@@ -106,6 +106,32 @@ resource "vsphere_virtual_machine" "vm" {
     }
   }
 
-  tags = [for role in each.value.roles : vsphere_tag.role[role].id]
+  tags       = [for role in each.value.roles : vsphere_tag.role[role].id]
   annotation = jsonencode(local.vmware_metadata[each.key])
+
+  custom_attributes = merge(
+    {
+      for role in each.value.roles :
+      vsphere_custom_attribute.role[role].id => var.env.name
+    },
+    {
+      "${vsphere_custom_attribute.annotation.id}" = jsonencode(local.vmware_metadata[each.key])
+    }
+  )
+
+  depends_on = [
+    vsphere_custom_attribute.annotation,
+    vsphere_custom_attribute.role
+  ]
+}
+
+resource "vsphere_custom_attribute" "role" {
+  for_each             = { for role in local.roles : role => role }
+  name                 = each.key
+  managed_object_type  = "VirtualMachine"
+}
+
+resource "vsphere_custom_attribute" "annotation" {
+  name                 = "annotation"
+  managed_object_type  = "VirtualMachine"
 }

@@ -49,3 +49,7 @@ Desktop.ini
 
 # Logs
 *.log
+
+# Generated artifacts from iptables/dns generation
+generated-iptables/
+generated-dns/

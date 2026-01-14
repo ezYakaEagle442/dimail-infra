@@ -1,0 +1,41 @@
+$TTL ${ttl}
+@ IN SOA ns1.${host_domain}. hostmaster.${host_domain}. (${serial} 3600 600 86400 3600)
+@ IN NS ns1.${host_domain}.
+
+; A records for ${host_domain}
+%{ for a in records }
+${a.subdomain}.${host_domain}. IN A ${a.ipv4}
+%{ endfor }
+
+%{ if spf != "" }
+@ IN TXT ${spf}
+%{ endif }
+
+; Apps CNAMEs
+%{ for name, target in apps }
+${name}.${host_domain}. IN CNAME ${target}
+%{ endfor }
+
+; Testing CNAMEs/MX/SPF/DKIM
+%{ for item in testing }
+${item.subdomain}.${host_domain}. IN CNAME ${item.target}
+%{ endfor }
+
+@ IN MX 10 mx.${tech_domain}.
+@ IN TXT "v=spf1 include:_spf.${tech_domain} -all"
+
+%{ if dkim_testing != "" }
+${dkim_selector}._domainkey.testing.${host_domain}. IN TXT ${dkim_testing}
+%{ endif }
+
+; System entries
+%{ for item in system }
+${item.subdomain}.${host_domain}. IN CNAME ${item.target}
+%{ endfor }
+
+system.${host_domain}. IN MX 10 mx.${tech_domain}.
+system.${host_domain}. IN TXT "v=spf1 include:_spf.${tech_domain} -all"
+
+%{ if dkim_system != "" }
+${dkim_selector}._domainkey.system.${host_domain}. IN TXT ${dkim_system}
+%{ endif }

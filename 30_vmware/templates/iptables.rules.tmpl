@@ -1,0 +1,15 @@
+*filter
+:INPUT DROP
+:FORWARD DROP
+:OUTPUT ACCEPT
+-A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A INPUT -i lo -j ACCEPT
+
+# Generated rules for ${hostname} (${ip})
+%{ for rule in rules }
+%{ for cidr in rule.from_cidrs }
+-A INPUT -p ${rule.proto} -s ${cidr} %{ if rule.proto == "tcp" || rule.proto == "udp" }-m ${rule.proto} --dport ${rule.port} %{ endif }-j ACCEPT
+%{ endfor }
+%{ endfor }
+
+COMMIT
