@@ -1,10 +1,30 @@
 #!/usr/bin/env python3
 
+# pip3 install --upgrade git+https://github.com/vmware/vsphere-automation-sdk-python.git
+
 import json
 import os, sys
 from pyVim.connect import SmartConnect, Disconnect
 from pyVmomi import vim
 import ssl
+
+# fetch tags from VM annotations
+from com.vmware.vapi.std_client import DynamicID
+from vmware.vapi.vsphere.client import create_vsphere_client
+import requests
+import urllib3
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+VSPHERE_USER = os.getenv("VSPHERE_USER")
+VSPHERE_PASSWORD = os.getenv("VSPHERE_PASSWORD")
+VSPHERE_SERVER = os.getenv("VSPHERE_SERVER")
+VSPHERE_ALLOW_UNVERIFIED_SSL = os.getenv("VSPHERE_ALLOW_UNVERIFIED_SSL") == "true"
+
+session = requests.session()
+session.verify = False  # or True, depending on your SSL setup
+
+vsphere_client = create_vsphere_client(server=VSPHERE_SERVER, username=VSPHERE_USER, password=VSPHERE_PASSWORD, session=session)
+
 
 # tags associations
 role_specific_tags = {
@@ -32,11 +52,6 @@ class Inventory():
 
     def to_json(self):
         return json.dumps(self.inventory)
-
-VSPHERE_USER = os.getenv("VSPHERE_USER")
-VSPHERE_PASSWORD = os.getenv("VSPHERE_PASSWORD")
-VSPHERE_SERVER = os.getenv("VSPHERE_SERVER")
-VSPHERE_ALLOW_UNVERIFIED_SSL = os.getenv("VSPHERE_ALLOW_UNVERIFIED_SSL") == "true"
 
 if VSPHERE_ALLOW_UNVERIFIED_SSL:
     context = ssl._create_unverified_context()
@@ -79,20 +94,47 @@ role_specific_lists = {
     "kubectl":      [ "kubes", "kube_app_names" ],
 }
 
-def build_inventory():
+def build_inventory(resource_pool="resource"):
     inventory = Inventory()
     hosts = []
-    pool = get_obj(content, [vim.ResourcePool], "resource")
+    # Print the resource pool name being targeted
+    pool_name = resource_pool
+    print(f"Trying to use resource pool: '{pool_name}'", file=sys.stderr)
+    pool = get_obj(content, [vim.ResourcePool], pool_name)
 
     if pool is None:
-        raise("Resource poolintrouvable")
+        print("Available resource pools:", list_resource_pools(content), file=sys.stderr)
+        raise Exception("Resource pool introuvable")
 
     for group in ["mecol", os.environ["DIMAIL_HOSTING"], os.environ["DIMAIL_ENV"]]:
         inventory.inventory[group] = {"hosts": hosts}
- 
+
+    # --- Setup vsphere_client once per inventory build ---
+    session = requests.session()
+    session.verify = False  # or True, depending on your SSL setup
+    try:
+        vsphere_client = create_vsphere_client(
+            server=VSPHERE_SERVER,
+            username=VSPHERE_USER,
+            password=VSPHERE_PASSWORD,
+            session=session
+        )
+    except Exception as e:
+        print(f"Warning: Could not create vSphere REST client: {e}", file=sys.stderr)
+        vsphere_client = None
+
     for vm in pool.vm:
         name = vm.config.name
-        description = json.loads(vm.config.annotation)
+        annotation = vm.config.annotation
+
+        if not annotation:
+            print(f"Warning: VM '{name}' has an empty annotation, skipping.", file=sys.stderr)
+            continue
+        try:
+            description = json.loads(annotation)
+        except json.JSONDecodeError:
+            print(f"Warning: VM '{name}' has invalid JSON annotation, skipping.", file=sys.stderr)
+            continue
 
         # Premières hostvars
         hostvars = {
@@ -130,7 +172,7 @@ def build_inventory():
             for app_name in hostvars["kube_app_names"]:
                 hostvars[f"{app_name}_app"] = description[f"{app_name}_app"]
                 hostvars[f"{app_name}_kube"] = description[f"{app_name}_kube"]
- 
+
         # TODO: populate storage information
         # outscale way of life below
         # blocks = instance["BlockDeviceMappings"]
@@ -169,15 +211,107 @@ def build_inventory():
             hostvars["is_public"] = False
         else:
             hostvars["is_public"] = True
+
+        # --- Tag fetching block ---
+        tags = []
+        if vsphere_client:
+            try:
+                dynamic_id = DynamicID(type='VirtualMachine', id=vm._moId)
+                attached_tag_ids = vsphere_client.tagging.TagAssociation.list_attached_tags(dynamic_id)
+                tags = [vsphere_client.tagging.Tag.get(tag_id).name for tag_id in attached_tag_ids]
+            except Exception as e:
+                print(f"Warning: Could not fetch tags for VM '{name}': {e}", file=sys.stderr)
+        else:
+            print(f"Warning: vSphere REST client not available, cannot fetch tags for VM '{name}'", file=sys.stderr)
+        hostvars["vsphere_tags"] = tags
+        print(f"VM '{name}' tags: {tags}", file=sys.stderr)
+
+        # --- Custom attributes block ---
+        custom_attrs = {}
+        try:
+            custom_fields_mgr = content.customFieldsManager
+            field_defs = {field.key: field.name for field in custom_fields_mgr.field}
+            # Build a dict of key -> value for this VM
+            vm_custom_values = {val.key: val.value for val in vm.customValue}
+            custom_attrs = {}
+            for key, attr_name in field_defs.items():
+                custom_attrs[attr_name] = vm_custom_values.get(key, None)
+        except Exception as e:
+            print(f"Warning: Could not fetch custom attributes for VM '{name}': {e}", file=sys.stderr)
+        hostvars["vsphere_custom_attributes"] = custom_attrs
+        print(f"VM '{name}' custom attributes: {custom_attrs}", file=sys.stderr)
+
+        # ------------------------------------------------------------------
+        # OPTIONAL: expose the post-deploy marker as a hostvar
+        # The project writes a persistent host fact on the VM filesystem
+        # (/etc/ansible/facts.d/dimail_custom_post.fact). That file is
+        # not directly visible to the vSphere inventory script, but you can
+        # surface the same information here by copying it into a vSphere
+        # custom attribute or by applying a tag when the `50_ansible_custom`
+        # role runs. Below are two optional examples to set a hostvar
+        # `custom_post_applied` from either a custom attribute or a tag.
+        # Keep these lines commented until you decide to enable this.
+        #
+        # # Option 1: from vSphere custom attribute named 'dimail_custom_post'
+        # marker_val = custom_attrs.get('dimail_custom_post')
+        # if marker_val is not None:
+        #     # Accept common truthy values (1/true/yes/applied)
+        #     hostvars['custom_post_applied'] = str(marker_val).lower() in ['1','true','yes','applied']
+        # else:
+        #     hostvars['custom_post_applied'] = False
+        #
+        # # Option 2: from a vSphere tag e.g. 'dimail_custom_post_applied'
+        # # hostvars['custom_post_applied'] = 'dimail_custom_post_applied' in tags
+        #
+        # Note: to populate the custom attribute or tag you must update
+        # the VM's vSphere metadata when running `50_ansible_custom` (for
+        # example via the vSphere REST API or an external process).
+        # ------------------------------------------------------------------
+
     return inventory
+
+def list_resource_pools(content):
+    pools = []
+    container = content.viewManager.CreateContainerView(content.rootFolder, [vim.ResourcePool], True)
+    for obj in container.view:
+        pools.append(obj.name)
+    return pools
 
 
 if __name__ == '__main__':
     DIMAIL_CONFIG_PATH = os.environ['DIMAIL_CONFIG_PATH']
     DIMAIL_ENV = os.environ['DIMAIL_ENV']
+    DIMAIL_HOSTING = os.environ['DIMAIL_HOSTING']
+    RESOURCE_POOL = os.environ.get('RESOURCE_POOL', 'resource')
+
+    # Print all relevant environment variables at the start
+    print("=== Environment Variables Used ===", file=sys.stderr)
+    print("VSPHERE_USER:", VSPHERE_USER, file=sys.stderr)
+    print("VSPHERE_PASSWORD:", "******" if VSPHERE_PASSWORD else None, file=sys.stderr)
+    print("VSPHERE_SERVER:", VSPHERE_SERVER, file=sys.stderr)
+    print("VSPHERE_ALLOW_UNVERIFIED_SSL:", VSPHERE_ALLOW_UNVERIFIED_SSL, file=sys.stderr)
+    print("DIMAIL_CONFIG_PATH:", DIMAIL_CONFIG_PATH, file=sys.stderr)
+    print("DIMAIL_ENV:", DIMAIL_ENV, file=sys.stderr)
+    print("DIMAIL_HOSTING:", DIMAIL_HOSTING, file=sys.stderr)
+    print("RESOURCE_POOL:", RESOURCE_POOL, file=sys.stderr)
+    print("==================================", file=sys.stderr)
+
+    # Print all environment variables (masking sensitive ones)
+    print("=== Full os.environ ===", file=sys.stderr)
+    for key, value in os.environ.items():
+        if "PASS" in key or "SECRET" in key:
+            value = "******"
+        print(f"{key}: {value}", file=sys.stderr)
+    print("=======================", file=sys.stderr)
+
+    # List resource pools if requested
+    if len(sys.argv) > 1 and sys.argv[1] == '--list-pools':
+        pools = list_resource_pools(content)
+        print("Available resource pools:", pools)
+        sys.exit(0)
 
     if len(sys.argv) == 1 or sys.argv[1] == '--list':
-        inventory = build_inventory()
+        inventory = build_inventory(resource_pool=RESOURCE_POOL)
         sys.stdout.write(inventory.to_json())
     else:
         sys.stdout.write("{}")

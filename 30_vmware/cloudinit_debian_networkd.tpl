@@ -48,6 +48,12 @@ write_files:
         127.0.1.1 ${fqdn} ${hostname}
         EOF
 
+        # Overwrite /etc/resolv.conf with the correct DNS servers
+        echo "" > /etc/resolv.conf
+        for dns_server in $(echo "${dns}" | tr ',' ' '); do
+          echo "nameserver $dns_server" >> /etc/resolv.conf
+        done
+
         systemctl restart networking
 
 runcmd:
