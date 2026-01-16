@@ -50,7 +50,8 @@
       env:
         DIMAIL_SSL: "no"
         DIMAIL_TOKEN_KEY: "{{ dimail_oidc.token_key }}"
-        DIMAIL_TOKEN_LIFETIME: "{{ dimail_oidc.token_lifetime }}"
+        DIMAIL_ACCESS_TOKEN_LIFETIME_H: "{{ dimail_oidc.access_token_lifetime_h }}"
+        DIMAIL_REFRESH_TOKEN_LIFETIME_D: "{{ dimail_oidc.refresh_token_lifetime_d }}"
         DIMAIL_COOKIE_KEY: "{{ dimail_oidc.cookie_key }}"
         DIMAIL_COOKIE_SEED: "{{ dimail_oidc.cookie_seed }}"
         DIMAIL_COOKIE_NAME: "{{ dimail_oidc.cookie_name }}"

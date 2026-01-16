@@ -201,7 +201,7 @@ core-mw:
     com.openexchange.oidc.tryRecoverStoredTokens: "true"
     com.openexchange.oidc.contextLookupClaim: "email"
     com.openexchange.oidc.userLookupClaim: "email"
-    com.openexchange.oidc.oauthRefreshTime: "{{ 1000 * (kube_oidc[kube_app].token_lifetime / 4) | int}}"
+    com.openexchange.oidc.oauthRefreshTime: "{{ 1000 * (kube_oidc[kube_app].access_token_lifetime / 4) | int }}"
     com.openexchange.mail.authType: "oauthbearer"
     com.openexchange.mail.transport.authType: "oauthbearer"
     com.openexchange.mail.secondary.authType: "oauthbearer"

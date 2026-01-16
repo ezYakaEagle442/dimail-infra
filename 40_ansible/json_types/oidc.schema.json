@@ -36,9 +36,13 @@
       "format": "uri",
       "description": "Authorization endpoint"
     },
-    "token_lifetime": {
+    "access_token_lifetime_h": {
       "type": "number",
-      "description": "Token lifetime for refresh"
+      "description": "Token lifetime for access (in hours)"
+    },
+    "refresh_token_lifetime_d": {
+      "type": "number",
+      "description": "Token lifetime for refresh (in days)"
     },
     "token_endpoint": {
       "type": "string",
