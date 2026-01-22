@@ -9,7 +9,7 @@ com.openexchange.oidc.frontchannelLogoutEnabled=false
 
 com.openexchange.oidc.clientId={{ oidc.client_id }}
 com.openexchange.oidc.clientSecret={{ oidc.client_secret }}
-com.openexchange.oidc.oauthRefreshTime={{ 1000 * (oidc.token_lifetime / 4) | int}}
+com.openexchange.oidc.oauthRefreshTime={{ 1000 * (oidc.access_token_lifetime / 4) | int }}
 
 com.openexchange.oidc.rpRedirectURILogout={{ oidc.url_after_logout }}
 com.openexchange.oidc.rpRedirectURIInit=https://oidc.{{ tech_domain.name }}/appsuite/api/oidc/init?flow=thirdParty

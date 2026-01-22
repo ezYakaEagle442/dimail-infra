@@ -50,7 +50,8 @@
       env:
         DIMAIL_SSL: "no"
         DIMAIL_TOKEN_KEY: "{{ dimail_oidc.token_key }}"
-        DIMAIL_TOKEN_LIFETIME: "{{ dimail_oidc.token_lifetime }}"
+        DIMAIL_ACCESS_TOKEN_LIFETIME_H: "{{ dimail_oidc.access_token_lifetime_h }}"
+        DIMAIL_REFRESH_TOKEN_LIFETIME_D: "{{ dimail_oidc.refresh_token_lifetime_d }}"
         DIMAIL_COOKIE_KEY: "{{ dimail_oidc.cookie_key }}"
         DIMAIL_COOKIE_SEED: "{{ dimail_oidc.cookie_seed }}"
         DIMAIL_COOKIE_NAME: "{{ dimail_oidc.cookie_name }}"
@@ -61,6 +62,7 @@
         DIMAIL_PROCONNECT_URL: "{{ dimail_oidc.proconnect_url }}"
         DIMAIL_PROCONNECT_CLIENT_ID: "{{ dimail_oidc.proconnect_client_id }}"
         DIMAIL_PROCONNECT_CLIENT_SECRET: "{{ dimail_oidc.proconnect_client_secret }}"
+        DIMAIL_FRONTEND: "static"
         DIMAIL_CLIENTS: etc/clients.yml
         DIMAIL_DB_URL: "mysql://messagerie:{{ mysql_messagerie_pwd }}@{{ hostvars[api_sql_master].private_ip }}:3306/messagerie"
         DIMAIL_PORT: 8005

@@ -3,7 +3,7 @@ resource "libvirt_volume" "os_image" {
   for_each = var.servers
   name = "os_image_${each.key}"
   pool = "default"
-  source = "ubuntu-noble.qcow2"
+  source = "debian-bookworm.qcow2"
   format = "qcow2"
 }
 

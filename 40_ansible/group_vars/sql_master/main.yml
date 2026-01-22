@@ -4,3 +4,5 @@ sql_server_master:
   - name: "{{ inventory_hostname }}"
     port: 3306
     id: "{{ sql_server_id }}"
+
+db_server_mariadb_backup_tmp_dir: /opt/backup/mariadb

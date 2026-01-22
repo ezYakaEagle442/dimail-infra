@@ -199,17 +199,18 @@ service auth {
   }
 {% endif %}
   process_limit = 1
-  # imap-login.process_limit == 2000
-  # + pop3-login.process_limit == 100
-  # + managesieve-login.process_limit == 100
+  # imap-login.process_limit * imap-login.client_limit == 4*1000
+  # + pop3-login.process_limit * pop3-login.client_limit == 4 * 25
+  # + managesieve-login.process_limit * managesieve-login.client_limit == 4 * 500 
   # + imap-urlauth-login.process_limit == 100
   # + de la marge (un peu)
-  client_limit = 2600
+  client_limit = 6500
 }
 
 service anvil {
   # Meme calcul que pour le service auth
-  client_limit = 2600
+  process_limit = 1
+  client_limit = 6500
 }
 
 service lmtp {
@@ -248,11 +249,28 @@ protocol imap {
 }
 
 service imap-login {
-  process_limit = 2000
+  # 1 process per core
+  process_limit = 4
+  client_limit = 1000
+  service_count = 0
+}
+
+service pop3-login {
+  # 1 process per core
+  process_limit = 4
+  client_limit = 25
+  service_count = 0
 }
 
 service imap {
   vsz_limit = 1024M
+  # 1 process per imap-login.process_limit * imap-login.client_limit
+  process_limit = 4000
+}
+
+service pop3 {
+  # 1 process per pop3-login.process_limit * pop3-login.client_limit
+  process_limit = 100
 }
 
 protocol lmtp {
@@ -263,12 +281,14 @@ service managesieve-login {
   inet_listener sieve {
     port = 4190
   }
-  service_count = 1
-  process_min_avail = 0
+  service_count = 0
+  process_limit = 4
+  client_limit = 500
 }
 
 service managesieve {
-  process_limit = 1024
+  # 1 process per managesieve-login.process_limit * managesieve-login.client_limit
+  process_limit = 2000
 }
 
 protocol sieve {

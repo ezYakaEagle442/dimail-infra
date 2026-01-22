@@ -11,4 +11,5 @@ if [ "$1" != "" -a "$1" != "all" ]; then
 	ARGS="--since=$1"
 fi
 
-podman logs $ARGS dimail-api
+journalctl --user --unit container-dimail-api -e -n10000
+# podman logs $ARGS dimail-api

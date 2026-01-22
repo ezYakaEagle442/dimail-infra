@@ -3,8 +3,8 @@ locals {
     tiny   = { cpu = 1, memory = 512 }
     small  = { cpu = 1, memory = 1024 }
     normal = { cpu = 2, memory = 2048 }
-    big    = { cpu = 2, memory = 4096 }
-    huge   = { cpu = 2, memory = 8192 }
+    big    = { cpu = 3, memory = 4096 }
+    huge   = { cpu = 4, memory = 8192 }
   }
 
   # Compute IPs and netmasks for each VM and each interface

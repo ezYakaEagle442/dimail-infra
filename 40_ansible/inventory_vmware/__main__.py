@@ -172,7 +172,6 @@ def build_inventory(resource_pool="resource"):
             for app_name in hostvars["kube_app_names"]:
                 hostvars[f"{app_name}_app"] = description[f"{app_name}_app"]
                 hostvars[f"{app_name}_kube"] = description[f"{app_name}_kube"]
-
         # TODO: populate storage information
         # outscale way of life below
         # blocks = instance["BlockDeviceMappings"]
