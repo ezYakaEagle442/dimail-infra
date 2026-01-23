@@ -4,6 +4,10 @@
     name: includes/create_user
   vars:
     system_username: api
+  with_items: "{{ ( groups['api_server'] + groups['cert_manager'] ) | unique }}"
+  loop_control:
+    loop_var: api_host
+  delegate_to: "{{ api_host }}"
   tags: [api, apislave]
 
 - name: Add the /opt/certs/config/nagios/<host> directory, owner by user api, for every host in monitor group, on cert_manager
