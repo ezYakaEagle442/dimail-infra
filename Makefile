@@ -1,4 +1,3 @@
-
 help:
 	@echo "Makefile Usage:"
 	@echo ""
@@ -20,7 +19,7 @@ help:
 	@$(MAKE) --no-print-directory help_$(DIMAIL_HOSTING)
 
 
-default: 
+default:
 	@echo "Usage: make <init|plan|apply|destroy|beauty|test>"
 
 init: check init_$(DIMAIL_HOSTING)
