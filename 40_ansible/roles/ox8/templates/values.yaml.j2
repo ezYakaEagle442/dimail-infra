@@ -1,6 +1,6 @@
 global:
   mysql:
-    host: "{{ hostvars[groups['sql_master'].0].priv_fqdn }}"
+    host: "{{ hostvars[hostvars[groups['ox'].0].ox_sql_master].priv_fqdn }}"
   as:
     # Syntax: list of single-item dictionary name: <name>
     imagePullSecrets: &as-image-pull-secrets []
