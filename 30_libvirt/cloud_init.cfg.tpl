@@ -1,15 +1,15 @@
 hostname: ${hostname}
 fqdn: ${fqdn}
 manage_etc_hosts: true
-users:
-  - name: debian
+users:%{for name, ssh_public_key in ssh_authorized_keys}
+  - name: ${name}
     sudo: ALL=(ALL) NOPASSWD:ALL
     groups: users, admin
-    home: /home/debian
+    home: /home/${name}
     shell: /bin/bash
     lock_passwd: false
     ssh-authorized-keys:
-      - ${public_key}
+      - ${ssh_public_key}%{endfor}
 ssh_pwauth: true
 disable_root: false
 chpasswd:
