@@ -15,12 +15,13 @@ locals {
       {
         hostname = name
         fqdn = "${name}.example.com"
-        ssh_authorized_keys = local.ssh_authorized_keys
+        ssh_authorized_keys = jsonencode(local.ssh_authorized_keys)
       }
     )
   }   
 
 }
+
 // fetch the debian bookworm release image from their mirrors
 resource "libvirt_volume" "os_image" {
   for_each = var.servers
@@ -36,7 +37,7 @@ resource "libvirt_cloudinit_disk" "commoninit" {
   name           = "${each.key}-init.iso"
   pool           = "default"
   user_data      = data.template_cloudinit_config.config[each.key].rendered
-  network_config = local.cloudinit_user_data[each.key]
+  network_config = local.cloudinit_network_config[each.key]
 }
 
 # data "template_file" "user_data" {
