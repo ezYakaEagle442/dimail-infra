@@ -1,3 +1,18 @@
+- name: create admins group
+  ansible.builtin.group:
+    name: admins
+    state: present
+  tags: [admin_users]
+
+- name: enable sudo for admins group
+  ansible.builtin.copy:
+    src: sudo-admins
+    dest: /etc/sudoers.d/admins
+    owner: root
+    group: root
+    mode: u=r,g=r,o=
+  tags: [admin_users] 
+
 - name: create admin users
   ansible.builtin.include_role:
     name: includes/create_user
