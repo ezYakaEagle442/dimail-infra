@@ -24,7 +24,7 @@ resource "ovh_domain_zone_record" "spf_record" {
   subdomain = "_spf"
   fieldtype = "TXT"
   ttl       = var.ttl
-  target    = local.spf_record
+  target    = "${local.spf_record}"
 }
 
 resource "ovh_domain_zone_record" "hostdomain_record" {
@@ -68,7 +68,7 @@ resource "ovh_domain_zone_record" "as_a_client_DKIM" {
   subdomain = "${var.dkim_selector}._domainkey.testing"
   fieldtype = "TXT"
   ttl       = var.ttl
-  target    = local.dkim_testing
+  target    = "\"${local.dkim_testing}\""
 }
 
 
