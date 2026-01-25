@@ -32,6 +32,7 @@
 
 - name: Common basic things
   hosts: mecol
+  become: true
   gather_facts: true
   tasks:
     - name: Show the proxy info
@@ -43,10 +44,10 @@
       ansible.builtin.include_role:
         name: mail_domains
       tags: [vars, cert, always]
-    - name: Push ssh keys
+    - name: Manage Admin Users
       ansible.builtin.include_role:
-        name: sshkeys
-      tags: [ssh_keys]
+        name: admin_users
+      tags: [admin_users]
 
 - name: Uncommon dangerous things
   hosts: mecol
@@ -269,7 +270,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: nginx_server
-      tags: [always, ensure_nginx]
+      tags: [ensure_nginx]
 
 - name: Setup Messagerie
   hosts: api_server
