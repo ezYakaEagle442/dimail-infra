@@ -11,7 +11,7 @@
     owner: root
     group: root
     mode: u=r,g=r,o=
-  tags: [admin_users] 
+  tags: [admin_users]
 
 - name: Create admin users
   ansible.builtin.include_role:
@@ -32,13 +32,14 @@
 
 - name: Check configured admin users
   ansible.builtin.command: "getent group admins"
+  changed_when: false
   register: actual_admin_users
   tags: [admin_users]
 
 - name: Show actual admin users
   ansible.builtin.debug:
     msg: "{{ actual_admin_users.stdout.split(':')[3].split(',') }}"
-  tags: [admin_users]  
+  tags: [admin_users]
 
 - name: Disable unwanted admin users
   ansible.builtin.user:

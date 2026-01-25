@@ -186,3 +186,4 @@
 
 - name: Reload bind
   ansible.builtin.shell: cd /etc/bind; make
+  changed_when: true
