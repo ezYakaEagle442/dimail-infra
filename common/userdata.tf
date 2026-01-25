@@ -1,6 +1,7 @@
 locals {
   cloudinit_userdata = { for name, server in var.servers:
     name => <<-EOT
+      #cloud-config
       hostname: ${ name }
       fqdn: ${ name }.${ var.host_domain }
       manage_etc_hosts: true
