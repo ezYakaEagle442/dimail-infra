@@ -10,7 +10,7 @@
     name: "{{ system_username }}"
     group: "{{ system_group | default(system_username, true) }}"
     append: true
-    groups: "{{ system_additionnal_groups | default([]) }}"
+    groups: "{{ system_groups | default([]) }}"
     uid: "{{ system_uid | default(omit) }}"
     shell: "{{ system_shell | default('/bin/bash') }}"
     home: "{{ system_home | default(omit) }}"
