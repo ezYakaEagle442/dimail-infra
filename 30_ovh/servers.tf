@@ -141,6 +141,15 @@ locals {
   }
 }
 
+output "data" {
+  value = <<EOT
+${ local.cloudinit_userdata["stonks"] }
+ssh_authorized_keys:%{for user, ssh_public_keys in local.ssh_authorized_keys}%{for ssh_public_key in ssh_public_keys}
+  - ${ssh_public_key}%{endfor}%{endfor~}
+EOT
+
+}
+
 resource "openstack_compute_instance_v2" "vm" {
   for_each        = local.servers
   name            = each.key
@@ -150,6 +159,12 @@ resource "openstack_compute_instance_v2" "vm" {
 
   metadata        = local.ovh_metadata_for_server[each.key]
   user_data       = local.cloudinit_userdata[each.key]
+  # user_data = <<EOF
+# ${ local.cloudinit_userdata[each.key] }
+# ssh_authorized_keys:%{for user, ssh_public_keys in local.ssh_authorized_keys}%{for ssh_public_key in ssh_public_keys}
+# - ${ssh_public_key}
+# %{endfor}%{endfor}
+# EOF
 
   tags = concat([for r in each.value.roles : "rle-${r}"], ["archi-mecol", "hosting-ovh", "env-${var.env.name}"])
   dynamic "network" {
