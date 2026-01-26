@@ -2,8 +2,13 @@
 - name: Create api user
   ansible.builtin.include_role:
     name: includes/create_user
+    apply:
+      delegate_to: "{{ api_host }}"
   vars:
     system_username: api
+  with_items: "{{ ( groups['api_server'] + groups['cert_manager'] ) | unique }}"
+  loop_control:
+    loop_var: api_host
   tags: [api, apislave]
 
 - name: Add the /opt/certs/config/nagios/<host> directory, owner by user api, for every host in monitor group, on cert_manager
