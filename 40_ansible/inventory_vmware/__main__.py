@@ -130,48 +130,49 @@ def build_inventory(resource_pool="resource"):
 
     for vm in pool.vm:
         name = vm.config.name
-        annotation = vm.config.annotation
-
-        # Primary source: VM annotation containing JSON produced by Terraform
-        if not annotation:
-            print(f"Warning: VM '{name}' has an empty annotation, skipping.", file=sys.stderr)
-            # Fallback options (commented): If your environment cannot set
-            # the VM annotation, you can surface the same JSON payload via
-            # other vSphere metadata sources. The examples below show how to
-            # obtain the JSON from a custom attribute named
-            # 'dimail_metadata' or from an extraConfig key
-            # 'guestinfo.dimail_metadata'. These are intentionally commented
-            # out; uncomment to enable in environments that populate those
-            # fields instead of the annotation.
-            #
-            # # Option A: read JSON from a vSphere custom attribute
-            # try:
-            #     attr_json = custom_attrs.get('dimail_metadata')
-            #     if attr_json:
-            #         description = json.loads(attr_json)
-            #     else:
-            #         continue
-            # except Exception as e:
-            #     print(f"Warning: could not parse 'dimail_metadata' custom attribute for VM '{name}': {e}", file=sys.stderr)
-            #     continue
-            #
-            # # Option B: read JSON from VM extraConfig (guestinfo)
-            # try:
-            #     extra = {e.key: e.value for e in vm.config.extraConfig}
-            #     guestinfo_json = extra.get('guestinfo.dimail_metadata')
-            #     if guestinfo_json:
-            #         description = json.loads(guestinfo_json)
-            #     else:
-            #         continue
-            # except Exception as e:
-            #     print(f"Warning: could not parse 'guestinfo.dimail_metadata' for VM '{name}': {e}", file=sys.stderr)
-            #     continue
-        else:
+        # Try multiple metadata sources for the Terraform-injected JSON:
+        # 1) VM annotation (preferred)
+        # 2) guestinfo.extraConfig key 'guestinfo.dimail_metadata'
+        # 3) custom attribute named 'dimail_metadata'
+        description = None
+        annotation = getattr(vm.config, 'annotation', None)
+        if annotation:
             try:
                 description = json.loads(annotation)
             except json.JSONDecodeError:
-                print(f"Warning: VM '{name}' has invalid JSON annotation, skipping.", file=sys.stderr)
-                continue
+                print(f"Warning: VM '{name}' has invalid JSON annotation, ignoring annotation.", file=sys.stderr)
+
+        # Try custom attribute 'dimail_metadata' (useful for this stack)
+        if description is None:
+            try:
+                custom_fields_mgr = content.customFieldsManager
+                # Map name -> key
+                field_defs = {field.name: field.key for field in custom_fields_mgr.field}
+                vm_custom_values = {val.key: val.value for val in getattr(vm, 'customValue', [])}
+                dimail_key = field_defs.get('dimail_metadata')
+                if dimail_key is not None:
+                    dimail_attr = vm_custom_values.get(dimail_key)
+                    if dimail_attr:
+                        description = json.loads(dimail_attr)
+                        print(f"Using custom attribute dimail_metadata for VM '{name}'", file=sys.stderr)
+            except Exception as e:
+                print(f"Warning: could not read custom attribute for VM '{name}': {e}", file=sys.stderr)
+
+        # Try guestinfo/extraConfig if still no valid metadata
+        if description is None:
+            try:
+                extra_cfg = getattr(vm.config, 'extraConfig', []) or []
+                extra = {e.key: e.value for e in extra_cfg}
+                guestinfo_json = extra.get('guestinfo.dimail_metadata')
+                if guestinfo_json:
+                    description = json.loads(guestinfo_json)
+                    print(f"Using guestinfo.dimail_metadata for VM '{name}'", file=sys.stderr)
+            except Exception as e:
+                print(f"Warning: could not read guestinfo for VM '{name}': {e}", file=sys.stderr)
+
+        if description is None:
+            print(f"Warning: VM '{name}' has no usable metadata, skipping.", file=sys.stderr)
+            continue
 
 def build_inventory():
     inventory = Inventory()
