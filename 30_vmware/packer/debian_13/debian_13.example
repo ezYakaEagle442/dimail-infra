@@ -1,0 +1,39 @@
+# Debian 13 Configuration - Copy this file to packer.pkrvars.hcl and fill in your values
+
+# ISO Configuration
+iso_url      = "https://cdimage.debian.org/cdimage/weekly-builds/amd64/iso-cd/debian-testing-amd64-netinst.iso"
+iso_checksum = "file:https://cdimage.debian.org/cdimage/weekly-builds/amd64/iso-cd/SHA256SUMS"
+
+# VM Configuration
+vm_memory = 2048
+vm_cpus   = 2
+disk_size = "20G"
+
+# QEMU Configuration
+accelerator  = "hvf"                # Use "hvf" for macOS, "kvm" for Linux, or "tcg" for software emulation
+qemu_binary  = "qemu-system-x86_64"
+headless     = true
+display      = "none"
+boot_wait    = "10s"
+ssh_timeout  = "2h"
+cpu_type     = "host"
+
+# vSphere Configuration - Copy this section to packer.pkrvars.hcl and fill in your values
+vsphere_server   = "vcsa-67.example.local"
+vsphere_user     = "terraform@vsphere.local"
+vsphere_password = "CHANGE_ME"
+datacenter       = "DC-NAME"
+datastore        = "DATASTORE-NAME"
+cluster          = "CLUSTER-NAME"
+resource_pool    = "RESOURCE-POOL-NAME"
+network          = "PORTGROUP-NAME"
+folder           = "Templates"
+esxi_host        = "esxi01.example.local"
+template_name    = "debian-13-template"
+
+# After building, inject vApp properties and create OVF:
+#   cd ../packer
+#   ./inject-vapp-and-create-ovf.sh debian_13
+#
+# This will generate step-by-step OVF files in debian_13/output-debian-13/
+# and produce debian-13-template.ovf ready for upload to vSphere.

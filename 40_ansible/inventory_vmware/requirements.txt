@@ -1,0 +1,7 @@
+# Requirements for inventory_vmware dynamic inventory script
+# Install with: python3 -m pip install -r requirements.txt
+
+pyvmomi
+requests
+# vSphere Automation SDK for Python (not always on PyPI) - install from GitHub
+git+https://github.com/vmware/vsphere-automation-sdk-python.git

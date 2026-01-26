@@ -106,7 +106,11 @@ virtual_alias_maps = hash:/etc/postfix/virtual_aliases, mysql:/etc/postfix/virtu
 {% if 'smtp' in group_names %}
 broken_sasl_auth_clients = yes
 smtpd_sasl_type = dovecot
+{% if 'imap_front' in group_names %}
 smtpd_sasl_path = private/auth
+{% else %}
+smtpd_sasl_path = inet:{{ hostvars[groups['imap_front'].0].priv_fqdn }}:404
+{% endif %}
 smtpd_sasl_auth_enable = yes
 {% endif %}
 

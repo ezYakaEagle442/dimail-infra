@@ -1,0 +1,57 @@
+---
+# Example play that uses `hostvars[hostname]['block_dev']` produced by the inventory
+# script. It finds the guest /dev/disk/by-path entry for the attachment and mounts it.
+#
+# Usage
+# - Dry run (no changes):
+#   This performs an Ansible check run and keeps `format_disks=false` so no
+#   mkfs is attempted. Good for verifying device discovery and mount logic.
+#
+#   ansible-playbook -i ./inventory_vmware/__main__.py, \
+#     ./inventory_vmware/mount_disks_example.yml \
+#     --extra-vars "format_disks=false" --check --diff
+#
+# - Live run (mount; optionally create filesystem):
+#   To actually create filesystems and mount, set `format_disks=true`. Be
+#   cautious: the play will create ext4 filesystems when a device has no
+#   filesystem and `format_disks` is true.
+#
+#   ansible-playbook -i ./inventory_vmware/__main__.py, \
+#     ./inventory_vmware/mount_disks_example.yml \
+#     --extra-vars "format_disks=true"
+#
+# - Target a single host:
+#   append `-l <hostname>` or use `--limit` to restrict the run to one host.
+#
+# Notes:
+# - The playbook intentionally requires `format_disks=true` to create an
+#   ext4 filesystem. If you are unsure, run the dry-run above or set
+#   `format_disks=false`.
+# - The inventory script exposes `block_dev` in hostvars when available. If
+#   `block_dev` is missing for a host the play will skip that host.
+
+- name: Mount Terraform-created VMDKs using by-path
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Ensure host has block_dev metadata
+      ansible.builtin.debug:
+        msg: "No block_dev for {{ inventory_hostname }}"
+      when: hostvars[inventory_hostname].get('block_dev') is not defined
+      failed_when: false
+
+    - name: Iterate over block_dev attachments (uses include_tasks to loop)
+      vars:
+        attachments: "{{ hostvars[inventory_hostname].get('block_dev', []) }}"
+      ansible.builtin.include_tasks:
+        file: mount_disk_item.yml
+      loop: "{{ attachments }}"
+      loop_control:
+        loop_var: att
+
+# Notes:
+# - This example assumes the guest OS exposes /dev/disk/by-path and that
+#   `att.unit_number` corresponds to the scsi target position in the by-path suffix.
+# - Adjust filesystem type, mount options, and partition detection as needed.

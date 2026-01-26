@@ -1,4 +1,3 @@
-
 help:
 	@echo "Makefile Usage:"
 	@echo ""
@@ -42,7 +41,6 @@ python_test:
 	cd 40_ansible/vars_plugins/ && ./run_tests.sh
 
 check:
-#	@if [ "$$DIMAIL_ENV" != "ovhprod" -a "$$DIMAIL_ENV" != "ovhdev" -a "$$DIMAIL_ENV" != "osdev" -a "$$DIMAIL_ENV" != "osdev2" -a "$$DIMAIL_ENV" != "osprod" ]; then echo Tu te moques DIMAIL_ENV=$$DIMAIL_ENV n a aucun sens.; exit 1; fi
 	@echo $$DIMAIL_CONFIG_PATH - $$DIMAIL_ENV
 	@if [ $(DIMAIL_ENV) != libvirt -a ! -d $(DIMAIL_CONFIG_PATH)/env-$(DIMAIL_ENV) ]; then echo Il manque le repertoire env-$$DIMAIL_ENV pour ton environnement...; exit 1; fi
 	@echo Environnement : $$DIMAIL_ENV.
