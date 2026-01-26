@@ -60,7 +60,7 @@ locals {
       { name = "pops", proto = "tcp", from = "0.0.0.0/0", port = "995" },
       { name = "sieve", proto = "tcp", from = "0.0.0.0/0", port = "4190" },
       { name = "dovecot_prom", proto = "tcp", from = "role:monitor", port = "9900" },
-      { name = "sasl", proto = "tcp", from = "role:smtp", post = "10404" },
+      { name = "sasl", proto = "tcp", from = "role:smtp", port = "10404" },
     ],
     "imap_store" = [
       { name = "imap", proto = "tcp", from = "role:imap_front", port = "143" },
