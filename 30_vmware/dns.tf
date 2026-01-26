@@ -2,94 +2,59 @@ locals {
   dns_serial = formatdate("YYYYMMDDHH", timestamp())
 
   # Map of public and private IPs derived from vm_network
-  dns_server_public_ip = {
+  server_public_ip = { # using the common variables
     for name, s in var.servers : name => (
       can(var.networks[s.network]) && try(var.networks[s.network].is_public, false) ? local.vm_network[name].dmz_ip_v4 : ""
     )
   }
 
-  dns_server_private_ip = { for name, s in var.servers : name => local.vm_network[name].priv1_ip_v4 }
+  server_private_ip = { for name, s in var.servers : name => local.vm_network[name].priv1_ip_v4 } #using the common variable
 
-  public_techdomain_names_for_role = {
-    "mx"         = ["mx"]
-    "smtp"       = ["smtp"]
-    "imap_front" = ["imap"]
-    "webfront"   = ["webmail", "soap"]
-  }
+#  dns_a_records_for_tech_domain = flatten([
+#    for role_name, dns_names in local.public_techdomain_names_for_role :
+#    [ for server_name in local.servers_for_role[role_name] :
+#      [ for a_name in dns_names :
+#        {
+#          name      = "${server_name}-${a_name}"
+#          ipv4      = lookup(local.server_public_ip, server_name, "")
+#          subdomain = a_name
+#        }
+#      ]
+#    ]
+#  ])
 
-  public_hostdomain_names_for_role = {
-    "webfront" = ["api", "messagerie"]
-  }
+ subdomains_for_tech_domain = distinct ( flatten ([
+  for record in local.a_records_for_tech_domain : record.subdomain
+ ]))
+ a_entries_per_tech_domain = {
+  for subdomain in local.subdomains_for_tech_domain :
+    subdomain => flatten ([
+      for record in local.a_records_for_tech_domain :
+        record.subdomain == subdomain ? [ record.ipv4 ] : []
+    ])
+ }
 
-  private_hostdomain_names_for_role = {
-    "smtp" = [ "smtp.priv" ]
-    "mail_filter" = [ "spam.priv" ]
-  }
-
-  dns_a_records_for_tech_domain = flatten([
-    for role_name, dns_names in local.public_techdomain_names_for_role :
-    [ for server_name in local.servers_for_role[role_name] :
-      [ for a_name in dns_names :
-        {
-          name      = "${server_name}-${a_name}"
-          ipv4      = lookup(local.dns_server_public_ip, server_name, "")
-          subdomain = a_name
-        }
-      ]
-    ]
-  ])
-
-  dns_a_records_for_host_domain = concat(
-    flatten([
-      for role_name, dns_names in local.public_hostdomain_names_for_role:
-      [ for server_name in local.servers_for_role[role_name]:
-        [ for a_name in dns_names :
-          {
-            name      = "${server_name}-${a_name}"
-            ipv4      = lookup(local.dns_server_public_ip, server_name, "")
-            subdomain = a_name
-          }
-        ]
-      ]
-    ]),
-    flatten([
-      for role_name, dns_names in local.private_hostdomain_names_for_role:
-      [ for server_name in local.servers_for_role[role_name]:
-        [ for a_name in dns_names :
-          {
-            name      = "${server_name}-${a_name}"
-            ipv4      = lookup(local.dns_server_private_ip, server_name, "")
-            subdomain = a_name
-          }
-        ]
-      ]
-    ]),
-    [ for server_name, server in var.servers :
-      {
-        name      = server_name
-        ipv4      = lookup(local.dns_server_public_ip, server_name, "")
-        subdomain = server_name
-      } if can(var.networks[server.network]) && try(var.networks[server.network].is_public, false)
-    ],
-    [ for server_name, private_ip in local.dns_server_private_ip :
-      {
-        name      = "${server_name}.priv"
-        ipv4      = private_ip
-        subdomain = "${server_name}.priv"
-      }
-    ]
-  )
+ subdomains_for_host_domain = distinct ( flatten ([
+  for record in local.a_records_for_host_domain : record.subdomain
+ ]))
+ a_entries_per_host_domain = {
+  for subdomain in local.subdomains_for_host_domain :
+    subdomain => flatten ([
+      for record in local.a_records_for_host_domain :
+        record.subdomain == subdomain ? [ record.ipv4 ] : []
+    ])
+ }
 
   # SPF
-  dns_spf_ips = concat(
-    var.foreign_spf_ips,
-    [ for server_name in local.servers_by_role["smtp"] : lookup(local.dns_server_public_ip, server_name, "") ]
-  )
-  dns_spf_record = "\"v=spf1 ${join(" ", [for ip in local.dns_spf_ips : "ip4:${ip}"])} -all\""
+  #dns_spf_ips = concat(
+  #  var.foreign_spf_ips,
+  #  [ for server_name in local.servers_by_role["smtp"] : lookup(local.server_public_ip, server_name, "") ]
+  #)
+  #dns_spf_record = "\"v=spf1 ${join(" ", [for ip in local.dns_spf_ips : "ip4:${ip}"])} -all\""
 
   # Filter out empty ip entries
-  dns_a_records_for_tech_domain_filtered = [ for r in local.dns_a_records_for_tech_domain : r if length(r.ipv4) > 0 ]
-  dns_a_records_for_host_domain_filtered = [ for r in local.dns_a_records_for_host_domain : r if length(r.ipv4) > 0 ]
+  dns_a_records_for_tech_domain_filtered = [ for r in local.a_records_for_tech_domain : r if length(r.ipv4) > 0 ]
+  dns_a_records_for_host_domain_filtered = [ for r in local.a_records_for_host_domain : r if length(r.ipv4) > 0 ] #pulled the common variable, and not the dns_a_records_for_host_domain
 
   # Apps CNAMEs (follow 30_vms/common_dns_ovh.tf logic)
   apps_dns = merge([
@@ -132,7 +97,7 @@ resource "local_file" "zone_host_domain" {
     ttl         = var.ttl
     serial      = local.dns_serial
     records     = local.dns_a_records_for_host_domain_filtered
-    spf         = local.dns_spf_record
+    spf         = local.spf_record
     apps        = local.apps_dns
     testing     = local.testing_cnames
     system      = local.system_cnames
@@ -150,7 +115,7 @@ resource "local_file" "zone_tech_domain" {
     ttl         = var.ttl
     serial      = local.dns_serial
     records     = local.dns_a_records_for_tech_domain_filtered
-    spf         = local.dns_spf_record
+    spf         = local.spf_record
   })
 }
 
@@ -159,4 +124,165 @@ output "generated_dns_files" {
     host_zone = local_file.zone_host_domain.filename
     tech_zone = local_file.zone_tech_domain.filename
   }
+}
+
+# When `dns_provider` is set to "gandi" we push records using the
+# official provider resources. This assumes the zones already exist in Gandi
+# (use data.gandi_domain) — if you manage zones with Terraform, adapt as
+# needed to create `gandi_livedns_domain` resources instead.
+locals {
+  # Only enable Gandi integration when provider is selected and both
+  # host and tech domain variables are provided (non-empty). This avoids
+  # invoking `data.gandi_domain` with an empty name which returns 404.
+  gandi_enabled = var.dns_provider == "gandi" && var.host_domain != "" && var.tech_domain != ""
+
+  # Derive the registered/apex zone name from provided domain variables.
+  # If the user passed a full host (e.g. host.example.com) extract
+  # the last two labels (example.com). This is a pragmatic fallback and
+  # avoids calling the provider with a subdomain which returns 404.
+  # regexall with a capture group returns a list of tuples (matches -> capture groups).
+  # Extract the first match (tuple) and then the first capture within it to get a string.
+  host_zone_name = try(element(element(regexall("([^.]+\\.[^.]+)$", var.host_domain), 0), 0), var.host_domain)
+  tech_zone_name = try(element(element(regexall("([^.]+\\.[^.]+)$", var.tech_domain), 0), 0), var.tech_domain)
+  # If the configured host/tech domain contains a sublabel (e.g. host.example.com),
+  # extract that prefix so we can create records in the apex zone that include
+  # the subzone label (e.g. "imap.system.host"). When no prefix is present
+  # (user supplied the apex directly) the prefix is empty.
+  host_zone_prefix = var.host_domain == local.host_zone_name ? "" : replace(var.host_domain, ".${local.host_zone_name}", "")
+  tech_zone_prefix = var.tech_domain == local.tech_zone_name ? "" : replace(var.tech_domain, ".${local.tech_zone_name}", "")
+}
+
+data "gandi_domain" "host" {
+  count = local.gandi_enabled ? 1 : 0
+  name  = local.host_zone_name
+}
+
+data "gandi_domain" "tech" {
+  count = local.gandi_enabled ? 1 : 0
+  name  = local.tech_zone_name
+}
+
+resource "gandi_livedns_record" "host_records" {
+  for_each = local.gandi_enabled ? local.a_entries_per_host_domain : {}
+
+  zone   = data.gandi_domain.host[0].id
+  name   = local.host_zone_prefix != "" ? "${each.key}.${local.host_zone_prefix}" : each.key
+  type   = "A"
+  ttl    = var.ttl
+  values = each.value
+}
+
+resource "gandi_livedns_record" "tech_records" {
+  #for_each = local.gandi_enabled ? { for r in local.dns_a_records_for_tech_domain_filtered : r.name => r } : {}
+  for_each = local.gandi_enabled ? local.a_entries_per_tech_domain : {}
+
+  zone   = data.gandi_domain.tech[0].id
+  name   = local.tech_zone_prefix != "" ? "${each.key}.${local.tech_zone_prefix}" : each.key
+  type   = "A"
+  ttl    = var.ttl
+  values = each.value
+}
+
+resource "gandi_livedns_record" "tech_spf" {
+  count = local.gandi_enabled ? 1 : 0
+
+  zone   = data.gandi_domain.tech[0].id
+  name   = local.tech_zone_prefix != "" ? "_spf.${local.tech_zone_prefix}" : "@"
+  type   = "TXT"
+  ttl    = var.ttl
+  values = [local.spf_record]
+}
+
+
+# Client-facing records (testing.<host_domain>)
+resource "gandi_livedns_record" "as_a_client_cname" {
+  for_each = local.gandi_enabled ? toset(["webmail", "imap", "smtp"]) : []
+
+  zone   = data.gandi_domain.host[0].id
+  name   = local.host_zone_prefix != "" ? "${each.value}.testing.${local.host_zone_prefix}" : "${each.value}.testing"
+  type   = "CNAME"
+  ttl    = var.ttl
+  values = ["${each.value}.${var.tech_domain}."]
+}
+
+resource "gandi_livedns_record" "as_a_client_mx" {
+  count = local.gandi_enabled ? 1 : 0
+
+  zone   = data.gandi_domain.host[0].id
+  name   = local.host_zone_prefix != "" ? "testing.${local.host_zone_prefix}" : "testing"
+  type   = "MX"
+  ttl    = var.ttl
+  values = ["10 mx.${var.tech_domain}."]
+}
+
+resource "gandi_livedns_record" "as_a_client_spf" {
+  count = local.gandi_enabled ? 1 : 0
+
+  zone   = data.gandi_domain.host[0].id
+  name   = local.host_zone_prefix != "" ? "testing.${local.host_zone_prefix}" : "testing"
+  type   = "TXT"
+  ttl    = var.ttl
+  values = ["\"v=spf1 include:_spf.${var.tech_domain} -all\""]
+}
+
+resource "gandi_livedns_record" "as_a_client_dkim" {
+  count = local.gandi_enabled && local.dkim_testing != "" ? 1 : 0
+
+  zone   = data.gandi_domain.host[0].id
+  name   = local.host_zone_prefix != "" ? "${var.dkim_selector}._domainkey.testing.${local.host_zone_prefix}" : "${var.dkim_selector}._domainkey.testing"
+  type   = "TXT"
+  ttl    = var.ttl
+  values = [local.dkim_testing]
+}
+
+# System records (system.<host_domain>)
+resource "gandi_livedns_record" "system_cname" {
+  for_each = local.gandi_enabled ? toset(["imap", "smtp"]) : []
+
+  zone   = data.gandi_domain.host[0].id
+  name   = local.host_zone_prefix != "" ? "${each.value}.system.${local.host_zone_prefix}" : "${each.value}.system"
+  type   = "CNAME"
+  ttl    = var.ttl
+  values = ["${each.value}.${var.tech_domain}."]
+}
+
+resource "gandi_livedns_record" "system_mx" {
+  count = local.gandi_enabled ? 1 : 0
+
+  zone   = data.gandi_domain.host[0].id
+  name   = local.host_zone_prefix != "" ? "system.${local.host_zone_prefix}" : "system"
+  type   = "MX"
+  ttl    = var.ttl
+  values = ["10 mx.${var.tech_domain}."]
+}
+
+resource "gandi_livedns_record" "system_spf" {
+  count = local.gandi_enabled ? 1 : 0
+
+  zone   = data.gandi_domain.host[0].id
+  name   = local.host_zone_prefix != "" ? "system.${local.host_zone_prefix}" : "system"
+  type   = "TXT"
+  ttl    = var.ttl
+  values = ["\"v=spf1 include:_spf.${var.tech_domain} -all\""]
+}
+
+resource "gandi_livedns_record" "system_dkim" {
+  count = local.gandi_enabled && local.dkim_system != "" ? 1 : 0
+
+  zone   = data.gandi_domain.host[0].id
+  name   = local.host_zone_prefix != "" ? "${var.dkim_selector}._domainkey.system.${local.host_zone_prefix}" : "${var.dkim_selector}._domainkey.system"
+  type   = "TXT"
+  ttl    = var.ttl
+  values = [local.dkim_system]
+}
+
+# K8s app CNAMEs
+resource "gandi_livedns_record" "apps" {
+  for_each = local.gandi_enabled ? local.apps_dns : {}
+
+  zone   = data.gandi_domain.host[0].id
+  name   = local.host_zone_prefix != "" ? "${each.key}.${local.host_zone_prefix}" : each.key
+  type   = "CNAME"
+  ttl    = var.ttl
+  values = [each.value]
 }

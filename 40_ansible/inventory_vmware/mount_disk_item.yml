@@ -1,0 +1,113 @@
+---
+# Per-attachment tasks for mounting a single block device. Expects `att`
+# variable to be provided by the caller (via loop control in the parent play).
+
+- name: Compute by-path suffix
+  ansible.builtin.set_fact:
+    by_path_suffix: "scsi-0:0:{{ att.unit_number }}:0"
+
+- name: Find device by-path (try several patterns)
+  ansible.builtin.shell: |
+    set -e
+    # Rendered vars
+    by_path_suffix='{{ by_path_suffix }}'
+    unit='{{ att.unit_number | default(0) }}'
+
+    # 1) Exact-suffix match against filenames in /dev/disk/by-path
+    # Use POSIX `case` patterns so filenames like
+    # "pci-0000:03:00.0-scsi-0:0:1:0" match a computed suffix
+    for f in /dev/disk/by-path/*; do
+      base=$(basename "$f")
+      case "$base" in
+        *"${by_path_suffix}") readlink -f "$f"; exit 0;;
+      esac
+    done
+
+    # 2) Try matching common scsi patterns that end with :<unit>:0
+    for f in /dev/disk/by-path/*; do
+      base=$(basename "$f")
+      case "$base" in
+        *":[0-9]*:${unit}:0") readlink -f "$f"; exit 0;;
+      esac
+    done
+
+    # 3) Loose name-based match if attachment name is present
+    if [ -n "{{ att.name | default('') }}" ]; then
+      for f in /dev/disk/by-path/*; do
+        base=$(basename "$f")
+        case "$base" in
+          *{{ att.name }}*) readlink -f "$f"; exit 0;;
+        esac
+      done
+    fi
+
+    # 4) Debug output for troubleshooting, then return empty
+    echo ""  # empty stdout
+    echo "--- DEBUG: /dev/disk/by-path ---" >&2
+    ls -l /dev/disk/by-path >&2 || true
+    echo "--- DEBUG: /dev/disk/by-id ---" >&2
+    ls -l /dev/disk/by-id >&2 || true
+    echo ""
+  register: found
+  changed_when: false
+  check_mode: no
+
+- name: Fail if device not found
+  ansible.builtin.fail:
+    msg: "Device for {{ att.name }} not found by by-path suffix {{ by_path_suffix }}"
+  when: found.stdout is not defined or (found.stdout | trim) == ""
+
+- name: Normalize device path
+  ansible.builtin.shell: readlink -f "{{ found.stdout }}"
+  register: dev_real
+  changed_when: false
+  when: found.stdout is defined and (found.stdout | trim) != ""
+
+- name: Discover root device
+  ansible.builtin.shell: |
+    root_src=$(findmnt -n -o SOURCE / 2>/dev/null || true)
+    if [ -n "$root_src" ]; then readlink -f "$root_src"; fi
+  register: root_src
+  changed_when: false
+
+- name: Ensure we are not formatting the root disk
+  ansible.builtin.fail:
+    msg: "Refusing to format device {{ dev_real.stdout }} which is the root device {{ root_src.stdout }}"
+  when: dev_real.stdout != "" and root_src.stdout != "" and dev_real.stdout | trim == root_src.stdout | trim
+
+- name: Check for existing filesystem
+  ansible.builtin.shell: |
+    if [ -n "{{ dev_real.stdout | default('') | trim }}" ]; then
+      blkid -s TYPE -o value {{ dev_real.stdout }} 2>/dev/null || true
+    else
+      echo ""
+    fi
+  register: fs_type
+  changed_when: false
+
+- name: Compute mount fstype default
+  ansible.builtin.set_fact:
+    mount_fstype: "{{ (fs_type.stdout | default('') | trim) if (fs_type.stdout is defined and (fs_type.stdout | trim) != '' ) else 'ext4' }}"
+
+- name: Create ext4 filesystem if absent (opt-in)
+  ansible.builtin.shell: mkfs.ext4 -F {{ dev_real.stdout }}
+  when: (dev_real.stdout is defined and (dev_real.stdout | trim) != "") and fs_type.stdout == "" and (format_disks | default(false))
+
+- name: Fail if filesystem missing and not allowed to format
+  ansible.builtin.fail:
+    msg: "Device {{ dev_real.stdout }} has no filesystem. Set extra var 'format_disks=true' to allow creating ext4."
+  when: (dev_real.stdout is defined and (dev_real.stdout | trim) != "") and fs_type.stdout == "" and not (format_disks | default(false))
+
+- name: Create mountpoint
+  ansible.builtin.file:
+    path: "/mnt/{{ att.name }}"
+    state: directory
+    mode: '0755'
+
+- name: Mount disk
+  ansible.builtin.mount:
+    path: "/mnt/{{ att.name }}"
+    src: "{{ dev_real.stdout | default('') | trim }}"
+    fstype: "{{ mount_fstype }}"
+    opts: "defaults"
+    state: mounted
