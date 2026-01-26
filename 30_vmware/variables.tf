@@ -12,6 +12,33 @@ variable "template_name" { type = string }
 
 variable "os_type" { type = string }
 
+variable "dns_provider" {
+	description = "DNS provider name to sync zones to (eg. \"gandi\"). Null or empty means no external DNS sync."
+	type        = string
+	#default     = null
+	default     = "gandi"
+}
+
+variable "gandi_api_key" {
+	description = "API key for Gandi LiveDNS (used when dns_provider == \"gandi\")"
+	type        = string
+	default     = ""
+	sensitive   = true
+}
+
+variable "gandi_base_url" {
+	description = "Base URL for Gandi API"
+	type        = string
+	default     = "https://api.gandi.net/v5"
+}
+
+variable "gandi_personal_access_token" {
+	description = "Personal Access Token for Gandi provider (preferred). If empty, `gandi_api_key` will be used for backward compatibility."
+	type        = string
+	default     = ""
+	sensitive   = true
+}
+
 #
 #variable "networks" {
 #  description = "Map of network names to vSphere network objects"

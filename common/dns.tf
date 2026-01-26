@@ -86,6 +86,5 @@ locals {
       local.server_public_ip[server_name]
   ])
   spf_record = "\"v=spf1 ${join(" ", [for ip in local.spf_ips : "ip4:${ip}"])} -all\""
+
 }
-
-

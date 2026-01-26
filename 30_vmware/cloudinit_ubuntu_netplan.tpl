@@ -47,6 +47,30 @@ write_files:
 
         sudo netplan apply
 
+%{ if length(jsondecode(local_volumes)) > 0 }
+  - path: /tmp/setup-disks.sh
+    content: |
+        #!/bin/bash
+        set -e
+        if ! command -v jq >/dev/null 2>&1; then
+          apt-get update -y
+          apt-get install -y -q jq e2fsprogs
+        fi
+        mounts=$$(echo '${local_volumes}' | jq -r '.[].mount')
+        disks=( $$(lsblk -ndo NAME,TYPE,MOUNTPOINT | awk '$$2=="disk" && $$3=="" {print "/dev/"$$1}') )
+        i=0
+        for m in $$mounts; do
+          dev=$${disks[$$i]}
+          if [ -b "$$dev" ]; then
+            mkfs.ext4 -F "$$dev"
+            mkdir -p "$$m"
+            echo "$$dev $$m ext4 defaults 0 2" >> /etc/fstab
+            mount "$$m"
+            i=$$((i+1))
+          fi
+        done
+%{ endif }
+
 runcmd:
   - /usr/bin/sed -i 's/XKBLAYOUT="us"/XKBLAYOUT="fr"/' /etc/default/keyboard
   - /usr/bin/bash /tmp/manual-network.sh

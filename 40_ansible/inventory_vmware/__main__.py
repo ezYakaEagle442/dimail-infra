@@ -132,14 +132,46 @@ def build_inventory(resource_pool="resource"):
         name = vm.config.name
         annotation = vm.config.annotation
 
+        # Primary source: VM annotation containing JSON produced by Terraform
         if not annotation:
             print(f"Warning: VM '{name}' has an empty annotation, skipping.", file=sys.stderr)
-            continue
-        try:
-            description = json.loads(annotation)
-        except json.JSONDecodeError:
-            print(f"Warning: VM '{name}' has invalid JSON annotation, skipping.", file=sys.stderr)
-            continue
+            # Fallback options (commented): If your environment cannot set
+            # the VM annotation, you can surface the same JSON payload via
+            # other vSphere metadata sources. The examples below show how to
+            # obtain the JSON from a custom attribute named
+            # 'dimail_metadata' or from an extraConfig key
+            # 'guestinfo.dimail_metadata'. These are intentionally commented
+            # out; uncomment to enable in environments that populate those
+            # fields instead of the annotation.
+            #
+            # # Option A: read JSON from a vSphere custom attribute
+            # try:
+            #     attr_json = custom_attrs.get('dimail_metadata')
+            #     if attr_json:
+            #         description = json.loads(attr_json)
+            #     else:
+            #         continue
+            # except Exception as e:
+            #     print(f"Warning: could not parse 'dimail_metadata' custom attribute for VM '{name}': {e}", file=sys.stderr)
+            #     continue
+            #
+            # # Option B: read JSON from VM extraConfig (guestinfo)
+            # try:
+            #     extra = {e.key: e.value for e in vm.config.extraConfig}
+            #     guestinfo_json = extra.get('guestinfo.dimail_metadata')
+            #     if guestinfo_json:
+            #         description = json.loads(guestinfo_json)
+            #     else:
+            #         continue
+            # except Exception as e:
+            #     print(f"Warning: could not parse 'guestinfo.dimail_metadata' for VM '{name}': {e}", file=sys.stderr)
+            #     continue
+        else:
+            try:
+                description = json.loads(annotation)
+            except json.JSONDecodeError:
+                print(f"Warning: VM '{name}' has invalid JSON annotation, skipping.", file=sys.stderr)
+                continue
 
 def build_inventory():
     inventory = Inventory()
@@ -166,6 +198,12 @@ def build_inventory():
             "env": description['env'],
             "hostname": name,
         }
+
+        # If the VM annotation contains `block_dev` metadata (injected by Terraform),
+        # expose it directly in hostvars so Ansible roles can consume it.
+        # Expected format: list of {name, vmdk_path, vmdk_id, datastore, controller, unit_number}
+        if isinstance(description.get('block_dev'), list):
+            hostvars['block_dev'] = description.get('block_dev')
 
         # Populate roles in inventory
         for role in description["roles"]:
@@ -289,6 +327,22 @@ def build_inventory():
         # ------------------------------------------------------------------
 
     return inventory
+
+
+def by_path_suffix_for_attachment(att: dict) -> str:
+    """Return a canonical by-path suffix for a SCSI attachment.
+
+    This produces the common `scsi-0:0:<unit>:0` suffix used in
+    `/dev/disk/by-path/*-scsi-0:0:<unit>:0` on Linux guests. It's
+    intentionally conservative — guests should resolve their own exact
+    by-path entries because PCI addresses differ between kernels.
+    """
+    try:
+        unit = int(att.get('unit_number', 0))
+    except Exception:
+        unit = 0
+    # controller is currently unused in the suffix generation but kept for future use
+    return f"scsi-0:0:{unit}:0"
 
 def list_resource_pools(content):
     pools = []
