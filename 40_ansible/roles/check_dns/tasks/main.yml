@@ -1,0 +1,14 @@
+---
+- name: Teste la connexion SSH vers la machine
+  tags: [check, check_dns,  always]
+  ansible.builtin.ping:
+
+- name: Teste si la machine est capable de faire de la résolution DNS
+  tags: [check, check_dns, always]
+  ansible.builtin.uri:
+    url: "http://deb.debian.org/debian"
+    method: GET
+    timeout: 10
+    status_code: 200
+  check_mode: false # "This action (ansible.builtin.uri) does not support check mode."
+
