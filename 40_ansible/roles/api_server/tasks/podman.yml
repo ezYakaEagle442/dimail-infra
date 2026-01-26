@@ -11,6 +11,32 @@
     loop_var: api_host
   tags: [api, apislave]
 
+# Needed to ensure ownership
+- name: Create the /opt/certs/config directory
+  run_once: true
+  delegate_to: "{{ groups['cert_manager'].0 }}"
+  ansible.builtin.file:
+    path: "/opt/certs/config"
+    state: directory
+    owner: api
+    group: api
+    mode: u=rwx,g=rx,o=rx
+  become: true
+  tags: [api, apislave]
+
+# Needed to ensure ownership
+- name: Create the /opt/certs/config/nagios directory
+  run_once: true
+  delegate_to: "{{ groups['cert_manager'].0 }}"
+  ansible.builtin.file:
+    path: "/opt/certs/config/nagios"
+    state: directory
+    owner: api
+    group: api
+    mode: u=rwx,g=rx,o=rx
+  become: true
+  tags: [api, apislave]
+
 - name: Add the /opt/certs/config/nagios/<host> directory, owner by user api, for every host in monitor group, on cert_manager
   run_once: true
   delegate_to: "{{ groups['cert_manager'].0 }}"
@@ -20,7 +46,6 @@
     owner: api
     group: api
     mode: u=rwx,g=rx,o=rx
-    recurse: true
   with_items: "{{ groups['monitor'] }}"
   loop_control:
     loop_var: monitor_host
