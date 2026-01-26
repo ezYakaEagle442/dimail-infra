@@ -17,3 +17,11 @@ env_type: "{{ lookup('env', 'DIMAIL_ENVTYPE') }}"
 ox_server_version: 7.10.6
 
 additional_certs: []
+
+# admin_ssh_keys_path: "{{ lookup('fileglob', assets_path + '/ssh_keys/*', wantlist=True) }}"
+# admin_ssh_keys: "{{ [ admin_users, query('file', admin_ssh_keys_path) ] | community.general.dict }}"
+# admin_users: "{{ admin_ssh_keys_path | map('basename') | list }}"
+
+admin_keys: "{{ query('fileglob', assets_path + '/ssh_keys/*', WantList = True) }}"
+admin_users: "{{ admin_keys | map('basename') }}"
+admin_key_for_user: "{{ dict(admin_users | zip(admin_keys)) }}"

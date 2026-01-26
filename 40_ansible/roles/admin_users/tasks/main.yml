@@ -1,0 +1,52 @@
+- name: Create admins group
+  ansible.builtin.group:
+    name: admins
+    state: present
+  tags: [admin_users]
+
+- name: Enable sudo for admins group
+  ansible.builtin.copy:
+    src: sudo-admins
+    dest: /etc/sudoers.d/admins
+    owner: root
+    group: root
+    mode: u=r,g=r,o=
+  tags: [admin_users]
+
+- name: Create admin users
+  ansible.builtin.include_role:
+    name: includes/create_user
+    apply:
+      ignore_errors: '{{ ansible_check_mode }}'
+  vars:
+    system_username: "{{ admin_user }}"
+    system_group: "{{ admin_user }}"
+    system_groups:
+      - admins
+    system_linger: false
+    authorized_keys: "{{ lookup('file', admin_key_for_user[admin_user]) }}"
+  loop: "{{ admin_users }}"
+  loop_control:
+    loop_var: admin_user
+  tags: [admin_users]
+
+- name: Check configured admin users
+  ansible.builtin.command: "getent group admins"
+  changed_when: false
+  register: actual_admin_users
+  tags: [admin_users]
+
+- name: Show actual admin users
+  ansible.builtin.debug:
+    msg: "{{ actual_admin_users.stdout.split(':')[3].split(',') }}"
+  tags: [admin_users]
+
+- name: Disable unwanted admin users
+  ansible.builtin.user:
+    name: "{{ actual_user }}"
+    state: 'absent'
+  loop: "{{ actual_admin_users.stdout.split(':')[3].split(',') }}"
+  loop_control:
+    loop_var: actual_user
+  when: actual_user not in admin_users
+  tags: [admin_users]

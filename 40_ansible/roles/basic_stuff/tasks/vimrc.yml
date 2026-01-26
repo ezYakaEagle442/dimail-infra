@@ -8,12 +8,14 @@
     group: root
   tags: [system, home]
 
-- name: "Install /home/<default_user>/.vimrc"
-  when: default_user is defined
+- name: "Install /home/<admin_user>/.vimrc"
   ansible.builtin.copy:
     src: vimrc
-    dest: "/home/{{ default_user }}/.vimrc"
+    dest: "/home/{{ admin_user }}/.vimrc"
     mode: u=rw,g=r,o=r
-    owner: "{{ default_user }}"
-    group: "{{ default_user }}"
+    owner: "{{ admin_user }}"
+    group: "{{ admin_user }}"
+  loop: "{{ admin_users }}"
+  loop_control:
+    loop_var: admin_user
   tags: [system, home]

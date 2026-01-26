@@ -9,6 +9,8 @@
   ansible.builtin.user:
     name: "{{ system_username }}"
     group: "{{ system_group | default(system_username, true) }}"
+    append: true
+    groups: "{{ system_groups | default([]) }}"
     uid: "{{ system_uid | default(omit) }}"
     shell: "{{ system_shell | default('/bin/bash') }}"
     home: "{{ system_home | default(omit) }}"
@@ -18,6 +20,15 @@
   ansible.builtin.stat:
     path: /var/lib/systemd/linger/{{ system_username }}
   register: linger
+  tags: [always]
+
+- name: Add ssh authorized_keys for user
+  ansible.posix.authorized_key:
+    user: "{{ system_username }}"
+    key: "{{ authorized_keys }}"
+    exclusive: true
+    state: present
+  when: "authorized_keys is defined"
   tags: [always]
 
 - name: Enable {{ system_username }} user lingering

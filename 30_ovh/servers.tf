@@ -141,27 +141,30 @@ locals {
   }
 }
 
+output "data" {
+  value = <<EOT
+${ local.cloudinit_userdata["stonks"] }
+ssh_authorized_keys:%{for user, ssh_public_keys in local.ssh_authorized_keys}%{for ssh_public_key in ssh_public_keys}
+  - ${ssh_public_key}%{endfor}%{endfor~}
+EOT
+
+}
+
 resource "openstack_compute_instance_v2" "vm" {
   for_each        = local.servers
   name            = each.key
   region          = each.value.region
   image_id        = data.openstack_images_image_v2.debian["${each.value.image}-${each.value.region}"].id
   flavor_id       = data.openstack_compute_flavor_v2.size["${each.value.size}-${each.value.region}"].id
-  key_pair        = [for key in openstack_compute_keypair_v2.authorized_key : key.name if key.region == each.value.region][0]
 
   metadata        = local.ovh_metadata_for_server[each.key]
-  user_data = <<EOF
-#cloud-config
-ssh_pwauth: false # disable password authentication
-disable_root: true # disable root login
-hostname: ${each.value.hostname}
-fqdn: "${each.value.hostname}.${var.host_domain}"
-prefer_fqdn_over_hostname: true
-ssh_authorized_keys:%{for name, ssh_public_key in local.ssh_authorized_keys}
-- ${ssh_public_key}
-%{endfor}
-
-EOF
+  user_data       = local.cloudinit_userdata[each.key]
+  # user_data = <<EOF
+# ${ local.cloudinit_userdata[each.key] }
+# ssh_authorized_keys:%{for user, ssh_public_keys in local.ssh_authorized_keys}%{for ssh_public_key in ssh_public_keys}
+# - ${ssh_public_key}
+# %{endfor}%{endfor}
+# EOF
 
   tags = concat([for r in each.value.roles : "rle-${r}"], ["archi-mecol", "hosting-ovh", "env-${var.env.name}"])
   dynamic "network" {

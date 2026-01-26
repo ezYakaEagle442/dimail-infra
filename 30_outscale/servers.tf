@@ -122,18 +122,7 @@ locals {
           "${name}_kube" = app.kube }] : []
         ])...) : {}
       )
-      user_data : base64encode(<<EOF
-        #cloud-config
-        ssh_pwauth: false # disable password authentication
-        disable_root: true # disable root login
-        hostname: "${name}"
-        fqdn: "${name}.${var.host_domain}"
-        prefer_fqdn_over_hostname: true
-        ssh_authorized_keys:%{for name, ssh_public_key in local.ssh_authorized_keys}
-           - ${ssh_public_key}
-        %{endfor}
-        EOF
-      )
+      user_data : base64encode(local.cloudinit_userdata[name])
   }]
 }
 

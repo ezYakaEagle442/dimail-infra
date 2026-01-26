@@ -10,6 +10,10 @@ locals {
   ]...)
 }
 
+output "sizes" {
+  value = local.vm_sizes
+}
+
 # Fetch all known sizes in all usefull regions
 data "openstack_compute_flavor_v2" "size" {
   for_each = local.vm_flavors

@@ -340,7 +340,7 @@
     db_server: "{{ imap_sql_master }}"
     table_name: codes
     create_table_query: |
-      CREATE TABLE `codes` ( 
+      CREATE TABLE `codes` (
         `code` VARCHAR(64),
         `username` VARCHAR(128) NOT NULL,
         `domain` VARCHAR(128) NOT NULL,

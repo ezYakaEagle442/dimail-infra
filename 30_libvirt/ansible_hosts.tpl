@@ -2,7 +2,7 @@ mecol:
   hosts:
 %{ for server, address in addresses ~}
     ${server}:
-      ansible_ssh_host: ${address} 
+      ansible_ssh_host: ${server}.libvirt.example.com 
       private_ip: ${address}
       public_ip: ${address}
       hostname: ${server}
