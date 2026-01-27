@@ -7,6 +7,7 @@
       - monitoring-plugins-contrib
       - fcgiwrap
       - php-fpm
+      - bc
     state: latest
     cache_valid_time: 600
   notify:
