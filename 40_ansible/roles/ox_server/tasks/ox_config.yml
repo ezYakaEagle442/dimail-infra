@@ -82,6 +82,20 @@
   notify: Reload ox
   tags: [ox, oxconfig]
 
+- name: OAuth 2.0 tests (mandatory restart)
+  ansible.builtin.template:
+    src: "ox-config/{{ file }}.j2"
+    dest: /opt/open-xchange/etc/{{ file }}
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  loop:
+    - oauth-provider.properties
+  loop_control:
+    loop_var: file
+  notify: Restart ox
+  tags: [ox, oxconfig]
+
 - name: Flush handlers (restart OX if needed)
   ansible.builtin.meta: flush_handlers
   tags: [ox, oxconfig, oxinit, oxplugins]

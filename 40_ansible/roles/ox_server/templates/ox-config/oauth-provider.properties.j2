@@ -1,0 +1,11 @@
+# docs: https://documentation.open-xchange.com/8/middleware/login_and_sessions/oauth_2.0_provider.html
+# quick'n'dirty approach without variables for now
+
+##com.openexchange.oauth.provider.enabled = true
+##com.openexchange.oauth.provider.mode = token_introspection
+##com.openexchange.oauth.provider.introspection.endpoint = https://keycloak-test.centralesupelec.fr:8443/realms/open-xchange/protocol/openid-connect/token/introspect
+##com.openexchange.oauth.provider.introspection.basicAuthEnabled = true
+##com.openexchange.oauth.provider.introspection.clientID = open-xchange
+##com.openexchange.oauth.provider.introspection.clientSecret = token1234
+##com.openexchange.oauth.provider.contextLookupClaim = email
+##com.openexchange.oauth.provider.userLookupClaim = email

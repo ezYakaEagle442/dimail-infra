@@ -1,20 +1,3 @@
-#cloud-config
-ssh_pwauth: false # disable password authentication
-disable_root: true # disable root login
-hostname: "${hostname}"
-fqdn: "${fqdn}"
-prefer_fqdn_over_hostname: true
-ssh_authorized_keys:%{for name, ssh_public_key in jsondecode(ssh_authorized_keys)}
-   - ${ssh_public_key}
-%{endfor}
-
-# https://cloudinit.readthedocs.io/en/latest/reference/modules.html#users-and-groups
-
-# XXX Workaround for https://bugs.launchpad.net/cloud-images/+bug/2018225
-# XXX Debian 12 cloud images currently do not support cloud-init’s native network: block (see Debian bug #1039812).
-# XXX https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1039812
-# We should use network-config vApp instead, once available
-write_files:
   - path: /tmp/manual-network.sh
     content: |
         #!/bin/bash
