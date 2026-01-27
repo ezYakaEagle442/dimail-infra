@@ -1,4 +1,4 @@
-{% for db_server in db_servers %}
+{% for db_server in db_servers | sort(attribute='name') %}
 define service {
 	use			dimail-service
 	service_description	MySql {{ db_server.name }}
