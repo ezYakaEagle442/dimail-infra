@@ -8,7 +8,13 @@
 - name: Check and show the platforms
   run_once: true
   ansible.builtin.debug:
-    msg: "{{ platforms | dimail_check_platforms(client_contexts, env_name) }}"
+    msg: >-
+      {% if ox_admin_username is not defined or ox_admin_password is not defined %}
+      'ox_admin_username' or 'ox_admin_password' undefined — load the env domains/group_vars
+      or pass these via -e (e.g. -e '{"ox_admin_username":"admin","ox_admin_password":"changeme"}').
+      {% else %}
+      {{ platforms | dimail_check_platforms(client_contexts, env_name) }}
+      {% endif %}
   tags: [vars, always]
 
 - name: Get all the ldap domains

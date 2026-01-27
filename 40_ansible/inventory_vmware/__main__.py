@@ -174,37 +174,81 @@ def build_inventory(resource_pool="resource"):
             print(f"Warning: VM '{name}' has no usable metadata, skipping.", file=sys.stderr)
             continue
 
-def build_inventory():
-    inventory = Inventory()
-    hosts = []
-    pool = get_obj(content, [vim.ResourcePool], "resource")
+        # Continue building hostvars for this VM (annotation already parsed into `description`)
+        # Prefer explicit private/public fields if present in the VM metadata.
+        # If the guest OS reports an IP address (VMware tools), prefer that
+        # as the private address so Ansible will connect to the guest's
+        # internal interface when available.
+        guest_ip = None
+        try:
+            guest = getattr(vm, 'guest', None)
+            # Prefer RFC1918 addresses reported on guest NICs (vm.guest.net)
+            if guest is not None:
+                nets = getattr(guest, 'net', []) or []
+                private_candidates = []
+                for net in nets:
+                    for ip in getattr(net, 'ipAddress', []) or []:
+                        if not ip or ':' in ip:
+                            # skip empty values and IPv6 addresses
+                            continue
+                        parts = ip.split('.')
+                        if len(parts) != 4:
+                            continue
+                        try:
+                            a, b, c, d = map(int, parts)
+                        except Exception:
+                            continue
+                        # RFC1918 ranges
+                        if a == 10 or (a == 172 and 16 <= b <= 31) or (a == 192 and b == 168):
+                            private_candidates.append(ip)
+                if private_candidates:
+                    guest_ip = private_candidates[0]
+                else:
+                    guest_ip = getattr(guest, 'ipAddress', None)
+        except Exception:
+            guest_ip = None
 
-    if pool is None:
-        raise("Resource poolintrouvable")
-
-    for group in ["mecol", os.environ["DIMAIL_HOSTING"], os.environ["DIMAIL_ENV"]]:
-        inventory.inventory[group] = {"hosts": hosts}
- 
-    for vm in pool.vm:
-        name = vm.config.name
-        description = json.loads(vm.config.annotation)
-
-        # Premières hostvars
+        private_ip = description.get('private_ip') or guest_ip or description.get('ip')
+        public_ip = description.get('public_ip') or description.get('ip')
         hostvars = {
-            "private_ip": description["ip"],
-            "public_ip": description["ip"],
-            "ansible_ssh_host": description["ip"],
-            "tech_fqdn": description['tech_fqdn'],
-            "priv_fqdn": description['priv_fqdn'],
-            "env": description['env'],
+            "private_ip": private_ip,
+            "public_ip": public_ip,
+            # Use the private IP for SSH by default when available.
+            #"ansible_ssh_host": private_ip or public_ip, # this requires jump host via ip, the one bellow uses a domain jump host config
+            "ansible_ssh_host": description.get('priv_fqdn'),
+            "tech_fqdn": description.get('tech_fqdn'),
+            "priv_fqdn": description.get('priv_fqdn'),
+            "env": description.get('env'),
             "hostname": name,
         }
 
         # If the VM annotation contains `block_dev` metadata (injected by Terraform),
-        # expose it directly in hostvars so Ansible roles can consume it.
-        # Expected format: list of {name, vmdk_path, vmdk_id, datastore, controller, unit_number}
+        # normalize entries and expose them in hostvars so Ansible roles can consume them.
+        # Expected format: list of {name, vmdk_path, vmdk_id, datastore, controller, unit_number, mount}
+        normalized = []
         if isinstance(description.get('block_dev'), list):
-            hostvars['block_dev'] = description.get('block_dev')
+            for att in description.get('block_dev'):
+                try:
+                    # defensively extract keys; allow missing `mount`
+                    device_name = att.get('name') if isinstance(att, dict) else None
+                    vmdk_path = att.get('vmdk_path') if isinstance(att, dict) else None
+                    vmdk_id = att.get('vmdk_id') if isinstance(att, dict) else None
+                    datastore = att.get('datastore') if isinstance(att, dict) else None
+                    controller = att.get('controller') if isinstance(att, dict) else None
+                    unit_number = att.get('unit_number') if isinstance(att, dict) else None
+                    mount = att.get('mount') if isinstance(att, dict) else None
+                    normalized.append({
+                        'name': device_name,
+                        'vmdk_path': vmdk_path,
+                        'vmdk_id': vmdk_id,
+                        'datastore': datastore,
+                        'controller': controller,
+                        'unit_number': unit_number,
+                        'mount': mount,
+                    })
+                except Exception:
+                    continue
+        hostvars['block_dev'] = normalized
 
         # Populate roles in inventory
         for role in description["roles"]:
@@ -352,33 +396,34 @@ def list_resource_pools(content):
         pools.append(obj.name)
     return pools
 
-    return inventory
-
 if __name__ == '__main__':
     DIMAIL_CONFIG_PATH = os.environ['DIMAIL_CONFIG_PATH']
     DIMAIL_ENV = os.environ['DIMAIL_ENV']
     DIMAIL_HOSTING = os.environ['DIMAIL_HOSTING']
     RESOURCE_POOL = os.environ.get('RESOURCE_POOL', 'resource')
 
-    # Print all relevant environment variables at the start
-    print("=== Environment Variables Used ===", file=sys.stderr)
-    print("VSPHERE_USER:", VSPHERE_USER, file=sys.stderr)
-    print("VSPHERE_PASSWORD:", "******" if VSPHERE_PASSWORD else None, file=sys.stderr)
-    print("VSPHERE_SERVER:", VSPHERE_SERVER, file=sys.stderr)
-    print("VSPHERE_ALLOW_UNVERIFIED_SSL:", VSPHERE_ALLOW_UNVERIFIED_SSL, file=sys.stderr)
-    print("DIMAIL_CONFIG_PATH:", DIMAIL_CONFIG_PATH, file=sys.stderr)
-    print("DIMAIL_ENV:", DIMAIL_ENV, file=sys.stderr)
-    print("DIMAIL_HOSTING:", DIMAIL_HOSTING, file=sys.stderr)
-    print("RESOURCE_POOL:", RESOURCE_POOL, file=sys.stderr)
-    print("==================================", file=sys.stderr)
+    # Optional debug output: Print environment variables only when --debug provided
+    DEBUG_MODE = '--debug' in sys.argv
+    if DEBUG_MODE:
+        # Print all relevant environment variables at the start
+        print("=== Environment Variables Used ===", file=sys.stderr)
+        print("VSPHERE_USER:", VSPHERE_USER, file=sys.stderr)
+        print("VSPHERE_PASSWORD:", "******" if VSPHERE_PASSWORD else None, file=sys.stderr)
+        print("VSPHERE_SERVER:", VSPHERE_SERVER, file=sys.stderr)
+        print("VSPHERE_ALLOW_UNVERIFIED_SSL:", VSPHERE_ALLOW_UNVERIFIED_SSL, file=sys.stderr)
+        print("DIMAIL_CONFIG_PATH:", DIMAIL_CONFIG_PATH, file=sys.stderr)
+        print("DIMAIL_ENV:", DIMAIL_ENV, file=sys.stderr)
+        print("DIMAIL_HOSTING:", DIMAIL_HOSTING, file=sys.stderr)
+        print("RESOURCE_POOL:", RESOURCE_POOL, file=sys.stderr)
+        print("==================================", file=sys.stderr)
 
-    # Print all environment variables (masking sensitive ones)
-    print("=== Full os.environ ===", file=sys.stderr)
-    for key, value in os.environ.items():
-        if "PASS" in key or "SECRET" in key:
-            value = "******"
-        print(f"{key}: {value}", file=sys.stderr)
-    print("=======================", file=sys.stderr)
+        # Print all environment variables (masking sensitive ones)
+        print("=== Full os.environ ===", file=sys.stderr)
+        for key, value in os.environ.items():
+            if "PASS" in key or "SECRET" in key:
+                value = "******"
+            print(f"{key}: {value}", file=sys.stderr)
+        print("=======================", file=sys.stderr)
 
     # List resource pools if requested
     if len(sys.argv) > 1 and sys.argv[1] == '--list-pools':
@@ -388,9 +433,6 @@ if __name__ == '__main__':
 
     if len(sys.argv) == 1 or sys.argv[1] == '--list':
         inventory = build_inventory(resource_pool=RESOURCE_POOL)
-
-    if len(sys.argv) == 1 or sys.argv[1] == '--list':
-        inventory = build_inventory()
         sys.stdout.write(inventory.to_json())
     else:
         sys.stdout.write("{}")

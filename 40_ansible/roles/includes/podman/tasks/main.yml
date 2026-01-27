@@ -23,6 +23,8 @@
       - podman
       - containers-storage
       - acl
+      - uidmap
+      - slirp4netns
     cache_valid_time: 600
     state: latest
   tags: [always]
