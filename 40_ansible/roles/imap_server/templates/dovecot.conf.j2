@@ -73,6 +73,7 @@ passdb {
 }
 
 passdb {
+  # Is it legit for imap_store ?
   driver = sql
   args = /etc/dovecot/dovecot-sqlmaster.conf.ext
   master = yes
@@ -125,6 +126,7 @@ passdb {
 {% endif %}
 {% if features.use_ox_app_passwords_for_imap %}
 passdb {
+  # Is it legit for imap_store ?
   driver = sql
   master = yes
   result_success = continue-ok
@@ -171,6 +173,7 @@ passdb {
 {% endif %}
 {% if features.use_ox_app_passwords_for_imap %}
 passdb {
+  # Is it legit for imap_store ?
   driver = sql
   args = /etc/dovecot/dovecot-sql-ox.conf.ext
   pass = yes
@@ -178,11 +181,13 @@ passdb {
 
 {% endif %}
 passdb {
+  # Does imap_store needs that ?
   args = /etc/dovecot/dovecot-sql.conf.ext
   driver = sql
 }
 
 userdb {
+  # Does imap_store needs that ?
   args = /etc/dovecot/dovecot-sql.conf.ext
   driver = sql
 }

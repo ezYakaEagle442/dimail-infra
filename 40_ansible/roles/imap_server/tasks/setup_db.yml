@@ -12,7 +12,8 @@
   tags: [imap, imapdb]
 
 - name: Grant dovecot user on dovecot db from imap_front servers
-  when: "'imap_front' in group_names or 'imap_store' in group_names"
+  when: "'imap_front' in group_names"
+  #  or 'imap_store' in group_names"
   ansible.builtin.include_role:
     name: includes/db_user
   vars:
