@@ -68,19 +68,23 @@ passdb {
   driver = passwd-file
   args = /etc/dovecot/masters
   master = yes
+  {% if 'imap_store' in group_names and not 'imap_front' in group_names %}
+  pass = no
+  {% else %}
   pass = yes
+  {% endif %}
   default_fields = match_passdb=file-masters
 }
 
+{% if 'imap_front' in group_names %}
+# We are an imap_front, so we have a lot of passdb to check users' existence.
 passdb {
-  # Is it legit for imap_store ?
   driver = sql
   args = /etc/dovecot/dovecot-sqlmaster.conf.ext
   master = yes
   pass = yes
 }
 
-{% if 'imap_front' in group_names or 'imap_store' in group_names %}
 {% if features.use_dimail_oidc %}
 {% for kube_app_name in kube_oidc.keys() %}
 passdb {
@@ -126,7 +130,6 @@ passdb {
 {% endif %}
 {% if features.use_ox_app_passwords_for_imap %}
 passdb {
-  # Is it legit for imap_store ?
   driver = sql
   master = yes
   result_success = continue-ok
@@ -146,7 +149,6 @@ passdb {
 }
 
 {% endif %}
-
 {% if features.use_dimail_oidc %}
 {% for kube_app_name in kube_oidc.keys() %}
 passdb {
@@ -173,7 +175,6 @@ passdb {
 {% endif %}
 {% if features.use_ox_app_passwords_for_imap %}
 passdb {
-  # Is it legit for imap_store ?
   driver = sql
   args = /etc/dovecot/dovecot-sql-ox.conf.ext
   pass = yes
@@ -181,15 +182,22 @@ passdb {
 
 {% endif %}
 passdb {
-  # Does imap_store needs that ?
   args = /etc/dovecot/dovecot-sql.conf.ext
   driver = sql
 }
 
 userdb {
-  # Does imap_store needs that ?
   args = /etc/dovecot/dovecot-sql.conf.ext
   driver = sql
+}
+
+{% else %}
+# We are running dovecot, and we are NOT an imap_front. Thus, we are an imap_store, without a front.
+# We do need an empty passbd.
+passdb {
+  driver = passwd-file
+  args = /dev/null
+  default_fields = match_passdb=file-users
 }
 
 {% endif %}
