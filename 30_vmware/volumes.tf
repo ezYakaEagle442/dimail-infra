@@ -45,3 +45,14 @@ output "server_volume_attachments" {
   }
   description = "Map of server -> list of attached volumes with vmdk path, id, datastore, controller and unit_number. Use this in inventory to map to /dev/disk/by-path entries."
 }
+
+resource "vsphere_virtual_disk" "virtual_disk" {
+  for_each = var.volumes
+
+  size               = each.value.size
+  type               = contains(["thin", "eagerZeroedThick", "lazy"], lookup(each.value, "type", "")) ? lookup(each.value, "type", "thin") : "thin"
+  vmdk_path          = "/${var.env.name}/${each.key}.vmdk"
+  create_directories = true
+  datacenter         = data.vsphere_datacenter.dc.name
+  datastore          = data.vsphere_datastore.ds.name
+}

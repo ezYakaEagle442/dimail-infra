@@ -1,0 +1,28 @@
+---
+- name: Example: 40_ansible conflict-aware baseline
+  hosts: all
+  gather_facts: true
+  vars:
+    # You can pass -e force_override=true to force baseline actions
+    force_override: "{{ force_override | default(false) }}"
+
+  tasks:
+    - name: Check for 50_ansible_custom host fact
+      ansible.builtin.set_fact:
+        dimail_custom_post_managed: "{{ (ansible_local.dimail_custom_post.managed_by | default('')) == '50_ansible_custom' }}"
+
+    - name: Show marker state
+      ansible.builtin.debug:
+        msg: "dimail_custom_post_managed={{ dimail_custom_post_managed }} (force_override={{ force_override }})"
+
+    - name: Run baseline upgrade (skip if 50 manages host)
+      block:
+        - name: Baseline upgrade placeholder
+          ansible.builtin.debug:
+            msg: "Running baseline upgrade tasks..."
+      when: not dimail_custom_post_managed or force_override
+
+    - name: Warn and skip when 50 manages host
+      ansible.builtin.debug:
+        msg: "Skipping baseline upgrade because 50_ansible_custom manages this host. Use -e force_override=true to override."
+      when: dimail_custom_post_managed and not force_override
