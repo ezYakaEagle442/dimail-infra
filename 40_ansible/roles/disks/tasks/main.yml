@@ -47,39 +47,12 @@
   when: in_outscale
   tags: [system, disk]
 
-- name: Register facts on the devices (VMware)
+# vSphere: resolve by-path -> real device, create fs and mount using modules
+- name: Handle vSphere block devices (per-attachment)
   ansible.builtin.include_tasks:
-    file: vmware_devname.yml
-  with_items: "{{ block_dev }}"
-  when: in_vmware
+    file: vmware_disk_item.yml
+  loop: "{{ hostvars[inventory_hostname].get('block_dev', []) }}"
+  loop_control:
+    loop_var: item
+  when: (in_vmware | default(false)) and (hostvars[inventory_hostname].get('block_dev', []) | length > 0)
   tags: [system, disk]
-
-- name: Create ext4 filesystem on all block devices (VMware)
-  community.general.filesystem:
-    fstype: ext4
-    dev: "{{ hostvars[inventory_hostname]['dev_' + (item.name | regex_replace('[^A-Za-z0-9_]','_'))] }}"
-    resizefs: true
-  with_items: "{{ block_dev }}"
-  when: in_vmware
-  tags: [system, disk]
-
-- name: Mount the filesystem in the right place (VMware)
-  ansible.posix.mount:
-    path: "{{ item.mount }}"
-    src: "{{ hostvars[inventory_hostname]['dev_' + (item.name | regex_replace('[^A-Za-z0-9_]','_'))] }}"
-    fstype: ext4
-    opts: rw
-    state: mounted
-    passno: "2"
-  with_items: "{{ block_dev }}"
-  when: in_vmware
-  tags: [system, disk]
-### # vSphere: resolve by-path -> real device, create fs and mount using modules
-### - name: Handle vSphere block devices (per-attachment)
-###   ansible.builtin.include_tasks:
-###     file: vmware_disk_item.yml
-###   loop: "{{ hostvars[inventory_hostname].get('block_dev', []) }}"
-###   loop_control:
-###     loop_var: item
-###   when: (in_vmware | default(false)) and (hostvars[inventory_hostname].get('block_dev', []) | length > 0)
-###   tags: [system, disk]
