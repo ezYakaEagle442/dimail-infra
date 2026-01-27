@@ -1,3 +1,5 @@
 search internal
 nameserver {{ private_ip }}
-nameserver 80.67.169.12
+{% if public_dns_resolver is defined %}
+nameserver {{ public_dns_resolver }}
+{% endif %}
