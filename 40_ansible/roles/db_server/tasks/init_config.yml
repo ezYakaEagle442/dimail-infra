@@ -1,43 +1,42 @@
 ---
-### FIXME [YART] - Pourquoi on va chercher le depot debian de mariadb ?
-### - name: Ensure required packages for MariaDB repo are installed
-###   ansible.builtin.apt:
-###     name:
-###       - curl
-###       - ca-certificates
-###       - apt-transport-https
-###       - software-properties-common
-###       - gnupg
-###     state: present
-###     update_cache: yes
-###   tags: [mariadb, mariadb_repo]
-### 
-### - name: Add MariaDB APT key
-###   ansible.builtin.shell: |
-###     curl -LsS https://mariadb.org/mariadb_release_signing_key.asc | gpg --dearmor | tee /usr/share/keyrings/mariadb-keyring.gpg > /dev/null
-###   args:
-###     creates: /usr/share/keyrings/mariadb-keyring.gpg
-###   tags: [mariadb, mariadb_repo]
-### 
-### - name: Add MariaDB repository
-###   ansible.builtin.apt_repository:
-###     repo: "deb [signed-by=/usr/share/keyrings/mariadb-keyring.gpg] http://mirror.mariadb.org/repo/10.11/debian bookworm main"
-###     state: present
-###     filename: mariadb
-###     update_cache: yes
-###   tags: [mariadb, mariadb_repo]
-### 
-### - name: Ensure MariaDB compression plugins are installed
-###   ansible.builtin.apt:
-###     name:
-###       - mariadb-plugin-provider-bzip2
-###       - mariadb-plugin-provider-lz4
-###       - mariadb-plugin-provider-lzma
-###       - mariadb-plugin-provider-lzo
-###       - mariadb-plugin-provider-snappy
-###     state: present
-###     update_cache: yes
-###   tags: [mariadb, mariadb_plugins]
+- name: Ensure required packages for MariaDB repo are installed
+  ansible.builtin.apt:
+    name:
+      - curl
+      - ca-certificates
+      - apt-transport-https
+      - software-properties-common
+      - gnupg
+    state: present
+    update_cache: yes
+  tags: [mariadb, mariadb_repo]
+
+- name: Add MariaDB APT key
+  ansible.builtin.shell: |
+    curl -LsS https://mariadb.org/mariadb_release_signing_key.asc | gpg --dearmor | tee /usr/share/keyrings/mariadb-keyring.gpg > /dev/null
+  args:
+    creates: /usr/share/keyrings/mariadb-keyring.gpg
+  tags: [mariadb, mariadb_repo]
+
+- name: Add MariaDB repository
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/mariadb-keyring.gpg] http://mirror.mariadb.org/repo/10.11/debian bookworm main"
+    state: present
+    filename: mariadb
+    update_cache: yes
+  tags: [mariadb, mariadb_repo]
+
+- name: Ensure MariaDB compression plugins are installed
+  ansible.builtin.apt:
+    name:
+      - mariadb-plugin-provider-bzip2
+      - mariadb-plugin-provider-lz4
+      - mariadb-plugin-provider-lzma
+      - mariadb-plugin-provider-lzo
+      - mariadb-plugin-provider-snappy
+    state: present
+    update_cache: yes
+  tags: [mariadb, mariadb_plugins]
 
 - name: Create the database directory
   ansible.builtin.file:

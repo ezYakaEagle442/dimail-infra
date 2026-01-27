@@ -1,4 +1,8 @@
 ---
+- name: Debug
+  tags: [check, check_vars]
+  ansible.builtin.debug:
+    msg: "{{ var.when | default(true) }}"
 - name: Effectue le checkup complet pour la variable `{{ var.name }}`
   tags: [check, check_vars]
   when: var.when | default(true)

@@ -83,24 +83,17 @@ resource "vsphere_virtual_machine" "vm" {
  # attach = [for volume in each.value.volumes : vsphere_virtual_disk.volumes[volume.name].path ]
 
 
-    dynamic "disk" {
-      for_each = try(each.value.volumes, [])
-      content {
-        label            = "attached-${disk.value.name}"
-        # Attach the existing vSphere virtual disk by its datastore path created in volumes.tf
-        # The VM disk block expects `path` (full datastore path), not `vmdk_path` or `datastore_path`.
-        # Construct the full datastore path expected by the VM disk block.
-        # Use the datastore NAME and the folder used by `vsphere_virtual_disk.volumes`.
-        path    = "${data.vsphere_datastore.ds.name}:/terraform-volumes/${disk.value.name}.vmdk"
-        # choose a unique SCSI unit_number for attached disks (not colliding with local disks)
-        unit_number      = 1 + length(try(each.value.local_volumes, [])) + tonumber(disk.key)
-        # The provider requires a `size` for disk blocks; use the existing virtual disk's size
-        # so Terraform recognizes the attachment rather than attempting to create a new disk.
-        size             = vsphere_virtual_disk.volumes[disk.value.name].size
-        eagerly_scrub    = false
-        thin_provisioned = true
-      }
-    }
+  # dynamic "disk" {
+  #   for_each = try(each.value.volumes, [])
+  #   content {
+  #     label            = "attached-${disk.value.name}"
+  #     vmdk_path        = vsphere_virtual_disk.volumes[disk.value.name].datastore_path
+  #     # choose a unique SCSI unit_number for attached disks (not colliding with local disks)
+  #     unit_number      = 100 + tonumber(disk.key)
+  #     eagerly_scrub    = false
+  #     thin_provisioned = false
+  #   }
+  # }
 
 # Note: To migrate an existing non-thin boot disk to thin safely:
 # 1. Create a new thin `vsphere_virtual_disk` (or let Terraform create an additional thin disk via `vsphere_virtual_disk.volumes`).
