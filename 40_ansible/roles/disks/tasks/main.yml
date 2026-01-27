@@ -48,39 +48,8 @@
   tags: [system, disk]
 
 - name: Register facts on the devices (VMware)
-  block:
-  - name: Find the device name
-    ansible.builtin.command:
-      cmd: "readlink -e /dev/disk/by-path/*scsi-0:0:{{ item.unit_number }}:0"
-    register: dev_readlink
-### 
-###   - name: Find by-path symlink for attachment
-###     ansible.builtin.find:
-###       paths: /dev/disk/by-path
-###       patterns: "*scsi-0:0:{{ item.unit_number }}:0"
-###       file_type: any
-###     register: bypath
-###     changed_when: false
-###     tags: [system, disk]
-### 
-###   - name: Fail if device not found by by-path
-###     ansible.builtin.fail:
-###       msg: "Device for {{ item.name }} not found by by-path suffix scsi-0:0:{{ item.unit_number }}:0"
-###     when: bypath.files | length == 0
-###     tags: [system, disk]
-### 
-###   - name: Resolve device real path (follow symlink)
-###     ansible.builtin.stat:
-###       path: "{{ bypath.files[0].path }}"
-###       follow: true
-###     register: dev_stat
-###     changed_when: false
-###     tags: [system, disk]
-### 
-###       "dev_{{ item.name }}": dev_stat.stat.path
-  - name: Register device real path
-    ansible.builtin.set_fact:
-      "dev_{{ item.name }}": dev_readlink.stdout
+  ansible.builtin.include_tasks:
+    file: vmware_devname.yml
   with_items: "{{ block_dev }}"
   when: in_vmware
   tags: [system, disk]
