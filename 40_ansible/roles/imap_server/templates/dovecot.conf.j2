@@ -204,6 +204,7 @@ passdb {
 protocols = "pop3 imap lmtp sieve"
 service auth {
 {% if 'imap_front' in group_names %}
+{% if 'smtp' in group_names or 'mx' in group_names %}
   # L'accès SASL pour postfix, nécessaire sur imap_front
   {% if 'smtp' in group_names %}
   # smtp et imap_front sont le même serveur
@@ -212,7 +213,11 @@ service auth {
     mode = 0660
     user = postfix
   }
+<<<<<<< Updated upstream
   {% endif %}
+=======
+{% endif %}
+>>>>>>> Stashed changes
   # smtp et imap_front ne sont pas le même serveur
   inet_listener {
     port = 10404
@@ -221,7 +226,7 @@ service auth {
   process_limit = 1
   # imap-login.process_limit * imap-login.client_limit == 4*1000
   # + pop3-login.process_limit * pop3-login.client_limit == 4 * 25
-  # + managesieve-login.process_limit * managesieve-login.client_limit == 4 * 500 
+  # + managesieve-login.process_limit * managesieve-login.client_limit == 4 * 500
   # + imap-urlauth-login.process_limit == 100
   # + de la marge (un peu)
   client_limit = 6500
@@ -329,7 +334,7 @@ plugin {
 {% if using_role.solr %}
   fts = solr
   fts_solr = url=http://{{ hostvars[groups['solr'].0].priv_fqdn }}:8983/solr/dovecot/
-  fts_autoindex = yes 
+  fts_autoindex = yes
   fts_autoindex_exclude = \Trash
   fts_autoindex_exclude2 = Brouillons
 {% endif %}

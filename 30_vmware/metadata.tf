@@ -14,6 +14,7 @@ locals {
             datastore   = data.vsphere_datastore.ds.name
             controller  = 0
             unit_number = 1 + length(try(server.local_volumes, [])) + idx
+            mount       = try(vol.mount, null)
           }
         ]
       }

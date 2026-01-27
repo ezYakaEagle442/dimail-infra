@@ -6,6 +6,7 @@ master: "{{ masters | selectattr('platform', 'equalto', env_name) | first }}"
 
 in_ovh: "{{ hosting | default('anything') == 'ovh' }}"
 in_outscale: "{{ hosting | default('anything') == 'outscale' }}"
+in_vmware: "{{ hosting | default('anything') == 'vmware' }}"
 assets_path: "{{ lookup('env', 'DIMAIL_CONFIG_PATH') }}/assets/"
 
 platform_has_oidc: "{{ 'oidc' in (groups['ox'] | map('extract', hostvars, 'ox_params') | flatten) }}"

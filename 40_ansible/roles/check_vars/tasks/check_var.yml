@@ -1,4 +1,8 @@
 ---
+- name: Debug
+  tags: [check, check_vars]
+  ansible.builtin.debug:
+    msg: "{{ var.when | default(true) }}"
 - name: Effectue le checkup complet pour la variable `{{ var.name }}`
   tags: [check, check_vars]
   when: var.when | default(true)
@@ -10,7 +14,7 @@
     - name: Vérifie la définition de la variable `{{ var.name }}`
       ansible.builtin.assert:
         that:
-          - lookup('ansible.builtin.vars', var.name) is defined
+          - "var.name in vars"
           - lookup('ansible.builtin.file', criteria_file_path) is defined
         quiet: true
         fail_msg: "La variable {{ var.name }} doit être définie"
