@@ -3,6 +3,7 @@
   ansible.builtin.apt:
     package:
       - nagios-nrpe-server
+      - monitoring-plugins-basic
     state: latest
     cache_valid_time: 600
   notify:
