@@ -1,0 +1,151 @@
+---
+# Per-attachment vSphere handling: find by-path, resolve device, create FS, mount
+
+- name: Ensure blkid (util-linux) is installed for FS detection
+  ansible.builtin.package:
+    name: util-linux
+    state: present
+  become: true
+  tags: [system, disk]
+  # ensure blkid is present for FS detection (always run)
+
+
+- name: Find by-path symlink for attachment
+  ansible.builtin.find:
+    paths: /dev/disk/by-path
+    patterns: "*scsi-0:0:{{ item.unit_number }}:0"
+    file_type: any
+  register: bypath
+  changed_when: false
+  tags: [system, disk]
+
+- name: Fail if device not found by by-path
+  ansible.builtin.fail:
+    msg: "Device for {{ item.name }} not found by by-path suffix scsi-0:0:{{ item.unit_number }}:0"
+  when: bypath.files | length == 0
+  tags: [system, disk]
+
+- name: Resolve device real path (follow symlink)
+  ansible.builtin.stat:
+    path: "{{ bypath.files[0].path }}"
+    follow: true
+  register: dev_stat
+  changed_when: false
+  tags: [system, disk]
+
+- name: Detect filesystem type on device
+  block:
+    - name: Try blkid for FS type
+      ansible.builtin.command:
+        cmd: "blkid -s TYPE -o value {{ dev_stat.stat.path }}"
+      register: fs_type
+      failed_when: false
+      changed_when: false
+
+    - name: Fallback to lsblk for FS type when blkid missing or empty
+      ansible.builtin.command:
+        cmd: "lsblk -n -o FSTYPE {{ dev_stat.stat.path }}"
+      register: fs_type_lsblk
+      failed_when: false
+      changed_when: false
+      when: fs_type.rc != 0 or fs_type.stdout == ''
+  when: bypath.files | length > 0
+  tags: [system, disk]
+
+- name: Resolve device realpath
+  ansible.builtin.command:
+    cmd: "readlink -f {{ bypath.files[0].path }}"
+  register: dev_realpath
+  failed_when: false
+  changed_when: false
+  tags: [system, disk]
+
+- name: Check whether device is mounted
+  block:
+    - name: Check mounts via findmnt (preferred)
+      ansible.builtin.command:
+        cmd: "findmnt -n -S {{ dev_realpath.stdout | default(dev_stat.stat.path) }}"
+      register: dev_findmnt
+      failed_when: false
+      changed_when: false
+
+    - name: Fallback check mounts via lsblk (detect child partition mountpoints)
+      ansible.builtin.command:
+        cmd: "lsblk -n -o MOUNTPOINT {{ dev_realpath.stdout | default(dev_stat.stat.path) }}"
+      register: dev_lsblk_mounts
+      failed_when: false
+      changed_when: false
+      when: dev_findmnt is not defined or dev_findmnt.rc != 0
+  when: dev_realpath is defined
+  tags: [system, disk]
+
+
+- name: Set flag if device already has a filesystem
+  ansible.builtin.set_fact:
+    dev_is_mounted: >-
+      {{
+        (dev_findmnt is defined and dev_findmnt.rc == 0)
+        or (dev_lsblk_mounts is defined and (dev_lsblk_mounts.stdout | trim) != '')
+      }}
+    dev_fstype: >-
+      {{ (fs_type.stdout | default('')) | default(fs_type_lsblk.stdout | default('')) | trim }}
+    dev_has_ext4: >-
+      {{ (dev_fstype | default('')) == 'ext4' }}
+  changed_when: false
+  tags: [system, disk]
+
+- name: Debug disk flags
+  ansible.builtin.debug:
+    msg:
+      - "format_disks={{ format_disks | default('undefined') }}"
+      - "dev_fstype={{ dev_fstype | default('undefined') }}"
+      - "dev_has_ext4={{ dev_has_ext4 | default('undefined') }}"
+      - "dev_is_mounted={{ dev_is_mounted | default('undefined') }}"
+      - "dev_stat_path={{ dev_stat.stat.path | default('') }}"
+  tags: [system, disk, debug]
+
+- name: Create ext4 filesystem (if absent)
+  community.general.filesystem:
+    fstype: ext4
+    dev: "{{ dev_realpath.stdout if (dev_realpath is defined and dev_realpath.stdout != '') else dev_stat.stat.path }}"
+    resizefs: true
+  become: true
+  when:
+    - dev_stat.stat.exists
+    - dev_stat.stat.isblk | default(false)
+    - (format_disks | default(false) | bool)
+    - not (dev_has_ext4 | default(false))
+    - not (dev_is_mounted | default(false))
+  tags: [system, disk]
+
+- name: Mark device as ext4 after formatting
+  ansible.builtin.set_fact:
+    dev_fstype: ext4
+    dev_has_ext4: true
+  when: (format_disks | default(false) | bool) and (dev_realpath is defined or dev_stat.stat.exists)
+  tags: [system, disk]
+
+- name: Ensure mountpoint exists
+  ansible.builtin.file:
+    path: "{{ item.mount  }}"
+    state: directory
+    mode: '0755'
+  become: true
+  tags: [system, disk]
+
+
+- name: Mount disk
+  ansible.posix.mount:
+    path: "{{ item.mount | default('/mnt/' + item.name) }}"
+    src: "{{ dev_realpath.stdout if (dev_realpath is defined and dev_realpath.stdout != '') else dev_stat.stat.path }}"
+    fstype: "{{ 'ext4' if (dev_has_ext4 | default(false)) else omit }}"
+    opts: rw
+    state: mounted
+    passno: "2"
+  become: true
+  when:
+    - dev_stat.stat.exists
+    - dev_stat.stat.isblk | default(false)
+    - not (dev_is_mounted | default(false))
+    - (dev_has_ext4 | default(false) or (format_disks | default(false) | bool))
+  tags: [system, disk]
