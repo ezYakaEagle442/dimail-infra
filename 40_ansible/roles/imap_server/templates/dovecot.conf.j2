@@ -68,11 +68,11 @@ passdb {
   driver = passwd-file
   args = /etc/dovecot/masters
   master = yes
-  {% if 'imap_store' in group_names and not 'imap_front' in group_names %}
+{% if 'imap_store' in group_names and not 'imap_front' in group_names %}
   pass = no
-  {% else %}
+{% else %}
   pass = yes
-  {% endif %}
+{% endif %}
   default_fields = match_passdb=file-masters
 }
 
