@@ -211,7 +211,6 @@ passdb {
 protocols = "pop3 imap lmtp sieve"
 service auth {
 {% if 'imap_front' in group_names %}
-{% if 'smtp' in group_names or 'mx' in group_names %}
   # L'accès SASL pour postfix, nécessaire sur imap_front
   {% if 'smtp' in group_names %}
   # smtp et imap_front sont le même serveur
@@ -220,11 +219,7 @@ service auth {
     mode = 0660
     user = postfix
   }
-<<<<<<< Updated upstream
   {% endif %}
-=======
-{% endif %}
->>>>>>> Stashed changes
   # smtp et imap_front ne sont pas le même serveur
   inet_listener {
     port = 10404
