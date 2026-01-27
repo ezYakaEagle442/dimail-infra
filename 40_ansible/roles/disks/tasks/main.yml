@@ -46,3 +46,13 @@
   with_items: "{{ block_dev }}"
   when: in_outscale
   tags: [system, disk]
+
+# vSphere: resolve by-path -> real device, create fs and mount using modules
+- name: Handle vSphere block devices (per-attachment)
+  ansible.builtin.include_tasks:
+    file: vmware_disk_item.yml
+  loop: "{{ hostvars[inventory_hostname].get('block_dev', []) }}"
+  loop_control:
+    loop_var: item
+  when: (in_vmware | default(false)) and (hostvars[inventory_hostname].get('block_dev', []) | length > 0)
+  tags: [system, disk]
