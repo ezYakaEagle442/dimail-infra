@@ -1,3 +1,4 @@
+${common_userdata}
   - path: /tmp/manual-network.sh
     content: |
         #!/bin/bash
