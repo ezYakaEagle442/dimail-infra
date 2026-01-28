@@ -57,8 +57,7 @@
 - name: Create ext4 filesystem on all block devices (VMware)
   community.general.filesystem:
     fstype: ext4
-    # dev: "{{ hostvars[inventory_hostname][\"dev_{{ item.name }}\"]"
-    dev: "{{ dev_{{ item.name }} }}"
+    dev: "{{ hostvars[inventory_hostname]['dev_' + (item.name | regex_replace('[^A-Za-z0-9_]','_'))] }}"
     resizefs: true
   with_items: "{{ block_dev }}"
   when: in_vmware
@@ -67,8 +66,7 @@
 - name: Mount the filesystem in the right place (VMware)
   ansible.posix.mount:
     path: "{{ item.mount }}"
-    # src: "{{ hostvars[inventory_hostname][\"dev_{{ item.name }}\"]"
-    src: "{{ dev_{{ item.name }} }}"
+    src: "{{ hostvars[inventory_hostname]['dev_' + (item.name | regex_replace('[^A-Za-z0-9_]','_'))] }}"
     fstype: ext4
     opts: rw
     state: mounted
