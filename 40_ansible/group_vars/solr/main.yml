@@ -1,6 +1,6 @@
 solr_max_ram: >-
-  {% if ( features.solr_uses_all_ram | default(false) ) %}
+  {%- if ( features.solr_uses_all_ram | default(false) ) -%}
     {{ ansible_memtotal_mb - 512 }}
-  {% else %}
+  {%- else -%}
     512
-  {% endif %}
+  {%- endif -%}
