@@ -28,8 +28,8 @@
   tags: [system, dns]
 
 - name: Wait for local DNS to be ready
-  ansible.builtin.include_role:
-    name: includes/wait_for_dns
+  include_role:
+    name: wait_for_dns
   tags: [system, dns]
 
 - name: Install example.com zone if needed
