@@ -200,6 +200,13 @@ passdb {
   default_fields = match_passdb=file-users
 }
 
+passdb {
+  driver = passwd-file
+  args = /dev/null
+  result_failure = return-ok
+  # result_success = return-ok
+}
+
 {% endif %}
 protocols = "pop3 imap lmtp sieve"
 service auth {
