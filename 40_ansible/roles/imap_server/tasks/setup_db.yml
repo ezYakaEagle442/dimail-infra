@@ -25,7 +25,7 @@
   tags: [imap, imapdb]
 
 # FIXME Faut-il déplacer ça dans le rôle ox ?
-- name: Grant dovecot user on dovecot db from ox and smtp servers
+- name: Grant dovecot user on dovecot db from ox and smtp and mx servers
   run_once: true
   ansible.builtin.include_role:
     name: includes/db_user
@@ -36,7 +36,7 @@
     user_from: "{{ hostvars[ox_server].private_ip }}"
     db_servers: "{{ imap_all_sql_servers }}"
   tags: [imap, imapdb]
-  with_items: "{{ ( groups['ox'] + groups['smtp'] ) | sort | unique }}"
+  with_items: "{{ ( groups['ox'] + groups['smtp'] + groups['mx'] ) | sort | unique }}"
   loop_control:
     loop_var: ox_server
 
