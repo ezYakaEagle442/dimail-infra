@@ -27,6 +27,11 @@
     group: root
   tags: [system, dns]
 
+- name: Wait for local DNS to be ready
+  include_role:
+    name: wait_for_dns
+  tags: [system, dns]
+
 - name: Install example.com zone if needed
   when: features.use_selfsigned_ca
   tags: [system, dns]

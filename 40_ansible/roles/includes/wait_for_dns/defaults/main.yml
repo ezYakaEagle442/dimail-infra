@@ -1,0 +1,9 @@
+---
+# Defaults for wait_for_dns role
+wait_for_dns_host: 127.0.0.1
+wait_for_dns_port: 53
+wait_for_dns_wait_timeout: 60
+wait_for_dns_check_url: "http://deb.debian.org/debian"
+wait_for_dns_check_timeout: 10
+wait_for_dns_retries: 10
+wait_for_dns_delay: 6

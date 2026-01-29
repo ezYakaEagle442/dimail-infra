@@ -11,6 +11,7 @@
   tags: [mariadb, monitordb, monitor]
 
 - name: Install libmariadb3 on monitoring host
+  run_once: true
   ansible.builtin.apt:
     package: [libmariadb3]
     state: latest
