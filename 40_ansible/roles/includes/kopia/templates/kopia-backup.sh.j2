@@ -34,7 +34,7 @@ export KOPIA_CACHE_DIRECTORY="/var/kopia/$USERNAME/$TASKNAME/cache"
 	--override-username="$USERNAME"
 
 /usr/bin/kopia snapshot create $DIRNAME \
-	--file-log-level="info"
+	--file-log-level="info" \
 	--description="backup $TASKNAME for {{ env_name }}"
 
 
