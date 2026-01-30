@@ -41,5 +41,6 @@
     backup_hour: "7,20"
     backup_ignore:
       - "/lost+found"
+      - "/transferts"
       - "# un commentaire pour rigoler un peu"
   tags: [imap]
