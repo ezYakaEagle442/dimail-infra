@@ -23,6 +23,17 @@
     - Postmap certs
   tags: [smtp]
 
+- name: Symlink to the global certs file
+  ansible.builtin.file:
+    state: link
+    src: "/opt/certs/config/postfix/certs-api"
+    dest: "/etc/postfix/certs-global"
+    force: true
+  notify:
+    - Postmap certs global
+  tags: [smtp]
+
+
 - name: Re-hash the SSL certs map for postfix, every monday at 8am
   ansible.builtin.cron:
     name: hash the postfix certs map

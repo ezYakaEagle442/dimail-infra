@@ -19,6 +19,13 @@
   notify:
     - Reload postfix
 
+- name: Postmap certs global
+  ansible.builtin.command: postmap -o -F /etc/postfix/certs-global
+  register: postmap_certs_global
+  changed_when: postmap_certs_global.rc == 0
+  notify:
+    - Reload postfix
+
 - name: Postmap transport
   ansible.builtin.command: postmap hash:/etc/postfix/transport
   register: postmap_transport
