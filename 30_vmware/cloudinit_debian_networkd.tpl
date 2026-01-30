@@ -67,6 +67,7 @@ ${common_userdata}
 %{ endif }
 
 runcmd:
+  - /usr/bin/bash -c "usermod -aG debian admins"
   - /usr/bin/sed -i 's/XKBLAYOUT="us"/XKBLAYOUT="fr"/' /etc/default/keyboard
   - /usr/bin/bash /tmp/manual-network.sh
   - /usr/bin/bash -c 'echo "blacklist floppy" > /etc/modprobe.d/blacklist-floppy.conf'
