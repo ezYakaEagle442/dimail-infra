@@ -41,7 +41,11 @@ locals {
       volumes = server.volumes
       ox8_clusters = join(",", [for name, cluster in var.ox8_clusters: name])
     }
+
   }
+
+  # plug userdata exactly as they commonly are
+  userdata = local.common_userdata
 
   ovh_metadata_for_server = {
     for name, server in local.servers:
