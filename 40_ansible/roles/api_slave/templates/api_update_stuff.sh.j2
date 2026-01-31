@@ -62,9 +62,9 @@ service dovecot reload
 {% endif %}
 
 {% if 'smtp' in group_names %}
-if [ /opt/certs/config/postfix/certs-api -nt /opt/certs/config/postfix/certs-api.db ]; then
+if [ /opt/certs/config/postfix/certs-api -nt /etc/postfix/certs-global.db ]; then
 	# -o : do not drop root privileges, required to be able to read the private keys.
-	postmap -o -F /opt/certs/config/postfix/certs-api
+	postmap -o -F /etc/postfix/certs-global
 	service postfix reload
 fi
 {% endif %}

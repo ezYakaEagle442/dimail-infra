@@ -2,6 +2,7 @@
 - name: Install bind9
   ansible.builtin.apt:
     package:
+      - make
       - bind9
     state: latest
     cache_valid_time: 600 # = 10 minutes
@@ -24,6 +25,11 @@
     mode: u=rw,g=r,o=r
     owner: root
     group: root
+  tags: [system, dns]
+
+- name: Wait for local DNS to be ready
+  ansible.builtin.include_role:
+    name: includes/wait_for_dns
   tags: [system, dns]
 
 - name: Install example.com zone if needed

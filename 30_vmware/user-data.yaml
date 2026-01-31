@@ -1,0 +1,103 @@
+#cloud-config
+hostname: worker01
+fqdn: worker01.host.centraleparissaclay.fr
+manage_etc_hosts: true
+users:
+  - name: bayartb
+    groups: users, admins
+    home: /home/bayartb
+    shell: /bin/bash
+    lock_passwd: false
+    ssh_authorized_keys:
+      - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCjILsVPPewGQ16ZJvxLoK8/G0vCbtWflJSLgjHHXQpFZ61Eof7mNhggZJAF0g77XR9yEiT3hH2ptjZrNyTYvCasfpJ8KKrNkHP2Z/sz1r04AjJhOLsUadI8OYQIip+DTkVeCSBFlzmyeuEMo8neZtuEPVV07yx0H2vlYo+KoG/ynben3mOu4nnRGww289GAmTnBxdpGamHi0jUt4oamfX4aLrESe5tjOQbAyCHks9eh/J7HxXWWwjmBuDzkq3JE5ZruIPbAmA75Za4p+Y6TLPnwKLS3n3rfoE34cDwDZai2HrEm7/rTFBhKpV7ZK0zb3vZyixE4EO8F8Rj7e2RhpnT bayartb@edgard
+  - name: bedreags
+    groups: users, admins
+    home: /home/bedreags
+    shell: /bin/bash
+    lock_passwd: false
+    ssh_authorized_keys:
+      - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCY3tklelKe0dk0isKHTllsEvRnseGTpKcFIZ74DUI4pef1czpWlSnwl1gXAagtL3D2tvT/OLDVd5yFY4tdywAzgAFS44PtxQZNa1JfLmkXNsqdNCBadFZtdgDxpA/lKWiAwJk+2YHqhgtTIyh1Zv0y0z1bu6FI7SmMFAmuacl/Mq8Cm7Tf4+bZ6H3g0sKDpaCuVo4+ew0Fd9cjQwD8COiWgJUsceQV5iNP49xC64E9/8qHGpdAM/2M7IGytLMav+R7h9Q7JP9vdFcJy6L6yAu++TJuHv/b1jTLsVaY2qQOPIHkb+P/Ejg+tL3O9Vm1pEWUIMe0ZqWDQ7CkE+Rgc+o/ ecp\bedreags@SPDE5500344
+  - name: debian
+    groups: users, admins
+    home: /home/debian
+    shell: /bin/bash
+    lock_passwd: false
+    ssh_authorized_keys:
+      - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCjILsVPPewGQ16ZJvxLoK8/G0vCbtWflJSLgjHHXQpFZ61Eof7mNhggZJAF0g77XR9yEiT3hH2ptjZrNyTYvCasfpJ8KKrNkHP2Z/sz1r04AjJhOLsUadI8OYQIip+DTkVeCSBFlzmyeuEMo8neZtuEPVV07yx0H2vlYo+KoG/ynben3mOu4nnRGww289GAmTnBxdpGamHi0jUt4oamfX4aLrESe5tjOQbAyCHks9eh/J7HxXWWwjmBuDzkq3JE5ZruIPbAmA75Za4p+Y6TLPnwKLS3n3rfoE34cDwDZai2HrEm7/rTFBhKpV7ZK0zb3vZyixE4EO8F8Rj7e2RhpnT bayartb@edgard
+      - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCY3tklelKe0dk0isKHTllsEvRnseGTpKcFIZ74DUI4pef1czpWlSnwl1gXAagtL3D2tvT/OLDVd5yFY4tdywAzgAFS44PtxQZNa1JfLmkXNsqdNCBadFZtdgDxpA/lKWiAwJk+2YHqhgtTIyh1Zv0y0z1bu6FI7SmMFAmuacl/Mq8Cm7Tf4+bZ6H3g0sKDpaCuVo4+ew0Fd9cjQwD8COiWgJUsceQV5iNP49xC64E9/8qHGpdAM/2M7IGytLMav+R7h9Q7JP9vdFcJy6L6yAu++TJuHv/b1jTLsVaY2qQOPIHkb+P/Ejg+tL3O9Vm1pEWUIMe0ZqWDQ7CkE+Rgc+o/ ecp\bedreags@SPDE5500344
+      - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQC6Y4ZBo+lvXJ7ZCoeTcW+Nb4UwywFU2VA2QGxUBbRoKwd2Gg0yYAcNk8et8QHP4VWP4+413lf2pPlctlWFv0JbpIJGJPHZGu8b8Cp81UxaXlIIAhFxzUUIYHMCb0ewwPRsbwUlMUNr5goHzdMl1YOoqZY1bqOomo4uR7HUkqaojJFk9c6JDWzpfkDF8qBGteg1CvEJWO3N8PJO6ts1VTm/IE5VTm/KPJVmDdEbYscAoJj8fQpvFlS8xF1QJEtzldBww6UzUhZxzTCei/7VShnlXCcfl4lUjOt6EYkelUGcmYMx0JbEBUUxIz1V3hIkQf33JXP8ka1yoxZSUW5qjIhvbV9se8FqOPZhprF9Um90kC4mxuEQRlv/CysbN61BKoOX51EvKOUNOnJ51ArbI2eGS1tkHmTq31Wb6Y2Dv2AWILeqOq3/R2B4w2fRJC+QMUMvDMqTnpZFDzRuaN7CX+cWg2EIAfbw+K705AAJ5E4lxXWjDOqJ9lF+fsZEHzAIYnuebfTTM9aalGvoCW7pMSycQy6ZRqEZZ5kvwFW6HxKaP4DM6lbHC7GOB9ZTwt/zW0JFz+eOc80z2yK3Xag/DydptCVYgPPtAXVMCGPf0fSMTBCuvU2/y93Cr2a0JxmVQ8OyPpu+50Ea8LuXUDsMWzKndug+FPxPsvqKDFgVuLRUzw== christophe@dell
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIID2NTpvviorkhlukk21PVNCJ2l5ERVtaL4WTIlEK8UQ raphael@madecudefio
+  - name: ninuccic
+    groups: users, admins
+    home: /home/ninuccic
+    shell: /bin/bash
+    lock_passwd: false
+    ssh_authorized_keys:
+      - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQC6Y4ZBo+lvXJ7ZCoeTcW+Nb4UwywFU2VA2QGxUBbRoKwd2Gg0yYAcNk8et8QHP4VWP4+413lf2pPlctlWFv0JbpIJGJPHZGu8b8Cp81UxaXlIIAhFxzUUIYHMCb0ewwPRsbwUlMUNr5goHzdMl1YOoqZY1bqOomo4uR7HUkqaojJFk9c6JDWzpfkDF8qBGteg1CvEJWO3N8PJO6ts1VTm/IE5VTm/KPJVmDdEbYscAoJj8fQpvFlS8xF1QJEtzldBww6UzUhZxzTCei/7VShnlXCcfl4lUjOt6EYkelUGcmYMx0JbEBUUxIz1V3hIkQf33JXP8ka1yoxZSUW5qjIhvbV9se8FqOPZhprF9Um90kC4mxuEQRlv/CysbN61BKoOX51EvKOUNOnJ51ArbI2eGS1tkHmTq31Wb6Y2Dv2AWILeqOq3/R2B4w2fRJC+QMUMvDMqTnpZFDzRuaN7CX+cWg2EIAfbw+K705AAJ5E4lxXWjDOqJ9lF+fsZEHzAIYnuebfTTM9aalGvoCW7pMSycQy6ZRqEZZ5kvwFW6HxKaP4DM6lbHC7GOB9ZTwt/zW0JFz+eOc80z2yK3Xag/DydptCVYgPPtAXVMCGPf0fSMTBCuvU2/y93Cr2a0JxmVQ8OyPpu+50Ea8LuXUDsMWzKndug+FPxPsvqKDFgVuLRUzw== christophe@dell
+  - name: squelbutr
+    groups: users, admins
+    home: /home/squelbutr
+    shell: /bin/bash
+    lock_passwd: false
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIID2NTpvviorkhlukk21PVNCJ2l5ERVtaL4WTIlEK8UQ raphael@madecudefio
+ssh_pwauth: false
+disable_root: true
+write_files:
+  - path: /etc/sudoers.d/admins
+    permissions: '0440'
+    content: |
+      %admins ALL=(ALL) NOPASSWD:ALL
+
+  - path: /tmp/manual-network.sh
+    content: |
+        #!/bin/bash
+
+        cat > /etc/network/interfaces <<EOF
+        auto lo
+        iface lo inet loopback
+
+        auto ens192
+        iface ens192 inet static
+          address 138.195.193.129
+          netmask 255.255.255.0
+          gateway 138.195.193.1
+          dns-nameservers 138.195.194.23,138.195.194.24
+
+        auto ens224
+        iface ens224 inet static
+          address 10.0.0.129
+          netmask 255.255.255.0
+          gateway 10.0.0.1
+
+        auto ens256
+        iface ens256 inet static
+          address 172.16.0.129
+          netmask 255.255.255.0
+          gateway 172.16.0.1
+        EOF
+
+        cat > /etc/hosts <<EOF
+        127.0.0.1 localhost
+        127.0.1.1 worker01.host.centraleparissaclay.fr worker01
+        EOF
+
+        # Overwrite /etc/resolv.conf with the correct DNS servers
+        echo "" > /etc/resolv.conf
+        for dns_server in $(echo "138.195.194.23,138.195.194.24" | tr ',' ' '); do
+          echo "nameserver $dns_server" >> /etc/resolv.conf
+        done
+
+        systemctl restart networking
+
+
+
+runcmd:
+  - /usr/bin/sed -i 's/XKBLAYOUT="us"/XKBLAYOUT="fr"/' /etc/default/keyboard
+  - /usr/bin/bash /tmp/manual-network.sh
+  - /usr/bin/bash -c 'echo "blacklist floppy" > /etc/modprobe.d/blacklist-floppy.conf'
+  - /usr/sbin/dpkg-reconfigure initramfs-tools
+  - /usr/bin/apt-get update -y
+  - /usr/bin/apt-get dist-upgrade -y
+
+  - /usr/sbin/reboot

@@ -69,6 +69,9 @@
     },
     "use_ox8_totp": {
       "type": "boolean"
+    },
+    "solr_uses_all_ram": {
+      "type": "boolean"
     }
   },
   "required": [

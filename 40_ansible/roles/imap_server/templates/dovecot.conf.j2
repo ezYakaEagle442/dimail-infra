@@ -200,6 +200,13 @@ passdb {
   default_fields = match_passdb=file-users
 }
 
+passdb {
+  driver = passwd-file
+  args = /dev/null
+  result_failure = return-ok
+  # result_success = return-ok
+}
+
 {% endif %}
 protocols = "pop3 imap lmtp sieve"
 service auth {
@@ -221,7 +228,7 @@ service auth {
   process_limit = 1
   # imap-login.process_limit * imap-login.client_limit == 4*1000
   # + pop3-login.process_limit * pop3-login.client_limit == 4 * 25
-  # + managesieve-login.process_limit * managesieve-login.client_limit == 4 * 500 
+  # + managesieve-login.process_limit * managesieve-login.client_limit == 4 * 500
   # + imap-urlauth-login.process_limit == 100
   # + de la marge (un peu)
   client_limit = 6500
@@ -329,7 +336,7 @@ plugin {
 {% if using_role.solr %}
   fts = solr
   fts_solr = url=http://{{ hostvars[groups['solr'].0].priv_fqdn }}:8983/solr/dovecot/
-  fts_autoindex = yes 
+  fts_autoindex = yes
   fts_autoindex_exclude = \Trash
   fts_autoindex_exclude2 = Brouillons
 {% endif %}

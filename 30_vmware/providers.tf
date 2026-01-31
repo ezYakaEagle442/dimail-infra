@@ -1,8 +1,10 @@
 terraform {
   required_providers {
     vsphere = {
-      source  = "hashicorp/vsphere"
-      version = "2.4.0"
+      #source  = "hashicorp/vsphere"
+      #version = "2.4.0"
+      source  = "vmware/vsphere"
+      version = "2.15.0"
     }
     gandi = {
       source  = "go-gandi/gandi"

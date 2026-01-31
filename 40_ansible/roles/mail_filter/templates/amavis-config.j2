@@ -11,7 +11,7 @@ use strict;
 $inet_socket_port = 10024;
 $inet_socket_bind = ['0.0.0.0'];
 # Les machines du groupe 'smtp' sont autorisées... à se connecter à amavis ?
-@inet_acl = qw( 127.0.0.1 [::1] {{ groups['smtp'] | map('extract', hostvars, ['private_ip']) | sort | join(' ') }} );
+@inet_acl = qw( 127.0.0.1 [::1] {{ ( groups['smtp'] + groups['mx'] ) | map('extract', hostvars, ['private_ip']) | sort | unique | join(' ') }} );
 
 $forward_method = 'smtp:[smtp.priv.{{ host_domain.name }}]:10025';
 

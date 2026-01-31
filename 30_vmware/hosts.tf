@@ -30,31 +30,33 @@ locals {
 
   cloudinit_tpl = var.os_type == "debian" ? "${path.module}/cloudinit_debian_networkd.tpl" : "${path.module}/cloudinit_ubuntu_netplan.tpl"
 
+  # Render the cloud-init for each host using templatefile(); this keeps
+  # template evaluation local and allows passing complex objects like maps
+  # of SSH keys into the common userdata portion.
+  cloudinit_rendered = {
+    for name, server in var.servers : name => templatefile(local.cloudinit_tpl, {
+      common_userdata = templatefile("${path.module}/common_userdata.tpl", { name = coalesce(server.hostname, name), host_domain = var.host_domain, ssh_authorized_keys = local.ssh_authorized_keys }),
+      hostname             = coalesce(server.hostname, name),
+      fqdn                 = "${coalesce(server.hostname, name)}.${var.host_domain}",
+      ip_v4                = local.vm_network[name].dmz_ip_v4,
+      netmask_v4           = local.vm_network[name].dmz_netmask_v4,
+      gateway              = local.vm_network[name].dmz_gateway,
+      dns                  = local.vm_network[name].dmz_dns,
+      private_ip_1_v4      = local.vm_network[name].priv1_ip_v4,
+      private_netmask_1_v4 = local.vm_network[name].priv1_netmask_v4,
+      gateway_private_1    = local.vm_network[name].priv1_gateway,
+      private_ip_2_v4      = local.vm_network[name].priv2_ip_v4,
+      private_netmask_2_v4 = local.vm_network[name].priv2_netmask_v4,
+      gateway_private_2    = local.vm_network[name].priv2_gateway,
+      ssh_authorized_keys  = jsonencode(flatten([for n in sort(keys(local.ssh_authorized_keys)) : local.ssh_authorized_keys[n]])),
+      local_volumes        = jsonencode(try(server.local_volumes, [])),
+    })
+  }
+
 }
 
-data "template_file" "cloudinit" {
-  for_each = var.servers
-  template = file(local.cloudinit_tpl)
-  vars = {
-    hostname             = each.value.hostname
-    fqdn                 = "${each.value.hostname}.${var.host_domain}"
-    # DMZ
-    ip_v4                = local.vm_network[each.key].dmz_ip_v4
-    netmask_v4           = local.vm_network[each.key].dmz_netmask_v4
-    gateway              = local.vm_network[each.key].dmz_gateway
-    dns                  = local.vm_network[each.key].dmz_dns
-    # Private 1
-    private_ip_1_v4      = local.vm_network[each.key].priv1_ip_v4
-    private_netmask_1_v4 = local.vm_network[each.key].priv1_netmask_v4
-    gateway_private_1    = local.vm_network[each.key].priv1_gateway
-    # Private 2
-    private_ip_2_v4      = local.vm_network[each.key].priv2_ip_v4
-    private_netmask_2_v4 = local.vm_network[each.key].priv2_netmask_v4
-    gateway_private_2    = local.vm_network[each.key].priv2_gateway
-    ssh_authorized_keys  = jsonencode(local.ssh_authorized_keys)
-    local_volumes        = jsonencode(try(each.value.local_volumes, []))
-  }
-}
+## cloudinit rendered via `local.cloudinit_rendered`
+
 
 resource "vsphere_virtual_machine" "vm" {
   for_each = var.servers
@@ -63,11 +65,6 @@ resource "vsphere_virtual_machine" "vm" {
   resource_pool_id = data.vsphere_resource_pool.pool.id
   datastore_id     = data.vsphere_datastore.ds.id
   scsi_type        = "pvscsi"
-  # Ensure enough SCSI controllers to hold boot + local + attached disks.
-  scsi_controller_count = max(
-    1,
-    ceil((1 + length(try(each.value.local_volumes, [])) + length(try(each.value.volumes, []))) / 15)
-  )
   num_cpus         = local.vm_size[each.value.size].cpu
   memory           = local.vm_size[each.value.size].memory
   guest_id         = var.os_type == "debian" ? "debian10_64Guest" : "ubuntu64Guest"
@@ -83,25 +80,25 @@ resource "vsphere_virtual_machine" "vm" {
     thin_provisioned = false
   }
 
-  # Attach independent datastore-backed VMDKs created by `vsphere_virtual_disk.volumes`.
   dynamic "disk" {
     for_each = try(each.value.volumes, [])
     content {
-      label       = "attached-${disk.value.name}"
-      attach      = true
-      path        = vsphere_virtual_disk.volumes[disk.value.name].vmdk_path
-      datastore_id = data.vsphere_datastore.ds.id
+      attach           = true
+      label            = "attached-${disk.value.name}"
+      # Attach the existing vSphere virtual disk by its datastore path created in volumes.tf
+      # Provide the datastore id (required when attaching existing disks) and the vmdk path
+      # The `vmdk_path` from `vsphere_virtual_disk.volumes` is a relative path under the datastore.
+      datastore_id     = data.vsphere_datastore.ds.id
+      path             = vsphere_virtual_disk.volumes[disk.value.name].vmdk_path
       # choose a unique SCSI unit_number for attached disks (not colliding with local disks)
-      unit_number = 1 + length(try(each.value.local_volumes, [])) + tonumber(disk.key)
+      unit_number      = 1 + length(try(each.value.local_volumes, [])) + tonumber(disk.key)
+      # The provider requires a `size` for disk blocks; use the existing virtual disk's size
+      # so Terraform recognizes the attachment rather than attempting to create a new disk.
+      # size             = vsphere_virtual_disk.volumes[disk.value.name].size
       eagerly_scrub    = false
-      # provisioning (thin/eager) is controlled by the `vsphere_virtual_disk` resource.
+      thin_provisioned = true
     }
   }
-  # Note: hot-attach behavior depends on the VM hardware version and SCSI controller
-  # configuration in vSphere. The provider will attempt a hot-attach when possible;
-  # if vCenter/ESXi requires the VM to be powered off for attach, the provider may
-  # perform that shutdown. Ensure SCSI controllers support hot-plug and the VM's
-  # hardware supports hot-add for disks to avoid shutdowns.
 
 # Note: To migrate an existing non-thin boot disk to thin safely:
 # 1. Create a new thin `vsphere_virtual_disk` (or let Terraform create an additional thin disk via `vsphere_virtual_disk.volumes`).
@@ -138,7 +135,7 @@ resource "vsphere_virtual_machine" "vm" {
 
   vapp {
     properties = {
-      "user-data" = base64encode(data.template_file.cloudinit[each.key].rendered)
+      "user-data" = base64encode(local.cloudinit_rendered[each.key])
     }
   }
 
@@ -154,6 +151,38 @@ resource "vsphere_virtual_machine" "vm" {
       "${vsphere_custom_attribute.annotation.id}" = jsonencode(local.vmware_metadata[each.key])
     }
   )
+
+  # Lifecycle policy: ignore changes to VM `disk` configuration by default.
+  # Rationale:
+  # - Many Terraform updates in this project only change VM metadata (vApp properties,
+  #   annotations, custom attributes) and should not trigger disk reconfiguration.
+  # - Reconfiguring disks via the provider can require powering off the VM or
+  #   performing disruptive operations in vSphere. To avoid unexpected downtime
+  #   when applying metadata-only changes, we instruct Terraform to ignore
+  #   changes to the `disk` block.
+  # Notes and safe workflow:
+  # - If you *do* need Terraform to attach/detach or otherwise manage disks,
+  #   temporarily remove or adjust this `ignore_changes` entry, run a plan/apply
+  #   to perform the disk changes, then restore the `ignore_changes` setting.
+  # - As an alternative to editing this file, consider managing disk attachments
+  #   with a dedicated resource or an external tool (govc/PowerCLI) to avoid
+  #   impacting unrelated metadata workflows.
+  lifecycle {
+    ignore_changes = [
+      # Ignore all `disk` block changes by default to prevent VM power operations
+      # on metadata-only updates. See notes above for how to re-enable disk
+      # management when needed.
+      # disk,
+      # Also ignore these VM-level attributes which can be reported by the
+      # provider during refresh and would otherwise cause Terraform to
+      # attempt a reconfiguration (which can be disruptive). Keeping them
+      # ignored prevents unintended host migration / hv-mode changes when
+      # applying metadata-only updates.
+      host_system_id,
+      hv_mode,
+      ept_rvi_mode,
+    ]
+  }
 
   depends_on = [
     vsphere_custom_attribute.annotation,

@@ -65,8 +65,8 @@
   tags: [imap, solr]
 
 - name: Configure solr service
-  ansible.builtin.copy:
-    src: solr.in.sh
+  ansible.builtin.template:
+    src: solr.in.sh.j2
     dest: /etc/default/solr.in.sh
     owner: root
     group: solr

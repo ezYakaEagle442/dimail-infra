@@ -16,7 +16,7 @@ variable "env" {
   type = object({
     name = string
     type = string
-    hosting = string 
+    hosting = string
   })
   validation {
     condition = contains(["libvirt", "ovh", "outscale", "scaleway", "proxmox", "vmware"], var.env.hosting)
@@ -64,7 +64,7 @@ variable "network_range" {
 
 variable "networks" {
   type = map(object({
-    name      = optional(string) 
+    name      = optional(string)
     ip_range  = string
     region    = string
     is_public = optional(bool)
@@ -216,7 +216,7 @@ variable "volumes" {
 ###   type    = string
 ###   default = ""
 ### }
-### 
+###
 ### variable "inbound_peerings" {
 ###   description = "external outscale networks that connects to you"
 ###   type = map(object({
@@ -241,8 +241,8 @@ variable "kube_apps" {
   validation {
     condition = alltrue([
       for name, app in var.kube_apps:
-        strcontains(app.kube, ".") ? 
-          app.source_cidrs != null && length(app.source_cidrs) > 0 : 
+        strcontains(app.kube, ".") ?
+          app.source_cidrs != null && length(app.source_cidrs) > 0 :
           can(var.servers[app.kube]) && contains(var.servers[app.kube].roles, "kube")
     ])
     error_message = "The source_cidr attribute is mandatory for external kube apps. Internal kubes must be in var.servers and have the 'kube' role."

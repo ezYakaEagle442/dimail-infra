@@ -44,10 +44,6 @@
       ansible.builtin.include_role:
         name: mail_domains
       tags: [vars, cert, always]
-    - name: Manage Admin Users
-      ansible.builtin.include_role:
-        name: admin_users
-      tags: [admin_users]
 
 - name: Uncommon dangerous things
   hosts: mecol
@@ -62,6 +58,9 @@
     - ansible.builtin.include_role:
         name: force_upgrade
       tags: [never, force_upgrade]
+    - ansible.builtin.include_role:
+        name: admin_users
+      tags: [admin_users, never]
 
 - name: Install base system everywhere
   hosts: mecol
@@ -128,6 +127,8 @@
 - name: Install web servers and generate certificates
   hosts: cert_manager, cert_user
   become: true
+  ## this is a test fo the lack of ACME protocol on firewall auth
+  # ignore_errors: true
   tasks:
 # S'il existe déjà des données, il faut faire cette première synchro...
     - name: Setup cert_user sync (for pre-existing data)
