@@ -1,0 +1,1561 @@
+{
+  "servers": {
+    "main": {
+      "cpu": 2,
+      "ram_mb": 8192,
+      "ip": "138.195.193.130",
+      "private_ips": {
+        "frontend": "138.195.193.130",
+        "backend": "10.0.0.130",
+        "cluster": "172.16.0.130"
+      },
+      "roles": [
+        "api_server",
+        "ox"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [
+        {
+          "name": "maildir01main",
+          "vmdk_path": "dimail-volumes-vspheredev/maildir01main.vmdk",
+          "size_gb": 10,
+          "mount": "/var/mail",
+          "unit_number": 1
+        },
+        {
+          "name": "extra-data",
+          "vmdk_path": null,
+          "size_gb": null,
+          "mount": "/var/lib/data",
+          "unit_number": null
+        }
+      ],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        },
+        {
+          "name": "nrpe",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 5666
+        },
+        {
+          "name": "nginx_prom",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9080
+        },
+        {
+          "name": "api",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.152"
+          ],
+          "port": 8000
+        },
+        {
+          "name": "messagerie",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.152"
+          ],
+          "port": 8005
+        },
+        {
+          "name": "ox_appsuite",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.152"
+          ],
+          "port": 8009
+        }
+      ]
+    },
+    "backup": {
+      "cpu": 2,
+      "ram_mb": 2048,
+      "ip": "138.195.193.131",
+      "private_ips": {
+        "frontend": "138.195.193.131",
+        "backend": "10.0.0.131",
+        "cluster": "172.16.0.131"
+      },
+      "roles": [
+        "backup_sql",
+        "backup_mail",
+        "cert_user"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [
+        {
+          "name": "mailbackup01",
+          "vmdk_path": "dimail-volumes-vspheredev/mailbackup01.vmdk",
+          "size_gb": 1,
+          "mount": "/backup/mail/store01",
+          "unit_number": 1
+        },
+        {
+          "name": "mailbackup02",
+          "vmdk_path": "dimail-volumes-vspheredev/mailbackup02.vmdk",
+          "size_gb": 1,
+          "mount": "/backup/mail/store02",
+          "unit_number": 2
+        },
+        {
+          "name": "mailbackup03",
+          "vmdk_path": "dimail-volumes-vspheredev/mailbackup03.vmdk",
+          "size_gb": 1,
+          "mount": "/backup/mail/store03",
+          "unit_number": 3
+        },
+        {
+          "name": "mailbackup04",
+          "vmdk_path": "dimail-volumes-vspheredev/mailbackup04.vmdk",
+          "size_gb": 1,
+          "mount": "/backup/mail/store04",
+          "unit_number": 4
+        },
+        {
+          "name": "mysql-ox2",
+          "vmdk_path": "dimail-volumes-vspheredev/mysql-ox2.vmdk",
+          "size_gb": 1,
+          "mount": "/backup/mysql/mysql-ox",
+          "unit_number": 5
+        },
+        {
+          "name": "mysql-all2",
+          "vmdk_path": "dimail-volumes-vspheredev/mysql-all2.vmdk",
+          "size_gb": 1,
+          "mount": "/backup/mysql/mysql-all",
+          "unit_number": 6
+        }
+      ],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        }
+      ]
+    },
+    "monitor": {
+      "cpu": 2,
+      "ram_mb": 2048,
+      "ip": "138.195.193.132",
+      "private_ips": {
+        "frontend": "138.195.193.132",
+        "backend": "10.0.0.132",
+        "cluster": "172.16.0.132"
+      },
+      "roles": [
+        "monitor",
+        "cert_user",
+        "kubectl"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        }
+      ]
+    },
+    "bastion": {
+      "cpu": 1,
+      "ram_mb": 512,
+      "ip": "138.195.193.133",
+      "private_ips": {
+        "frontend": "138.195.193.133",
+        "backend": "10.0.0.133",
+        "cluster": "172.16.0.133"
+      },
+      "roles": [
+        "bastion"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [],
+      "rules": [
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        },
+        {
+          "name": "nrpe",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 5666
+        },
+        {
+          "name": "nginx_prom",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9080
+        }
+      ]
+    },
+    "kube": {
+      "cpu": 2,
+      "ram_mb": 8192,
+      "ip": "138.195.193.134",
+      "private_ips": {
+        "frontend": "138.195.193.134",
+        "backend": "10.0.0.134",
+        "cluster": "172.16.0.134"
+      },
+      "roles": [
+        "kube"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        }
+      ]
+    },
+    "worker01": {
+      "cpu": 2,
+      "ram_mb": 8192,
+      "ip": "138.195.193.135",
+      "private_ips": {
+        "frontend": "138.195.193.135",
+        "backend": "10.0.0.135",
+        "cluster": "172.16.0.135"
+      },
+      "roles": [
+        "kube_worker"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        }
+      ]
+    },
+    "worker02": {
+      "cpu": 2,
+      "ram_mb": 8192,
+      "ip": "138.195.193.136",
+      "private_ips": {
+        "frontend": "138.195.193.136",
+        "backend": "10.0.0.136",
+        "cluster": "172.16.0.136"
+      },
+      "roles": [
+        "kube_worker"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        }
+      ]
+    },
+    "worker03": {
+      "cpu": 2,
+      "ram_mb": 8192,
+      "ip": "138.195.193.137",
+      "private_ips": {
+        "frontend": "138.195.193.137",
+        "backend": "10.0.0.137",
+        "cluster": "172.16.0.137"
+      },
+      "roles": [
+        "kube_worker"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        }
+      ]
+    },
+    "worker04": {
+      "cpu": 2,
+      "ram_mb": 8192,
+      "ip": "138.195.193.138",
+      "private_ips": {
+        "frontend": "138.195.193.138",
+        "backend": "10.0.0.138",
+        "cluster": "172.16.0.138"
+      },
+      "roles": [
+        "kube_worker"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        }
+      ]
+    },
+    "worker05": {
+      "cpu": 2,
+      "ram_mb": 8192,
+      "ip": "138.195.193.139",
+      "private_ips": {
+        "frontend": "138.195.193.139",
+        "backend": "10.0.0.139",
+        "cluster": "172.16.0.139"
+      },
+      "roles": [
+        "kube_worker"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        }
+      ]
+    },
+    "worker06": {
+      "cpu": 2,
+      "ram_mb": 8192,
+      "ip": "138.195.193.140",
+      "private_ips": {
+        "frontend": "138.195.193.140",
+        "backend": "10.0.0.140",
+        "cluster": "172.16.0.140"
+      },
+      "roles": [
+        "kube_worker"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        }
+      ]
+    },
+    "worker07": {
+      "cpu": 2,
+      "ram_mb": 8192,
+      "ip": "138.195.193.141",
+      "private_ips": {
+        "frontend": "138.195.193.141",
+        "backend": "10.0.0.141",
+        "cluster": "172.16.0.141"
+      },
+      "roles": [
+        "kube_worker"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        }
+      ]
+    },
+    "worker08": {
+      "cpu": 2,
+      "ram_mb": 8192,
+      "ip": "138.195.193.142",
+      "private_ips": {
+        "frontend": "138.195.193.142",
+        "backend": "10.0.0.142",
+        "cluster": "172.16.0.142"
+      },
+      "roles": [
+        "kube_worker"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        }
+      ]
+    },
+    "mysql-ox": {
+      "cpu": 2,
+      "ram_mb": 8192,
+      "ip": "138.195.193.143",
+      "private_ips": {
+        "frontend": "138.195.193.143",
+        "backend": "10.0.0.143",
+        "cluster": "172.16.0.143"
+      },
+      "roles": [
+        "sql_master"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [
+        {
+          "name": "mysql-ox",
+          "vmdk_path": "dimail-volumes-vspheredev/mysql-ox.vmdk",
+          "size_gb": 10,
+          "mount": "/var/mysql",
+          "unit_number": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        },
+        {
+          "name": "mysql_ox",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.130"
+          ],
+          "port": 3306
+        },
+        {
+          "name": "mysql_monitor",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 3306
+        },
+        {
+          "name": "mysql_replica",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.131",
+            "138.195.193.144"
+          ],
+          "port": 3306
+        }
+      ]
+    },
+    "replica-ox": {
+      "cpu": 2,
+      "ram_mb": 2048,
+      "ip": "138.195.193.144",
+      "private_ips": {
+        "frontend": "138.195.193.144",
+        "backend": "10.0.0.144",
+        "cluster": "172.16.0.144"
+      },
+      "roles": [
+        "backup_sql"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [
+        {
+          "name": "mysql-ox3",
+          "vmdk_path": "dimail-volumes-vspheredev/mysql-ox3.vmdk",
+          "size_gb": 1,
+          "mount": "/backup/mysql/mysql-ox",
+          "unit_number": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        }
+      ]
+    },
+    "mysql-all": {
+      "cpu": 2,
+      "ram_mb": 2048,
+      "ip": "138.195.193.145",
+      "private_ips": {
+        "frontend": "138.195.193.145",
+        "backend": "10.0.0.145",
+        "cluster": "172.16.0.145"
+      },
+      "roles": [
+        "sql_master"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [
+        {
+          "name": "mysql-all",
+          "vmdk_path": "dimail-volumes-vspheredev/mysql-all.vmdk",
+          "size_gb": 10,
+          "mount": "/var/mysql",
+          "unit_number": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        },
+        {
+          "name": "mysql_monitor",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 3306
+        }
+      ]
+    },
+    "imap01": {
+      "cpu": 2,
+      "ram_mb": 2048,
+      "ip": "138.195.193.146",
+      "private_ips": {
+        "frontend": "138.195.193.146",
+        "backend": "10.0.0.146",
+        "cluster": "172.16.0.146"
+      },
+      "roles": [
+        "imap_front",
+        "cert_user"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [
+        {
+          "name": "logs-imap01",
+          "vmdk_path": "dimail-volumes-vspheredev/logs-imap01.vmdk",
+          "size_gb": 1,
+          "mount": "/var/log/mail",
+          "unit_number": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        }
+      ]
+    },
+    "imap02": {
+      "cpu": 2,
+      "ram_mb": 2048,
+      "ip": "138.195.193.147",
+      "private_ips": {
+        "frontend": "138.195.193.147",
+        "backend": "10.0.0.147",
+        "cluster": "172.16.0.147"
+      },
+      "roles": [
+        "imap_front",
+        "cert_user"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [
+        {
+          "name": "logs-imap02",
+          "vmdk_path": "dimail-volumes-vspheredev/logs-imap02.vmdk",
+          "size_gb": 1,
+          "mount": "/var/log/mail",
+          "unit_number": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        }
+      ]
+    },
+    "store01": {
+      "cpu": 2,
+      "ram_mb": 2048,
+      "ip": "138.195.193.148",
+      "private_ips": {
+        "frontend": "138.195.193.148",
+        "backend": "10.0.0.148",
+        "cluster": "172.16.0.148"
+      },
+      "roles": [
+        "imap_store",
+        "cert_user"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [
+        {
+          "name": "maildir01",
+          "vmdk_path": "dimail-volumes-vspheredev/maildir01.vmdk",
+          "size_gb": 10,
+          "mount": "/var/mail",
+          "unit_number": 1
+        },
+        {
+          "name": "logs-store01",
+          "vmdk_path": "dimail-volumes-vspheredev/logs-store01.vmdk",
+          "size_gb": 1,
+          "mount": "/var/log/mail",
+          "unit_number": 2
+        }
+      ],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        },
+        {
+          "name": "imap",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.146"
+          ],
+          "port": "143/993"
+        },
+        {
+          "name": "lmtp",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.146"
+          ],
+          "port": 25025
+        },
+        {
+          "name": "rsync",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.131"
+          ],
+          "port": 873
+        }
+      ]
+    },
+    "store02": {
+      "cpu": 2,
+      "ram_mb": 2048,
+      "ip": "138.195.193.149",
+      "private_ips": {
+        "frontend": "138.195.193.149",
+        "backend": "10.0.0.149",
+        "cluster": "172.16.0.149"
+      },
+      "roles": [
+        "imap_store",
+        "cert_user"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [
+        {
+          "name": "logs-store02",
+          "vmdk_path": "dimail-volumes-vspheredev/logs-store02.vmdk",
+          "size_gb": 1,
+          "mount": "/var/log/mail",
+          "unit_number": 1
+        },
+        {
+          "name": "maildir02",
+          "vmdk_path": "dimail-volumes-vspheredev/maildir02.vmdk",
+          "size_gb": 10,
+          "mount": "/var/mail",
+          "unit_number": 2
+        }
+      ],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        },
+        {
+          "name": "imap",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.147"
+          ],
+          "port": "143/993"
+        },
+        {
+          "name": "lmtp",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.147"
+          ],
+          "port": 25025
+        },
+        {
+          "name": "rsync",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.131"
+          ],
+          "port": 873
+        }
+      ]
+    },
+    "store03": {
+      "cpu": 2,
+      "ram_mb": 2048,
+      "ip": "138.195.193.150",
+      "private_ips": {
+        "frontend": "138.195.193.150",
+        "backend": "10.0.0.150",
+        "cluster": "172.16.0.150"
+      },
+      "roles": [
+        "imap_store",
+        "cert_user"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [
+        {
+          "name": "maildir03",
+          "vmdk_path": "dimail-volumes-vspheredev/maildir03.vmdk",
+          "size_gb": 10,
+          "mount": "/var/mail",
+          "unit_number": 1
+        },
+        {
+          "name": "logs-store03",
+          "vmdk_path": "dimail-volumes-vspheredev/logs-store03.vmdk",
+          "size_gb": 1,
+          "mount": "/var/log/mail",
+          "unit_number": 2
+        }
+      ],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        },
+        {
+          "name": "rsync",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.131"
+          ],
+          "port": 873
+        }
+      ]
+    },
+    "store04": {
+      "cpu": 2,
+      "ram_mb": 2048,
+      "ip": "138.195.193.151",
+      "private_ips": {
+        "frontend": "138.195.193.151",
+        "backend": "10.0.0.151",
+        "cluster": "172.16.0.151"
+      },
+      "roles": [
+        "imap_store",
+        "cert_user"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [
+        {
+          "name": "logs-store04",
+          "vmdk_path": "dimail-volumes-vspheredev/logs-store04.vmdk",
+          "size_gb": 1,
+          "mount": "/var/log/mail",
+          "unit_number": 1
+        },
+        {
+          "name": "maildir04",
+          "vmdk_path": "dimail-volumes-vspheredev/maildir04.vmdk",
+          "size_gb": 10,
+          "mount": "/var/mail",
+          "unit_number": 2
+        }
+      ],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        },
+        {
+          "name": "rsync",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.131"
+          ],
+          "port": 873
+        }
+      ]
+    },
+    "webfront": {
+      "cpu": 2,
+      "ram_mb": 2048,
+      "ip": "138.195.193.152",
+      "private_ips": {
+        "frontend": "138.195.193.152",
+        "backend": "10.0.0.152",
+        "cluster": "172.16.0.152"
+      },
+      "roles": [
+        "cert_manager",
+        "webfront"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [
+        {
+          "name": "certificates",
+          "vmdk_path": "dimail-volumes-vspheredev/certificates.vmdk",
+          "size_gb": 1,
+          "mount": "/opt/certs",
+          "unit_number": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        },
+        {
+          "name": "http",
+          "proto": "tcp",
+          "from": [
+            "0.0.0.0/0"
+          ],
+          "port": 80
+        },
+        {
+          "name": "https",
+          "proto": "tcp",
+          "from": [
+            "0.0.0.0/0"
+          ],
+          "port": 443
+        }
+      ]
+    },
+    "mx-routing": {
+      "cpu": 2,
+      "ram_mb": 2048,
+      "ip": "138.195.193.153",
+      "private_ips": {
+        "frontend": "138.195.193.153",
+        "backend": "10.0.0.153",
+        "cluster": "172.16.0.153"
+      },
+      "roles": [
+        "mx",
+        "cert_user"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [
+        {
+          "name": "logs-mx-routing",
+          "vmdk_path": "dimail-volumes-vspheredev/logs-mx-routing.vmdk",
+          "size_gb": 1,
+          "mount": "/var/log/mail",
+          "unit_number": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        },
+        {
+          "name": "smtp",
+          "proto": "tcp",
+          "from": [
+            "0.0.0.0/0"
+          ],
+          "port": "25,465,587"
+        },
+        {
+          "name": "amavis_return",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.157"
+          ],
+          "port": 10025
+        }
+      ]
+    },
+    "mx01": {
+      "cpu": 2,
+      "ram_mb": 2048,
+      "ip": "138.195.193.154",
+      "private_ips": {
+        "frontend": "138.195.193.154",
+        "backend": "10.0.0.154",
+        "cluster": "172.16.0.154"
+      },
+      "roles": [
+        "mx",
+        "cert_user"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [
+        {
+          "name": "logs-mx01",
+          "vmdk_path": "dimail-volumes-vspheredev/logs-mx01.vmdk",
+          "size_gb": 1,
+          "mount": "/var/log/mail",
+          "unit_number": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        },
+        {
+          "name": "smtp",
+          "proto": "tcp",
+          "from": [
+            "0.0.0.0/0"
+          ],
+          "port": "25,465,587"
+        },
+        {
+          "name": "amavis_return",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.157"
+          ],
+          "port": 10025
+        }
+      ]
+    },
+    "mx02": {
+      "cpu": 2,
+      "ram_mb": 2048,
+      "ip": "138.195.193.155",
+      "private_ips": {
+        "frontend": "138.195.193.155",
+        "backend": "10.0.0.155",
+        "cluster": "172.16.0.155"
+      },
+      "roles": [
+        "mx",
+        "cert_user"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [
+        {
+          "name": "logs-mx02",
+          "vmdk_path": "dimail-volumes-vspheredev/logs-mx02.vmdk",
+          "size_gb": 1,
+          "mount": "/var/log/mail",
+          "unit_number": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        },
+        {
+          "name": "smtp",
+          "proto": "tcp",
+          "from": [
+            "0.0.0.0/0"
+          ],
+          "port": "25,465,587"
+        },
+        {
+          "name": "amavis_return",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.157"
+          ],
+          "port": 10025
+        }
+      ]
+    },
+    "smtp": {
+      "cpu": 2,
+      "ram_mb": 2048,
+      "ip": "138.195.193.156",
+      "private_ips": {
+        "frontend": "138.195.193.156",
+        "backend": "10.0.0.156",
+        "cluster": "172.16.0.156"
+      },
+      "roles": [
+        "smtp",
+        "cert_user"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [
+        {
+          "name": "logs-smtp",
+          "vmdk_path": "dimail-volumes-vspheredev/logs-smtp.vmdk",
+          "size_gb": 1,
+          "mount": "/var/log/mail",
+          "unit_number": 1
+        }
+      ],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        },
+        {
+          "name": "smtp",
+          "proto": "tcp",
+          "from": [
+            "0.0.0.0/0"
+          ],
+          "port": "25,465,587"
+        }
+      ]
+    },
+    "filter01": {
+      "cpu": 2,
+      "ram_mb": 2048,
+      "ip": "138.195.193.157",
+      "private_ips": {
+        "frontend": "138.195.193.157",
+        "backend": "10.0.0.157",
+        "cluster": "172.16.0.157"
+      },
+      "roles": [
+        "mail_filter"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        },
+        {
+          "name": "amavis",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.156"
+          ],
+          "port": 10024
+        }
+      ]
+    },
+    "filter02": {
+      "cpu": 2,
+      "ram_mb": 2048,
+      "ip": "138.195.193.158",
+      "private_ips": {
+        "frontend": "138.195.193.158",
+        "backend": "10.0.0.158",
+        "cluster": "172.16.0.158"
+      },
+      "roles": [
+        "mail_filter"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        },
+        {
+          "name": "amavis",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.156"
+          ],
+          "port": 10024
+        }
+      ]
+    },
+    "solr01": {
+      "cpu": 2,
+      "ram_mb": 2048,
+      "ip": "138.195.193.159",
+      "private_ips": {
+        "frontend": "138.195.193.159",
+        "backend": "10.0.0.159",
+        "cluster": "172.16.0.159"
+      },
+      "roles": [
+        "solr"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        },
+        {
+          "name": "solr",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.148"
+          ],
+          "port": 8983
+        },
+        {
+          "name": "solr",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.149"
+          ],
+          "port": 8983
+        },
+        {
+          "name": "solr",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.150"
+          ],
+          "port": 8983
+        },
+        {
+          "name": "solr",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.151"
+          ],
+          "port": 8983
+        }
+      ]
+    },
+    "solr02": {
+      "cpu": 2,
+      "ram_mb": 2048,
+      "ip": "138.195.193.160",
+      "private_ips": {
+        "frontend": "138.195.193.160",
+        "backend": "10.0.0.160",
+        "cluster": "172.16.0.160"
+      },
+      "roles": [
+        "solr"
+      ],
+      "boot_disk_gb": 20,
+      "local_volumes": [],
+      "attached_volumes": [],
+      "rules": [
+        {
+          "name": "ssh",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.133"
+          ],
+          "port": 22
+        },
+        {
+          "name": "node_exporter",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.132"
+          ],
+          "port": 9100
+        },
+        {
+          "name": "solr",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.148"
+          ],
+          "port": 8983
+        },
+        {
+          "name": "solr",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.149"
+          ],
+          "port": 8983
+        },
+        {
+          "name": "solr",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.150"
+          ],
+          "port": 8983
+        },
+        {
+          "name": "solr",
+          "proto": "tcp",
+          "from": [
+            "138.195.193.151"
+          ],
+          "port": 8983
+        }
+      ]
+    }
+  }
+}
