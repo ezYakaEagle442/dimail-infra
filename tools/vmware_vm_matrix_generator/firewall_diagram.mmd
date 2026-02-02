@@ -1,0 +1,134 @@
+flowchart LR
+  INTERNET([INTERNET])
+
+  main["main<br>2 CPU / 8192MB<br>138.195.193.130"]
+  backup["backup<br>2 CPU / 2048MB<br>138.195.193.131"]
+  monitor["monitor<br>2 CPU / 2048MB<br>138.195.193.132"]
+  bastion["bastion<br>1 CPU / 512MB<br>138.195.193.133"]
+  kube["kube<br>2 CPU / 8192MB<br>138.195.193.134"]
+  worker01["worker01<br>2 CPU / 8192MB<br>138.195.193.135"]
+  worker02["worker02<br>2 CPU / 8192MB<br>138.195.193.136"]
+  worker03["worker03<br>2 CPU / 8192MB<br>138.195.193.137"]
+  worker04["worker04<br>2 CPU / 8192MB<br>138.195.193.138"]
+  worker05["worker05<br>2 CPU / 8192MB<br>138.195.193.139"]
+  worker06["worker06<br>2 CPU / 8192MB<br>138.195.193.140"]
+  worker07["worker07<br>2 CPU / 8192MB<br>138.195.193.141"]
+  worker08["worker08<br>2 CPU / 8192MB<br>138.195.193.142"]
+  mysql_ox["mysql-ox<br>2 CPU / 8192MB<br>138.195.193.143"]
+  replica_ox["replica-ox<br>2 CPU / 2048MB<br>138.195.193.144"]
+  mysql_all["mysql-all<br>2 CPU / 2048MB<br>138.195.193.145"]
+  imap01["imap01<br>2 CPU / 2048MB<br>138.195.193.146"]
+  imap02["imap02<br>2 CPU / 2048MB<br>138.195.193.147"]
+  store01["store01<br>2 CPU / 2048MB<br>138.195.193.148"]
+  store02["store02<br>2 CPU / 2048MB<br>138.195.193.149"]
+  store03["store03<br>2 CPU / 2048MB<br>138.195.193.150"]
+  store04["store04<br>2 CPU / 2048MB<br>138.195.193.151"]
+  webfront["webfront<br>2 CPU / 2048MB<br>138.195.193.152"]
+  mx_routing["mx-routing<br>2 CPU / 2048MB<br>138.195.193.153"]
+  mx01["mx01<br>2 CPU / 2048MB<br>138.195.193.154"]
+  mx02["mx02<br>2 CPU / 2048MB<br>138.195.193.155"]
+  smtp["smtp<br>2 CPU / 2048MB<br>138.195.193.156"]
+  filter01["filter01<br>2 CPU / 2048MB<br>138.195.193.157"]
+  filter02["filter02<br>2 CPU / 2048MB<br>138.195.193.158"]
+  solr01["solr01<br>2 CPU / 2048MB<br>138.195.193.159"]
+  solr02["solr02<br>2 CPU / 2048MB<br>138.195.193.160"]
+
+  bastion -->|22| main
+  monitor -->|9100| main
+  monitor -->|5666| main
+  monitor -->|9080| main
+  webfront -->|8000| main
+  webfront -->|8005| main
+  webfront -->|8009| main
+  bastion -->|22| backup
+  monitor -->|9100| backup
+  bastion -->|22| monitor
+  monitor -->|9100| bastion
+  monitor -->|5666| bastion
+  monitor -->|9080| bastion
+  bastion -->|22| kube
+  monitor -->|9100| kube
+  bastion -->|22| worker01
+  monitor -->|9100| worker01
+  bastion -->|22| worker02
+  monitor -->|9100| worker02
+  bastion -->|22| worker03
+  monitor -->|9100| worker03
+  bastion -->|22| worker04
+  monitor -->|9100| worker04
+  bastion -->|22| worker05
+  monitor -->|9100| worker05
+  bastion -->|22| worker06
+  monitor -->|9100| worker06
+  bastion -->|22| worker07
+  monitor -->|9100| worker07
+  bastion -->|22| worker08
+  monitor -->|9100| worker08
+  bastion -->|22| mysql_ox
+  monitor -->|9100| mysql_ox
+  main -->|3306| mysql_ox
+  monitor -->|3306| mysql_ox
+  backup -->|3306| mysql_ox
+  replica_ox -->|3306| mysql_ox
+  bastion -->|22| replica_ox
+  monitor -->|9100| replica_ox
+  bastion -->|22| mysql_all
+  monitor -->|9100| mysql_all
+  monitor -->|3306| mysql_all
+  bastion -->|22| imap01
+  monitor -->|9100| imap01
+  bastion -->|22| imap02
+  monitor -->|9100| imap02
+  bastion -->|22| store01
+  monitor -->|9100| store01
+  imap01 -->|143/993| store01
+  imap01 -->|25025| store01
+  backup -->|873| store01
+  bastion -->|22| store02
+  monitor -->|9100| store02
+  imap02 -->|143/993| store02
+  imap02 -->|25025| store02
+  backup -->|873| store02
+  bastion -->|22| store03
+  monitor -->|9100| store03
+  backup -->|873| store03
+  bastion -->|22| store04
+  monitor -->|9100| store04
+  backup -->|873| store04
+  bastion -->|22| webfront
+  monitor -->|9100| webfront
+  INTERNET -->|80| webfront
+  INTERNET -->|443| webfront
+  bastion -->|22| mx_routing
+  monitor -->|9100| mx_routing
+  INTERNET -->|25,465,587| mx_routing
+  filter01 -->|10025| mx_routing
+  bastion -->|22| mx01
+  monitor -->|9100| mx01
+  INTERNET -->|25,465,587| mx01
+  filter01 -->|10025| mx01
+  bastion -->|22| mx02
+  monitor -->|9100| mx02
+  INTERNET -->|25,465,587| mx02
+  filter01 -->|10025| mx02
+  bastion -->|22| smtp
+  monitor -->|9100| smtp
+  INTERNET -->|25,465,587| smtp
+  bastion -->|22| filter01
+  monitor -->|9100| filter01
+  smtp -->|10024| filter01
+  bastion -->|22| filter02
+  monitor -->|9100| filter02
+  smtp -->|10024| filter02
+  bastion -->|22| solr01
+  monitor -->|9100| solr01
+  store01 -->|8983| solr01
+  store02 -->|8983| solr01
+  store03 -->|8983| solr01
+  store04 -->|8983| solr01
+  bastion -->|22| solr02
+  monitor -->|9100| solr02
+  store01 -->|8983| solr02
+  store02 -->|8983| solr02
+  store03 -->|8983| solr02
+  store04 -->|8983| solr02
