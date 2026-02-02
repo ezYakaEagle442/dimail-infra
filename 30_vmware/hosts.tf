@@ -32,7 +32,7 @@ locals {
 
   userdata = { for name, userdata in local.common_userdata:
     name => merge(local.common_userdata[name], {
-      "runcmd": concat(local.common_userdata[name]["runcmd"], local.userdata_vmware[name]["write_files"]),
+      "runcmd": concat(local.common_userdata[name]["runcmd"], local.userdata_vmware[name]["runcmd"]),
       "write_files": concat(local.common_userdata[name]["write_files"], local.userdata_vmware[name]["write_files"])
     })
   }
@@ -41,7 +41,7 @@ locals {
   # template evaluation local and allows passing complex objects like maps
   # of SSH keys into the common userdata portion.
   userdata_vmware = {
-    for name, server in var.servers : name => templatefile(local.cloudinit_tpl, {
+    for name, server in var.servers : name => yamldecode(templatefile(local.cloudinit_tpl, {
       hostname             = coalesce(server.hostname, name),
       fqdn                 = "${coalesce(server.hostname, name)}.${var.host_domain}",
       ip_v4                = local.vm_network[name].dmz_ip_v4,
@@ -56,7 +56,7 @@ locals {
       gateway_private_2    = local.vm_network[name].priv2_gateway,
       ssh_authorized_keys  = jsonencode(flatten([for n in sort(keys(local.ssh_authorized_keys)) : local.ssh_authorized_keys[n]])),
       local_volumes        = jsonencode(try(server.local_volumes, [])),
-    })
+    }))
   }
 
 }
