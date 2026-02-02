@@ -17,6 +17,9 @@ locals {
     for server_name, server in var.servers :
       server_name => outscale_vm.hosts[server_name].private_ip
   }
+
+  # plug userdata exactly how they commonly are
+  userdata = local.common_userdata
 }
 
 locals {

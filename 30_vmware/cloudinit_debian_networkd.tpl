@@ -1,4 +1,4 @@
-${common_userdata}
+write_files:
   - path: /tmp/manual-network.sh
     content: |
         #!/bin/bash

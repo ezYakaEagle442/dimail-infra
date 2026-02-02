@@ -1,6 +1,19 @@
 #!/bin/sh
 
-{ find "${SEARCH_PATH:-/}" \( -path '/dev' -o -path '/proc' -o -path '/sys' -o -path '/run' -o -path '/mnt' -o -path '/media' -o -path '/var/lib/docker' -o -name 'lost+found' \) -prune \
+
+{ find "${SEARCH_PATH:-/}" \
+  \( -path '/dev' \
+    -o -path '/proc' \
+    -o -path '/sys' \
+    -o -path '/run'
+    -o -path '/mnt' \
+    -o -path '/media' \
+    -o -path '/var/lib/docker' \
+    -o -name 'lost+found' \
+{% for folder_to_skip in folders_to_skip | default([]) %}
+    -o -name '{{ folder_to_skip }}' \
+{% endfor %}
+  \) -prune \
       -o -type f \( -name 'VERSION' -o -name 'bootstrap.inc' -o -iname 'version.php' -o -name '*.[jw]ar' \
                     -o -name 'package-lock.json' -o -name 'yarn.lock' \
                     -o -name composer.lock \! -path '*/vendor/*' \

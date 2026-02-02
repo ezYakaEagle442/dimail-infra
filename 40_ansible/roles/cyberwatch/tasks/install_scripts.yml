@@ -8,6 +8,18 @@
     mode: u=rx,g=rx,o=rx
   tags: [cyberwatch, run_cyberwatch]
 
+- name: Copy CyberWatch templates
+  ansible.builtin.template:
+    src: "{{ item }}"
+    dest: "/home/cyberwatch/{{ item | basename | regex_replace('^(.+)\\.j2$','\\1') }}"
+    owner: cyberwatch
+    group: cyberwatch
+    mode: u=rx,g=rx,o=rx
+  vars:
+    folders_to_skip: [/var/mail]
+  with_fileglob: "{{role_path}}/templates/scripts/Linux/*.j2"
+  tags: [cyberwatch, run_cyberwatch]
+
 - name: Find runnables scripts
   ansible.builtin.find:
     paths: "/home/cyberwatch/"

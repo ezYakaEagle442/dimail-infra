@@ -8,6 +8,7 @@ locals {
       }
     )
   }
+  userdata = local.common_userdata
 }
 
 // fetch the debian bookworm release image from their mirrors

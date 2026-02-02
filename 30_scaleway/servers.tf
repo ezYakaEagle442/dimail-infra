@@ -16,6 +16,8 @@ locals {
     for name, server in var.servers:
       name => server
   }
+  # plug user_data exactly as they commonly are
+  user_data = local.common_userdata
 }
 
 resource "scaleway_instance_server" "server" {
@@ -48,20 +50,7 @@ resource "scaleway_instance_server" "server" {
     volume_type = "l_ssd"
   }
 
-  user_data = {
-    cloud-init = <<EOF
-#cloud-config
-ssh_pwauth: false # disable password authentication
-disable_root: true # disable root login
-hostname: ${each.value.hostname}
-fqdn: "${each.value.hostname}.${var.host_domain}"
-prefer_fqdn_over_hostname: true
-ssh_authorized_keys:%{for name, ssh_public_key in local.ssh_authorized_keys}
-- ${ssh_public_key}
-%{endfor}
-
-EOF
-  }
+  user_data = local.cloudinit_userdata[each.key]
 
   security_group_id = scaleway_instance_security_group.sg_server[each.key].id
 }
