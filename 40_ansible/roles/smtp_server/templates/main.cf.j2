@@ -19,6 +19,8 @@ mynetworks = 127.0.0.0/8 [::ffff:127.0.0.0]/104 [::1]/128
 smtpd_banner = $myhostname ESMTP Postfix
 biff = no
 
+disable_vrfy_command=yes
+
 # appending .domain is the MUA's job.
 append_dot_mydomain = no
 append_at_myorigin = yes
