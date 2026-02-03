@@ -1,0 +1,77 @@
+flowchart LR
+  %% Simplified architecture diagram: focus on VM roles and exposure
+
+
+
+  %% Place INTERNET on the left
+  INTERNET([INTERNET])
+
+  %% Exposed VMs in a vertical column
+  subgraph Exposed[" "]
+    direction TB
+    webfront["Webfront\n2 CPU / 2048MB\n138.195.193.152"]
+    imap01["Imap01\n2 CPU / 2048MB\n138.195.193.146"]
+    mx01["Mx01\n2 CPU / 2048MB\n138.195.193.154"]
+    smtp["Smtp\n2 CPU / 2048MB\n138.195.193.156"]
+  end
+
+  %% Linked VMs in a vertical column to the right
+  subgraph Linked[" "]
+    direction TB
+    main["Main\n2 CPU / 8192MB\n138.195.193.130"]
+    store01["Store01\n2 CPU / 2048MB\n138.195.193.148"]
+    mysqlox["Mysql Ox\n2 CPU / 8192MB\n138.195.193.143"]
+    mysqlall["Mysql All\n2 CPU / 2048MB\n138.195.193.145"]
+    kube["Kube\n2 CPU / 8192MB\n138.195.193.134"]
+    worker01["Worker01\n2 CPU / 8192MB\n138.195.193.135"]
+  end
+
+  %% Management VMs in a row at the bottom
+  subgraph Management["Management"]
+    direction LR
+    bastion["Bastion\n1 CPU / 512MB\n138.195.193.133"]
+    monitor["Monitor\n2 CPU / 2048MB\n138.195.193.132"]
+    backup["Backup\n2 CPU / 2048MB\n138.195.193.131"]
+  end
+
+  %% Invisible links to force column layout
+  INTERNET --- webfront
+  webfront --- imap01
+  imap01 --- mx01
+  mx01 --- smtp
+
+  main --- store01
+  store01 --- mysqlox
+  mysqlox --- mysqlall
+  mysqlall --- kube
+  kube --- worker01
+
+
+  %% Actual logical links (keep as arrows)
+
+  INTERNET --> webfront
+  INTERNET --> imap01
+  INTERNET --> mx01
+  INTERNET --> smtp
+
+  webfront --> main
+  imap01 --> store01
+  mx01 --> main
+  smtp --> main
+  main --> mysqlox
+  main --> mysqlall
+  main --> kube
+  kube --> worker01
+  store01 --> imap01
+  mysqlall --> imap01
+  mysqlox --> main
+
+  %% Management VMs are not connected to the main flow for clarity
+
+  %% Style
+  classDef exposed fill:#ffe0e0,stroke:#b22222,stroke-width:2px;
+  classDef linked fill:#e0f7fa,stroke:#00796b,stroke-width:2px;
+  classDef mgmt fill:#f4f9ff,stroke:#2b4b6f,stroke-width:1px;
+  class webfront,mx01,smtp,imap01 exposed;
+  class main,store01,mysqlox,mysqlall,kube,worker01 linked;
+  class monitor,bastion,backup mgmt;

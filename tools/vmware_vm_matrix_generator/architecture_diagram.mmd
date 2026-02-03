@@ -1,0 +1,71 @@
+flowchart LR
+  %% Mermaid diagram: VMs, specs, and primary service relations
+  %% Primary architecture diagram
+  INTERNET([INTERNET])
+  main["Main (api_server, ox)<br>2 CPU / 8192MB<br>138.195.193.130<br>Private IPs: frontend=138.195.193.130, backend=10.0.0.130, cluster=172.16.0.130<br>Volumes: maildir01main (10GB) @/var/mail, extra-data @/var/lib/data"]
+  backup["Backup (backup_sql, backup_mail, cert_user)<br>2 CPU / 2048MB<br>138.195.193.131<br>Private IPs: frontend=138.195.193.131, backend=10.0.0.131, cluster=172.16.0.131<br>Volumes: mailbackup01 (1GB) @/backup/mail/store01, mysql-ox2 (1GB) @/backup/mysql/mysql-ox, mysql-all2 (1GB) @/backup/mysql/mysql-all"]
+  monitor["Monitor (monitor, cert_user, kubectl)<br>2 CPU / 2048MB<br>138.195.193.132<br>Private IPs: frontend=138.195.193.132, backend=10.0.0.132, cluster=172.16.0.132"]
+  bastion["Bastion (bastion)<br>1 CPU / 512MB<br>138.195.193.133<br>Private IPs: frontend=138.195.193.133, backend=10.0.0.133, cluster=172.16.0.133"]
+  kube["Kube (kube)<br>2 CPU / 8192MB<br>138.195.193.134<br>Private IPs: frontend=138.195.193.134, backend=10.0.0.134, cluster=172.16.0.134"]
+  worker01["Worker01 (kube_worker)<br>2 CPU / 8192MB<br>138.195.193.135<br>Private IPs: frontend=138.195.193.135, backend=10.0.0.135, cluster=172.16.0.135"]
+  mysqlox["Mysql Ox (sql_master)<br>2 CPU / 8192MB<br>138.195.193.143<br>Private IPs: frontend=138.195.193.143, backend=10.0.0.143, cluster=172.16.0.143<br>Volumes: mysql-ox (10GB) @/var/mysql"]
+  replicaox["Replica Ox (backup_sql)<br>2 CPU / 2048MB<br>138.195.193.144<br>Private IPs: frontend=138.195.193.144, backend=10.0.0.144, cluster=172.16.0.144<br>Volumes: mysql-ox3 (1GB) @/backup/mysql/mysql-ox"]
+  mysqlall["Mysql All (sql_master)<br>2 CPU / 2048MB<br>138.195.193.145<br>Private IPs: frontend=138.195.193.145, backend=10.0.0.145, cluster=172.16.0.145<br>Volumes: mysql-all (10GB) @/var/mysql"]
+  imap01["Imap01 (imap_front, cert_user)<br>2 CPU / 2048MB<br>138.195.193.146<br>Private IPs: frontend=138.195.193.146, backend=10.0.0.146, cluster=172.16.0.146<br>Volumes: logs-imap01 (1GB) @/var/log/mail"]
+  store01["Store01 (imap_store, cert_user)<br>2 CPU / 2048MB<br>138.195.193.148<br>Private IPs: frontend=138.195.193.148, backend=10.0.0.148, cluster=172.16.0.148<br>Volumes: maildir01 (10GB) @/var/mail, logs-store01 (1GB) @/var/log/mail"]
+  webfront["Webfront (cert_manager, webfront)<br>2 CPU / 2048MB<br>138.195.193.152<br>Private IPs: frontend=138.195.193.152, backend=10.0.0.152, cluster=172.16.0.152<br>Volumes: certificates (1GB) @/opt/certs"]
+  mx01["Mx01 (mx, cert_user)<br>2 CPU / 2048MB<br>138.195.193.154<br>Private IPs: frontend=138.195.193.154, backend=10.0.0.154, cluster=172.16.0.154<br>Volumes: logs-mx01 (1GB) @/var/log/mail"]
+  smtp["Smtp (smtp, cert_user)<br>2 CPU / 2048MB<br>138.195.193.156<br>Private IPs: frontend=138.195.193.156, backend=10.0.0.156, cluster=172.16.0.156<br>Volumes: logs-smtp (1GB) @/var/log/mail"]
+  solr01["Solr01 (solr)<br>2 CPU / 2048MB<br>138.195.193.159<br>Private IPs: frontend=138.195.193.159, backend=10.0.0.159, cluster=172.16.0.159"]
+  bastion -->|22 ssh| main
+  monitor -->|9100 node_exporter| main
+  monitor -->|5666 nrpe| main
+  monitor -->|9080 nginx_prom| main
+  webfront -->|8000 api| main
+  webfront -->|8005 messagerie| main
+  webfront -->|8009 ox_appsuite| main
+  bastion -->|22 ssh| backup
+  monitor -->|9100 node_exporter| backup
+  bastion -->|22 ssh| monitor
+  monitor -->|9100 node_exporter| bastion
+  monitor -->|5666 nrpe| bastion
+  monitor -->|9080 nginx_prom| bastion
+  bastion -->|22 ssh| kube
+  monitor -->|9100 node_exporter| kube
+  bastion -->|22 ssh| worker01
+  monitor -->|9100 node_exporter| worker01
+  bastion -->|22 ssh| mysqlox
+  monitor -->|9100 node_exporter| mysqlox
+  main -->|3306 mysql_ox| mysqlox
+  monitor -->|3306 mysql_monitor| mysqlox
+  backup -->|3306 mysql_replica| mysqlox
+  replicaox -->|3306 mysql_replica| mysqlox
+  bastion -->|22 ssh| replicaox
+  monitor -->|9100 node_exporter| replicaox
+  bastion -->|22 ssh| mysqlall
+  monitor -->|9100 node_exporter| mysqlall
+  monitor -->|3306 mysql_monitor| mysqlall
+  bastion -->|22 ssh| imap01
+  monitor -->|9100 node_exporter| imap01
+  bastion -->|22 ssh| store01
+  monitor -->|9100 node_exporter| store01
+  imap01 -->|143/993 imap| store01
+  imap01 -->|25025 lmtp| store01
+  backup -->|873 rsync| store01
+  bastion -->|22 ssh| webfront
+  monitor -->|9100 node_exporter| webfront
+  INTERNET -->|80 http| webfront
+  INTERNET -->|443 https| webfront
+  bastion -->|22 ssh| mx01
+  monitor -->|9100 node_exporter| mx01
+  INTERNET -->|25,465,587 smtp| mx01
+  bastion -->|22 ssh| smtp
+  monitor -->|9100 node_exporter| smtp
+  INTERNET -->|25,465,587 smtp| smtp
+  bastion -->|22 ssh| solr01
+  monitor -->|9100 node_exporter| solr01
+  store01 -->|8983 solr| solr01
+
+  %% Notes and styles
+  classDef nodeStyle fill:#f4f9ff,stroke:#2b4b6f,stroke-width:1px;
+  class main,backup,monitor,bastion,kube,worker01,mysqlox,replicaox,mysqlall,imap01,store01,webfront,mx01,smtp,solr01 nodeStyle;

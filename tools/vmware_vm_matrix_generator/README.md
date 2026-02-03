@@ -49,9 +49,9 @@ python3 tools/vmware_vm_matrix_generator/generate_from_tf.py
 # write YAML and JSON, top-down orientation and dark theme
 python3 tools/vmware_vm_matrix_generator/generate_from_tf.py --format both --orientation TD --theme dark
 
-# point to explicit tfvars file (positional arg 3). You can omit hosts/volumes to use defaults.
+# use the provided architecture.tfvars for your environment
 python3 tools/vmware_vm_matrix_generator/generate_from_tf.py \
-  30_vmware/hosts.tf 30_vmware/volumes.tf tools/vmware_vm_matrix_generator/example_architecture.tfvars --format both
+  30_vmware/hosts.tf 30_vmware/volumes.tf ../dimail-infra-template/env-vspheredev/architecture.tfvars --format both
 ```
 
 **Inventory structure notes**
