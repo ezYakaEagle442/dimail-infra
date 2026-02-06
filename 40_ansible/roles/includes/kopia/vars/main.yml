@@ -1,3 +1,4 @@
-kopia_cache_directory: "/var/kopia/{{ backup_username }}/{{ backup_task }}/cache"
-kopia_log_directory: "/var/kopia/{{ backup_username }}/{{ backup_task }}/log"
-kopia_config_path: "/var/kopia/{{ backup_username }}/{{ backup_task }}/repository.config"
+kopia_directory: "/var/kopia/{{ backup_username }}/{{ backup_task | default('snapshot_verify') }}"
+kopia_cache_directory: "{{ kopia_directory }}/cache"
+kopia_log_directory: "{{ kopia_directory }}/log"
+kopia_config_path: "{{ kopia_directory }}/repository.config"

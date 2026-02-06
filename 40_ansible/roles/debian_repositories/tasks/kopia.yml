@@ -1,13 +1,13 @@
-- name: Download repository certificate
+- name: Download Kopia repository certificate
   ansible.builtin.get_url:
     url: https://kopia.io/signing-key
     dest: /etc/apt/keyrings/kopia.asc
     mode: u=rw,g=r,o=r
     checksum: sha256:e01adf3b905ef41a1c0b81f28a41fd7daa6a6918c97506a726b0f896aa93555a
-  when: "'sql_master' in group_names or 'imap_store' in group_names or 'imap_front' in group_names"
+  check_mode: false
   tags: [imap, mariadb, system, repo]
 
-- name: Add repo using key from URL
+- name: Add Kopia repo using key from URL
   ansible.builtin.deb822_repository:
     name: kopia
     types: deb
@@ -16,5 +16,5 @@
     components: main
     architectures: amd64
     signed_by: /etc/apt/keyrings/kopia.asc
-  when: "'sql_master' in group_names or 'imap_store' in group_names or 'imap_front' in group_names"
+  check_mode: false
   tags: [imap, mariadb, system, repo]

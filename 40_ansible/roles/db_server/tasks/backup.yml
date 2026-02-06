@@ -67,6 +67,7 @@
     apply:
       tags: [mariadb]
   vars:
+    backup_features: [backup]
     backup_username: backup
     backup_task: sauvegarde_mariadb
     backup_directory: "{{ db_server_mariadb_backup_tmp_dir }}"
