@@ -1,0 +1,51 @@
+---
+- name: Install Perl
+  ansible.builtin.package:
+    name: perl
+    state: present
+  tags: [smtp, antiflood]
+
+- name: Create antiflood directory
+  ansible.builtin.file:
+    path: /etc/postfix/antiflood
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  tags: [smtp, antiflood]
+
+- name: Deploy `grep_last.pl` detector
+  ansible.builtin.copy:
+    src: "{{ role_path }}/files/etc/postfix/antiflood/grep_last.pl"
+    dest: /etc/postfix/antiflood/grep_last.pl
+    mode: '0755'
+    owner: root
+    group: root
+  tags: [smtp, antiflood]
+
+- name: Deploy `antiflood.pl` detector
+  ansible.builtin.copy:
+    src: "{{ role_path }}/files/etc/postfix/antiflood/antiflood.pl"
+    dest: /etc/postfix/antiflood/antiflood.pl
+    mode: '0755'
+    owner: root
+    group: root
+  tags: [smtp, antiflood]
+
+- name: Create bandetect directory
+  ansible.builtin.file:
+    path: /etc/postfix/bandetect
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  tags: [smtp, antiflood]
+
+- name: Deploy `bandetect.pl` detector
+  ansible.builtin.copy:
+    src: "{{ role_path }}/files/etc/postfix/bandetect/bandetect.pl"
+    dest: /etc/postfix/bandetect/bandetect.pl
+    mode: '0755'
+    owner: root
+    group: root
+  tags: [smtp, antiflood]
