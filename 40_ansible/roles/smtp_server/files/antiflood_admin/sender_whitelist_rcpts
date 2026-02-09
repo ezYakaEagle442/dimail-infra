@@ -1,0 +1,6 @@
+# Recipient whitelist
+# One recipient pattern per line. Lines starting with '#' are ignored.
+
+# Example recipients
+# postmaster@example.com
+# support@example.org

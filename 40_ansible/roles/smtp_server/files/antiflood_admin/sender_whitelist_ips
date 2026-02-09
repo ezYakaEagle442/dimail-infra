@@ -1,0 +1,6 @@
+# Sender whitelist (IPs)
+# One IP or CIDR per line. Lines starting with '#' are comments and ignored.
+
+# Example IPs
+# 203.0.113.5
+# 198.51.100.0/24

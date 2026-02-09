@@ -3,6 +3,7 @@
   ansible.builtin.include_tasks: "{{ item }}"
   loop:
     - packages.yml
+    - postfix_maps.yml
     - spamassassin.yml
     - clamav.yml
     - amavis.yml

@@ -8,6 +8,16 @@
     - prometheus.yml
   tags: [smtp, amavis, smtpdb, monitor]
 
+- name: Install bandetect when enabled
+  ansible.builtin.include_tasks: bandetect.yml
+  when: bandetect_enabled | bool
+  tags: [smtp, bandetect]
+
+- name: Install antiflood when enabled
+  ansible.builtin.include_tasks: antiflood.yml
+  when: antiflood_enabled | bool
+  tags: [smtp, antiflood]
+
 - name: Install and configure OpenDKIM, when 'smtp' role
   when: "'smtp' in group_names"
   ansible.builtin.include_tasks: "{{ item }}"

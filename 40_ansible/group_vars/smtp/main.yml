@@ -2,3 +2,27 @@ smtp_sql_master: "{{ smtp_sql | get_sql_master }}"
 smtp_sql_slave: "{{ smtp_sql | get_sql_slave }}"
 smtp_sql_slave_port: "{{ hostvars[smtp_sql_slave].backup_sql_ports[smtp_sql_master] if smtp_sql_slave != smtp_sql_master else 3306 }}"
 smtp_all_sql_servers: "{{ all_sql_servers[smtp_sql_master] }}"
+
+# Optional bandetect overrides (leave commented or set to customize)
+# Enable via global features: set `use_bandetect: true` in dimail-infra-template/group_vars/mecol/features.yml
+# Or enable per-host by setting `bandetect_enabled: true` here.
+# bandetect_enabled: true
+
+# Address to receive bandetect alerts (override as needed)
+# Default: use domain part of `tech_domain` (e.g. tech.centraleparissaclay.fr -> centraleparissaclay.fr)
+bandetect_alert_to: "postmaster@{{ (tech_domain | default(host_domain | default('localhost'))) | regex_replace('^[^.]+\\.(.*)$','\\1') }}"
+# Address used as From for alert mails
+bandetect_alert_from: "submission-noreply@{{ (tech_domain | default(host_domain | default('localhost'))) | regex_replace('^[^.]+\\.(.*)$','\\1') }}"
+# Location short name used in template for SMTP relay selection
+bandetect_location: localhost
+
+# Optional antiflood overrides (leave commented or set to customize)
+# Enable via global features: set `use_antiflood: true` in dimail-infra-template/group_vars/mecol/features.yml
+# Or enable per-host by setting `antiflood_enabled: true` here.
+# antiflood_enabled: true
+
+# When using the mail_filter role (SpamAssassin/amavis) we prefer a Postfix access
+# map. Set the map file used by the antiflood wrapper to the Postfix sender_access
+# db so entries are written to the proper place and `postmap` + Postfix reload
+# will be triggered by the mail_filter role handlers.
+antiflood_map_file: "/etc/postfix/sender_access"

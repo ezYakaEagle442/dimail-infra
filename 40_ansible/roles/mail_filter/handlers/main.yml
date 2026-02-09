@@ -10,3 +10,15 @@
     name: amavis
     state: restarted
     enabled: true
+
+- name: Reload postfix
+  ansible.builtin.service:
+    name: postfix
+    state: reloaded
+    enabled: true
+
+- name: Restart Rspamd
+  ansible.builtin.service:
+    name: rspamd
+    state: restarted
+    enabled: true

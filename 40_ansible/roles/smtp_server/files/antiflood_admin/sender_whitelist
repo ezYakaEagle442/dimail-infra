@@ -1,0 +1,10 @@
+# Sender whitelist
+# Add one sender per line. Lines starting with '#' are comments and ignored.
+# Example entries below.
+
+# Individual senders (exact match)
+# good.sender@example.com
+# trusted@example.org
+
+# Domain-wide entries (optional)
+# @example.net

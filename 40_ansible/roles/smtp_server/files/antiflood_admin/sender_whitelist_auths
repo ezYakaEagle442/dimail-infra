@@ -1,0 +1,6 @@
+# Sender whitelist (authenticated identities)
+# One authenticated identity per line (SASL username or canonical id). Comments start with '#'.
+
+# Example authenticated identities
+# user1@example.com
+# service_account@internal
