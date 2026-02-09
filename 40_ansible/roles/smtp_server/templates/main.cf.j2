@@ -12,7 +12,7 @@ myhostname = smtp.{{ tech_domain.name }}
 # Used as helo in SMTP (default for smtp_helo_name)
 # Used as default transport (local_transport default to local:$myhostname)
 # Used as default for milter_macro_daemon_name
-# 
+#
 mydestination = devnull
 mynetworks = 127.0.0.0/8 [::ffff:127.0.0.0]/104 [::1]/128
 
@@ -59,7 +59,7 @@ smtp_tls_session_cache_database = btree:${data_directory}/smtp_scache
 smtpd_relay_restrictions = permit_mynetworks {% if 'smtp' in group_names %}permit_sasl_authenticated {% endif %}defer_unauth_destination
 alias_maps = hash:/etc/aliases
 alias_database = hash:/etc/aliases
-relayhost =
+relayhost = {{ postfix_global_relayhost | default('') }}
 mailbox_size_limit = 0
 recipient_delimiter = +
 inet_interfaces = all
@@ -130,7 +130,7 @@ message_size_limit = 20000000
 # Si je suis smtp : je suis émetteur du mail, je suis dans le SPF, pas besoin de SRS
 # Si je suis mx : je peux renvoyer un mail dont je ne sis pas à l'origine pour un alias,
 # j'ai alors besoin du SRS.
-# 
+#
 # Apply Sender Rewriting Scheme
 # Required to avoid conflicts between alias and SPF
 # cf. https://github.com/roehling/postsrsd#configuration
