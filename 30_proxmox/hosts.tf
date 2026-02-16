@@ -17,6 +17,8 @@ locals {
       memory = 8192
     },
   }
+
+  userdata = local.common_userdata
 }
 
 resource "proxmox_virtual_environment_vm" "debian_vm" {
@@ -77,17 +79,7 @@ resource "proxmox_virtual_environment_file" "cloudinit" {
 
   source_raw {
     file_name = "${each.key}.cloud-config.yaml" # The name of the snippet file
-    data      = <<-EOF
-        #cloud-config
-        ssh_pwauth: false # disable password authentication
-        disable_root: true # disable root login
-        hostname: "${each.key}"
-        fqdn: "${each.key}.${var.host_domain}"
-        prefer_fqdn_over_hostname: true
-        ssh_authorized_keys:%{for name, ssh_public_key in local.ssh_authorized_keys}
-           - ${ssh_public_key}
-        %{endfor}
-        EOF
+    data      = local.cloudinit_userdata[each.key]
   }
 }
 
