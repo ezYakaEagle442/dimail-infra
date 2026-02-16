@@ -3,6 +3,7 @@ New in v0.0.9:
   * Change: recommended version for dimail-api: v0.6.0
   * Fix: update the process limits for dovecot
   * New: postfix_global_relayhost variable enable relayhost in postfix smtp and mx configuration
+  * Fix: override opendkim startup dependencies
 
 New in v0.0.8:
   * Change: recommended version for dimail-api: v0.5.3

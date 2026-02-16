@@ -36,3 +36,24 @@
     owner: root
     group: root
   tags: [dkim]
+
+- name: Create folder /etc/systemd/system/opendkim.service.d/
+  ansible.builtin.file:
+    path: /etc/systemd/system/opendkim.service.d/
+    state: directory
+    mode: u=rwx,g=rx,o=rx
+    owner: root
+    group: root
+  tags: [dkim]
+
+- name: Override opendkim startup dependencies
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/opendkim.service.d/override.conf
+    content: |
+      [Unit]
+      After=mariadb.service
+      Requires=mariadb.service
+    owner: root
+    group: root
+    mode: u=rw,g=r,o=r
+  tags: [dkim]
