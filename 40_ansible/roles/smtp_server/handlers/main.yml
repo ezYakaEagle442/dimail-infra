@@ -23,6 +23,7 @@
   ansible.builtin.command: postmap -o -F /etc/postfix/certs-global
   register: postmap_certs_global
   changed_when: postmap_certs_global.rc == 0
+  failed_when: false
   notify:
     - Reload postfix
 
