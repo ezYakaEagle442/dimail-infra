@@ -33,6 +33,42 @@
     db_servers: "{{ smtp_all_sql_servers }}"
   tags: [smtp, dkim]
 
+# The needed keys are in local assets on the ansible host.
+- name: Find dkim keys for testing and system domains
+  ansible.builtin.find:
+    path: "{{ assets_path }}dkim_keys"
+    recurse: no
+    pattern: "(testing|system).{{ host_domain.name }}_.*.key"
+    use_regex: true
+  tags: [smtp, dkim]
+  register: dkim_keys
+  become: false
+  delegate_to: localhost
+
+- name: Init dkim_domains list 
+  ansible.builtin.set_fact:
+    dkim_domains: []
+  tags: [smtp, dkim]
+
+- name: Populate dkim_domains
+  ansible.builtin.set_fact:
+    dkim_domains:
+      - "{{ dkim_domains | flatten }}"
+      - name: "{{ dkim_file.path | regex_search('.*/(.*)_(.*)\\.key', '\\1') | first }}"
+        dkim_selector: "{{ dkim_file.path | regex_search('.*/(.*)_(.*)\\.key', '\\2') | first }}"
+        dkim_private_key_file: "{{ dkim_file.path }}"
+        dkim_public_key_file: "{{ dkim_file.path | regex_replace('.key$', '.txt') }}"
+  loop: "{{ dkim_keys.files }}"
+  loop_control:
+    label: "{{ dkim_file.path }}"
+    loop_var: dkim_file
+  tags: [smtp, dkim]
+
+- name: Flatten the list of dkim domains 
+  ansible.builtin.set_fact:
+    dkim_domains: "{{ dkim_domains | flatten }}"
+  tags: [smtp, dkim]
+
 # The 'need_query' is a query that does return a single line with a single column named
 # 'update_needed' which must be a boolean.
 # Enjoy SQL :)
@@ -70,7 +106,7 @@
           WHERE name = '{{ dkim_domain.name }}' AND public = '{{ lookup("ansible.builtin.file", dkim_domain.dkim_public_key_file) }}'
         update_query: >
           UPDATE domains SET public = '{{ lookup("ansible.builtin.file", dkim_domain.dkim_public_key_file) }}' WHERE name = '{{ dkim_domain.name }}'
-  with_items: "{{ mail_domains | selectattr('features', 'contains', 'mailbox') }}"
+  with_items: "{{ dkim_domains }}"
   loop_control:
     loop_var: dkim_domain
     label: "{{ dkim_domain.name }}"
