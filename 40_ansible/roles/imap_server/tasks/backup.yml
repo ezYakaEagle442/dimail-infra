@@ -43,7 +43,5 @@
     backup_ignore:
       - "/lost+found"
       - "/transferts"
-      - "**/maildirfolder"
-      - "**/dovecot-uidvalidity.*"
       - "# un commentaire pour rigoler un peu"
   tags: [imap]
