@@ -37,9 +37,13 @@
     loop_var: repo
   tags: [system, repo, ox, oxinit, imap, solr, webfront, kube, kubectl, mariadb]
 
-- name: Install basic tools
+- name: Run the equivalent of "apt-get update" as a separate step
   ansible.builtin.apt:
     update_cache: true
+  tags: [always]
+
+- name: Install basic tools
+  ansible.builtin.apt:
     package:
       - cron
       - gnupg2
@@ -50,7 +54,6 @@
       - prometheus-node-exporter
       - acl
     state: latest
-    cache_valid_time: 600 # = 10 minutes
   tags: [repo, system]
 
 ## Could be usefull some day
