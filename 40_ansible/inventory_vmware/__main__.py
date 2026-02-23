@@ -111,8 +111,24 @@ def build_inventory(resource_pool="resource"):
         print("Available resource pools:", list_resource_pools(content), file=sys.stderr)
         raise Exception("Resource pool introuvable")
 
+    # Load features from authoritative features.yml for mecol group
+    import yaml
+    features_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../dimail-infra-template/group_vars/mecol/features.yml'))
+    with open(features_path, 'r') as f:
+        features_data = yaml.safe_load(f)
+
     for group in ["mecol", os.environ["DIMAIL_HOSTING"], os.environ["DIMAIL_ENV"]]:
         inventory.inventory[group] = {"hosts": hosts}
+        if group == "mecol":
+            # Inject features as group var (flatten one level)
+            inventory.inventory[group]["vars"] = features_data["features"]
+
+    # After all hostvars are built, inject features as hostvar for all mecol hosts
+    mecol_hosts = inventory.inventory.get("mecol", {}).get("hosts", [])
+    for host in mecol_hosts:
+        if host not in inventory.inventory["_meta"]["hostvars"]:
+            inventory.inventory["_meta"]["hostvars"][host] = {}
+        inventory.inventory["_meta"]["hostvars"][host]["features"] = features_data["features"]
 
     # --- Setup vsphere_client once per inventory build ---
     session = requests.session()

@@ -10,3 +10,11 @@ ${a.subdomain}.${tech_domain}. IN A ${a.ipv4}
 %{ if spf != "" }
 _spf.${tech_domain}. IN TXT ${spf}
 %{ endif }
+
+%{ if external_mx != "" }
+@ IN MX ${external_mx_prio} ${external_mx}.
+%{ endif }
+
+%{ if dmarc_mail != "" && dmarc_policy != "" }
+_dmarc.${tech_domain}. IN TXT "v=DMARC1;p=${dmarc_policy};rua=mailto:${dmarc_mail};ruf=mailto:${dmarc_mail};"
+%{ endif }

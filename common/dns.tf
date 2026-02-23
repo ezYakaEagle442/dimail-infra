@@ -82,9 +82,15 @@ locals {
 
   spf_ips = concat(
     var.foreign_spf_ips,
-    [for server_name in local.servers_by_role["smtp"] :
-      local.server_public_ip[server_name]
-  ])
-  spf_record = "\"v=spf1 ${join(" ", [for ip in local.spf_ips : "ip4:${ip}"])} -all\""
+    [for server_name in local.servers_by_role["smtp"] : local.server_public_ip[server_name]]
+  )
+
+  # Tech SPF should include optional `postfix_global_out_spf` when set.
+  spf_ips_tech = concat(
+    local.spf_ips,
+    (try(var.postfix_global_out_spf, "") != "" ? [try(var.postfix_global_out_spf, "")] : [])
+  )
+
+  spf_record = "\"v=spf1 ${join(" ", [for ip in local.spf_ips_tech : "ip4:${ip}"])} -all\""
 
 }
