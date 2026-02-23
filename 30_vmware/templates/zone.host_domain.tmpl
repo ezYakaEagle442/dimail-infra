@@ -24,6 +24,14 @@ ${item.subdomain}.${host_domain}. IN CNAME ${item.target}
 @ IN MX 10 mx.${tech_domain}.
 @ IN TXT "v=spf1 include:_spf.${tech_domain} -all"
 
+%{ if external_mx != "" }
+@ IN MX ${external_mx_prio} ${external_mx}.
+%{ endif }
+
+%{ if dmarc_mail != "" && dmarc_policy != "" }
+_dmarc.${host_domain}. IN TXT "v=DMARC1;p=${dmarc_policy};rua=mailto:${dmarc_mail};ruf=mailto:${dmarc_mail};"
+%{ endif }
+
 %{ if dkim_testing != "" }
 ${dkim_selector}._domainkey.testing.${host_domain}. IN TXT ${dkim_testing}
 %{ endif }
@@ -35,6 +43,14 @@ ${item.subdomain}.${host_domain}. IN CNAME ${item.target}
 
 system.${host_domain}. IN MX 10 mx.${tech_domain}.
 system.${host_domain}. IN TXT "v=spf1 include:_spf.${tech_domain} -all"
+
+%{ if external_mx != "" }
+system.${host_domain}. IN MX ${external_mx_prio} ${external_mx}.
+%{ endif }
+
+%{ if dmarc_mail != "" && dmarc_policy != "" }
+_dmarc.system.${host_domain}. IN TXT "v=DMARC1;p=${dmarc_policy};rua=mailto:${dmarc_mail};ruf=mailto:${dmarc_mail};"
+%{ endif }
 
 %{ if dkim_system != "" }
 ${dkim_selector}._domainkey.system.${host_domain}. IN TXT ${dkim_system}

@@ -1,3 +1,9 @@
+// Declared here so the root module accepts an optional SPF IP from var-files
+variable "postfix_global_out_spf" {
+  description = "Optional global SPF IP to append to _spf.tech (e.g. 138.195.193.100)"
+  type        = string
+  default     = ""
+}
 variable "datacenter" { type = string }
 variable "datastore" { type = string }
 variable "folder" { type = string }
@@ -78,3 +84,33 @@ variable "gandi_personal_access_token" {
 #  description = "Password for the ansible user"
 #  type        = string
 #}
+
+variable "keep_hosts_together" {
+	description = "If true, create a DRS affinity rule that keeps all VMs together on the same host"
+	type        = bool
+	default     = false
+}
+
+variable "external_in_mx" {
+	description = "External MX host for inbound mail (FQDN without trailing dot). Empty = none."
+	type        = string
+	default     = ""
+}
+
+variable "external_in_mx_prio" {
+	description = "Priority for the external MX record (as a string, e.g. \"5\")."
+	type        = string
+	default     = "10"
+}
+
+variable "dmarc_record_mail" {
+	description = "Email address to receive DMARC reports (eg. postmaster@domain). Empty = no DMARC record."
+	type        = string
+	default     = ""
+}
+
+variable "dmarc_record_policy" {
+	description = "DMARC policy (eg. none, quarantine, reject). Empty = no DMARC record."
+	type        = string
+	default     = ""
+}

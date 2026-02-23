@@ -105,6 +105,10 @@ resource "local_file" "zone_host_domain" {
     dkim_system  = local.dkim_system
     tech_domain  = var.tech_domain
     dkim_selector = var.dkim_selector
+    external_mx = var.external_in_mx
+    external_mx_prio = var.external_in_mx_prio
+    dmarc_mail = var.dmarc_record_mail
+    dmarc_policy = var.dmarc_record_policy
   })
 }
 
@@ -116,6 +120,10 @@ resource "local_file" "zone_tech_domain" {
     serial      = local.dns_serial
     records     = local.dns_a_records_for_tech_domain_filtered
     spf         = local.spf_record
+    external_mx = var.external_in_mx
+    external_mx_prio = var.external_in_mx_prio
+    dmarc_mail = var.dmarc_record_mail
+    dmarc_policy = var.dmarc_record_policy
   })
 }
 
@@ -193,6 +201,46 @@ resource "gandi_livedns_record" "tech_spf" {
   values = [local.spf_record]
 }
 
+resource "gandi_livedns_record" "external_mx_host" {
+  count = local.gandi_enabled && var.external_in_mx != "" ? 1 : 0
+
+  zone   = data.gandi_domain.host[0].id
+  name   = local.host_zone_prefix != "" ? "${local.host_zone_prefix}" : "@"
+  type   = "MX"
+  ttl    = var.ttl
+  values = ["${var.external_in_mx_prio} ${var.external_in_mx}."]
+}
+
+resource "gandi_livedns_record" "external_mx_tech" {
+  count = local.gandi_enabled && var.external_in_mx != "" ? 1 : 0
+
+  zone   = data.gandi_domain.tech[0].id
+  name   = local.tech_zone_prefix != "" ? "${local.tech_zone_prefix}" : "@"
+  type   = "MX"
+  ttl    = var.ttl
+  values = ["${var.external_in_mx_prio} ${var.external_in_mx}."]
+}
+
+resource "gandi_livedns_record" "dmarc_host" {
+  count = local.gandi_enabled && var.dmarc_record_mail != "" && var.dmarc_record_policy != "" ? 1 : 0
+
+  zone   = data.gandi_domain.host[0].id
+  name   = local.host_zone_prefix != "" ? "_dmarc.${local.host_zone_prefix}" : "_dmarc"
+  type   = "TXT"
+  ttl    = var.ttl
+  values = ["\"v=DMARC1;p=${var.dmarc_record_policy};rua=mailto:${var.dmarc_record_mail};ruf=mailto:${var.dmarc_record_mail};\""]
+}
+
+resource "gandi_livedns_record" "dmarc_tech" {
+  count = local.gandi_enabled && var.dmarc_record_mail != "" && var.dmarc_record_policy != "" ? 1 : 0
+
+  zone   = data.gandi_domain.tech[0].id
+  name   = local.tech_zone_prefix != "" ? "_dmarc.${local.tech_zone_prefix}" : "_dmarc"
+  type   = "TXT"
+  ttl    = var.ttl
+  values = ["\"v=DMARC1;p=${var.dmarc_record_policy};rua=mailto:${var.dmarc_record_mail};ruf=mailto:${var.dmarc_record_mail};\""]
+}
+
 
 # Client-facing records (testing.<host_domain>)
 resource "gandi_livedns_record" "as_a_client_cname" {
@@ -212,7 +260,7 @@ resource "gandi_livedns_record" "as_a_client_mx" {
   name   = local.host_zone_prefix != "" ? "testing.${local.host_zone_prefix}" : "testing"
   type   = "MX"
   ttl    = var.ttl
-  values = ["10 mx.${var.tech_domain}."]
+  values = var.external_in_mx != "" ? ["10 mx.${var.tech_domain}.", "${var.external_in_mx_prio} ${var.external_in_mx}."] : ["10 mx.${var.tech_domain}."]
 }
 
 resource "gandi_livedns_record" "as_a_client_spf" {
@@ -253,7 +301,7 @@ resource "gandi_livedns_record" "system_mx" {
   name   = local.host_zone_prefix != "" ? "system.${local.host_zone_prefix}" : "system"
   type   = "MX"
   ttl    = var.ttl
-  values = ["10 mx.${var.tech_domain}."]
+  values = var.external_in_mx != "" ? ["10 mx.${var.tech_domain}.", "${var.external_in_mx_prio} ${var.external_in_mx}."] : ["10 mx.${var.tech_domain}."]
 }
 
 resource "gandi_livedns_record" "system_spf" {
