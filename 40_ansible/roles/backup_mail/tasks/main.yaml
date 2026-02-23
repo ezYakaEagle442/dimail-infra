@@ -84,3 +84,15 @@
   with_items: "{{ backup_mail_src }}"
   loop_control:
     loop_var: imap_server
+
+- name: Periodicaly verify kopia snapshot
+  when: features.use_kopia_for_backup
+  ansible.builtin.include_role:
+    name: includes/kopia
+    apply:
+      tags: [imap]
+  vars:
+    backup_username: "backup"
+    backup_features: ['verify']
+  tags: [imap]
+

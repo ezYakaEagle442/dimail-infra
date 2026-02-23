@@ -37,6 +37,7 @@
     backup_username: dovenull
     backup_task: sauvegarde_des_mails
     backup_directory: /var/mail
+    backup_features: ['backup']
     backup_minute: "3"
     backup_hour: "7,20"
     backup_ignore:

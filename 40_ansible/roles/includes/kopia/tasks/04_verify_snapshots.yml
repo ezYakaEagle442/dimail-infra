@@ -1,0 +1,18 @@
+---
+- name: Install the kopia verify script
+  ansible.builtin.template:
+    src: kopia-verify.sh.j2
+    dest: "/usr/bin/kopia-verify.sh"
+    owner: root
+    group: root
+    mode: u=rwx,g=rx,o=rx
+
+- name: Configure cron Kopia to verify snapshots
+  ansible.builtin.cron:
+    cron_file: "kopia_snapshot_verification"
+    user: "{{ backup_username }}"
+    name: "kopia verify snapshot"
+#    weekday: SAT
+    minute: "{{ backup_minute | default(33) }}"
+    hour: "{{ backup_hour | default(22) }}"
+    job: "/usr/bin/kopia-verify.sh 3"

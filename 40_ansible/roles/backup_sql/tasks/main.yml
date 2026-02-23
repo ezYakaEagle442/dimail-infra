@@ -161,3 +161,15 @@
   tags: [monitor, monitordb]
   notify:
     - Reload nagios
+
+- name: Periodicaly verify kopia snapshot
+  when: features.use_kopia_for_backup
+  ansible.builtin.include_role:
+    name: includes/kopia
+    apply:
+      tags: [mariadb, replica]
+  vars:
+    backup_username: "backup"
+    backup_features: ['verify']
+  tags: [mariadb, replica]
+

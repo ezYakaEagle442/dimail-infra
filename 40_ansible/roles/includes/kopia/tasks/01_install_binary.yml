@@ -19,11 +19,3 @@
     - "{{ kopia_cache_directory }}"
     - "{{ kopia_log_directory }}"
 
-- name: Install the kopia backup script
-  ansible.builtin.template:
-    src: kopia-backup.sh.j2
-    dest: /usr/bin/kopia-backup.sh
-    owner: root
-    group: root
-    mode: u=rwx,g=rx,o=rx
-

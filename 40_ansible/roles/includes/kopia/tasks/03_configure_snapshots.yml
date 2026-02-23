@@ -1,4 +1,21 @@
 ---
+- name: Vérifie que les variables nécessaires sont bien définies
+  ansible.builtin.assert:
+    that:
+      - backup_directory is defined
+      - backup_directory | length > 0 
+      - backup_task is defined
+      - backup_task | length > 0
+    fail_msg: "Les variables nécessaires ne sont pas renseignées"
+
+- name: Install the kopia backup script
+  ansible.builtin.template:
+    src: kopia-backup.sh.j2
+    dest: /usr/bin/kopia-backup.sh
+    owner: root
+    group: root
+    mode: u=rwx,g=rx,o=rx
+
 - name: Configure Kopia ignore files
   when: backup_ignore is defined and backup_ignore | length > 0
   ansible.builtin.copy:
@@ -11,7 +28,7 @@
       {{ file }}
       {% endfor %}
 
-- name: Configure cron Kopia to backup /var/mail directory
+- name: Configure cron Kopia to backup '{{ backup_directory }}'
   ansible.builtin.cron:
     cron_file: "kopia_{{ backup_task }}"
     user: "{{ backup_username }}"

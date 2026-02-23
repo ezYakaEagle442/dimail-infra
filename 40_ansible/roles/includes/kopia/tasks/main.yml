@@ -7,17 +7,24 @@
         that:
           - backup_username is defined
           - backup_username | length > 0
-          - backup_task is defined
-          - backup_task | length > 0
-          - backup_directory is defined
-          - backup_directory | length > 0
-        fail_msg: "Les variables nécessaires ne sont pas renseignées"
+          - backup_features is defined
+          - backup_features is iterable
+          - backup_features is not string
+          - (backup_features | difference(['backup','verify']) | length) == 0
+          - (backup_features | intersect(['backup','verify']) | length) > 0
+        fail_msg: "Les variables nécessaires ne sont pas renseignées correctement"
 
     - name: Installe Kopia
       ansible.builtin.include_tasks: 01_install_binary.yml
 
     - name: Configure Kopia S3 repository
+      when: "'backup' in backup_features"
       ansible.builtin.include_tasks: 02_configure_s3_repository.yml
 
     - name: Configure Kopia snapshots
+      when: "'backup' in backup_features"
       ansible.builtin.include_tasks: 03_configure_snapshots.yml
+
+    - name: Configure Kopia verification
+      when: "'verify' in backup_features"
+      ansible.builtin.include_tasks: 04_verify_snapshots.yml
