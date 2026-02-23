@@ -8,7 +8,11 @@
           - backup_username is defined
           - backup_username | length > 0
           - backup_features is defined
-        fail_msg: "Les variables nécessaires ne sont pas renseignées"
+          - backup_features is iterable
+          - backup_features is not string
+          - (backup_features | difference(['backup','verify']) | length) == 0
+          - (backup_features | intersect(['backup','verify']) | length) > 0
+        fail_msg: "Les variables nécessaires ne sont pas renseignées correctement"
 
     - name: Installe Kopia
       ansible.builtin.include_tasks: 01_install_binary.yml
