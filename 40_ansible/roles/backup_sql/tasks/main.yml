@@ -169,7 +169,7 @@
     apply:
       tags: [mariadb, replica]
   vars:
-    backup_username: "{{ default_user }}"
+    backup_username: "backup"
     backup_features: ['verify']
   tags: [mariadb, replica]
 
