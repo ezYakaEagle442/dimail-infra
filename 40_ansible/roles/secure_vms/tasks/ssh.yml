@@ -11,6 +11,24 @@
   register: sshd_config_file
   tags: [security, system]
 
+- name: Install google_authenticator (bastion)
+  when: features.use_google_authenticator and 'bastion' in group_names
+  ansible.builtin.apt:
+    name: libpam-google-authenticator
+    state: present
+  tags: [security, system]
+
+- name: Configure PAM for google_authenticator (bastion)
+  ansible.builtin.template:
+    src: pam_sshd.j2
+    dest: /etc/pam.d/sshd
+    owner: root
+    group: root
+    mode: u=rw,g=r,o=r
+  when: features.use_google_authenticator and 'bastion' in group_names
+  notify: Restart sshd service
+  tags: [security, system]
+
 - block:
     - name: Check sshd_config file
       ansible.builtin.command:
