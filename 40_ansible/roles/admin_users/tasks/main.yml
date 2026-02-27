@@ -30,19 +30,14 @@
     loop_var: admin_user
   tags: [admin_users]
 
-- name: Configure google authenticator (bastion)
-  ansible.builtin.template:
-    src: google_authenticator.j2
-    dest: "/home/{{ admin_user }}/.google_authenticator"
-    owner: "{{ admin_user }}"
-    group: "{{ admin_user }}"
-    mode: u=r,g=,o=
-  when: features.use_google_authenticator and 'bastion' in group_names
+- name: Configure TOTP
+  ansible.builtin.include_tasks: totp_config.yml
   loop: "{{ admin_users | intersect(totp_keys.keys()) }}"
   loop_control:
     loop_var: admin_user
+  when: features.use_google_authenticator and 'bastion' in group_names
   tags: [admin_users]
-
+    
 - name: Check configured admin users
   ansible.builtin.command: "getent group admins"
   changed_when: false
