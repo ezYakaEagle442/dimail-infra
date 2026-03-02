@@ -2,12 +2,13 @@
 - name: Launch all tasks to secure VMs
   ansible.builtin.include_tasks: "{{ secure_vm_task }}"
   loop:
+    - sysctl.yml
     - ssh.yml
     - fail2ban.yml
     - remove_cloudinit.yml
   loop_control:
     loop_var: secure_vm_task
-  tags: [security, system]
+  tags: [security, system, sysctl]
 
 - name: Install auditbeat if features.use_auditbeat == true
   ansible.builtin.include_tasks: auditbeat.yml

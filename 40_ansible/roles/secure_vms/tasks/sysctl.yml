@@ -1,0 +1,31 @@
+- name: Configure some network sysctl values
+  ansible.posix.sysctl:
+    name: "{{ parameter.name }}"
+    value: "{{ parameter.value }}"
+    sysctl_set: true
+  loop:
+    - name: net.ipv6.conf.all.disable_ipv6
+      value: "1"
+    - name: net.ipv6.conf.default.disable_ipv6
+      value: "1"
+    - name: net.ipv4.conf.all.send_redirects
+      value: "0"
+    - name:  net.ipv4.conf.default.send_redirects
+      value: "0"
+    - name: net.ipv4.conf.all.accept_redirects
+      value: "0" 
+    - name: net.ipv4.conf.default.accept_redirects
+      value: "0"
+    - name: net.ipv4.conf.all.accept_source_route
+      value: "0"
+    - name: net.ipv4.conf.default.accept_source_route
+      value: "0"
+    - name: net.ipv4.conf.all.log_martians
+      value: "1"
+    - name: net.ipv4.conf.all.rp_filter
+      value: "1"
+    - name: net.ipv4.conf.default.rp_filter
+      value: "1"
+  loop_control:
+    loop_var: parameter
+  tags: [security, sysctl]

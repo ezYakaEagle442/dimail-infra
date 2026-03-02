@@ -46,15 +46,13 @@ http {
 	# Gzip Settings
 	##
 
-	gzip on;
-        server_tokens off;
+	gzip off; # confirm default value.
 
-	# gzip_vary on;
-	# gzip_proxied any;
-	# gzip_comp_level 6;
-	# gzip_buffers 16 8k;
-	# gzip_http_version 1.1;
-	# gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;
+        ##
+        # Hide nginx version in errors and logs
+        ##
+
+        server_tokens off;
 
 	##
 	# Virtual Host Configs
