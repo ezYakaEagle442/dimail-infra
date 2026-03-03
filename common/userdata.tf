@@ -16,7 +16,7 @@ locals {
 
   # userdata is left as local value to allow each implementation to add whatever is needed
   common_userdata = { for name, server in var.servers:
-    name => {
+    name => merge({
       hostname = name 
       fqdn = "${ name }.${ var.host_domain }"
       manage_etc_hosts = true
@@ -31,14 +31,61 @@ locals {
       }]
       ssh_pwauth = false
       disable_root = true
-      write_files = [{
+      write_files = flatten([{
         path = "/etc/sudoers.d/admins"
         permissions = "0440"
         content = "%admins ALL=(ALL) NOPASSWD:ALL"
-      }]
-      runcmd = [ for username in sort(keys(local.ssh_authorized_keys)): 
-	"usermod -aG admins ${username}"
-      ]
-    }
+      }, local.wireguard_python_server[name]])
+      runcmd = flatten([[ 
+        for username in sort(keys(local.ssh_authorized_keys)): 
+	        "usermod -aG admins ${username}"
+      ], local.wireguard_cmds[name]])
+    }, contains(keys(local.wireguard_servers), name) ? {
+      packages = ["wireguard"] 
+    } : {})
+  }
+
+  wireguard_cmds = {
+    for name, server in var.servers:
+      name => contains(keys(local.wireguard_servers), name) ? flatten([
+        "wg genkey | tee /etc/wireguard/private.key | wg pubkey > /etc/wireguard/public.key",
+        "chmod 600 /etc/wireguard/private.key",
+        "python3 /tmp/pubkey-server.py &",
+        "ip link add dev wg0 type wireguard",
+        "ip address add dev wg0 10.199.0.1/24",
+        "wg set wg0 private-key /etc/wireguard/private.key",
+        "wg set wg0 listen-port 51820", 
+        [ for user, detail in var.wireguard_users: 
+          "wg set wg0 peer ${detail.public_key} allowed-ips ${detail.allowed_ips}"
+        ],
+        "ip link set up dev wg0"
+      ]) : []
+  }
+
+  wireguard_python_server = {
+    for name, server in var.servers:
+      name => contains(keys(local.wireguard_servers), name) ? [{
+        content = file("../common/pubkey-server.py")
+        path = "/tmp/pubkey-server.py"
+        owner = "root:root"
+        permissions = "0600"
+      }] : []
+  }
+
+  wireguard_servers = merge([
+    for name, server in var.servers: 
+    contains(server.roles, "wireguard") ? {"${name}": server}  : {}
+  ]...)
+
+}
+
+data "http" "wireguard_pubkey" {
+  for_each = local.wireguard_servers
+  url = "http://${local.server_public_ip[each.key]}:8080"
+
+  retry {
+    attempts     = 20 
+    min_delay_ms = 10000
+    max_delay_ms = 10000
   }
 }
