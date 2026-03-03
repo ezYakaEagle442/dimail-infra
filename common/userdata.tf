@@ -58,7 +58,9 @@ locals {
         [ for user, detail in var.wireguard_users: 
           "wg set wg0 peer ${detail.public_key} allowed-ips ${detail.allowed_ips}"
         ],
-        "ip link set up dev wg0"
+        "ip link set up dev wg0",
+        "echo 1 > /proc/sys/net/ipv4/ip_forward",
+        "iptables -t nat -A POSTROUTING -s 10.199.0.0/24 -p tcp --dport 22 -j MASQUERADE",
       ]) : []
   }
 
