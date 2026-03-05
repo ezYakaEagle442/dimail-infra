@@ -9,6 +9,8 @@ They produce an effect on:
 Every role affected to an instance sets an ansible group containing it.
 Roles also come with some constraints (configuration etc.)
 
+- **bastion**: ssh bastion instances, listen 0.0.0.0 when no `wireguard` role present in architecture
+- **wireguard**: wireguard servers, when present ssh bastions only listen these instances
 - **mecol**: every instance of the platform
 - **monitor**: mandatory, must contain 1 instance
 - **cert_manager**: ssl certificates production
