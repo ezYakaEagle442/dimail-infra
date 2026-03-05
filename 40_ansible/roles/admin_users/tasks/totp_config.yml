@@ -7,6 +7,11 @@
   failed_when: false
   tags: [admin_users]
 
+- name:
+  ansible.builtin.debug:
+    var: totp_key
+  tags: [admin_users]
+
 - name: Configure google authenticator (bastion)
   ansible.builtin.template:
     src: google_authenticator.j2
@@ -14,5 +19,5 @@
     owner: "{{ admin_user }}"
     group: "{{ admin_user }}"
     mode: u=r,g=,o=
-  when: totp_key.changed
+  when: totp_key.changed or 'rc' in totp_key.keys()
   tags: [admin_users]
