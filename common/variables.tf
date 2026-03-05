@@ -275,12 +275,15 @@ variable "dkim_selector" {
   default = "ox2024"
 }
 
-variable "wireguard_users" {
-  description = "list of wireguard keys to enable on bastion hosts, leave empty to disable wireguard"
-  type = map(object({
-    allowed_ips = string
-    public_key  = string
-  }))
+variable "wireguard" {
+  description = "wireguard keys to enable on bastion hosts, leave empty to disable wireguard"
+  type = object({
+    server = optional(string)
+    users = optional(map(object({
+      allowed_ips = string
+      public_key  = string
+    })))
+  })
   default = {}
 }
 

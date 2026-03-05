@@ -1,0 +1,12 @@
+[Interface]
+ListenPort = 51820
+Address = ${wg_server}
+SaveConfig = true
+%{ for name in bastion_names }
+PreUp = iptables -t nat -A POSTROUTING -s ${wg_subnet} -p tcp -d ${name} --dport 22 -j MASQUERADE
+%{ endfor ~}
+PreUp = iptables -t filter -A INPUT -s ${wg_subnet} -d ${wg_subnet} -p tcp --dport 22 -j REJECT
+%{ for name in bastion_names }
+PostDown = iptables -t nat -D POSTROUTING -s ${wg_subnet} -p tcp -d ${name} --dport 22 -j MASQUERADE
+%{ endfor }
+PostDown = iptables -t filter -D INPUT -s ${wg_subnet} -d ${wg_subnet} -p tcp --dport 22 -j REJECT

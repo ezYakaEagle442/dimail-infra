@@ -10,14 +10,14 @@ locals {
   cloudinit_userdata = { for name, server in var.servers:
     name => <<-EOT
       #cloud-config
-      ${yamlencode(local.userdata[name])} 
+      ${yamlencode(local.userdata[name])}
     EOT
   }
 
   # userdata is left as local value to allow each implementation to add whatever is needed
   common_userdata = { for name, server in var.servers:
     name => merge({
-      hostname = name 
+      hostname = name
       fqdn = "${ name }.${ var.host_domain }"
       manage_etc_hosts = true
       groups = [ "admins" ]
@@ -36,12 +36,12 @@ locals {
         permissions = "0440"
         content = "%admins ALL=(ALL) NOPASSWD:ALL"
       }, local.wireguard_static_files[name]])
-      runcmd = flatten([[ 
-        for username in sort(keys(local.ssh_authorized_keys)): 
+      runcmd = flatten([[
+        for username in sort(keys(local.ssh_authorized_keys)):
 	        "usermod -aG admins ${username}"
       ], local.wireguard_cmds[name]])
     }, contains(keys(local.wireguard_servers), name) ? {
-      packages = ["wireguard"] 
+      packages = ["wireguard"]
     } : {})
   }
 
@@ -55,17 +55,27 @@ locals {
         "systemctl enable wg-quick@wg0",
         "systemctl start wg-quick@wg0",
         "wg set wg0 private-key /etc/wireguard/private.key",
-        [ for user, detail in var.wireguard_users: 
+        [ for user, detail in var.wireguard.users:
           "wg set wg0 peer ${detail.public_key} allowed-ips ${detail.allowed_ips}"
         ],
         "wg-quick save wg0",
       ]) : []
   }
 
+  wireguard_servers = merge([
+    for name, server in var.servers:
+    contains(server.roles, "wireguard") ? {"${name}": server}  : {}
+  ]...)
+
+  bastion_names = flatten([
+    for name, server in var.servers:
+    contains(server.roles, "bastion") ? ["${name}.priv.${var.host_domain}" ] : []
+  ])
+
   wireguard_static_files = {
     for name, server in var.servers:
       name => contains(keys(local.wireguard_servers), name) ? [{
-        content = file("../common/wireguard/pubkey-server.py")
+        content = file("${path.module}/../common/wireguard/pubkey-server.py")
         path = "/opt/pubkey-server.py"
         owner = "root:root"
         permissions = "0600"
@@ -75,23 +85,21 @@ locals {
         owner = "root:root"
         permissions = "0600"
       }, {
-        content = file("../common/wireguard/wg0.conf")
+        content = templatefile("${path.module}/../common/wireguard/wg0.conf.tftpl", {
+          bastion_names = local.bastion_names,
+          wg_subnet = cidrsubnet(var.wireguard.server, 0, 0),
+          wg_server = var.wireguard.server
+        })
         path = "/etc/wireguard/wg0.conf"
         owner = "root:root"
         permissions = "0600"
       }, {
-        content = file("../common/wireguard/rc.local")
+        content = file("${path.module}/../common/wireguard/rc.local")
         path = "/etc/rc.local"
         owner = "root:root"
         permissions = "0600"
       }] : []
   }
-
-  wireguard_servers = merge([
-    for name, server in var.servers: 
-    contains(server.roles, "wireguard") ? {"${name}": server}  : {}
-  ]...)
-
 }
 
 resource "random_password" "wg_api_password" {
