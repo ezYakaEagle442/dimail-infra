@@ -38,8 +38,9 @@ locals {
       { name = "smtp_read", proto = "tcp", from = "role:smtp", port = "3306-3326" },
     ],
     "bastion" = [
-      { name = "ssh", proto = "tcp", from = "0.0.0.0/0", port = "22" },
-      { name = "ssh_from_wg", proto = "tcp", from = "role:wireguard", port = "22" },
+      length(local.wireguard_servers) == 0 ? 
+      { name = "ssh", proto = "tcp", from = "0.0.0.0/0", port = "22" } : 
+      { name = "ssh_from_wg", proto = "tcp", from = "role:wireguard", port = "22" }
     ],
     "cert_manager" = [
       # Rsync pour copier les certificats, http(s) pour letsenscrypt
