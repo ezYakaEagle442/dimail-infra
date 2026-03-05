@@ -50,30 +50,38 @@ locals {
       name => contains(keys(local.wireguard_servers), name) ? flatten([
         "wg genkey | tee /etc/wireguard/private.key | wg pubkey > /etc/wireguard/public.key",
         "chmod 600 /etc/wireguard/private.key",
-        "python3 /opt/pubkey-server.py &",
-        "ip link add dev wg0 type wireguard",
-        "ip address add dev wg0 10.199.0.1/24",
+        "chmod +x /etc/rc.local",
+        "/etc/rc.local",
+        "systemctl enable wg-quick@wg0",
+        "systemctl start wg-quick@wg0",
         "wg set wg0 private-key /etc/wireguard/private.key",
-        "wg set wg0 listen-port 51820", 
         [ for user, detail in var.wireguard_users: 
           "wg set wg0 peer ${detail.public_key} allowed-ips ${detail.allowed_ips}"
         ],
-        "ip link set up dev wg0",
-        "echo 1 > /proc/sys/net/ipv4/ip_forward",
-        "iptables -t nat -A POSTROUTING -s 10.199.0.0/24 -p tcp --dport 22 -j MASQUERADE",
+        "wg-quick save wg0",
       ]) : []
   }
 
-  wireguard_python_server = {
+  wireguard_static_files = {
     for name, server in var.servers:
       name => contains(keys(local.wireguard_servers), name) ? [{
-        content = file("../common/pubkey-server.py")
+        content = file("../common/wireguard/pubkey-server.py")
         path = "/opt/pubkey-server.py"
         owner = "root:root"
         permissions = "0600"
       }, {
         content = "Password ${random_password.wg_api_password[name].result}"
         path = "/opt/pubkey-password"
+        owner = "root:root"
+        permissions = "0600"
+      }, {
+        content = file("../common/wireguard/wg0.conf")
+        path = "/etc/wireguard/wg0.conf"
+        owner = "root:root"
+        permissions = "0600"
+      }, {
+        content = file("../common/wireguard/rc.local")
+        path = "/etc/rc.local"
         owner = "root:root"
         permissions = "0600"
       }] : []
