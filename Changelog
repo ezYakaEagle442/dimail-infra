@@ -5,6 +5,7 @@ New in v0.0.9 (WIP):
   * New: postfix_global_relayhost variable enable relayhost in postfix smtp and mx configuration
   * Fix: override opendkim startup dependencies
   * Fix: insert dkim keys for system and testing domain from assets instead of declared client domains
+  * New: bastions now support wireguard connectivity
 
 New in v0.0.8:
   * Change: recommended version for dimail-api: v0.5.3
