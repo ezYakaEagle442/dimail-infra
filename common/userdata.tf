@@ -35,7 +35,7 @@ locals {
         path = "/etc/sudoers.d/admins"
         permissions = "0440"
         content = "%admins ALL=(ALL) NOPASSWD:ALL"
-      }, local.wireguard_python_server[name]])
+      }, local.wireguard_static_files[name]])
       runcmd = flatten([[ 
         for username in sort(keys(local.ssh_authorized_keys)): 
 	        "usermod -aG admins ${username}"
