@@ -64,3 +64,6 @@ vaultpasswd_file
 30_libvirt/ssh_key.pub
 
 assets/
+
+.ansible/**/*
+outputs/**/*

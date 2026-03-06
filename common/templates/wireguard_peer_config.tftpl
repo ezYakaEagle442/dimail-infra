@@ -1,0 +1,23 @@
+# SOLUTION 1
+# don't forget to set your real private key
+# copy this file in /etc/wireguard/${env_name}.conf
+# enable temporarily with `wg-quick up ${env_name}`
+# or system-wide: systemctl start wg-quick@${env_name}
+# on startup: systemctl enable wg-quick@${env_name}
+
+# SOLUTION 2
+# - générer le fichier de configuration définitif
+#   `WG_PRIVATE_KEY=$(cat chemin/vers/la/cle.privee) envsubst -i chemin/vers/le/fichier_de_votre_choix.conf -o nom_interface.conf`
+#    - ajouter la nouvelle connexion
+#   `nmcli connection import type wireguard file nom_interface.conf`
+# ATTENTION nmcli accepte d'importer plusieurs fois la même interface
+
+
+[Interface]
+Address = ${client_ip} 
+PrivateKey = $WG_PRIVATE_KEY
+
+[Peer]
+PublicKey = ${server_key}
+AllowedIPs = ${allowed_ips}
+Endpoint = ${wireguard_hostname}:51820

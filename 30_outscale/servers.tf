@@ -164,7 +164,12 @@ resource "outscale_vm" "hosts" {
       # key_pair,
       # network,
     ]
+    replace_triggered_by = [ terraform_data.wireguard_users_changed[each.key] ]
   }
+}
 
+resource "terraform_data" "wireguard_users_changed" {
+  for_each = { for server in local.servers : server.name => server }
+  input = contains(var.servers[each.key].roles, "wireguard") ? each.value.user_data : ""
 }
 

@@ -38,7 +38,10 @@ locals {
       { name = "smtp_read", proto = "tcp", from = "role:smtp", port = "3306-3326" },
     ],
     "bastion" = [
-      { name = "ssh", proto = "tcp", from = "0.0.0.0/0", port = 22 },
+      length(local.wireguard_servers) == 0 ? 
+      { name = "ssh", proto = "tcp", from = "0.0.0.0/0", port = "22" } : 
+      { name = "ssh_from_wg", proto = "tcp", from = "role:wireguard", port = "22" },
+      # { name = "ssh", proto = "tcp", from = "0.0.0.0/0", port = "22" }
     ],
     "cert_manager" = [
       # Rsync pour copier les certificats, http(s) pour letsenscrypt
@@ -139,8 +142,12 @@ locals {
     ],
     "kubectl" = [],
     "sftp" = [
-      { name = "ssh", proto = "tcp", from = "0.0.0.0/0", port = 22 },
+      { name = "ssh", proto = "tcp", from = "0.0.0.0/0", port = "22" },
     ],
+    "wireguard" = [
+      { name = "wireguard", proto = "udp", from = "0.0.0.0/0", port = "51820" },
+      { name = "pubkey", proto = "tcp", from = "0.0.0.0/0", port = "3615" },
+    ]
   }
 
   # Constant : for each flavor of kube, the incoming ports/proto to open internaly for the cluster
