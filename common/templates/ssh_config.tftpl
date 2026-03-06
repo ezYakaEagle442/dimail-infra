@@ -1,8 +1,9 @@
 # SSH Configuration Template
 # Usage: 
-# copier ce fichier dans le répertoire ~/.ssh/config.d
-# et ajouter si nécessaire la ligne suivante dans le fichier ~/.ssh/config
-# `Include config.d/*`
+# - copier ce fichier dans le répertoire ~/.ssh/config.d
+#   un `ln -s chemin/absolu/vers/ce/fichier ~/.ssh/config.d` fonctionne très bien aussi
+# - ajouter au début du fichier ~/.ssh/config l'instruction
+#   `Include config.d/*`
 
 Host *.${host_domain}
    User ${username}
@@ -14,4 +15,4 @@ Host ${bastion_priv_fqdn}
 
 %{ endif ~}
 Host *.priv.${host_domain}
-    ProxyJump ${username}@${jumphost}
+    ProxyJump ${jumphost}
