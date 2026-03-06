@@ -124,7 +124,7 @@ resource "random_password" "wg_api_password" {
 data "http" "wireguard_public_key" {
   for_each = local.wireguard_servers
 
-  url = "http://${local.server_public_ip[each.key]}:8080"
+  url = "http://${local.server_public_ip[each.key]}:3615"
 
   request_headers = {
     Authorization = "Password ${random_password.wg_api_password[each.key].result}"

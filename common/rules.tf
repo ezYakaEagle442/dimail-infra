@@ -146,7 +146,7 @@ locals {
     ],
     "wireguard" = [
       { name = "wireguard", proto = "udp", from = "0.0.0.0/0", port = "51820" },
-      { name = "pubkey", proto = "tcp", from = "0.0.0.0/0", port = "8080" },
+      { name = "pubkey", proto = "tcp", from = "0.0.0.0/0", port = "3615" },
     ]
   }
 

@@ -2,11 +2,20 @@
 ListenPort = 51820
 Address = ${wg_server}
 SaveConfig = true
+
+PreUp = iptables -t filter -A INPUT -s 127.0.0.0/8 -j ACCEPT
+PreUp = iptables -t filter -A INPUT -d 127.0.0.0/8 -j ACCEPT
+PreUp = iptables -t filter -A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+PreUp = iptables -t filter -A INPUT -s 0.0.0.0/0 -p udp --dport 51820 -j ACCEPT
+PreUp = iptables -t filter -A INPUT -s 0.0.0.0/0 -p tcp --dport 3615 -j ACCEPT
 %{ for name in bastion_names }
+PreUp = iptables -t filter -A INPUT -s ${name} -p tcp --dport 22 -j ACCEPT
 PreUp = iptables -t nat -A POSTROUTING -s ${wg_subnet} -p tcp -d ${name} --dport 22 -j MASQUERADE
 %{ endfor ~}
 PreUp = iptables -t filter -A INPUT -s ${wg_subnet} -d ${wg_subnet} -p tcp --dport 22 -j REJECT
-%{ for name in bastion_names }
-PostDown = iptables -t nat -D POSTROUTING -s ${wg_subnet} -p tcp -d ${name} --dport 22 -j MASQUERADE
-%{ endfor }
-PostDown = iptables -t filter -D INPUT -s ${wg_subnet} -d ${wg_subnet} -p tcp --dport 22 -j REJECT
+PreUp = iptables -t filter -A INPUT -j LOG
+PreUp = iptables -t filter -P INPUT DROP
+
+PostDown = iptables -t filter -P INPUT ACCEPT
+PostDown = iptables -t filter -F INPUT
+PostDown = iptables -t nat -F POSTROUTING
