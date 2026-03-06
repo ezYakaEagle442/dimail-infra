@@ -1,3 +1,9 @@
+# don't forget to set your real private key
+# copy this file in /etc/wireguard/${env_name}.conf
+# enable temporarily with `wg-quick up ${env_name}`
+# or system-wide: systemctl start wg-quick@${env_name}
+# on startup: systemctl enable wg-quick@${env_name}
+
 [Interface]
 Address = ${client_ip} 
 PrivateKey = <Your private key here>

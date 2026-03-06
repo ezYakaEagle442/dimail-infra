@@ -158,6 +158,7 @@ resource "local_file" "wireguard_config" {
     client_ip = each.value.user.allowed_ips
     allowed_ips = "${var.wireguard.subnet},${join(",", [for name, network in var.networks: network.ip_range])}"
     wireguard_hostname = "${each.value.server_name}.${var.host_domain}"
+    env_name = var.env.name
   })
 }
 
