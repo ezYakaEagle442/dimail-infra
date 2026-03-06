@@ -148,6 +148,7 @@ variable "servers" {
 #      size   = number
 #      type   = string # n'est pas utilisé dans outscale
     }))
+    wg_address = optional(string)
   }))
   validation {
     # If a region is on the server, must be declared
@@ -278,7 +279,7 @@ variable "dkim_selector" {
 variable "wireguard" {
   description = "wireguard keys to enable on bastion hosts, leave empty to disable wireguard"
   type = object({
-    server = optional(string)
+    subnet = optional(string)
     users = optional(map(object({
       allowed_ips = string
       public_key  = string

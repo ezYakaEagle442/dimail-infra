@@ -47,7 +47,7 @@ locals {
 
   wireguard_cmds = {
     for name, server in var.servers:
-      name => contains(keys(local.wireguard_servers), name) ? flatten([
+      name => contains(server.roles, "wireguard") ? flatten([
         "wg genkey | tee /etc/wireguard/private.key | wg pubkey > /etc/wireguard/public.key",
         "chmod 600 /etc/wireguard/private.key",
         "chmod +x /etc/rc.local",
@@ -77,7 +77,7 @@ locals {
 
   wireguard_static_files = {
     for name, server in var.servers:
-      name => contains(keys(local.wireguard_servers), name) ? [{
+      name => contains(server.roles, "wireguard") ? [{
         content = file("${path.module}/../common/wireguard/pubkey-server.py")
         path = "/opt/pubkey-server.py"
         owner = "root:root"
@@ -90,8 +90,8 @@ locals {
       }, {
         content = templatefile("${path.module}/../common/wireguard/wg0.conf.tftpl", {
           bastion_names = [for name in local.bastion_names: "${name}.priv.${var.host_domain}"],
-          wg_subnet = cidrsubnet(var.wireguard.server, 0, 0),
-          wg_server = var.wireguard.server
+          wg_subnet = var.wireguard.subnet,
+          wg_server = server.wg_address
         })
         path = "/etc/wireguard/wg0.conf"
         owner = "root:root"
@@ -103,6 +103,15 @@ locals {
         permissions = "0600"
       }] : []
   }
+
+  wireguard_links = merge([ for user_name, user in var.wireguard.users: 
+    { for server_name, server in local.wireguard_servers: 
+      "${server_name}_${user_name}" => {
+         "server" = server,
+         "user" = user,
+      }
+    }
+  ]...)
 }
 
 resource "random_password" "wg_api_password" {
@@ -137,6 +146,16 @@ resource "local_file" "ssh_config" {
     username = each.value
   })
 }
+
+
+# resource "local_file" "ssh_config" {
+#   for_each = local.wireguard_links
+#  filename = "../outputs/{var.env.name}_${each.key}"
+#  content  = templatefile("${path.module}/../common/templates/wireguard_peer_config.tftpl", {
+#    client_ip = 
+#    username = each.value
+#  })
+#}
 
 
 # output "wireguard_config_for_clients" {
