@@ -7,9 +7,10 @@
 
 # SOLUTION 2
 # - générer le fichier de configuration définitif
-#   `WG_PRIVATE_KEY=$(cat wireguard_rsq.key) envsubst -i chemin/vers/ce/fichier.conf -o nom_interface.conf`
-# - ajouter la nouvelle connexion
+#   `WG_PRIVATE_KEY=$(cat chemin/vers/la/cle.privee) envsubst -i chemin/vers/le/fichier_de_votre_choix.conf -o nom_interface.conf`
+#    - ajouter la nouvelle connexion
 #   `nmcli connection import type wireguard file nom_interface.conf`
+# ATTENTION nmcli accepte d'importer plusieurs fois la même interface
 
 
 [Interface]
