@@ -193,6 +193,162 @@ variable "servers" {
       ] : [ ] ]))
     error_message = "At least one server is attaching a volume from a different region than its network."
   }
+  validation {
+    # If server has role 'backup_sql' it must have 'backup_sql_src'
+    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "backup_sql") ? [
+      server.backup_sql_src != null
+    ] : [] ]))
+    error_message = "With role 'backup_sql' the 'backup_sql_src' attribute is required."
+  }
+  validation {
+    # If server has role 'backup_sql' each server listed in backup_sql_src must have role 'sql_master'
+    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "backup_sql") ? [
+      for src in server.backup_sql_src:
+         contains(var.servers[split(":",src)[0]].roles, "sql_master")
+    ] : [] ]))
+    error_message = "In the 'backup_sql_src' list, each value must be <server>:<sql_id> with <server> having role 'sql_master'."
+  }
+  validation {
+    # If server has role 'backup_mail' it must have 'backup_mail_src'
+    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "backup_mail") ? [
+      server.backup_mail_src != null
+    ] : [] ]))
+    error_message = "With role 'backup_mail' the 'backup_mail_src' attribute is required."
+  }
+  validation {
+    # If server has role 'backup_mail' each server listed in 'backup_mail_src' must have role 'imap_store'
+    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "backup_mail") ? [
+      for mail_srv in server.backup_mail_src:
+        contains(var.servers[mail_srv].roles, "imap_store")
+    ] : [] ]))
+    error_message = "In the 'backup_mail_src' list, each value must be a server having role 'imap_store'."
+  }
+  validation {
+    # If server has role 'api_server' it must have 'api_sql'
+    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "api_server") ? [
+      server.api_sql != null
+    ] : [] ]))
+    error_message = "With role 'api' the 'api_sql' attribute is required."
+  }
+  validation {
+    # If server has role 'imap_front' or 'imap_store' the 'imap_sql' attribute is required
+    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "imap_front") || contains(server.roles, "imap_store") ? [
+      server.imap_sql != null
+    ] : [] ]))
+    error_message = "With role 'imap_front' or 'imap_store' the 'imap_sql' attribute is required."
+  }
+  validation {
+    # If server has role 'smtp' (or 'mx'?) the 'smtp_sql' attribute is required
+    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "smtp") ? [
+      server.smtp_sql != null
+    ] : [] ]))
+    error_message = "With role 'smtp' the 'smtp_sql' attribute is required."
+  }
+  validation {
+    # If server has role 'ox' the 'ox_sql', 'ox_name', 'ox_store' and 'ox_params' attributes are required
+    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "ox") ? [
+      server.ox_sql != null, server.ox_name != null, server.ox_store != null, server.ox_params != null
+    ] : [] ]))
+    error_message = "With role 'ox', the 'ox_sql', 'ox_name', 'ox_store' and 'ox_params' attributes are required."
+  }
+  validation {
+    # If server has any '_sql' attribute, it must be an sql server
+    condition = alltrue(flatten([for name, server in var.servers : [
+      for attr, attr_value in server: endswith(attr, "_sql") && attr_value != null ? [
+        strcontains(attr_value, " on ") ? [ 
+          contains(var.servers[split(" on ", attr_value)[0]].roles, "sql_master"),
+          contains(var.servers[split(" on ", attr_value)[1]].roles, "backup_sql"),
+          anytrue([ for src in var.servers[split(" on ", attr_value)[1]].backup_sql_src:
+            startswith(src, split(" on ", attr_value)[0])
+          ])
+        ] : [
+          contains(var.servers[attr_value].roles, "sql_master")
+        ]
+      ] : []
+    ]]))
+    error_message = "There is (somewhere) an _sql attribute with a value which is not 'server' (which is an sql_master) or 'master on backup' (where master is an sql_master and backup be a backup_sql of that master). Have fun finding the wrong attribute..."
+  }
+# Redondant avec le contrôle précédent, mais donne un message d'erreur plus clair...
+#  validation {
+#    # If server has role 'api_server' the 'api_sql' must be an sql server
+#    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "api_server") ? [
+#      strcontains(server.api_sql, " on ") ? [ 
+#        contains(var.servers[split(" on ", server.api_sql)[0]].roles, "sql_master"),
+#        contains(var.servers[split(" on ", server.api_sql)[1]].roles, "backup_sql"),
+#        anytrue([ for src in var.servers[split(" on ", server.api_sql)[1]].backup_sql_src:
+#          startswith(src, split(" on ", server.api_sql)[0])
+#        ])
+#      ] : [
+#        contains(var.servers[server.api_sql].roles, "sql_master")
+#      ]
+#    ] : [] ]))
+#    error_message = "With role 'api_server' the 'api_sql' attribute must be a valid sql server ('master' or 'master on slave')."
+#  }
+  validation {
+    # If server has role 'kubectl' it must have 'kubes' attribute
+    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "kubectl") ? [
+      server.kubes != null
+    ] : [] ]))
+    error_message = "With role 'kubectl' the attribute 'kubes' is required."
+  }
+  validation {
+    # If server has role 'kubectl' each server listed in 'kubes' must have role 'kube'
+    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "kubectl") ? [
+      for kube_srv in server.kubes:
+        contains(var.servers[kube_srv].roles, "kube")
+    ] : [] ]))
+    error_message = "Server having role 'kubectl' must list in 'kubes' only servers having 'kube' role."
+  }
+  validation {
+    # If server has role 'kube_worker' is must have 'control_plane' attribute
+    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "kube_worker") ? [
+      server.control_plane != null
+    ] : [] ]))
+    error_message = "With role 'kube_worker' the attribute 'control_plane' is required."
+  }
+  validation {
+    # If server has role 'kube_worker' it's control_plane must have role kube
+    condition  = alltrue(flatten([for name, server in var.servers : contains(server.roles, "kube_worker") ? [
+      contains(var.servers[server.control_plane].roles, "kube")
+    ] : [] ]))
+    error_message = "With role 'kube_worker' the attribute 'control_plane' must be a server having role 'kube'."
+  }
+  validation {
+    # If server has role 'kube' it must have 'kube_flavor' attribute
+    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "kube") ? [
+      server.kube_flavor != null
+    ] : [] ]))
+    error_message = "With role 'kube' the attribute 'kube_flavor' is required."
+  }
+  validation {
+    # If server has role 'kube' it must have a 'kube_flavor' that is either 'k3s' or 'rke2'
+    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "kube") ? [
+      contains(["k3s", "rke2"], server.kube_flavor)
+    ] : [] ]))
+    error_message = "The 'kube_flavor' must be either 'k3s' or 'rke2'."
+  }
+  validation {
+    # If server has role 'wireguard' it must have 'wg_address'
+    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "wireguard") ? [
+      can(server.wg_address), server.wg_address != null
+    ] : [ ] ]))
+    error_message = "With role 'wireguard' the 'wg_address' attribute is required."
+  }
+  validation {
+    # If server has role 'wireguard' the 'wg_address' must be an CIDR ip address
+    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "wireguard") ? [
+      can(cidrhost(server.wg_address, 0))
+    ] : [ ] ]))
+    error_message = "The 'wg_address' must be an IP address in a subnet. (syntax)"
+  }
+# Will be checked in the wireguard variable to avoid cycling
+#  validation {
+#    # If server has role 'wireguard' the 'wg_address' must be in range of var.wireguard.subnet
+#    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "wireguard") ? [
+#      can(cidrcontains(var.wireguard.subnet, server.wg_address)) ? cidrcontains(var.wireguard.subnet, server.wg_address) : false
+#    ] : [ ] ]))
+#    error_message = "The 'wg_address' must be in the range of var.wireguard.subnet."
+#  }
 }
 
 # About volumes
@@ -286,4 +442,35 @@ variable "wireguard" {
     })))
   })
   default = {}
+  validation {
+    # Le subnet a une tête de subnet
+    condition = can(cidrhost(var.wireguard.subnet, 0))
+    error_message = "The subnet should be CIDR subnet."
+  }
+  validation {
+    # L'adresse du user est dans le subnet
+    condition = alltrue([ for name, user in var.wireguard.users:
+      cidrcontains(var.wireguard.subnet, user.allowed_ips)
+    ])
+    error_message = "The allowed_ips of each user must be within the subnet."
+  }
+  validation {
+    # Each wireguard server's wg_address must lie within the subnet
+    condition = alltrue(flatten([ for name, server in var.servers : contains(server.roles, "wireguard") ? [
+      cidrcontains(var.wireguard.subnet, server.wg_address)
+    ] : [] ]))
+    error_message = "The 'wg_address' of every 'wireguard' server must be in the range of the var.wireguard_subnet."
+  }
+  validation {
+    condition = length(flatten([
+      [ for name, server in var.servers: contains(server.roles, "wireguard") ? [ split("/", server.wg_address)[0] ] : [] ],
+      [ for name, user   in var.wireguard.users:     split("/", user.allowed_ips)[0]  ]
+    ])) == length(distinct(flatten([
+      [ for name, server in var.servers: contains(server.roles, "wireguard") ? [ split("/", server.wg_address)[0] ] : [] ],
+      [ for name, user   in var.wireguard.users:     split("/", user.allowed_ips)[0]  ]
+    ])))
+    error_message = "There must be unicity of address for each wireguard user and each wireguard server."
+  }
 }
+
+
