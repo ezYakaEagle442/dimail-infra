@@ -66,3 +66,4 @@ vaultpasswd_file
 assets/
 
 .ansible/**/*
+outputs/**/*

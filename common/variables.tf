@@ -286,4 +286,3 @@ variable "wireguard" {
   })
   default = {}
 }
-

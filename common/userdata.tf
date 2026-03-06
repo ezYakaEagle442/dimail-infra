@@ -69,8 +69,11 @@ locals {
 
   bastion_names = flatten([
     for name, server in var.servers:
-    contains(server.roles, "bastion") ? ["${name}.priv.${var.host_domain}" ] : []
+    contains(server.roles, "bastion") ? [name] : []
   ])
+
+  bastion_priv_fqdns = [ for bastion_name in local.bastion_names: "${bastion_name}.priv.${var.host_domain}" ]
+  bastion_public_fqdns = [ for bastion_name in local.bastion_names: "${bastion_name}.${var.host_domain}" ]
 
   wireguard_static_files = {
     for name, server in var.servers:
@@ -86,7 +89,7 @@ locals {
         permissions = "0600"
       }, {
         content = templatefile("${path.module}/../common/wireguard/wg0.conf.tftpl", {
-          bastion_names = local.bastion_names,
+          bastion_names = [for name in local.bastion_names: "${name}.priv.${var.host_domain}"],
           wg_subnet = cidrsubnet(var.wireguard.server, 0, 0),
           wg_server = var.wireguard.server
         })
@@ -122,3 +125,22 @@ data "http" "wireguard_public_key" {
     max_delay_ms = 5000
   }
 }
+
+resource "local_file" "ssh_config" {
+  for_each = fileset("${var.config_path}/assets/ssh_keys", "*")
+  filename = "../outputs/ssh_config_${var.env.name}_${each.value}"
+  content  = templatefile("${path.module}/../common/templates/ssh_config.tftpl", {
+    host_domain = var.host_domain
+    skip_jumphost_for_bastion = length(keys(local.wireguard_servers)) > 0
+    bastion_priv_fqdn = local.bastion_priv_fqdns[0]
+    jumphost = length(keys(local.wireguard_servers)) > 0 ? local.bastion_priv_fqdns[0] : local.bastion_public_fqdns[0]
+    username = each.value
+  })
+}
+
+
+# output "wireguard_config_for_clients" {
+#  value = { for user,net in var.wireguard.user: 
+#            user => templatefile("${path.module}/../common/templates/wireguard_client.tftpl", {})
+#  }
+#}

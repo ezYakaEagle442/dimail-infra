@@ -1,15 +1,17 @@
 # SSH Configuration Template
 # Usage: 
 # copier ce fichier dans le répertoire ~/.ssh/config.d
-# et ajouter la ligne suivante dans le fichier ~/.ssh/config
-# `Include config.d/${nomFichier}`
+# et ajouter si nécessaire la ligne suivante dans le fichier ~/.ssh/config
+# `Include config.d/*`
 
-Host ${nomBastion}.priv.${nomEnv}.dimail1.numerique.gouv.fr
+Host *.${host_domain}
+   User ${username}
+   StrictHostKeyChecking accept-new
+
+%{ if skip_jumphost_for_bastion }
+Host ${bastion_priv_fqdn}
     ProxyJump none
 
-Host *.priv.${nomEnv}.dimail1.numerique.gouv.fr
-    User ${userName}
-    ProxyJump ${userName}@{$nomHost}.${nomEnv}.dimail1.numerique.gouv.fr
-    StrictHostKeyChecking accept-new
-    UserKnownHostsFile ~/.ssh/known_hosts
-
+%{ endif ~}
+Host *.priv.${host_domain}
+    ProxyJump ${username}@${jumphost}
