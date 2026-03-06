@@ -104,7 +104,7 @@ locals {
       }] : []
   }
 
-  wireguard_links = merge([ for user_name, user in var.wireguard.users: 
+  wireguard_links = var.wireguard.users != null ? merge([ for user_name, user in var.wireguard.users: 
     { for server_name, server in local.wireguard_servers: 
       "${server_name}_${user_name}" => {
          "server" = server,
@@ -113,7 +113,7 @@ locals {
          "user_name" = user_name,
       }
     }
-  ]...)
+  ]...) : {}
 }
 
 resource "random_password" "wg_api_password" {
