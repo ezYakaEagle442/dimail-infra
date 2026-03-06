@@ -1,12 +1,20 @@
+# SOLUTION 1
 # don't forget to set your real private key
 # copy this file in /etc/wireguard/${env_name}.conf
 # enable temporarily with `wg-quick up ${env_name}`
 # or system-wide: systemctl start wg-quick@${env_name}
 # on startup: systemctl enable wg-quick@${env_name}
 
+# SOLUTION 2
+# - générer le fichier de configuration définitif
+#   `WG_PRIVATE_KEY=$(cat wireguard_rsq.key) envsubst -i chemin/vers/ce/fichier.conf -o nom_interface.conf`
+# - ajouter la nouvelle connexion
+#   `nmcli connection import type wireguard file nom_interface.conf`
+
+
 [Interface]
 Address = ${client_ip} 
-PrivateKey = <Your private key here>
+PrivateKey = ${WG_PRIVATE_KEY}
 
 [Peer]
 PublicKey = ${server_key}
