@@ -109,6 +109,8 @@ locals {
       "${server_name}_${user_name}" => {
          "server" = server,
          "user" = user,
+         "server_name" = server_name,
+         "user_name" = user_name,
       }
     }
   ]...)
@@ -148,14 +150,16 @@ resource "local_file" "ssh_config" {
 }
 
 
-# resource "local_file" "ssh_config" {
-#   for_each = local.wireguard_links
-#  filename = "../outputs/{var.env.name}_${each.key}"
-#  content  = templatefile("${path.module}/../common/templates/wireguard_peer_config.tftpl", {
-#    client_ip = 
-#    username = each.value
-#  })
-#}
+resource "local_file" "wireguard_config" {
+  for_each = local.wireguard_links
+  filename = "../outputs/${var.env.name}_${each.key}.conf"
+  content  = templatefile("${path.module}/../common/templates/wireguard_peer_config.tftpl", {
+    server_key = data.http.wireguard_public_key[each.value.server_name].body
+    client_ip = each.value.user.allowed_ips
+    allowed_ips = "${var.wireguard.subnet},${join(",", [for name, network in var.networks: network.ip_range])}"
+    wireguard_hostname = "${each.value.server_name}.${var.host_domain}"
+  })
+}
 
 
 # output "wireguard_config_for_clients" {
