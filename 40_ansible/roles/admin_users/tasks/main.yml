@@ -35,7 +35,7 @@
   loop: "{{ admin_users | intersect(totp_keys.keys()) }}"
   loop_control:
     loop_var: admin_user
-  when: features.use_google_authenticator and 'bastion' in group_names
+  when: features.get("use_google_authenticator", false) and 'bastion' in group_names
   tags: [admin_users]
     
 - name: Check configured admin users
