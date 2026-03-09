@@ -74,6 +74,7 @@
   with_items: "{{ block_dev }}"
   when: in_vmware
   tags: [system, disk]
+
 ### # vSphere: resolve by-path -> real device, create fs and mount using modules
 ### - name: Handle vSphere block devices (per-attachment)
 ###   ansible.builtin.include_tasks:

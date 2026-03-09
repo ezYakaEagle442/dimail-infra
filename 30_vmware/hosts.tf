@@ -30,12 +30,18 @@ locals {
 
   cloudinit_tpl = var.os_type == "debian" ? "${path.module}/cloudinit_debian_networkd.tpl" : "${path.module}/cloudinit_ubuntu_netplan.tpl"
 
+  userdata = { for name, userdata in local.common_userdata:
+    name => merge(local.common_userdata[name], {
+      "runcmd": concat(local.common_userdata[name]["runcmd"], local.userdata_vmware[name]["runcmd"]),
+      "write_files": concat(local.common_userdata[name]["write_files"], local.userdata_vmware[name]["write_files"])
+    })
+  }
+
   # Render the cloud-init for each host using templatefile(); this keeps
   # template evaluation local and allows passing complex objects like maps
   # of SSH keys into the common userdata portion.
-  cloudinit_rendered = {
-    for name, server in var.servers : name => templatefile(local.cloudinit_tpl, {
-      common_userdata = templatefile("${path.module}/common_userdata.tpl", { name = coalesce(server.hostname, name), host_domain = var.host_domain, ssh_authorized_keys = local.ssh_authorized_keys }),
+  userdata_vmware = {
+    for name, server in var.servers : name => yamldecode(templatefile(local.cloudinit_tpl, {
       hostname             = coalesce(server.hostname, name),
       fqdn                 = "${coalesce(server.hostname, name)}.${var.host_domain}",
       ip_v4                = local.vm_network[name].dmz_ip_v4,
@@ -50,7 +56,7 @@ locals {
       gateway_private_2    = local.vm_network[name].priv2_gateway,
       ssh_authorized_keys  = jsonencode(flatten([for n in sort(keys(local.ssh_authorized_keys)) : local.ssh_authorized_keys[n]])),
       local_volumes        = jsonencode(try(server.local_volumes, [])),
-    })
+    }))
   }
 
 }
@@ -101,7 +107,7 @@ resource "vsphere_virtual_machine" "vm" {
   }
 
 # Note: To migrate an existing non-thin boot disk to thin safely:
-# 1. Create a new thin `vsphere_virtual_disk` (or let Terraform create an additional thin disk via `vsphere_virtual_disk.volumes`).
+# Create a new thin `vsphere_virtual_disk` (or let Terraform create an additional thin disk via `vsphere_virtual_disk.volumes`).
 # 2. Attach it to the VM at a new `unit_number` (e.g. 100) and boot the VM.
 # 3. Copy data from the old disk to the new disk inside the guest (rsync/dd).
 # 4. Update any configs to use the new disk, detach the old disk, then optionally remove it.
@@ -135,7 +141,7 @@ resource "vsphere_virtual_machine" "vm" {
 
   vapp {
     properties = {
-      "user-data" = base64encode(local.cloudinit_rendered[each.key])
+      "user-data" = base64encode(local.cloudinit_userdata[each.key])
     }
   }
 

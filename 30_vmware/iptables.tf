@@ -46,3 +46,23 @@ resource "local_file" "iptables_per_server" {
 output "generated_iptables_files" {
   value = { for k, f in local_file.iptables_per_server : k => f.filename }
 }
+
+# They can be later used by ansible, example:
+#- name: Load iptables rules for host
+#  set_fact:
+#    iptables_rules: "{{ lookup('file', 'generated-iptables/' + inventory_hostname + '.rules.json') | from_json }}"
+# or directly via: terraform output -json generated_iptables_json_files
+resource "local_file" "iptables_per_server_json" {
+  for_each = var.servers
+
+  filename = "${path.module}/generated-iptables/${each.key}.rules.json"
+  content  = jsonencode({
+    hostname = each.value.hostname
+    ip       = local.vm_network[each.key].dmz_ip_v4
+    rules    = local.iptables_server_rules_resolved[each.key]
+  })
+}
+
+output "generated_iptables_json_files" {
+  value = { for k, f in local_file.iptables_per_server_json : k => f.filename }
+}
