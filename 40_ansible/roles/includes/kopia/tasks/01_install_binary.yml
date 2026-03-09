@@ -12,7 +12,7 @@
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
-    mode: u=rwx,g=rx,o=rx
+    mode: u=rwx,g=,o=
     owner: "{{ backup_username }}"
     group: "{{ backup_username }}"
   loop:
