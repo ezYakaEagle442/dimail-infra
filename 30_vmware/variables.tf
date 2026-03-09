@@ -1,9 +1,4 @@
 // Declared here so the root module accepts an optional SPF IP from var-files
-variable "postfix_global_out_spf" {
-  description = "Optional global SPF IP to append to _spf.tech (e.g. 138.195.193.100)"
-  type        = string
-  default     = ""
-}
 variable "datacenter" { type = string }
 variable "datastore" { type = string }
 variable "folder" { type = string }

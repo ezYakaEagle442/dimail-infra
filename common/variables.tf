@@ -474,7 +474,7 @@ variable "wireguard" {
 }
 
 variable "postfix_global_out_spf" {
-  description = "add spf address to postfix"
-  type = string
-  default = ""
+  description = "Optional global SPF IP to append to _spf.tech (e.g. 138.195.193.100)"
+  type        = string
+  default     = ""
 }
