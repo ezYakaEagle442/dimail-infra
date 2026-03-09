@@ -441,10 +441,10 @@ variable "wireguard" {
       public_key  = string
     })))
   })
-  default = {}
+  default = {users = {}, subnet = null}
   validation {
     # Le subnet a une tête de subnet
-    condition = can(cidrhost(var.wireguard.subnet, 0))
+    condition = var.wireguard.subnet != null ? can(cidrhost(var.wireguard.subnet, 0)) : true
     error_message = "The subnet should be CIDR subnet."
   }
   validation {
@@ -473,4 +473,8 @@ variable "wireguard" {
   }
 }
 
-
+variable "postfix_global_out_spf" {
+  description = "add spf address to postfix"
+  type = string
+  default = ""
+}
