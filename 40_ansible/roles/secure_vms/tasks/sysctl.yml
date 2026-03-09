@@ -28,4 +28,4 @@
       value: "1"
   loop_control:
     loop_var: parameter
-  tags: [security, sysctl]
+  tags: [system, security, sysctl]
