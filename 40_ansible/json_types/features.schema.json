@@ -72,6 +72,9 @@
     },
     "solr_uses_all_ram": {
       "type": "boolean"
+    },
+    "use_google_authenticator": {
+      "type": "boolean"
     }
   },
   "required": [

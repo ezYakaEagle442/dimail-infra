@@ -6,10 +6,10 @@
     "api_key": {
       "type": "string",
       "minLength": 160,
-      "pattern": "^[a-zA-Z0-9.-_]+$"
+      "pattern": "^[a-zA-Z0-9._-]+$"
     },
     "api_url": {
-      "$ref": "./url.schema.json",
+      "$ref": "./url.schema.json"
     },
     "dataset_id": {
       "type": "string",
@@ -24,7 +24,7 @@
     "container_image": {
       "type": "string",
       "minLength": 16,
-      "pattern": "^registry.mim-libre.fr/dimail/dimail-stats:[a-z0-0.-]+$"
+      "pattern": "^registry.mim-libre.fr/dimail/dimail-stats:[a-z0-9.-]+$"
     }
   },
   "required": [

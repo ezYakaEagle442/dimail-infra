@@ -44,6 +44,14 @@
       "type": "number",
       "description": "Token lifetime for refresh (in days)"
     },
+    "access_token_lifetime": {
+      "type": "number",
+      "description": "Token lifetime for access (in seconds, computed from access_token_lifetime_h)"
+    },
+    "refresh_token_lifetime": {
+      "type": "number",
+      "description": "Token lifetime for refresh (in seconds, computed from refresh_token_lifetime_d)"
+    },
     "token_endpoint": {
       "type": "string",
       "format": "uri",
