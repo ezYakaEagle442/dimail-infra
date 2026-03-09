@@ -52,7 +52,7 @@
     content: |
       [Unit]
       After=mariadb.service
-      Requires=mariadb.service
+      Wants=mariadb.service
     owner: root
     group: root
     mode: u=rw,g=r,o=r
