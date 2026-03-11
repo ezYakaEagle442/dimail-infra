@@ -66,19 +66,20 @@ core-mw:
   enableInitialization: false
 
   uiSettings:
-    io.ox/mail//features/unseenFolder: "true"
-    io.ox/core//features/categories: "true"
-    io.ox/core//features/templates: "true"
-    io.ox/core//features/signatureDesigner: "true"
-    io.ox/core//apps/quickLaunchCount: "4"
-    io.ox/core//apps/quickLaunch: "io.ox/mail/main,io.ox/calendar/main,io.ox/contacts/main,io.ox/tasks/main"
-    io.ox/mail//autoSelectNewestSeenMessage: "false"
-    io.ox/mail//contactCollectOnMailTransport: "true"
-    io.ox/mail//contactCollectOnMailAccess: "true"
-    io.ox/mail//features/flagging/virtualFolder: "true"
-    io.ox/mail//features/authenticity: "true"
-    io.ox/mail//features/cleanSubjects: "true"
     io.ox/contacts//mapService: "osm"
+    io.ox/core//apps/quickLaunch: "io.ox/mail/main,io.ox/calendar/main,io.ox/contacts/main,io.ox/tasks/main"
+    io.ox/core//apps/quickLaunchCount: "4"
+    io.ox/core//features/categories: "true"
+    io.ox/core//features/signatureDesigner: "true"
+    io.ox/core//features/snooze: "true"
+    io.ox/core//features/templates: "true"
+    io.ox/mail//autoSelectNewestSeenMessage: "false"
+    # io.ox/mail//contactCollectOnMailAccess: "true"
+    # io.ox/mail//contactCollectOnMailTransport: "true"
+    # io.ox/mail//features/authenticity: "true"
+    # io.ox/mail//features/cleanSubjects: "true"
+    io.ox/mail//features/flagging/virtualFolder: "true"
+    io.ox/mail//features/unseenFolder: "true"
 
   properties:
 {% if not features.use_ox8_onboarding %}
@@ -89,7 +90,7 @@ core-mw:
     com.openexchange.capability.multifactor: "true"
     com.openexchange.multifactor.totp.enabled: "true"
 {% endif %}
-    com.openexchange.mail.authenticity.enabled: "true"
+    com.openexchange.mail.authenticity.enabled: "false"
     com.openexchange.secret.secretSource: '"<list>"'
     com.openexchange.mail.loginSource: "mail"
     com.openexchange.mail.passwordSource: "session"
@@ -198,7 +199,7 @@ core-mw:
     com.openexchange.oidc.failureRedirect: "{{ kube_oidc[kube_app].failure_url }}"
     com.openexchange.oidc.enablePasswordGrant: "false"
     com.openexchange.oidc.passwordGrantUserNamePart: "local-part"
-    com.openexchange.oidc.tryRecoverStoredTokens: "true"
+    com.openexchange.oidc.tryRecoverStoredTokens: "false"
     com.openexchange.oidc.contextLookupClaim: "email"
     com.openexchange.oidc.userLookupClaim: "email"
     com.openexchange.oidc.oauthRefreshTime: "{{ 1000 * (kube_oidc[kube_app].access_token_lifetime / 4) | int }}"
@@ -226,7 +227,7 @@ core-mw:
     com.openexchange.mail.filter.useSIEVEResponseCodes: "false"
     com.openexchange.mail.filter.redirectWhitelist: ""
     com.openexchange.authentication.application.enabled: "true"
-    com.openexchange.authentication.application.appTypes: "caldav,carddav,calcarddav{% if features.use_ox_app_passwords_for_imap %},imap{% endif %}"
+    com.openexchange.authentication.application.appTypes: "caldav,carddav,calcarddav{% if features.use_ox_app_passwords_for_imap %},imap{% endif %},api"
     com.openexchange.capability.document_preview: "false"
     com.openexchange.capability.drive: "false"
     com.openexchange.capability.guard-docs: "false"
@@ -235,6 +236,7 @@ core-mw:
     com.openexchange.capability.spreadsheet: "false"
     com.openexchange.capability.text: "true"
 {% if groups['mail_filter'] | length > 0 %}
+    com.openexchange.imap.spamHandler: "SpamAssassin"
     com.openexchange.spamhandler.spamassassin.spamd: "true"
     com.openexchange.spamhandler.spamassassin.hostname: "spam.priv.{{ host_domain.name }}"
     com.openexchange.spamhandler.spamassassin.port: "783"
@@ -243,6 +245,11 @@ core-mw:
     com.openexchange.spamhandler.spamassassin.retrysleep: "3"
     com.openexchange.spamhandler.spamassassin.unsubscribeSpamFolders: "true"
 {% endif %}
+    com.openexchange.calendar.allowChangeOfOrganizerWithExternals: "true"
+    com.openexchange.calendar.allowChangeOfOrganizer: "true"
+    com.openexchange.redis.cache.enabled: "false"
+    com.openexchange.mail.snoozed.enabled: "true"
+    com.openexchange.mail.snoozed.active: "true"
 
   yamlFiles:
 {% if kube_app in kube_app_vars and 'globaldb' in kube_app_vars[kube_app] and kube_app_vars[kube_app].globaldb %}
@@ -270,6 +277,10 @@ core-mw:
         restrictedScopes: []
         sortOrder: 60
 {% endif %}
+      api:
+        displayName_t10e: API Client
+        restrictedScopes: [write_contacts, write_calendar, write_tasks, read_contacts, read_calendar, read_tasks]
+        sortOrder: 80
 
   etcFiles:
     secrets: |-
