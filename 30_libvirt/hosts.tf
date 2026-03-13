@@ -1,3 +1,10 @@
+locals {
+  server_public_ip = {
+    for name, server in var.servers:
+    name => null
+  }
+}
+
 resource "libvirt_network" "dimail" {
   name = "dimail"
   domain = "example.com"
