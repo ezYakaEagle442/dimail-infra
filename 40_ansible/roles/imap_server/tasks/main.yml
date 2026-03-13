@@ -6,7 +6,7 @@
     - setup_db.yml
     - dovecot.yml
     - backup.yml
-  tags: [imap, imapdb]
+  tags: [imap, imapdb, fail2ban]
 
 - name: Copy the nagios service config file
   run_once: true

@@ -224,16 +224,16 @@
     group: root
   notify:
     - Reload fail2ban
-  tags: [imap]
+  tags: [imap, fail2ban]
 
 - name: Ensure fail2ban jail for IMAP is installed
   when: "'imap_front' in group_names"
-  ansible.builtin.copy:
-    src: jail-dovecot-pop3imap.conf
+  ansible.builtin.template:
+    src: jail-dovecot-pop3imap.conf.j2
     dest: /etc/fail2ban/jail.d/dovecot-pop3imap.local
     mode: u=rw,g=r,o=r
     owner: root
     group: root
   notify:
     - Reload fail2ban
-  tags: [imap]
+  tags: [imap, fail2ban]

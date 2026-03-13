@@ -123,15 +123,15 @@
   tags: [smtp]
 
 - name: Ensure fail2ban jail for Postfix is configured
-  ansible.builtin.copy:
-    src: jail-postfix-smtp.conf
+  ansible.builtin.template:
+    src: jail-postfix-smtp.conf.j2
     dest: /etc/fail2ban/jail.d/postfix.local
     mode: u=rw,g=r,o=r
     owner: root
     group: root
   notify:
     - Reload fail2ban
-  tags: [smtp]
+  tags: [smtp, fail2ban]
 
 - name: Configure SRS (/etc/default/postsrsd)
   ansible.builtin.template:

@@ -6,6 +6,11 @@ logpath = /var/log/mail/mail.log
 maxretry = 20
 findtime = 1200
 bantime = 1200
+ignoreip = imap.ox.numerique.gouv.fr
+{%- for ip in fail2ban_ignoreip['dovecot-pop3imap'] %}
+           {{ ip }}
+{% endfor %}
+
 
 [sieve]
 enabled = true

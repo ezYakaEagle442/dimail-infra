@@ -3,15 +3,23 @@
   ansible.builtin.package:
     name: fail2ban
     state: present
-  tags: [security, system]
+  tags: [security, system, fail2ban]
+
+- name: Remove old ignore.conf file
+  ansible.builtin.file:
+    path: /etc/fail2ban/jail.d/ignore.conf
+    state: absent
+  notify:
+    - Reload fail2ban
+  tags: [security, system, fail2ban]
 
 - name: Do not ban local IPs for ssh
   ansible.builtin.template:
-    src: ignore.conf.j2
-    dest: /etc/fail2ban/jail.d/ignore.conf
+    src: jail-sshd.local.j2
+    dest: /etc/fail2ban/jail.d/sshd.local
     owner: root
     group: root
     mode: u=rw,g=r,o=r
   notify:
     - Reload fail2ban
-  tags: [security, system]
+  tags: [security, system, fail2ban]

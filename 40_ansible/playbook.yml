@@ -125,7 +125,7 @@
     - name: Setup security
       ansible.builtin.include_role:
         name: secure_vms
-      tags: [security, system, auditbeat, sysctl]
+      tags: [security, system, auditbeat, sysctl, fail2ban]
 
 - name: Install monitoring basic tools
   hosts: monitor
@@ -260,7 +260,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: smtp_server
-      tags: [amavis, smtpdb, smtp, dkim, monitor, monitorsmtp]
+      tags: [amavis, smtpdb, smtp, dkim, monitor, monitorsmtp, fail2ban]
     - ansible.builtin.include_role:
         name: stats
       tags: [stats]
@@ -287,7 +287,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: imap_server
-      tags: [imap, imapdb, monitor, monitorimap, solr]
+      tags: [imap, imapdb, monitor, monitorimap, solr, fail2ban]
 
 - name: Setup mail mirroring on backup_mail
   hosts: backup_mail

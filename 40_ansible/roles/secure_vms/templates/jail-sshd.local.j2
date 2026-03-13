@@ -1,0 +1,5 @@
+[sshd]
+ignoreip = {%- for ip in fail2ban_ignoreip['sshd'] %}
+           {{ ip }}
+{% endfor %}
+

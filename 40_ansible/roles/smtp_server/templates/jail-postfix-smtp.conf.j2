@@ -1,0 +1,17 @@
+[postfix]
+enabled = true
+mode    = extra
+logpath = /var/log/mail/mail.log
+ignoreip = smtp.ox.numerique.gouv.fr
+{%- for ip in fail2ban_ignoreip['postfix'] %}
+           {{ ip }}
+{% endfor %}
+{%- for ip in fail2ban_additional_ignoreip_list | default([]) %}
+           {{ ip }}
+{% endfor %}
+
+
+[postfix-sasl]
+enabled = true
+mode    = extra
+logpath = /var/log/mail/mail.log

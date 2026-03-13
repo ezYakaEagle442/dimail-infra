@@ -10,7 +10,7 @@ checked_tech_domain: "{{ tech_domain | dimail_check_tech_domain }}"
 cert_info: "{{ dimail_code.cert_info(groups, hostvars) + additional_certs }}"
 
 # issued by vars_plugins/dimail_code/fail2ban.py
-fail2ban_ignoreip_list: "{{ dimail_code.list_ignoreip(groups, hostvars) }}"
+fail2ban_ignoreip: "{{ dimail_code.fail2ban_config(ansible_hostname, groups, hostvars) }}"
 
 # issued by vars_plugins/dimail_code/platform.py
 all_platform_ips: "{{ dimail_code.all_platform_ips(groups, hostvars) }}"

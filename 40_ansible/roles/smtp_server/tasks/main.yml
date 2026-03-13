@@ -6,7 +6,7 @@
     - setup_db_postfix.yml
     - postfix.yml
     - prometheus.yml
-  tags: [smtp, amavis, smtpdb, monitor]
+  tags: [smtp, amavis, smtpdb, monitor, fail2ban]
 
 - name: Install and configure OpenDKIM, when 'smtp' role
   when: "'smtp' in group_names"
