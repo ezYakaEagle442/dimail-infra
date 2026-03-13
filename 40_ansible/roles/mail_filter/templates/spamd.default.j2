@@ -11,13 +11,18 @@
 # make sure --max-children is not set to anything higher than 5,
 # unless you know what you're doing.
 
+# -A : la liste des IPs qui ont le droit de faire de l'apprentissage (signaler du [non-]spam)
+# Donc:
+# - smtp et mx
+# - les serveurs ox
+# - les serveurs kube (qui font tourner les appli ox8 et ox8-oidc)
 OPTIONS="--create-prefs \
 --max-children 5 \
 --helper-home-dir \
 --allow-tell \
 --ipv4 \
 --username=debian-spamd \
--A {{ (groups['smtp'] + groups['ox'] + groups['mx']) | map('extract', hostvars, ['private_ip']) | sort | unique | join(',') }} \
+-A {{ (groups['smtp'] + groups['ox'] + groups['mx'] + groups['kube'] + groups['kube_worker']) | map('extract', hostvars, ['private_ip']) | sort | unique | join(',') }} \
 -i 0.0.0.0"
 
 # Pid file
