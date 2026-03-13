@@ -14,4 +14,4 @@ collections:
   - name: containers.podman
     version: 1.17.0
   - name: ansible.utils
-    version: 4.1.0
+    version: 6.0.0
