@@ -8,6 +8,7 @@
     pkgs.nushell
     pkgs.envsubst
     pkgs.osc-cli
+    pkgs.oath-toolkit
   ];
   ansible = [
     pkgs.ansible
