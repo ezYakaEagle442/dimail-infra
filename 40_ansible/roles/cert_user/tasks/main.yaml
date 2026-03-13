@@ -37,18 +37,16 @@
   tags: [cert]
 
 - name: Update the certificates using rsync, now
-  # ansible.builtin.command: rsync -av {{ hostvars[groups['cert_manager'].0].priv_fqdn }}::certs /opt/certs/
-  ansible.posix.synchronize:
-    src: rsync://{{ hostvars[groups['cert_manager'].0].priv_fqdn }}/certs
-    dest: /opt/certs
-    archive: true
-    delete: true
-    checksum: true
-    delay_updates: false
-  delegate_to: "{{ inventory_hostname }}" # run on the host where the certs are needed
+  ansible.builtin.command: rsync -av --delete {% if ansible_check_mode %}-n{% endif %} {{ hostvars[groups['cert_manager'].0].priv_fqdn }}::certs /opt/certs/
+  check_mode: false
   register: rsync_certs
   notify: Reload nginx
   ignore_errors: "{{ sync_errors_ignored }}"
+  tags: [cert]
+
+- name: Le résultat du rsync
+  ansible.builtin.debug:
+    var: rsync_certs.stdout
   tags: [cert]
 
 - name: Redo nginx_server if rsync changed anything # noqa no-handler
