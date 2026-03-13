@@ -54,14 +54,7 @@
 
 - name: Rsync /opt/certs on all hosts in group monitor
   run_once: true
-  ansible.posix.synchronize:
-    src: rsync://{{ hostvars[groups['cert_manager'].0].priv_fqdn }}/certs
-    dest: /opt/certs
-    mode: pull
-    archive: true
-    delete: true
-    checksum: true
-    delay_updates: false
+  ansible.builtin.command: rsync -av --delete {% if ansible_check_mode %}-n{% endif %} {{ hostvars[groups['cert_manager'].0].priv_fqdn }}::certs /opt/certs/
   delegate_to: "{{ monitor_host }}"
   with_items: "{{ groups['monitor'] }}"
   loop_control:
