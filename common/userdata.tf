@@ -161,10 +161,3 @@ resource "local_file" "wireguard_config" {
     env_name = var.env.name
   })
 }
-
-
-# output "wireguard_config_for_clients" {
-#  value = { for user,net in var.wireguard.user: 
-#            user => templatefile("${path.module}/../common/templates/wireguard_client.tftpl", {})
-#  }
-#}
