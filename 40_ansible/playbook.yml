@@ -1,4 +1,36 @@
 ---
+# Par défaut, ssh lancé par ansible refuse le keyboard interactive et donc
+# va nous bloquer (même quand il n'a PAS besoin du TOTP). Donc, on calcule le
+# TOTP, on le stocke dans "ansible_password", et ansible va changer de comportement.
+# On pourrait mettre n'importe quoi dans ansible_password, ça laisserait passer si
+# on s'est déjà connecté une fois.
+- name: Forcer SSH à accepter le keyboard interactive
+  hosts: mecol
+  gather_facts: false
+  tasks:
+    - name: On calcule le TOTP
+      when: features.use_google_authenticator
+      ansible.builtin.command:
+        oathtool -b --totp {{ totp_keys[totp_user_rewrite[lookup('ansible.builtin.env', 'USER')]] }}
+      register: the_magic_key
+      delegate_to: localhost
+      check_mode: false
+      tags: [always]
+    - name: On montre le résultat (for debugging purpose, tagged 'never')
+      when: features.use_google_authenticator
+      ansible.builtin.debug:
+        msg: "{{ the_magic_key }}"
+      tags: [never]
+    - name: On range le TOTP dans la bonne variable
+      when: features.use_google_authenticator
+      ansible.builtin.set_fact:
+        ansible_password: "{{ the_magic_key.stdout }}"
+      tags: [always]
+    - name: On montre le TOTP (for debugging purpose, tagged 'never')
+      ansible.builtin.debug:
+        var: ansible_password
+      tags: [never]
+
 - name: Check we can run
   hosts: mecol
   gather_facts: false
