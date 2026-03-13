@@ -6,6 +6,8 @@ New in v0.0.9 (WIP):
   * Fix: override opendkim startup dependencies
   * Fix: insert dkim keys for system and testing domain from assets instead of declared client domains
   * New: bastions now support wireguard connectivity
+  * Change: the ignoreip list for fail2ban is now differenciated for the 3 jails (sshd,
+            postfix, dovecot-pop3imap) and specific to each host according to its roles
 
 New in v0.0.8:
   * Change: recommended version for dimail-api: v0.5.3
