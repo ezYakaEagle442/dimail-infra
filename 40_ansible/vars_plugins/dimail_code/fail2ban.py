@@ -7,6 +7,8 @@ def _hosts_in_group(group, groups, hostvars):
     # Le groupe existe
     for srv in groups[group]:
         ips.append(hostvars[srv]['priv_fqdn'])
+        if 'public_ip' in hostvars[srv]:
+            ips.append(hostvars[srv]['public_ip'])
     return ips
 
 def _hosts_for_kubeapp(app, groups, hostvars):
@@ -20,9 +22,13 @@ def _hosts_for_kubeapp(app, groups, hostvars):
             if 'internal' == kube_app['access']:
                 control_plane = kube_app['kube']
                 ips.append(hostvars[control_plane]['priv_fqdn'])
+                if 'public_ip' in hostvars[srv]:
+                    ips.append(hostvars[srv]['public_ip'])
                 for srv in groups['kube_worker']:
                     if hostvars[srv]['control_plane'] == control_plane:
                         ips.append(hostvars[srv]['priv_fqdn'])
+                        if 'public_ip' in hostvars[srv]:
+                            ips.append(hostvars[srv]['public_ip'])
             if 'external' == kube_app['access']:
                 for cidr in kube_app['source_cidrs']:
                     ips.append(cidr)
