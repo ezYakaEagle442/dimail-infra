@@ -61,6 +61,10 @@ tasks with the **check_env** and **check_vars** will be played).
   - **repo**: installs the various Debian repositories used                    
   - **security**: installs some security elements (`fail2ban`,
     ssh configuration, etc.)
+- **fail2ban**: installs and configure fail2ban, with jails
+  - for sshd (on every host)
+  - for postfix (on hosts having role smtp or mx)
+  - for dovecot-pop3imap (on hosts having role imap_front or imap_store)
 - **monitor**: installs and configures everything necessary for `nagios` to
   monitor the entire platform                                                   
   - **nagios**: installs and configures `nagios` on the monitoring server    
@@ -77,7 +81,7 @@ tasks with the **check_env** and **check_vars** will be played).
   - **monitorimap**: adds supervision of `dovecot` servers               
   - **monitorldap**: adds monitoring of `openldap` servers (deprecated)
 - **api**: installs and configures the API server that controls the platform
-- **apidb**: sets up the API server databases              
+  - **apidb**: sets up the API server databases              
   - **apivars**: calculates the variables needed to configure the API server
   - **apislave**: installs the scripts that the API server will need to control
     the machines on them                                                     
@@ -93,8 +97,8 @@ tasks with the **check_env** and **check_vars** will be played).
     - **oxconfig**: updates OX configuration files              
     - **oxadminscripts**: installs open-xchange administration scripts
       (deprecated, replaced by the API)
-- **ox8**: deploys openXchange 8 applications based on the `kube_apps` that
-  request them (see `kubectl` in ROLES.md)
+  - **ox8**: deploys openXchange 8 applications based on the `kube_apps` that
+    request them (see `kubectl` in ROLES.md)
   - **amavis**: (deprecated, replaced by the **spam** tag) installs and
     configures `amavis` (anti-virus and anti-spam filtering)
   - **spam**: installs and configures mail filtering tools (`amavis` and
@@ -115,20 +119,20 @@ tasks with the **check_env** and **check_vars** will be played).
   - **keycloak_config**: configures `keycloak` (WIP, not working)
 - **kube**: Installs the kubernetes clusters (`kube` + `kube_worker` +
   `kubectl`)
-- **kube_controlplane**: Installs `kube` servers
-- **kube_worker**: Installs workers (fails if the corresponding kubes are not
-  installed)
-- **kubectl**: Installs kubectl environments on the corresponding machines
-  (fails if kubes are not installed)
+  - **kube_controlplane**: Installs `kube` servers
+  - **kube_worker**: Installs workers (fails if the corresponding kubes are not
+    installed)
+  - **kubectl**: Installs kubectl environments on the corresponding machines
+    (fails if kubes are not installed)
 - **test_data**: (not played by default) creates test accounts on the platform,
   based on the data present in the Ansible variables                              
 - **ldap**: (deprecated) installs and configures an LDAP server                  
   - **ldapssl**: (deprecated) configures encryption for connections to the LDAP
     server
-  - **services**: (always played, regardless of the requested tag) ensures that
-    the services are in the desired state (for example, stopped when they have
-    been explicitly stopped, even though another job in the playbook may have
-    restarted them)  
+- **services**: (always played, regardless of the requested tag) ensures that
+  the services are in the desired state (for example, stopped when they have
+  been explicitly stopped, even though another job in the playbook may have
+  restarted them)  
 - **cyberwatch**: installs CyberWatch tools (DINUM specific)                        
   - **run_cyberwatch**: run cyberwatch tools
 - **reboot_vm**: (not played by default) reboots all machines. Must be run
