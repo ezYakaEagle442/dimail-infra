@@ -41,12 +41,14 @@
 
 - name: Install the .conf files
   ansible.builtin.copy:
-    src: "{{ item }}"
+    src: "{{ filename }}"
     dest: "/home/{{ container_user }}/.config/containers/"
     mode: u=rw,g=r,o=r
     owner: "{{ container_user }}"
     group: "{{ container_group | default(container_user,  true) }}"
-  with_items:
+  loop:
     - containers.conf
     - storage.conf
+  loop_control:
+    loop_var: filename
   tags: [always]
