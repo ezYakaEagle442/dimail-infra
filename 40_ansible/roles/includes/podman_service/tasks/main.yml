@@ -25,7 +25,7 @@
 
 - name: Update the config yml file
   ansible.builtin.copy:
-    content: "{{ container | combine(mandatory_podman_config) | to_yaml }}\n"
+    content: "{{ container | combine(mandatory_podman_config) | to_json | from_json | to_yaml }}\n"
     dest: "/home/{{ username }}/{{ container.name }}.yml"
     owner: "{{ username }}"
     group: "{{ username }}"
