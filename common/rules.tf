@@ -38,7 +38,7 @@ locals {
       { name = "smtp_read", proto = "tcp", from = "role:smtp", port = "3306-3326" },
     ],
     "bastion" = [
-      length(local.wireguard_servers) == 0 ? 
+      length(local.servers_for_role["wireguard"]) == 0 ? 
       { name = "ssh", proto = "tcp", from = "0.0.0.0/0", port = "22" } : 
       { name = "ssh_from_wg", proto = "tcp", from = "role:wireguard", port = "22" },
       # { name = "ssh", proto = "tcp", from = "0.0.0.0/0", port = "22" }

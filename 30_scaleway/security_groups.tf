@@ -4,6 +4,7 @@ resource "scaleway_instance_security_group" "sg_server" {
   inbound_default_policy  = "drop"
   outbound_default_policy = "accept"
   enable_default_security = false
+  zone                    = var.regions[var.networks[var.servers[each.key].network].region]
 
   dynamic "inbound_rule" {
     for_each = merge(flatten([
