@@ -38,13 +38,15 @@
   block:
     - name: Copy the default files
       ansible.builtin.copy:
-        src: "{{ item }}"
-        dest: "/etc/bind/{{ item }}"
+        src: "{{ file }}"
+        dest: "/etc/bind/{{ file }}"
         mode: u=rw,g=r,o=r
         owner: root
         group: root
-      with_items:
+      loop:
         - db.generic
+      loop_control:
+        loop_var: file
       notify: Restart bind
       tags: [system. dns]
 
