@@ -3,8 +3,10 @@ resource "scaleway_vpc_private_network" "priv_net" {
 
   name = "Private network ${each.key}"
   project_id = var.project_id
+  # Le private_network est rattaché au VPC de sa region
   vpc_id = scaleway_vpc.dimail[local.scw_regions[each.value.region]].id
-  region = local.scw_regions[each.value.region] # local.root_region # var.regions[each.value.region]
+  # Et il faut le mettre dans la mêm region
+  region = local.scw_regions[each.value.region]
 
   # Les machines sur les réseaux "publics" ont une IP publique, les autres
   # ont besoin d'une route par défaut pour joindre Internet

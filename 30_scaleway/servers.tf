@@ -10,6 +10,7 @@ locals {
       name => cidrhost(var.networks[server.network].ip_range, server.private_ip_num)
   }
 
+  # On injecte dans les metadata les informations sur les volumes (uuid et point de montage)
   scw_metadata = {
     for name, server in var.servers:
       name => merge(local.metadata[name], {
