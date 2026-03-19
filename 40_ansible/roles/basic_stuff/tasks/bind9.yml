@@ -52,8 +52,8 @@
 
     - name: Generate the bind zone files
       ansible.builtin.template:
-        src: "{{ item.src }}.j2"
-        dest: "/etc/bind/{{ item.dest }}"
+        src: "{{ file.src }}.j2"
+        dest: "/etc/bind/{{ file.dest }}"
         mode: u=rw,g=r,o=r
         owner: root
         group: root
@@ -63,4 +63,6 @@
         - { src: zone.host_domain, dest: "zone.{{ host_domain.name }}" }
         - { src: zone.tech_domain, dest: "zone.{{ tech_domain.name }}" }
         - { src: named.conf.local, dest: named.conf.local }
+      loop_control:
+        loop_var: file
       tags: [system, dns]
