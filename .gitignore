@@ -70,3 +70,4 @@ assets/
 outputs/**/*
 # Ignore generated architecture exports (local, renamed)
 30_vmware/generated-upsay-archi/
+network/*
