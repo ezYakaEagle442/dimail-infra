@@ -36,11 +36,12 @@
     user: root
   tags: [cert]
 
-- name: Update the certificates using rsync, now
+- name: Update the certificates using rsync, now # noqa command-instead-of-module
   ansible.builtin.command: rsync -av --delete {% if ansible_check_mode %}-n{% endif %} {{ hostvars[groups['cert_manager'].0].priv_fqdn }}::certs /opt/certs/
   check_mode: false
   register: rsync_certs
   notify: Reload nginx
+  changed_when: true
   ignore_errors: "{{ sync_errors_ignored }}"
   tags: [cert]
 

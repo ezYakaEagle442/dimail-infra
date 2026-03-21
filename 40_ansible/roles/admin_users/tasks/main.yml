@@ -37,7 +37,7 @@
     loop_var: admin_user
   when: features.get("use_google_authenticator", false) and 'bastion' in group_names
   tags: [admin_users]
-    
+
 - name: Check configured admin users
   ansible.builtin.command: "getent group admins"
   changed_when: false

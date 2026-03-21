@@ -50,14 +50,14 @@
     echo ""
   register: found
   changed_when: false
-  check_mode: no
+  check_mode: false
 
 - name: Fail if device not found
   ansible.builtin.fail:
     msg: "Device for {{ att.name }} not found by by-path suffix {{ by_path_suffix }}"
   when: found.stdout is not defined or (found.stdout | trim) == ""
 
-- name: Normalize device path
+- name: Normalize device path # noqa command-instead-of-shell
   ansible.builtin.shell: readlink -f "{{ found.stdout }}"
   register: dev_real
   changed_when: false
@@ -89,9 +89,10 @@
   ansible.builtin.set_fact:
     mount_fstype: "{{ (fs_type.stdout | default('') | trim) if (fs_type.stdout is defined and (fs_type.stdout | trim) != '' ) else 'ext4' }}"
 
-- name: Create ext4 filesystem if absent (opt-in)
+- name: Create ext4 filesystem if absent (opt-in) # noqa command-instead-of-shell
   ansible.builtin.shell: mkfs.ext4 -F {{ dev_real.stdout }}
   when: (dev_real.stdout is defined and (dev_real.stdout | trim) != "") and fs_type.stdout == "" and (format_disks | default(false))
+  changed_when: true
 
 - name: Fail if filesystem missing and not allowed to format
   ansible.builtin.fail:
@@ -104,7 +105,7 @@
     state: directory
     mode: '0755'
 
-- name: Mount disk
+- name: Mount disk # noqa fqcn[canonical]
   ansible.builtin.mount:
     path: "/mnt/{{ att.name }}"
     src: "{{ dev_real.stdout | default('') | trim }}"

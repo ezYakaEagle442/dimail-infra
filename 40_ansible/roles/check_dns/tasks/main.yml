@@ -1,6 +1,6 @@
 ---
 - name: Teste la connexion SSH vers la machine
-  tags: [check, check_dns,  always]
+  tags: [check, check_dns, always]
   ansible.builtin.ping:
 
 - name: Teste si la machine est capable de faire de la résolution DNS
@@ -10,5 +10,5 @@
     method: GET
     timeout: 10
     status_code: 200
+  changed_when: false
   check_mode: false # "This action (ansible.builtin.uri) does not support check mode."
-

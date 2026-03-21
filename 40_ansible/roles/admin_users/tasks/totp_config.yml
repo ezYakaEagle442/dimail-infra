@@ -1,15 +1,10 @@
 - name: Check google authenticator (bastion)
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: "/home/{{ admin_user }}/.google_authenticator"
     line: "{{ totp_keys[admin_user] }}"
-  check_mode: yes
+  check_mode: true
   register: totp_key
   failed_when: false
-  tags: [admin_users]
-
-- name:
-  ansible.builtin.debug:
-    var: totp_key
   tags: [admin_users]
 
 - name: Configure google authenticator (bastion)
