@@ -139,7 +139,7 @@ passdb {
 }
 
 {% endif %}
-{% if features.use_keycloak_oidc or features.use_dimail_oidc %}
+{% if (features.use_keycloak_oidc or features.use_dimail_oidc) and platform_has_oidc %}
 passdb {
   driver = oauth2
   mechanisms = oauthbearer

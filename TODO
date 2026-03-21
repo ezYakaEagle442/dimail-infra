@@ -1,0 +1,8 @@
+- OHLALA -> associer domaine et kube_apps
+- «messagerie».numerique.gouv.fr -> associer la kube_app ox8-oidc
+- configuration SFTP
+- renvoyer SOAP vers ox8-oidc
+- kopia directories chmod (700 -> 755)
+- revoir la règle de mémoire pour SOLR parce que 512M de moins c'est pas assez
+- check ce que fait l'install de SOLR avec les fichiers d'index, la dernière fois ça a cassé des trucs (mauvais fichier solr-schema de mémoire)
+- kopia verify… trouver une solution pour le cache

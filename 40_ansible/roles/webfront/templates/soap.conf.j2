@@ -24,10 +24,12 @@ server {
 	ssl_certificate_key /etc/letsencrypt/live/{{ tech_domain.cert_name }}/privkey.pem;
 
 	include /etc/nginx/letsencrypt/*.conf;
-{% if using_role.ox %}
-	include /etc/nginx/webmail/ox-7.conf;
+{% if (kube_oidc.keys() | length) > 0 %}
+	include /etc/nginx/webmail/{{ kube_oidc.keys()[0] }}.conf;
+{% elif (ox8_kube_apps.keys() | length) > 0 %}
+	include /etc/nginx/webmail/{{ ox8_kube_apps.keys()[0] }}.conf;
 {% else %}
-        include /etc/nginx/webmail/{{ ox8_kube_apps[0] }}.conf
+	include /etc/nginx/webmail/ox-7.conf;
 {% endif %}
 
 	location /assistance/ {
