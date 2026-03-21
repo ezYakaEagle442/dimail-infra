@@ -34,6 +34,8 @@
   tags: [system, disk]
 
 - name: Detect filesystem type on device
+  when: bypath.files | length > 0
+  tags: [system, disk]
   block:
     - name: Try blkid for FS type
       ansible.builtin.command:
@@ -49,8 +51,6 @@
       failed_when: false
       changed_when: false
       when: fs_type.rc != 0 or fs_type.stdout == ''
-  when: bypath.files | length > 0
-  tags: [system, disk]
 
 - name: Resolve device realpath
   ansible.builtin.command:
@@ -61,6 +61,8 @@
   tags: [system, disk]
 
 - name: Check whether device is mounted
+  when: dev_realpath is defined
+  tags: [system, disk]
   block:
     - name: Check mounts via findmnt (preferred)
       ansible.builtin.command:
@@ -76,9 +78,6 @@
       failed_when: false
       changed_when: false
       when: dev_findmnt is not defined or dev_findmnt.rc != 0
-  when: dev_realpath is defined
-  tags: [system, disk]
-
 
 - name: Set flag if device already has a filesystem
   ansible.builtin.set_fact:

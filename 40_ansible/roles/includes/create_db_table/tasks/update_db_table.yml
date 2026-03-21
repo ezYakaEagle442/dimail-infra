@@ -9,7 +9,7 @@
   tags: [always]
 
 - name: "Run the update {{ update_name }} on table {{ table_name }} in db {{ db }}"
-  when: not ansible_check_mode and not result_of_need.failed and result_of_need.rowcount[0] == 1 and result_of_need.query_result[0][0]["update_needed"]
+  when: not ansible_check_mode and not result_of_need.failed and result_of_need.rowcount[0] == 1 and result_of_need.query_result[0][0]["update_needed"] == 1
   run_once: true
   community.mysql.mysql_query:
     login_user: root

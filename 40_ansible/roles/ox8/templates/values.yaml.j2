@@ -180,16 +180,16 @@ core-mw:
 {% if app == 'ox8-oidc' %}
     com.openexchange.oidc.enabled: "true"
     com.openexchange.oidc.startDefaultBackend: "true"
-    com.openexchange.oidc.hosts: "{{ kube_oidc[kube_app].webmail_domain }}"
+    com.openexchange.oidc.hosts: "{{ dimail_oidc.domain_name }}"
     com.openexchange.oidc.ssoLogout: "true"
     com.openexchange.oidc.backchannelLogoutEnabled: "true"
     com.openexchange.oidc.frontchannelLogoutEnabled: "true"
     com.openexchange.oidc.clientId: "{{ kube_oidc[kube_app].client_id }}"
     com.openexchange.oidc.clientSecret: "{{ kube_oidc[kube_app].client_secret }}"
-    com.openexchange.oidc.rpRedirectURILogout: "{{ kube_oidc[kube_app].url_after_logout }}"
-    com.openexchange.oidc.rpRedirectURIInit: "https://{{ kube_oidc[kube_app].webmail_domain }}/appsuite/api/oidc/init?flow=thirdParty"
-    com.openexchange.oidc.rpRedirectURIAuth: "https://{{ kube_oidc[kube_app].webmail_domain }}/appsuite/api/oidc/auth"
-    com.openexchange.oidc.rpRedirectURIPostSSOLogout: "https://{{ kube_oidc[kube_app].webmail_domain }}/appsuite/api/oidc/logout"
+    com.openexchange.oidc.rpRedirectURILogout: "{{ kube_oidc[kube_app].url_after_logout }}home"
+    com.openexchange.oidc.rpRedirectURIInit: "https://{{ dimail_oidc.domain_name }}/appsuite/api/oidc/init?flow=thirdParty"
+    com.openexchange.oidc.rpRedirectURIAuth: "https://{{ dimail_oidc.domain_name }}/appsuite/api/oidc/auth"
+    com.openexchange.oidc.rpRedirectURIPostSSOLogout: "https://{{ dimail_oidc.domain_name }}/appsuite/api/oidc/logout"
     com.openexchange.oidc.opIssuer: "{{ kube_oidc[kube_app].issuer }}"
     com.openexchange.oidc.opAuthorizationEndpoint: "{{ kube_oidc[kube_app].authorization_endpoint }}"
     com.openexchange.oidc.opTokenEndpoint: "{{ kube_oidc[kube_app].token_endpoint }}"
@@ -479,10 +479,16 @@ ingress:
   annotations:
   appsuite:
     hosts:
+{% if app == 'ox8-oidc' %}
+      - {{ dimail_oidc.domain_name }}
+{% endif %}
       - {{ kube_app }}.{{ app }}.{{ host_domain.name }}
   dav:
     enabled: true
     hosts:
+{% if app == 'ox8-oidc' %}
+      - {{ dimail_oidc.domain_name }}
+{% endif %}
       - {{ kube_app }}.{{ app }}.{{ host_domain.name }}
   routes:
     trailslash:
@@ -496,10 +502,10 @@ ingress:
     dav-root-route:
       enabled: true
 
-{% if features.use_custom_login %}
+{% if features.use_dimail_plugins %}
 extraUIManifestURLs:
   - http://dimail-ui-8/manifest.json
 {% endif %}
 
 dimail:
-  plugin_image: registry.mim-libre.fr/dimail/dimail-ui-8:v0.0.2
+  plugin_image: registry.mim-libre.fr/dimail/dimail-ui-8:v0.0.8

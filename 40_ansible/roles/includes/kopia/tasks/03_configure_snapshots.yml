@@ -3,7 +3,7 @@
   ansible.builtin.assert:
     that:
       - backup_directory is defined
-      - backup_directory | length > 0 
+      - backup_directory | length > 0
       - backup_task is defined
       - backup_task | length > 0
     fail_msg: "Les variables nécessaires ne sont pas renseignées"

@@ -34,8 +34,9 @@
         loop_var: cluster
       changed_when: false
 
-- name: Copy the project logo
+- name: Copy the dinum logo, favicon and fonts
   tags: [webfront, ox, oxfront]
+  when: features.get('use_dimail_plugins', false)
   block:
     - ansible.builtin.copy:
         src: "{{ item }}"
@@ -47,6 +48,8 @@
         - logo.svg
         - logo-dark.svg
         - favicon.ico
+        - Marianne-Medium.woff2
+        - Marianne-Regular.woff2
 
 - name: Generate the ox-7.conf config file (internal cluster)
   tags: [webfront, ox, oxfront]

@@ -2,10 +2,6 @@
 # if the first deploy has done
 # and you change redis-operator repo_url
 # use force_update: true
-- name: debug
-  ansible.builtin.debug:
-    var: hostvars[inventory_hostname][kube_app + '_kube']
-  tags: [always]
 - name: Run redis install (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
   when: "app in [ 'ox8', 'ox8-oidc' ]"
   become_user: "kube_{{ kube }}"

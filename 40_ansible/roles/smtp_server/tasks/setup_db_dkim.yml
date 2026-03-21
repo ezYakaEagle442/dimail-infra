@@ -37,7 +37,7 @@
 - name: Find dkim keys for testing and system domains
   ansible.builtin.find:
     path: "{{ assets_path }}dkim_keys"
-    recurse: no
+    recurse: false
     pattern: "(testing|system).{{ host_domain.name }}_.*.key"
     use_regex: true
   tags: [smtp, dkim]
@@ -45,7 +45,7 @@
   become: false
   delegate_to: localhost
 
-- name: Init dkim_domains list 
+- name: Init dkim_domains list
   ansible.builtin.set_fact:
     dkim_domains: []
   tags: [smtp, dkim]
@@ -64,7 +64,7 @@
     loop_var: dkim_file
   tags: [smtp, dkim]
 
-- name: Flatten the list of dkim domains 
+- name: Flatten the list of dkim domains
   ansible.builtin.set_fact:
     dkim_domains: "{{ dkim_domains | flatten }}"
   tags: [smtp, dkim]

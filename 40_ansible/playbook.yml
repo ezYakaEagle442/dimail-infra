@@ -10,6 +10,7 @@
   tasks:
     - name: On calcule le TOTP
       when: features.use_google_authenticator
+      changed_when: false
       ansible.builtin.command:
         oathtool -b --totp {{ totp_keys[totp_user_rewrite[lookup('ansible.builtin.env', 'USER')]] }}
       register: the_magic_key

@@ -15,6 +15,35 @@ server {
 }
 
 {% if messagerie_ssl_certificate.stat.exists %}
+
+upstream openxchange {
+    server {{ kube_oidc.keys()[0] }}.ox8-oidc.priv.{{ host_domain.name }}:8888;
+}
+
+upstream messagerie {
+    server {{ hostvars[groups['api_server'].0].private_ip }}:8005;
+}
+
+map $request_uri $target_upstream {
+    ~^/home                                    messagerie;
+    ~^/(_next|assets).*                        messagerie;
+    ~^/(do|show|add)_alias                     messagerie;
+    ~^/close.*                                 messagerie;
+    ~^/choose.*                                messagerie;
+    ~^/token                                   messagerie;
+    ~^/authorization.*                         messagerie;
+    ~^/endsession.*                            messagerie;
+    ~^/verify_logout.*                         messagerie;
+    ~^/log(in|out)                             messagerie;
+    ~^/userinfo                                messagerie;
+    ~^/(finish_|)proconnect                    messagerie;
+    ~^/cacapoum                                messagerie;
+    ~^/(404|401).html                          messagerie;
+    ~^/code                                    messagerie;
+    ~^/(messagerie.svg|robots.txt|sitemap.xml) messagerie;
+    default                                    openxchange;
+}
+
 server {
 	# SSL configuration
 	listen 443 ssl http2;
@@ -24,8 +53,53 @@ server {
 	ssl_certificate /etc/letsencrypt/live/webfront_messagerie/fullchain.pem;
 	ssl_certificate_key /etc/letsencrypt/live/webfront_messagerie/privkey.pem;
 
+	
 	location / {
-		proxy_pass http://{{ hostvars[groups['api_server'].0].private_ip }}:8005/;
+            proxy_pass http://$target_upstream;
+	    proxy_set_header Host {{ dimail_oidc.domain_name }};
+	    proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+
+	root /var/www/html;
+
+        location /appsuite/api/init {
+            rewrite ^/appsuite/api/init(.*) /ajax/oidc/init$1 last;
+        }
+
+	location = /appsuite/favicon.ico {
+	   try_files /favicon.ico =404;
 	}
+	
+	location = /appsuite/favicon.svg {
+	   try_files /logo.svg =404;
+	}
+	
+	location = /appsuite/ui {
+	   rewrite .* /appsuite/ permanent;
+	}
+
+	location = /logo.svg {
+	   try_files /logo.svg =404;
+	}
+	
+	location = /logo-dark.svg {
+	   try_files /logo-dark.svg =404;
+	}
+	
+	location = /appsuite/themes/default/logo-dynamic.svg {
+	   try_files /logo.svg =404;
+	}
+	
+	location = /Marianne-Regular.woff2 {
+	   try_files /Marianne-Regular.woff2 =404;
+	}
+	
+	location = /Marianne-Medium.woff2 {
+	   try_files /Marianne-Medium.woff2 =404;
+	}
+
 }
 {% endif %}
+

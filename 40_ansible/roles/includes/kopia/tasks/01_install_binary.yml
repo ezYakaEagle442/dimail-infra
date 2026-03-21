@@ -18,4 +18,3 @@
   loop:
     - "{{ kopia_cache_directory }}"
     - "{{ kopia_log_directory }}"
-

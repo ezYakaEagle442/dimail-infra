@@ -213,3 +213,34 @@ location /dav {
 	proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 	proxy_set_header X-Forwarded-Proto $scheme;
 }
+
+location = /appsuite/favicon.ico {
+   try_files /favicon.ico =404;
+}
+
+location = /appsuite/favicon.svg {
+   try_files /logo.svg =404;
+}
+
+location = /appsuite/ui {
+   rewrite .* /appsuite/ permanent;
+}
+location = /logo.svg {
+   try_files /logo.svg =404;
+}
+
+location = /logo-dark.svg {
+   try_files /logo-dark.svg =404;
+}
+
+location = /appsuite/themes/default/logo-dynamic.svg {
+   try_files /logo.svg =404;
+}
+
+location = /Marianne-Regular.woff2 {
+   try_files /Marianne-Regular.woff2 =404;
+}
+
+location = /Marianne-Medium.woff2 {
+   try_files /Marianne-Medium.woff2 =404;
+}

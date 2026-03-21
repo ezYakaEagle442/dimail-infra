@@ -52,11 +52,12 @@
   become: true
   tags: [api, apislave]
 
-- name: Rsync /opt/certs on all hosts in group monitor
+- name: Rsync /opt/certs on all hosts in group monitor # noqa command-instead-of-module
   run_once: true
   ansible.builtin.command: rsync -av --delete {% if ansible_check_mode %}-n{% endif %} {{ hostvars[groups['cert_manager'].0].priv_fqdn }}::certs /opt/certs/
   delegate_to: "{{ monitor_host }}"
   with_items: "{{ groups['monitor'] }}"
+  changed_when: true
   loop_control:
     loop_var: monitor_host
   tags: [api, apislave]
