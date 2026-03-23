@@ -18,6 +18,7 @@
   tags: [system, repo]
 
 - name: Remove all unwanted repos
+  when: not in_scaleway
   ansible.builtin.file:
     path: "{{ unwanted_repo.path }}"
     state: absent

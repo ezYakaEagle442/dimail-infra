@@ -1,5 +1,6 @@
 ---
-- name: Remove CloudInit and its weaks dependencies
+- name: Remove CloudInit and its weaks dependencies (Outscale)
+  when: in_outscale
   ansible.builtin.apt:
     name: cloud-init
     state: absent

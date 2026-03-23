@@ -143,9 +143,12 @@ def build_inventory(
         inventory.inventory[group] = {"hosts": hosts}
     inventory.inventory["_meta"] = {"hostvars": {}}
 
+    # On rentre certains groupes au marteau dans l'inventaire.
+    for role in [ "kube", "kube_worker", "kubectl", "solr" ]:
+        inventory.inventory[role] = { "hosts": [] }
 
     res = get_resources()
-    inventory.inventory["debug"] = res
+    # inventory.inventory["debug"] = res
     for server in res["servers"]:
         metadata = server['metadata']
         name = metadata['Name']

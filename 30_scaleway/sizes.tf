@@ -1,5 +1,5 @@
 locals {
   sizes = {
-    "normal" = "DEV1-S"
+    "normal" = "DEV1-L"
   }
 }
