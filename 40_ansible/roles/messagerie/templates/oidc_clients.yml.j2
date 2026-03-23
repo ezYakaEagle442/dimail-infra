@@ -24,7 +24,7 @@
     client_id: {{ kube_oidc.client_id }}
     client_secret: {{ kube_oidc.client_secret }}
     client_salt: "poivre/{{ name }}"
-    connect: "https://{{ dimail_oidc.domain_name }}"
+    connect: "https://{{ dimail_oidc.domain_name }}/appsuite"
     response_types: ['code', 'token']
     redirect_uris:
       - [ "https://{{ dimail_oidc.domain_name }}/appsuite/api/oidc/auth", null]

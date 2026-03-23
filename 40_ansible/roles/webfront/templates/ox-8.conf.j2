@@ -50,6 +50,12 @@ location /.well-known {
    proxy_set_header X-Forwarded-Proto $scheme;
 }
 
+{% if kube_apps[cluster]['app'] == 'ox8' %}
+location = /appsuite/ui {
+   rewrite .* /appsuite/ permanent;
+}
+{% endif %}
+
 location = /appsuite/favicon.ico {
    try_files /favicon.ico =404;
 }
@@ -61,7 +67,6 @@ location = /appsuite/favicon.svg {
 location = /logo.svg {
    try_files /logo.svg =404;
 }
-
 
 location = /logo-dark.svg {
    try_files /logo-dark.svg =404;

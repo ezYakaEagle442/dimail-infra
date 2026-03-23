@@ -17,31 +17,31 @@ server {
 {% if messagerie_ssl_certificate.stat.exists %}
 
 upstream openxchange {
-    server {{ kube_oidc.keys()[0] }}.ox8-oidc.priv.{{ host_domain.name }}:8888;
+	server {{ kube_oidc.keys()[0] }}.ox8-oidc.priv.{{ host_domain.name }}:8888;
 }
 
 upstream messagerie {
-    server {{ hostvars[groups['api_server'].0].private_ip }}:8005;
+	server {{ hostvars[groups['api_server'].0].private_ip }}:8005;
 }
 
 map $request_uri $target_upstream {
-    ~^/home                                    messagerie;
-    ~^/(_next|assets).*                        messagerie;
-    ~^/(do|show|add)_alias                     messagerie;
-    ~^/close.*                                 messagerie;
-    ~^/choose.*                                messagerie;
-    ~^/token                                   messagerie;
-    ~^/authorization.*                         messagerie;
-    ~^/endsession.*                            messagerie;
-    ~^/verify_logout.*                         messagerie;
-    ~^/log(in|out)                             messagerie;
-    ~^/userinfo                                messagerie;
-    ~^/(finish_|)proconnect                    messagerie;
-    ~^/cacapoum                                messagerie;
-    ~^/(404|401).html                          messagerie;
-    ~^/code                                    messagerie;
-    ~^/(messagerie.svg|robots.txt|sitemap.xml) messagerie;
-    default                                    openxchange;
+	~^/home                                    messagerie;
+	~^/(_next|assets).*                        messagerie;
+	~^/(do|show|add)_alias                     messagerie;
+	~^/close.*                                 messagerie;
+	~^/choose.*                                messagerie;
+	~^/token                                   messagerie;
+	~^/authorization.*                         messagerie;
+	~^/endsession.*                            messagerie;
+	~^/verify_logout.*                         messagerie;
+	~^/log(in|out)                             messagerie;
+	~^/userinfo                                messagerie;
+	~^/(finish_|)proconnect                    messagerie;
+	~^/cacapoum                                messagerie;
+	~^/(404|401).html                          messagerie;
+	~^/code                                    messagerie;
+	~^/(messagerie.svg|robots.txt|sitemap.xml) messagerie;
+	default                                    openxchange;
 }
 
 server {
@@ -55,49 +55,49 @@ server {
 
 	
 	location / {
-            proxy_pass http://$target_upstream;
-	    proxy_set_header Host {{ dimail_oidc.domain_name }};
-	    proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
+		proxy_pass http://$target_upstream;
+		proxy_set_header Host {{ dimail_oidc.domain_name }};
+		proxy_set_header X-Real-IP $remote_addr;
+		proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+		proxy_set_header X-Forwarded-Proto $scheme;
         }
 
 	root /var/www/html;
 
         location /appsuite/api/init {
-            rewrite ^/appsuite/api/init(.*) /ajax/oidc/init$1 last;
+		rewrite ^/appsuite/api/init(.*) /ajax/oidc/init$1 last;
         }
 
 	location = /appsuite/favicon.ico {
-	   try_files /favicon.ico =404;
+		try_files /favicon.ico =404;
 	}
 	
 	location = /appsuite/favicon.svg {
-	   try_files /logo.svg =404;
+		try_files /logo.svg =404;
 	}
 	
 	location = /appsuite/ui {
-	   rewrite .* /appsuite/ permanent;
+		rewrite .* /appsuite/ permanent;
 	}
 
 	location = /logo.svg {
-	   try_files /logo.svg =404;
+		try_files /logo.svg =404;
 	}
 	
 	location = /logo-dark.svg {
-	   try_files /logo-dark.svg =404;
+		try_files /logo-dark.svg =404;
 	}
 	
 	location = /appsuite/themes/default/logo-dynamic.svg {
-	   try_files /logo.svg =404;
+		try_files /logo.svg =404;
 	}
 	
 	location = /Marianne-Regular.woff2 {
-	   try_files /Marianne-Regular.woff2 =404;
+		try_files /Marianne-Regular.woff2 =404;
 	}
 	
 	location = /Marianne-Medium.woff2 {
-	   try_files /Marianne-Medium.woff2 =404;
+		try_files /Marianne-Medium.woff2 =404;
 	}
 
 }

@@ -1,13 +1,3 @@
-- name: Debug kube_apps
-  ansible.builtin.debug:
-    msg: "{{ kube_apps }}"
-  tags: [webfront_kube_apps, webfront, kube_apps]
-
-- name: Debug ox8_kube_apps
-  ansible.builtin.debug:
-    msg: "{{ ox8_kube_apps }}"
-  tags: [webfront_kube_apps]
-
 - name: Clean directory '/etc/nginx/webfront'
   ansible.builtin.include_role:
     name: includes/clean_dir
