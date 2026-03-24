@@ -27,6 +27,9 @@ def kube_oidc_config(groups, hostvars):
     use_dimail = wf_hostvars['features']['use_dimail_oidc']
     use_keycloak = wf_hostvars['features']['use_keycloak_oidc']
 
+    if not use_dimail and not use_keycloak:
+        # Il n'y a pas d'OIDC du tout
+        return {}
     if use_dimail and use_keycloak:
         raise Exception("The two features 'use_dimail_oidc' and 'use_keycloak_oidc' are exclusive one of the other. Choose.")
     if not "kube_apps" in wf_hostvars:
