@@ -39,6 +39,19 @@ locals {
     "wireguard",
   ]
 
+  # Those roles *must* have a public IP address
+  public_ip_roles = [
+    "bastion",
+    "cert_manager",
+    "imap_front",
+    "monitor",
+    "mx",
+    "smtp",
+    "webfront",
+    "wireguard",
+    "sftp",
+  ]
+
   # For each role, the servers having this role
   # eg: <role_name> => [ <server_name>, <server_name>... ]
   servers_for_role = {
