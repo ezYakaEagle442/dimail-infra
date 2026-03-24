@@ -3,7 +3,7 @@
     client_id: {{ dimail_oidc.ox7_client_id }} 
     client_secret: {{ dimail_oidc.ox7_client_secret }}
     client_salt: "poivre"
-    connect: "https://{{ oidc.webmail_domain }}"
+    connect: "https://{{ oidc.webmail_domain }}/appsuite"
     response_types: ['code', 'token']
     redirect_uris:
       - [ "https://{{ oidc.webmail_domain }}/appsuite/api/oidc/auth", null]

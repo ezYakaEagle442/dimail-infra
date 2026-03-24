@@ -26,6 +26,7 @@ upstream messagerie {
 
 map $request_uri $target_upstream {
 	~^/home                                    messagerie;
+	~^/api.*                                   messagerie;
 	~^/(_next|assets).*                        messagerie;
 	~^/(do|show|add)_alias                     messagerie;
 	~^/close.*                                 messagerie;
