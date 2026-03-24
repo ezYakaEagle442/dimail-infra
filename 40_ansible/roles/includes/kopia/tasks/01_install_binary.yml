@@ -8,6 +8,15 @@
     state: latest
     update_cache: true
 
+- name: Create kopia main directory
+  ansible.builtin.file:
+    path: /var/kopia
+    state: directory
+    mode: u=rwx,g=rx,o=rx
+    owner: root
+    group: root
+  become: true
+
 - name: Create Kopia directories
   ansible.builtin.file:
     path: "{{ item }}"
