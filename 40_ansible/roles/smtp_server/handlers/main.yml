@@ -20,7 +20,7 @@
     - Reload postfix
 
 - name: Postmap certs global
-  ansible.builtin.shell: "if [ -L /etc/postfix/certs-global ]; then postmap -o -F /etc/postfix/certs-global; fi"
+  ansible.builtin.shell: "if [ -e /etc/postfix/certs-global ]; then postmap -o -F /etc/postfix/certs-global; fi"
   register: postmap_certs_global
   changed_when: postmap_certs_global.rc == 0
   ignore_errors: true
