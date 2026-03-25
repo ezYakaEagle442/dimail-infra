@@ -6,4 +6,5 @@
     - spamassassin.yml
     - clamav.yml
     - amavis.yml
-  tags: [spam]
+    - rspamd.yml
+  tags: [spam,rspamd]

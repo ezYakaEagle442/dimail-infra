@@ -31,12 +31,16 @@
 
 - name: Crée le répertoire de configuration des containers
   ansible.builtin.file:
-    path: "/home/{{ container_user }}/.config/containers"
+    path: "{{ directory }}"
     state: directory
     mode: u=rwx,g=rx,o=rx
     owner: "{{ container_user }}"
     group: "{{ container_group | default(container_user,  true) }}"
-    recurse: true
+  loop:
+    - "/home/{{ container_user }}/.config/"
+    - "/home/{{ container_user }}/.config/containers"
+  loop_control:
+    loop_var: directory
   tags: [always]
 
 - name: Install the .conf files

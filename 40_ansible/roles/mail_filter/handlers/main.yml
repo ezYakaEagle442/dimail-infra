@@ -10,3 +10,13 @@
     name: amavis
     state: restarted
     enabled: true
+
+- name: Restart rspamd
+  ansible.builtin.service:
+    name: container-rspamd
+    state: restarted
+    enabled: true
+    scope: user
+  become: true
+  become_user: rspamd
+

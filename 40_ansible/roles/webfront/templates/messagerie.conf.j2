@@ -77,6 +77,14 @@ server {
 		try_files /logo.svg =404;
 	}
 	
+	location = /favicon.ico {
+                try_files /favicon.ico =404;
+        }
+
+        location = /favicon.svg {
+                try_files /favicon.svg =404;
+        }
+
 	location = /appsuite/ui {
 		rewrite .* /appsuite/ permanent;
 	}

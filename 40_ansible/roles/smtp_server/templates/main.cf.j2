@@ -25,6 +25,10 @@ disable_vrfy_command=yes
 append_dot_mydomain = no
 append_at_myorigin = yes
 
+# EY said.
+smtpd_helo_restrictions = reject_invalid_helo_hostname
+smtpd_client_restrictions = permit_mynetworks, reject_unknown_client_hostname
+
 # Uncomment the next line to generate "delayed mail" warnings
 #delay_warning_time = 4h
 
@@ -146,8 +150,19 @@ smtputf8_enable = no
 parent_domain_matches_subdomains = debug_peer_list
 
 # Probablement pas utile en dehors du role 'mx', mais ce n'est pas sur...
+{% if features.get('use_amavis', False) %}
 content_filter=smtp-amavis:[spam.priv.{{ host_domain.name }}]:10024
+{% endif %}
 
+{% if features.get('use_rspamd', False) %}
+# # Rspamd milter
+smtpd_milters = inet:spam.priv.{{ host_domain.name }}:11332
+non_smtpd_milters = inet:spam.priv.{{ host_domain.name }}:11332
+milter_protocol = 6
+milter_mail_macros = i {mail_addr} {client_addr} {client_name} {auth_authen}
+milter_default_action = accept
+{% endif %}
+ 
 {% if features.use_policyd_rate_limit %}
 {% if 'smtp' in group_names %}
 smtpd_data_restrictions = check_policy_service { unix:ratelimit/policy, default_action=DUNNO }

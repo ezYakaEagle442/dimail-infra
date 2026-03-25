@@ -1,0 +1,107 @@
+- name: create rspamd user
+  ansible.builtin.include_role:
+    name: includes/create_user
+  vars:
+    system_username: rspamd
+  tags: [spam, rspamd]
+
+- name: read subuid map
+  ansible.builtin.slurp:
+    src: /etc/subuid
+  register: subuid_file
+  tags: [spam, rspamd]
+
+- name: Parse subuid map for rspamd
+  set_fact:
+    subuid_start: "{{ subuid_file.content | b64decode | regex_search('rspamd:([0-9]+)', '\\1') | first | int }}"
+  tags: [spam, rspamd]
+  
+- name: create config and database 
+  ansible.builtin.file:
+    path: "{{ rspamd_dir }}"
+    state: directory
+    owner: "{{ subuid_start + 11332 }}"
+    group: "{{ subuid_start + 11332 }}"
+    mode: u=rwx,g=rx,o=
+  loop:
+    - /var/rspamd 
+    - /var/rspamd/config
+    - /var/rspamd/config/local.d
+    - /var/rspamd/database
+    - /var/rspamd/redis
+  loop_control:
+    loop_var: rspamd_dir
+  tags: [spam, rspamd]
+
+- name: Install redis
+  ansible.builtin.include_role:
+    name: includes/podman_service
+  vars:
+    username: rspamd
+    container:
+      name: redis
+      image: ghcr.io/valkey-io/valkey:7-alpine
+      state: stopped
+      pull: newer
+      conmon_pidfile: "/home/rspamd/container-redis.pid" # doc will blow your mind
+      restart_policy: "no" # mandatory "no" string, other values conflicts with generate_systemd.restart_policy
+      publish:
+        - 6379:6379
+      volumes:
+        - /var/rspamd/redis:/data
+      command: redis-server --maxmemory 256mb --maxmemory-policy volatile-lru
+      stop_signal: 9
+      hostname: rspamd
+  tags: [spam, rspamd]
+
+# - name: Install Clamav container
+#   # ClamAV for virus scanning (optional, uses ~1GB RAM)
+#   clamav:
+#     image: clamav/clamav:latest
+#     container_name: rspamd-clamav
+#     volumes:
+#       - clamav-data:/var/lib/clamav
+#     networks:
+#       - rspamd-network
+#     restart: unless-stopped
+# 
+- name: configure rspamd
+  ansible.builtin.copy:
+    dest: "{{ config_file.filename }}"
+    content: "{{ config_file.content }}"
+    owner: "{{ subuid_start + 11332 }}"
+    group: "{{ subuid_start + 11332 }}"
+    mode: u=rwx,g=rx,o=
+  tags: [spam, rspamd]
+  loop:
+    - filename: /var/rspamd/config/local.d/worker-controller.inc
+      content: |
+        password = "{= "{{ rspamd_passwd }}"|pbkdf =}";
+    - filename: /var/rspamd/config/local.d/redis.conf
+      content: |
+        servers = "spam.priv.{{ host_domain.name}}:6379";
+  loop_control:
+    loop_var: config_file
+  notify: Restart rspamd
+
+- name: install and run rspamd container
+  ansible.builtin.include_role:
+    name: includes/podman_service
+  vars:
+    username: rspamd
+    container:
+      name: rspamd
+      image: ghcr.io/rspamd/rspamd-docker:3.14.3
+      state: stopped
+      pull: newer
+      conmon_pidfile: "/home/rspamd/container-rspamd.pid" # doc will blow your mind
+      restart_policy: "no" # mandatory "no" string, other values conflicts with generate_systemd.restart_policy
+      volumes:
+        - /var/rspamd/config:/etc/rspamd:U # :U changes uids accordingly to subuid maps.
+        - /var/rspamd/database:/var/lib/rspamd:U
+      publish:
+        - "11332:11332"
+        - "11334:11334"
+      stop_signal: 9
+      hostname: rspamd
+  tags: [spam, rspamd]
