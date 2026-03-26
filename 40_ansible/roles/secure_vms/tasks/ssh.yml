@@ -1,5 +1,5 @@
 ---
-- name: Copy sshd_config file
+- name: Generate sshd_config file
   when: features.use_custom_sshd_config
   ansible.builtin.template:
     src: sshd_config.j2
@@ -10,6 +10,11 @@
   notify: Restart sshd service
   register: sshd_config_file
   tags: [security, system]
+
+# TODO
+# - create sftp users
+# - copy ssh keys
+# - create sftp repositories
 
 - name: Install google_authenticator (bastion)
   when: features.get("use_google_authenticator", false) and 'bastion' in group_names

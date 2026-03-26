@@ -117,5 +117,20 @@ MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
 LoginGraceTime 30
 PrintLastLog yes
 
+{% if 'sftp' in group_names %}
+AllowGroups sftpusers
+
+Match Address {{ groups.get('api', []) | map('extract', hostvars, 'private_ip') | join(', ') }}
+  AllowGroups api
+
+Match Address {{ groups.get('bastion', []) | map('extract', hostvars, 'private_ip') | join(', ') }}
+  AllowGroups admins
+
+Match Group sftpusers
+  ChrootDirectory /opt/sftp/%u
+  ForceCommand internal-sftp
+  AllowTcpForwarding no
+  X11Forwarding no
+{% else %}
 AllowGroups admins api
-# AllowUsers {{ admin_users | sort | join(' ') }} api
+{% endif %}

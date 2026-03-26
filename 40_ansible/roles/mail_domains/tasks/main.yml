@@ -18,6 +18,7 @@
   tags: [vars, always]
 
 - name: Get all the ldap domains
+  when: "'ldap' in groups"
   ansible.builtin.set_fact:
     ldap_domains: "{{ mail_domains
                       | selectattr('features', 'contains', 'webmail')
@@ -27,6 +28,7 @@
 
 - name: Show the ldap domains
   run_once: true
+  when: "'ldap' in groups"
   ansible.builtin.debug:
     msg: "{{ ldap_domains }}"
   tags: [vars, always]
