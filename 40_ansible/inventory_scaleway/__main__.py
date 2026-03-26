@@ -3,10 +3,8 @@
 import json, os, httpx, sys
 import hcl
 
-# ORGA_ID = ""
-project_id = "e4869aa7-5801-4a85-88ab-1f6d2dc2e84b"
 ZONES = [ "pl-waw-1", "nl-ams-2", "pl-waw-2" ]
-env_name = "scwdev"
+env_name = os.environ["DIMAIL_ENV"] # "scwdev"
 
 class Scaleway():
     def __init__(self,
@@ -97,7 +95,7 @@ class Inventory():
 
 def get_resources():
     client = Scaleway(
-        project_id = project_id,
+        project_id = os.environ["SCW_PROJECT_ID"],
         secret_key = os.environ["SCW_SECRET_KEY"],
     )
     res = {}
@@ -187,8 +185,8 @@ def build_inventory(
 
         if "kubectl" in roles:
             for app_name in hostvars["kube_app_names"]:
-                hostvars[f"{app_name}_app"] = get_tag(instance, f"{app_name}_app")
-                hostvars[f"{app_name}_kube"] = get_tag(instance, f"{app_name}_kube")
+                hostvars[f"{app_name}_app"] = metadata[f"{app_name}_app"]
+                hostvars[f"{app_name}_kube"] = metadata[f"{app_name}_kube"]
 
         if "webfront" in roles:
             kube_apps = {}
