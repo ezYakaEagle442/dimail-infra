@@ -5,32 +5,59 @@
     system_username: rspamd
   tags: [spam, rspamd]
 
+
+
+- name: read user map
+  ansible.builtin.slurp:
+    src: /etc/passwd
+  register: passwd_file
+  tags: [spam, rspamd]
+
 - name: read subuid map
   ansible.builtin.slurp:
     src: /etc/subuid
   register: subuid_file
   tags: [spam, rspamd]
 
-- name: Parse subuid map for rspamd
+- name: Parse subuid map and uid for rspamd
   set_fact:
     subuid_start: "{{ subuid_file.content | b64decode | regex_search('rspamd:([0-9]+)', '\\1') | first | int }}"
+    rspamd_uid: "{{ passwd_file.content | b64decode | regex_search('rspamd:.*:([0-9]+)', '\\1') | first | int }}"
+    rspamd_gid: "{{ passwd_file.content | b64decode | regex_search('rspamd:.*:[0-9]+:([0-9]+)', '\\1') | first | int }}"
   tags: [spam, rspamd]
   
-- name: create config and database 
+  
+- name: create necessary folders 
   ansible.builtin.file:
-    path: "{{ rspamd_dir }}"
+    path: "{{ folder.dir }}"
     state: directory
-    owner: "{{ subuid_start + 11332 }}"
-    group: "{{ subuid_start + 11332 }}"
+    owner: "{{ (folder.uid > 0) | ternary(subuid_start + folder.uid, rspamd_uid) }}"
+    group: "{{ (folder.gid > 0) | ternary(subuid_start + folder.gid, rspamd_gid) }}"
     mode: u=rwx,g=rx,o=
   loop:
-    - /var/rspamd 
-    - /var/rspamd/config
-    - /var/rspamd/config/local.d
-    - /var/rspamd/database
-    - /var/rspamd/redis
+    - dir: /var/rspamd 
+      uid: 11332
+      gid: 11332
+    - dir: /var/rspamd/config
+      uid: 11332
+      gid: 11332
+    - dir: /var/rspamd/config/local.d
+      uid: 11332
+      gid: 11332
+    - dir: /var/rspamd/config/local.d/maps.d
+      uid: 11332
+      gid: 11332
+    - dir: /var/rspamd/database
+      uid: 11332
+      gid: 11332
+    - dir: /var/rspamd/redis
+      uid: 998 
+      gid: 999
+    - dir: /var/rspamd/clamav
+      uid: 0
+      gid: 0
   loop_control:
-    loop_var: rspamd_dir
+    loop_var: folder
   tags: [spam, rspamd]
 
 - name: Install redis
@@ -41,45 +68,115 @@
     container:
       name: redis
       image: ghcr.io/valkey-io/valkey:7-alpine
-      state: stopped
       pull: newer
-      conmon_pidfile: "/home/rspamd/container-redis.pid" # doc will blow your mind
-      restart_policy: "no" # mandatory "no" string, other values conflicts with generate_systemd.restart_policy
       publish:
         - 6379:6379
       volumes:
         - /var/rspamd/redis:/data
-      command: redis-server --maxmemory 256mb --maxmemory-policy volatile-lru
-      stop_signal: 9
+      command: valkey-server --maxmemory 256mb --maxmemory-policy volatile-lru --save 60 1
       hostname: rspamd
   tags: [spam, rspamd]
 
-# - name: Install Clamav container
-#   # ClamAV for virus scanning (optional, uses ~1GB RAM)
-#   clamav:
-#     image: clamav/clamav:latest
-#     container_name: rspamd-clamav
-#     volumes:
-#       - clamav-data:/var/lib/clamav
-#     networks:
-#       - rspamd-network
-#     restart: unless-stopped
-# 
-- name: configure rspamd
+- name: Install Clamav container
+  ansible.builtin.include_role:
+    name: includes/podman_service
+  vars:
+    username: rspamd
+    container:
+      name: clamav
+      image: docker.io/clamav/clamav:latest
+      pull: newer      
+      publish:
+        - 3310:3310
+      volumes:
+        - /var/rspamd/clamav:/var/lib/clamav
+  tags: [spam, rspamd]
+
+- name: configuration files
   ansible.builtin.copy:
     dest: "{{ config_file.filename }}"
     content: "{{ config_file.content }}"
-    owner: "{{ subuid_start + 11332 }}"
-    group: "{{ subuid_start + 11332 }}"
+    owner: "{{ subuid_start + config_file.get('uid', 11332) }}"
+    group: "{{ subuid_start + config_file.get('gid', 11332) }}"
     mode: u=rwx,g=rx,o=
   tags: [spam, rspamd]
   loop:
     - filename: /var/rspamd/config/local.d/worker-controller.inc
       content: |
-        password = "{= "{{ rspamd_passwd }}"|pbkdf =}";
+        password = "{= "{{ rspamd_passwd }}"|pbkdf =} ";
     - filename: /var/rspamd/config/local.d/redis.conf
       content: |
         servers = "spam.priv.{{ host_domain.name}}:6379";
+    - filename: /var/rspamd/config/local.d/spf.conf
+      content: |
+         spf_cache_size = 1k; # cache up to 1000 of the most recent SPF records
+         spf_cache_expire = 1d; # default max expire for an element in this cache
+         max_dns_nesting = 10; # maximum number of recursive DNS subrequests
+         max_dns_requests = 30; # maximum count of DNS requests per record
+         min_cache_ttl = 5min; # minimum TTL enforced for all elements in SPF records
+         disable_ipv6 = true; # disable all IPv6 lookups
+         # whitelist = "/path/to/some/file"; # whitelist IPs from checks
+    - filename: /var/rspamd/config/local.d/dmarc.conf
+      content: |
+         actions {
+           reject = "reject";
+           quarantine = "add header";
+           softfail = "no action";
+         }
+    - filename: /var/rspamd/config/local.d/greylist.conf
+      content: |
+        servers = "127.0.0.1:6379";
+    - filename: /var/rspamd/config/local.d/phishing.conf
+      content: |
+        phishing {
+          # Enable openphish support (default disabled)
+          openphish_enabled = true;
+          # URL of feed, default is public url:
+          openphish_map = "https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt";
+          # For premium feed, change that to your personal URL, e.g.
+          # openphish_map = "https://openphish.com/samples/premium_feed.json";
+          # Change this to true if premium feed is enabled
+          openphish_premium = false;
+        }
+    - filename: /var/rspamd/config/local.d/hfilter.conf
+      content: |
+        hfilter {
+          helo_enabled = true;      # HELO patterns and DNS/FQDN checks
+          hostname_enabled = true;  # reverse DNS/hostname patterns
+          url_enabled = true;       # URL-only / one-line content
+          from_enabled = true;      # MAIL FROM domain checks and bounce
+          rcpt_enabled = true;      # recipient sanity (e.g. bounces to many rcpts)
+          mid_enabled = false;      # Message-Id domain checks
+        }
+    - filename: /var/rspamd/config/local.d/mime_types.conf
+      content: "{{ lookup('file', 'mime_types.conf') }}"
+    - filename: /var/rspamd/config/local.d/url_redirector.conf
+      content: "{{ lookup('file', 'url_redirector.conf') }}"
+    - filename: /var/rspamd/config/local.d/classifier-bayes.conf
+      content: |
+        # Configure Bayes classifier to use Redis
+        servers = "spam.priv.{{ host_domain.name }}:6379";
+        backend = "redis";
+        # Auto-learning thresholds  
+        autolearn = true;
+        min_learns = 200;        # Minimum learned messages before classification
+    - filename: /var/rspamd/config/local.d/multimap.conf
+      content: "{{ lookup('file', 'multimap.conf') }}"
+    - filename: /var/rspamd/config/local.d/blocked_extensions.map
+      content: "{{ lookup('file', 'blocked_extensions.map') }}"
+    - filename: /var/rspamd/config/local.d/actions.conf
+      content: |
+        # Lower thresholds for stricter filtering
+        reject = 12;     # Was 15 - reject obvious spam
+        add_header = 5;  # Was 6 - add spam headers
+        greylist = 3;    # Was 4 - temporary delay suspicious mail
+    - filename: /var/rspamd/config/local.d/maps.d/mime_types.inc.local
+      content: |
+        application/x-powershell 4
+        text/x-powershell 4
+    - filename: /var/rspamd/config/local.d/maps.d/mime_types_group.conf
+      content: |
+        max_score = 10
   loop_control:
     loop_var: config_file
   notify: Restart rspamd
@@ -92,16 +189,15 @@
     container:
       name: rspamd
       image: ghcr.io/rspamd/rspamd-docker:3.14.3
-      state: stopped
       pull: newer
-      conmon_pidfile: "/home/rspamd/container-rspamd.pid" # doc will blow your mind
-      restart_policy: "no" # mandatory "no" string, other values conflicts with generate_systemd.restart_policy
+      env:
+        TOTO: TOTO
       volumes:
-        - /var/rspamd/config:/etc/rspamd:U # :U changes uids accordingly to subuid maps.
-        - /var/rspamd/database:/var/lib/rspamd:U
+        - /etc/resolv.conf:/etc/resolv.conf
+        - /var/rspamd/config:/etc/rspamd
+        - /var/rspamd/database:/var/lib/rspamd
       publish:
         - "11332:11332"
         - "11334:11334"
-      stop_signal: 9
       hostname: rspamd
   tags: [spam, rspamd]
