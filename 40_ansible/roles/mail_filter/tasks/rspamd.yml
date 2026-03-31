@@ -33,11 +33,11 @@
     state: directory
     owner: "{{ (folder.uid > 0) | ternary(subuid_start + folder.uid, rspamd_uid) }}"
     group: "{{ (folder.gid > 0) | ternary(subuid_start + folder.gid, rspamd_gid) }}"
-    mode: u=rwx,g=rx,o=
+    mode: "{{ folder.get('mode', 'u=rwx,g=rx,o=rx') }}"
   loop:
     - dir: /var/rspamd 
-      uid: 11332
-      gid: 11332
+      uid: 0
+      gid: 0
     - dir: /var/rspamd/config
       uid: 11332
       gid: 11332
@@ -56,6 +56,11 @@
     - dir: /var/rspamd/clamav
       uid: 0
       gid: 0
+      mode: "u=rwx,g=,o="
+    - dir: /var/rspamd/clamav/_data
+      uid: 99
+      gid: 100
+      mode: "u=rwx,g=srx,o=rx"
   loop_control:
     loop_var: folder
   tags: [spam, rspamd]
@@ -177,8 +182,11 @@
     - filename: /var/rspamd/config/local.d/maps.d/mime_types_group.conf
       content: |
         max_score = 10
+    - filename: /var/rspamd/config/local.d/antivirus.conf
+      content: "{{ lookup('template', 'antivirus.conf.j2') }}"
   loop_control:
     loop_var: config_file
+    label: "{{ config_file.filename }}"
   notify: Restart rspamd
 
 - name: install and run rspamd container
@@ -190,8 +198,6 @@
       name: rspamd
       image: ghcr.io/rspamd/rspamd-docker:3.14.3
       pull: newer
-      env:
-        TOTO: TOTO
       volumes:
         - /etc/resolv.conf:/etc/resolv.conf
         - /var/rspamd/config:/etc/rspamd
