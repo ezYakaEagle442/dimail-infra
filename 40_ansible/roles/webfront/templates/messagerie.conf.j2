@@ -25,23 +25,24 @@ upstream messagerie {
 }
 
 map $request_uri $target_upstream {
-	~^/home                                    messagerie;
-	~^/api.*                                   messagerie;
+	~^/(404|401).html                          messagerie;
 	~^/(_next|assets).*                        messagerie;
 	~^/(do|show|add)_alias                     messagerie;
-	~^/close.*                                 messagerie;
-	~^/choose.*                                messagerie;
-	~^/token                                   messagerie;
-	~^/authorization.*                         messagerie;
-	~^/endsession.*                            messagerie;
-	~^/verify_logout.*                         messagerie;
-	~^/log(in|out)                             messagerie;
-	~^/userinfo                                messagerie;
 	~^/(finish_|)proconnect                    messagerie;
-	~^/cacapoum                                messagerie;
-	~^/(404|401).html                          messagerie;
-	~^/code                                    messagerie;
 	~^/(messagerie.svg|robots.txt|sitemap.xml) messagerie;
+	~^/alias.*                                 messagerie;
+	~^/api.*                                   messagerie;
+	~^/authorization.*                         messagerie;
+	~^/cacapoum                                messagerie;
+	~^/choose.*                                messagerie;
+	~^/close.*                                 messagerie;
+	~^/code                                    messagerie;
+	~^/endsession.*                            messagerie;
+	~^/home                                    messagerie;
+	~^/log(in|out)                             messagerie;
+	~^/token                                   messagerie;
+	~^/userinfo                                messagerie;
+	~^/verify_logout.*                         messagerie;
 	default                                    openxchange;
 }
 
@@ -64,6 +65,14 @@ server {
         }
 
 	root /var/www/html;
+
+	location = /favicon.ico {
+                try_files /favicon.ico =404;
+        }
+
+        location = /favicon.svg {
+                try_files /logo.svg =404;
+        }
 
         location /appsuite/api/init {
 		rewrite ^/appsuite/api/init(.*) /ajax/oidc/init$1 last;
