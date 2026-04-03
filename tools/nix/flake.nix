@@ -11,9 +11,6 @@
     pkgs = import nixpkgs { system = "x86_64-linux"; };
     pkgs-tofu = import nixpkgs-tofu-19 {  system = "x86_64-linux"; };
     packages = (import ./packages.nix { inherit pkgs; inherit pkgs-tofu; });
-#    dev = ( import ./dev.nix { inherit pkgs; });
-#    ansible = ( import ./ansible.nix { inherit pkgs; });
-#    opentofu = ( import ./opentofu.nix { inherit pkgs-tofu; });
   in {
     devShell.x86_64-linux = pkgs.mkShell {
       nativeBuildInputs = packages.dev ++ packages.ansible ++ packages.opentofu;

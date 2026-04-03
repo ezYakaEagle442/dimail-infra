@@ -40,6 +40,7 @@ map $request_uri $target_upstream {
 	~^/endsession.*                            messagerie;
 	~^/home                                    messagerie;
 	~^/log(in|out)                             messagerie;
+        ~^/mailbox.*                               messagerie;
 	~^/token                                   messagerie;
 	~^/userinfo                                messagerie;
 	~^/verify_logout.*                         messagerie;
