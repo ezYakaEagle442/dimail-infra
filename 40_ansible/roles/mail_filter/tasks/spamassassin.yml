@@ -4,41 +4,30 @@
     package:
       - spamd
       - spamassassin
+    state: "{{ features.get('use_spamassassin', false) | ternary('present', 'absent') }}" 
   tags: [spam, spamassassin]
-
-- name: Spamassassin files definition
-  ansible.builtin.set_fact:
-    spamassassin_files:
-      - dest: /etc/spamassassin/local.cf
-        mode: u=rw,g=r,o=r
-        owner: root
-        group: root
-        state: "{{ features.get('use_spamassassin', false) | ternary('present', 'absent') }}"
-        content: "{{ lookup('ansible.builtin.file', 'spamassassin-local.cf') }}"
-      - dest: /etc/default/spamd
-        mode: u=rw,g=r,o=r
-        owner: root
-        group: root
-        state: "{{ features.get('use_spamassassin', false) | ternary('present', 'absent') }}"
 
 - name: Generate the spamassassin config files
   ansible.builtin.include_role:
     name: "includes/file"
   vars:
-    file: "{{ file }}"
+    fileprops: "{{ file }}"
+    do_notify: "Restart spamassassin"
   loop:
-    - dest: /etc/spamassassin/local.cf
+    - path: /etc/spamassassin/local.cf
       mode: u=rw,g=r,o=r
       owner: root
       group: root
       state: "{{ features.get('use_spamassassin', false) | ternary('present', 'absent') }}"
       content: "{{ lookup('ansible.builtin.file', 'spamassassin-local.cf') }}"
-    - dest: /etc/default/spamd
+    - path: /etc/default/spamd
       mode: u=rw,g=r,o=r
       owner: root
       group: root
       state: "{{ features.get('use_spamassassin', false) | ternary('present', 'absent') }}"
+      content: "{{ lookup('ansible.builtin.template', 'spamd.default.j2') }}"
   loop_control:
     loop_var: file
+    label: "{{ file.path }}"
   tags: [spam, spamassassin]
 

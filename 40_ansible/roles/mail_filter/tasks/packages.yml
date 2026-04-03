@@ -2,8 +2,6 @@
 - name: Install mail filtering packages
   ansible.builtin.apt:
     package:
-      - spamd
-      - spamassassin
       - amavisd-new
       - clamav-daemon
     state: latest

@@ -1,5 +1,5 @@
 ---
-- name: Restart spamd
+- name: Restart spamassassin
   ansible.builtin.service:
     name: spamd
     state: restarted
