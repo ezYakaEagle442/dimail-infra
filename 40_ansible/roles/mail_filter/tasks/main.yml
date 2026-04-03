@@ -2,9 +2,8 @@
 - name: Launch all tasks to configure a mail filtering server
   ansible.builtin.include_tasks: "{{ item }}"
   loop:
-    - packages.yml
     - spamassassin.yml
     - clamav.yml
     - amavis.yml
     - rspamd.yml
-  tags: [spam, spamassassin, rspamd]
+  tags: [spam, amavis, spamassassin, rspamd]

@@ -12,7 +12,7 @@
     name: "includes/file"
   vars:
     fileprops: "{{ file }}"
-    do_notify: "Restart spamassassin"
+    do_notify: "Service spamassassin"
   loop:
     - path: /etc/spamassassin/local.cf
       mode: u=rw,g=r,o=r

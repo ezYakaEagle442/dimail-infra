@@ -1,17 +1,4 @@
 ---
-- name: Restart spamassassin
-  ansible.builtin.service:
-    name: spamd
-    state: restarted
-    enabled: true
-  when: "{{ features.get('spamassassin', false) }}"
-
-- name: Restart amavis
-  ansible.builtin.service:
-    name: amavis
-    state: restarted
-    enabled: true
-
 - name: Restart rspamd
   ansible.builtin.service:
     name: container-rspamd

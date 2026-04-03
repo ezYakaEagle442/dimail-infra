@@ -188,9 +188,16 @@
   ansible.builtin.shell: cd /etc/bind; make
   changed_when: true
 
-- name: Restart spamassassin                                                                                 
-  ansible.builtin.service:                                                                                   
-    name: spamd                                                                                              
-    state: restarted                                                                                         
-    enabled: true                                                                                            
+- name: Service spamassassin
+  ansible.builtin.service:
+    name: spamd
+    state: restarted
+    enabled: true
   when: features.get('use_spamassassin', false)
+
+- name: Service amavis
+  ansible.builtin.service:
+    name: amavis
+    state: "{{ features.get('use_amavis', false) | ternary ('restarted', 'stopped') }}"
+    enabled: "{{ features.get('use_amavis', false) | ternary(true, None) }}"
+#  when: features.get('use_amavis', false)
