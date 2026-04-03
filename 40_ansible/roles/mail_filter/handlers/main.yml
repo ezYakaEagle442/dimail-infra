@@ -4,6 +4,7 @@
     name: spamd
     state: restarted
     enabled: true
+  when: "{{ features.get('spamassassin', false) }}"
 
 - name: Restart amavis
   ansible.builtin.service:

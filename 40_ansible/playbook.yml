@@ -272,7 +272,7 @@
   tasks:
     - ansible.builtin.include_role:
         name: mail_filter
-      tags: [spam,rspamd]
+      tags: [spam, spamassassin, rspamd]
 
 - name: Install solr indexation server
   hosts: solr

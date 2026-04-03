@@ -1,0 +1,14 @@
+- name: Remove unwanted files
+  ansible.builtin.file:
+    path: "{{ file.path }}"
+    state: "{{ file.state }}"
+  when: file.state == "absent"
+
+- name: Write present file
+  ansible.builtin.copy:
+    dest: "{{ file.get('dest', null) }}"
+    mode: "{{ file.get('mode', null) }}"
+    owner: "{{ file.get('owner', null) }}"
+    group: "{{ file.get('group', null) }}"
+    content: "{{ file.get('content', null) }}"
+  when: file.state != "absent"
