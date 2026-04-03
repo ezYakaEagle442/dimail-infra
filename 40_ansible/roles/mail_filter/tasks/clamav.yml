@@ -1,7 +1,19 @@
 ---
-- name: Add clamav to amavis group
+- name: Install clamav package
+  ansible.builtin.apt:
+    name: clamav-daemon
+    state: >-
+      {{ (features.get('use_amavis', false) 
+         or features.get('use_rspamd')) | 
+         ternary('present', 'absent') 
+      }}
+  tags: [spam, amavis, rspamd]
+
+- name: Manage clamav in amavis group
   ansible.builtin.user:
     name: clamav
     groups: amavis
     append: true
-  tags: [spam]
+  tags: [spam, amavis, rspamd]
+  when: features.get('use_amavis', false) or features.get('use_rspamd', false)
+  tags: [spam, amavis, rspamd]
