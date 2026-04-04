@@ -3,9 +3,8 @@
     name: includes/create_user
   vars:
     system_username: rspamd
+  when: features.get('use_rspamd', false)
   tags: [spam, rspamd]
-
-
 
 - name: read user map
   ansible.builtin.slurp:
@@ -21,16 +20,15 @@
 
 - name: Parse subuid map and uid for rspamd
   set_fact:
-    subuid_start: "{{ subuid_file.content | b64decode | regex_search('rspamd:([0-9]+)', '\\1') | first | int }}"
-    rspamd_uid: "{{ passwd_file.content | b64decode | regex_search('rspamd:.*:([0-9]+)', '\\1') | first | int }}"
-    rspamd_gid: "{{ passwd_file.content | b64decode | regex_search('rspamd:.*:[0-9]+:([0-9]+)', '\\1') | first | int }}"
+    subuid_start: "{{ subuid_file.content | b64decode | regex_search('rspamda:([0-9]+)', '\\1') or ['0'] | first | int }}"
+    rspamd_uid: "{{ passwd_file.content | b64decode | regex_search('rspamda:.*:([0-9]+)', '\\1') or ['0'] | first or ['0'] | int }}"
+    rspamd_gid: "{{ passwd_file.content | b64decode | regex_search('rspamda:.*:[0-9]+:([0-9]+)', '\\1') or ['0'] | first | int }}"
   tags: [spam, rspamd]
-  
   
 - name: create necessary folders 
   ansible.builtin.file:
     path: "{{ folder.dir }}"
-    state: directory
+    state: "{{ features.get('use_rspamd') | ternary('directory', 'absent') }}"
     owner: "{{ (folder.uid > 0) | ternary(subuid_start + folder.uid, rspamd_uid) }}"
     group: "{{ (folder.gid > 0) | ternary(subuid_start + folder.gid, rspamd_gid) }}"
     mode: "{{ folder.get('mode', 'u=rwx,g=rx,o=rx') }}"
@@ -70,6 +68,7 @@
     name: includes/podman_service
   vars:
     username: rspamd
+    state: "{{ features.get('use_rspamd', false) | ternary('present', 'absent') }}"
     container:
       name: redis
       image: ghcr.io/valkey-io/valkey:7-alpine
@@ -87,6 +86,7 @@
     name: includes/podman_service
   vars:
     username: rspamd
+    state: "{{ features.get('use_rspamd', false) | ternary('present', 'absent') }}"
     container:
       name: clamav
       image: docker.io/clamav/clamav:latest
@@ -98,102 +98,61 @@
   tags: [spam, rspamd]
 
 - name: configuration files
-  ansible.builtin.copy:
-    dest: "{{ config_file.filename }}"
-    content: "{{ config_file.content }}"
-    owner: "{{ subuid_start + config_file.get('uid', 11332) }}"
-    group: "{{ subuid_start + config_file.get('gid', 11332) }}"
-    mode: u=rwx,g=rx,o=
+  ansible.builtin.include_role:
+    name: includes/file
+  vars:
+    do_notify: "Service rspamd"
+    fileprops:
+      path: "{{ config_file.filename }}"
+      content: "{{ config_file.content }}"
+      owner: "{{ subuid_start + config_file.get('uid', 11332) }}"
+      group: "{{ subuid_start + config_file.get('gid', 11332) }}"
+      mode: u=rwx,g=rx,o=
+      state: "{{ features.get('use_rspamd', false) | ternary('present', 'absent') }}"
   tags: [spam, rspamd]
   loop:
     - filename: /var/rspamd/config/local.d/worker-controller.inc
-      content: |
-        password = "{= "{{ rspamd_passwd }}"|pbkdf =} ";
+      content: "{{ lookup('ansible.builtin.template', 'worker-controller.inc.j2') }}" 
     - filename: /var/rspamd/config/local.d/redis.conf
-      content: |
-        servers = "spam.priv.{{ host_domain.name}}:6379";
+      content: "{{ lookup('ansible.builtin.template', 'redis.conf.j2') }}"
     - filename: /var/rspamd/config/local.d/spf.conf
-      content: |
-         spf_cache_size = 1k; # cache up to 1000 of the most recent SPF records
-         spf_cache_expire = 1d; # default max expire for an element in this cache
-         max_dns_nesting = 10; # maximum number of recursive DNS subrequests
-         max_dns_requests = 30; # maximum count of DNS requests per record
-         min_cache_ttl = 5min; # minimum TTL enforced for all elements in SPF records
-         disable_ipv6 = true; # disable all IPv6 lookups
-         # whitelist = "/path/to/some/file"; # whitelist IPs from checks
+      content: "{{ lookup('ansible.builtin.template', 'spf.conf.j2') }}"
     - filename: /var/rspamd/config/local.d/dmarc.conf
-      content: |
-         actions {
-           reject = "reject";
-           quarantine = "add header";
-           softfail = "no action";
-         }
+      content: "{{ lookup('ansible.builtin.template', 'dmarc.conf.j2') }}"
     - filename: /var/rspamd/config/local.d/greylist.conf
-      content: |
-        servers = "127.0.0.1:6379";
+      content: "{{ lookup('ansible.builtin.template', 'greylist.conf.j2') }}"
     - filename: /var/rspamd/config/local.d/phishing.conf
-      content: |
-        phishing {
-          # Enable openphish support (default disabled)
-          openphish_enabled = true;
-          # URL of feed, default is public url:
-          openphish_map = "https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt";
-          # For premium feed, change that to your personal URL, e.g.
-          # openphish_map = "https://openphish.com/samples/premium_feed.json";
-          # Change this to true if premium feed is enabled
-          openphish_premium = false;
-        }
+      content: "{{ lookup('ansible.builtin.template', 'phishing.conf.j2') }}"
     - filename: /var/rspamd/config/local.d/hfilter.conf
-      content: |
-        hfilter {
-          helo_enabled = true;      # HELO patterns and DNS/FQDN checks
-          hostname_enabled = true;  # reverse DNS/hostname patterns
-          url_enabled = true;       # URL-only / one-line content
-          from_enabled = true;      # MAIL FROM domain checks and bounce
-          rcpt_enabled = true;      # recipient sanity (e.g. bounces to many rcpts)
-          mid_enabled = false;      # Message-Id domain checks
-        }
+      content: "{{ lookup('ansible.builtin.template', 'hfilter.conf.j2') }}"
     - filename: /var/rspamd/config/local.d/mime_types.conf
-      content: "{{ lookup('file', 'mime_types.conf') }}"
+      content: "{{ lookup('ansible.builtin.file', 'mime_types.conf') }}"
     - filename: /var/rspamd/config/local.d/url_redirector.conf
-      content: "{{ lookup('file', 'url_redirector.conf') }}"
+      content: "{{ lookup('ansible.builtin.file', 'url_redirector.conf') }}"
     - filename: /var/rspamd/config/local.d/classifier-bayes.conf
-      content: |
-        # Configure Bayes classifier to use Redis
-        servers = "spam.priv.{{ host_domain.name }}:6379";
-        backend = "redis";
-        # Auto-learning thresholds  
-        autolearn = true;
-        min_learns = 200;        # Minimum learned messages before classification
+      content: "{{ lookup('ansible.builtin.template', 'classifier-bayes.conf.j2') }}"
     - filename: /var/rspamd/config/local.d/multimap.conf
-      content: "{{ lookup('file', 'multimap.conf') }}"
+      content: "{{ lookup('ansible.builtin.file', 'multimap.conf') }}"
     - filename: /var/rspamd/config/local.d/blocked_extensions.map
-      content: "{{ lookup('file', 'blocked_extensions.map') }}"
+      content: "{{ lookup('ansible.builtin.file', 'blocked_extensions.map') }}"
     - filename: /var/rspamd/config/local.d/actions.conf
-      content: |
-        # Lower thresholds for stricter filtering
-        reject = 12;     # Was 15 - reject obvious spam
-        add_header = 5;  # Was 6 - add spam headers
-        greylist = 3;    # Was 4 - temporary delay suspicious mail
+      content: "{{ lookup('ansible.builtin.template', 'actions.conf.j2') }}"
     - filename: /var/rspamd/config/local.d/maps.d/mime_types.inc.local
-      content: |
-        application/x-powershell 4
-        text/x-powershell 4
+      content: "{{ lookup('ansible.builtin.template', 'mime_types.inc.local.j2') }}"
     - filename: /var/rspamd/config/local.d/maps.d/mime_types_group.conf
-      content: |
-        max_score = 10
+      content: "{{ lookup('ansible.builtin.template', 'mime_type_group.conf.j2') }}"
     - filename: /var/rspamd/config/local.d/antivirus.conf
-      content: "{{ lookup('template', 'antivirus.conf.j2') }}"
+      content: "{{ lookup('ansible.builtin.template', 'antivirus.conf.j2') }}"
   loop_control:
     loop_var: config_file
     label: "{{ config_file.filename }}"
-  notify: Restart rspamd
 
 - name: install and run rspamd container
   ansible.builtin.include_role:
     name: includes/podman_service
   vars:
     username: rspamd
+    state: "{{ features.get('use_rspamd', false) | ternary('present', 'absent') }}"
     container:
       name: rspamd
       image: ghcr.io/rspamd/rspamd-docker:3.14.3

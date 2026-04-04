@@ -1,0 +1,6 @@
+# Configure Bayes classifier to use Redis
+servers = "spam.priv.{{ host_domain.name }}:6379";
+backend = "redis";
+# Auto-learning thresholds  
+autolearn = true;
+min_learns = 200;        # Minimum learned messages before classification
