@@ -88,6 +88,7 @@ locals {
     ],
     "mail_filter" = [
       { name = "amavis", proto = "tcp", from = "role:smtp", port = "10024" },
+      { name = "rspamd", proto = "tcp", from = "role:smtp", port = "11332" },
       { name = "postfix-spam", proto = "tcp", from = "role:smtp", port = "783" },
       { name = "ox-spam", proto = "tcp", from = "role:ox", port = "783" },
     ],
