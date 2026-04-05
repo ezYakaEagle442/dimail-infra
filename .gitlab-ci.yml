@@ -17,7 +17,7 @@ include:
 ansible-lint:
   stage: test
   image:
-    name: nixos/nix
+    name: nixpkgs/nix-flakes
     entrypoint: [""]
   script:
     - cd tools/nix
