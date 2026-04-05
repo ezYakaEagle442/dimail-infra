@@ -8,6 +8,11 @@ New in v0.0.9 (WIP):
   * New: bastions now support wireguard connectivity
   * Change: the ignoreip list for fail2ban is now differenciated for the 3 jails (sshd,
             postfix, dovecot-pop3imap) and specific to each host according to its roles
+  * New: rspamd feature for a single instance. New features:
+         - features.use_rspamd
+         - features.use_spamassassin
+         - features.use_amavis
+         You need to enable spamassassin and amavis if you don't want to uninstall it.
 
 New in v0.0.8:
   * Change: recommended version for dimail-api: v0.5.3
