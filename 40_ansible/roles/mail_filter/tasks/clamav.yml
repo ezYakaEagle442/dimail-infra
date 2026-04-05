@@ -3,9 +3,9 @@
   ansible.builtin.apt:
     name: clamav-daemon
     state: >-
-      {{ (features.get('use_amavis', false) 
-         or features.get('use_rspamd')) | 
-         ternary('present', 'absent') 
+      {{ (features.get('use_amavis', false)
+         or features.get('use_rspamd')) |
+         ternary('present', 'absent')
       }}
   tags: [spam, amavis, rspamd]
 

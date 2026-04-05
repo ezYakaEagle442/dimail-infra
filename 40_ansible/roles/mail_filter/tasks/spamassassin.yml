@@ -4,7 +4,7 @@
     package:
       - spamd
       - spamassassin
-    state: "{{ features.get('use_spamassassin', false) | ternary('present', 'absent') }}" 
+    state: "{{ features.get('use_spamassassin', false) | ternary('present', 'absent') }}"
   tags: [spam, spamassassin]
 
 - name: Generate the spamassassin config files
@@ -30,4 +30,3 @@
     loop_var: file
     label: "{{ file.path }}"
   tags: [spam, spamassassin]
-

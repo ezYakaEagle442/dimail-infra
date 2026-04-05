@@ -7,4 +7,3 @@
     scope: user
   become: true
   become_user: rspamd
-

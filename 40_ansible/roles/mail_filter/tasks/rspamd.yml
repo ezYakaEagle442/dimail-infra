@@ -1,4 +1,4 @@
-- name: create rspamd user
+- name: Create rspamd user
   ansible.builtin.include_role:
     name: includes/create_user
   vars:
@@ -6,26 +6,26 @@
   when: features.get('use_rspamd', false)
   tags: [spam, rspamd]
 
-- name: read user map
+- name: Read user map
   ansible.builtin.slurp:
     src: /etc/passwd
   register: passwd_file
   tags: [spam, rspamd]
 
-- name: read subuid map
+- name: Read subuid map
   ansible.builtin.slurp:
     src: /etc/subuid
   register: subuid_file
   tags: [spam, rspamd]
 
 - name: Parse subuid map and uid for rspamd
-  set_fact:
+  ansible.builtin.set_fact:
     subuid_start: "{{ subuid_file.content | b64decode | regex_search('rspamda:([0-9]+)', '\\1') or ['0'] | first | int }}"
     rspamd_uid: "{{ passwd_file.content | b64decode | regex_search('rspamda:.*:([0-9]+)', '\\1') or ['0'] | first or ['0'] | int }}"
     rspamd_gid: "{{ passwd_file.content | b64decode | regex_search('rspamda:.*:[0-9]+:([0-9]+)', '\\1') or ['0'] | first | int }}"
   tags: [spam, rspamd]
-  
-- name: create necessary folders 
+
+- name: Create necessary folders
   ansible.builtin.file:
     path: "{{ folder.dir }}"
     state: "{{ features.get('use_rspamd') | ternary('directory', 'absent') }}"
@@ -33,7 +33,7 @@
     group: "{{ (folder.gid > 0) | ternary(subuid_start + folder.gid, rspamd_gid) }}"
     mode: "{{ folder.get('mode', 'u=rwx,g=rx,o=rx') }}"
   loop:
-    - dir: /var/rspamd 
+    - dir: /var/rspamd
       uid: 0
       gid: 0
     - dir: /var/rspamd/config
@@ -49,7 +49,7 @@
       uid: 11332
       gid: 11332
     - dir: /var/rspamd/redis
-      uid: 998 
+      uid: 998
       gid: 999
     - dir: /var/rspamd/clamav
       uid: 0
@@ -90,14 +90,14 @@
     container:
       name: clamav
       image: docker.io/clamav/clamav:latest
-      pull: newer      
+      pull: newer
       publish:
         - 3310:3310
       volumes:
         - /var/rspamd/clamav:/var/lib/clamav
   tags: [spam, rspamd]
 
-- name: configuration files
+- name: Manage configuration files
   ansible.builtin.include_role:
     name: includes/file
   vars:
@@ -112,7 +112,7 @@
   tags: [spam, rspamd]
   loop:
     - filename: /var/rspamd/config/local.d/worker-controller.inc
-      content: "{{ lookup('ansible.builtin.template', 'worker-controller.inc.j2') }}" 
+      content: "{{ lookup('ansible.builtin.template', 'worker-controller.inc.j2') }}"
     - filename: /var/rspamd/config/local.d/redis.conf
       content: "{{ lookup('ansible.builtin.template', 'redis.conf.j2') }}"
     - filename: /var/rspamd/config/local.d/spf.conf
@@ -147,7 +147,7 @@
     loop_var: config_file
     label: "{{ config_file.filename }}"
 
-- name: install and run rspamd container
+- name: Manage rspamd container
   ansible.builtin.include_role:
     name: includes/podman_service
   vars:

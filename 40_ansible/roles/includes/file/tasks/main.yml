@@ -2,6 +2,9 @@
   ansible.builtin.file:
     path: "{{ fileprops.path }}"
     state: "{{ fileprops.get('state', None) }}"
+    owner: "{{ fileprops.get('owner', None) }}"
+    group: "{{ fileprops.get('group', None) }}"
+    mode: "{{ fileprops.get('mode', None) }}"
   when: fileprops.state == "absent"
   notify: "{{ do_notify | default([]) }}"
   tags: [always]
