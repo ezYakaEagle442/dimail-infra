@@ -1,0 +1,37 @@
+# local.d/antivirus.conf
+
+clamav {
+  # If set, force this action when any virus is found
+  # action = "reject";
+  # message = '${SCANNER}: virus found: "${VIRUS}"';
+  
+  # Scan attachments separately (recommended)
+  scan_mime_parts = true;
+  
+  # Include text/image parts (useful for Sanesecurity databases)
+  # scan_text_mime = false;
+  # scan_image_mime = false;
+  
+  # Skip messages larger than this size
+  max_size = 100000000;
+  
+  symbol = "CLAM_VIRUS";
+  type = "clamav";
+  
+  # Log clean results
+  # log_clean = false;
+  
+  # Server address (TCP or Unix socket)
+  servers = "spam.priv.{{ host_domain.name }}:3310";
+  
+  # Pattern-based symbol mapping
+  patterns {
+    JUST_EICAR = '^Eicar-Test-Signature$';
+  }
+  
+  # Whitelist virus names/signatures to ignore
+  # whitelist = "/etc/rspamd/antivirus.wl";
+  
+  # Replace this exact string with EICAR for testing
+  # eicar_fake_pattern = 'testpatterneicar';
+}

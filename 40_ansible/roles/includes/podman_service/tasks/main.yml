@@ -23,9 +23,14 @@
   register: image
   tags: [always]
 
+- name: Compute args for container
+  ansible.builtin.set_fact:
+    container_args: "{{ container | combine(mandatory_podman_config) }}"
+  tags: [always]
+
 - name: Update the config yml file
   ansible.builtin.copy:
-    content: "{{ container | combine(mandatory_podman_config) | to_json | from_json | to_yaml }}\n"
+    content: "{{ container_args | to_json | from_json | to_yaml }}\n"
     dest: "/home/{{ username }}/{{ container.name }}.yml"
     owner: "{{ username }}"
     group: "{{ username }}"
@@ -54,7 +59,7 @@
       tags: [always]
 
     - name: Setup the podman container for {{ container.name }} # noqa: args[module]
-      containers.podman.podman_container: "{{ container | combine(mandatory_podman_config) }}"
+      containers.podman.podman_container: "{{ container_args }}" # "{{ container | combine(mandatory_podman_config) }}"
       become: true
       become_user: "{{ username }}"
       tags: [always]

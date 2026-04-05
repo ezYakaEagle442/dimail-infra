@@ -1,0 +1,168 @@
+- name: Create rspamd user
+  ansible.builtin.include_role:
+    name: includes/create_user
+  vars:
+    system_username: rspamd
+  when: features.get('use_rspamd', false)
+  tags: [spam, rspamd]
+
+- name: Read user map
+  ansible.builtin.slurp:
+    src: /etc/passwd
+  register: passwd_file
+  tags: [spam, rspamd]
+
+- name: Read subuid map
+  ansible.builtin.slurp:
+    src: /etc/subuid
+  register: subuid_file
+  tags: [spam, rspamd]
+
+- name: Parse subuid map and uid for rspamd
+  ansible.builtin.set_fact:
+    subuid_start: "{{ subuid_file.content | b64decode | regex_search('rspamda:([0-9]+)', '\\1') or ['0'] | first | int }}"
+    rspamd_uid: "{{ passwd_file.content | b64decode | regex_search('rspamda:.*:([0-9]+)', '\\1') or ['0'] | first or ['0'] | int }}"
+    rspamd_gid: "{{ passwd_file.content | b64decode | regex_search('rspamda:.*:[0-9]+:([0-9]+)', '\\1') or ['0'] | first | int }}"
+  tags: [spam, rspamd]
+
+- name: Create necessary folders
+  ansible.builtin.file:
+    path: "{{ folder.dir }}"
+    state: "{{ features.get('use_rspamd') | ternary('directory', 'absent') }}"
+    owner: "{{ (folder.uid > 0) | ternary(subuid_start + folder.uid, rspamd_uid) }}"
+    group: "{{ (folder.gid > 0) | ternary(subuid_start + folder.gid, rspamd_gid) }}"
+    mode: "{{ folder.get('mode', 'u=rwx,g=rx,o=rx') }}"
+  loop:
+    - dir: /var/rspamd
+      uid: 0
+      gid: 0
+    - dir: /var/rspamd/config
+      uid: 11332
+      gid: 11332
+    - dir: /var/rspamd/config/local.d
+      uid: 11332
+      gid: 11332
+    - dir: /var/rspamd/config/local.d/maps.d
+      uid: 11332
+      gid: 11332
+    - dir: /var/rspamd/database
+      uid: 11332
+      gid: 11332
+    - dir: /var/rspamd/redis
+      uid: 998
+      gid: 999
+    - dir: /var/rspamd/clamav
+      uid: 0
+      gid: 0
+      mode: "u=rwx,g=,o="
+    - dir: /var/rspamd/clamav/_data
+      uid: 99
+      gid: 100
+      mode: "u=rwx,g=srx,o=rx"
+  loop_control:
+    loop_var: folder
+  tags: [spam, rspamd]
+
+- name: Install redis
+  ansible.builtin.include_role:
+    name: includes/podman_service
+  vars:
+    username: rspamd
+    state: "{{ features.get('use_rspamd', false) | ternary('present', 'absent') }}"
+    container:
+      name: redis
+      image: ghcr.io/valkey-io/valkey:7-alpine
+      pull: newer
+      publish:
+        - 6379:6379
+      volumes:
+        - /var/rspamd/redis:/data
+      command: valkey-server --maxmemory 256mb --maxmemory-policy volatile-lru --save 60 1
+      hostname: rspamd
+  tags: [spam, rspamd]
+
+- name: Install Clamav container
+  ansible.builtin.include_role:
+    name: includes/podman_service
+  vars:
+    username: rspamd
+    state: "{{ features.get('use_rspamd', false) | ternary('present', 'absent') }}"
+    container:
+      name: clamav
+      image: docker.io/clamav/clamav:latest
+      pull: newer
+      publish:
+        - 3310:3310
+      volumes:
+        - /var/rspamd/clamav:/var/lib/clamav
+  tags: [spam, rspamd]
+
+- name: Manage configuration files
+  ansible.builtin.include_role:
+    name: includes/file
+  vars:
+    do_notify: "Service rspamd"
+    fileprops:
+      path: "{{ config_file.filename }}"
+      content: "{{ config_file.content }}"
+      owner: "{{ subuid_start + config_file.get('uid', 11332) }}"
+      group: "{{ subuid_start + config_file.get('gid', 11332) }}"
+      mode: u=rwx,g=rx,o=
+      state: "{{ features.get('use_rspamd', false) | ternary('present', 'absent') }}"
+  tags: [spam, rspamd]
+  loop:
+    - filename: /var/rspamd/config/local.d/worker-controller.inc
+      content: "{{ lookup('ansible.builtin.template', 'worker-controller.inc.j2') }}"
+    - filename: /var/rspamd/config/local.d/redis.conf
+      content: "{{ lookup('ansible.builtin.template', 'redis.conf.j2') }}"
+    - filename: /var/rspamd/config/local.d/spf.conf
+      content: "{{ lookup('ansible.builtin.template', 'spf.conf.j2') }}"
+    - filename: /var/rspamd/config/local.d/dmarc.conf
+      content: "{{ lookup('ansible.builtin.template', 'dmarc.conf.j2') }}"
+    - filename: /var/rspamd/config/local.d/greylist.conf
+      content: "{{ lookup('ansible.builtin.template', 'greylist.conf.j2') }}"
+    - filename: /var/rspamd/config/local.d/phishing.conf
+      content: "{{ lookup('ansible.builtin.template', 'phishing.conf.j2') }}"
+    - filename: /var/rspamd/config/local.d/hfilter.conf
+      content: "{{ lookup('ansible.builtin.template', 'hfilter.conf.j2') }}"
+    - filename: /var/rspamd/config/local.d/mime_types.conf
+      content: "{{ lookup('ansible.builtin.file', 'mime_types.conf') }}"
+    - filename: /var/rspamd/config/local.d/url_redirector.conf
+      content: "{{ lookup('ansible.builtin.file', 'url_redirector.conf') }}"
+    - filename: /var/rspamd/config/local.d/classifier-bayes.conf
+      content: "{{ lookup('ansible.builtin.template', 'classifier-bayes.conf.j2') }}"
+    - filename: /var/rspamd/config/local.d/multimap.conf
+      content: "{{ lookup('ansible.builtin.file', 'multimap.conf') }}"
+    - filename: /var/rspamd/config/local.d/blocked_extensions.map
+      content: "{{ lookup('ansible.builtin.file', 'blocked_extensions.map') }}"
+    - filename: /var/rspamd/config/local.d/actions.conf
+      content: "{{ lookup('ansible.builtin.template', 'actions.conf.j2') }}"
+    - filename: /var/rspamd/config/local.d/maps.d/mime_types.inc.local
+      content: "{{ lookup('ansible.builtin.template', 'mime_types.inc.local.j2') }}"
+    - filename: /var/rspamd/config/local.d/maps.d/mime_types_group.conf
+      content: "{{ lookup('ansible.builtin.template', 'mime_type_group.conf.j2') }}"
+    - filename: /var/rspamd/config/local.d/antivirus.conf
+      content: "{{ lookup('ansible.builtin.template', 'antivirus.conf.j2') }}"
+  loop_control:
+    loop_var: config_file
+    label: "{{ config_file.filename }}"
+
+- name: Manage rspamd container
+  ansible.builtin.include_role:
+    name: includes/podman_service
+  vars:
+    username: rspamd
+    state: "{{ features.get('use_rspamd', false) | ternary('present', 'absent') }}"
+    container:
+      name: rspamd
+      image: ghcr.io/rspamd/rspamd-docker:3.14.3
+      pull: newer
+      volumes:
+        - /etc/resolv.conf:/etc/resolv.conf
+        - /var/rspamd/config:/etc/rspamd
+        - /var/rspamd/database:/var/lib/rspamd
+      publish:
+        - "11332:11332"
+        - "11334:11334"
+      hostname: rspamd
+  tags: [spam, rspamd]

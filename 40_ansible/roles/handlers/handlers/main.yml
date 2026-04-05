@@ -187,3 +187,39 @@
 - name: Reload bind
   ansible.builtin.shell: cd /etc/bind; make
   changed_when: true
+
+- name: Service spamassassin
+  ansible.builtin.service:
+    name: spamd
+    state: "{{ features.get('use_spamassassin', false) | ternary('restarted', 'stopped') }}"
+    enabled: "{{ features.get('use_amavis', false) | ternary(true, None) }}"
+
+- name: Service amavis
+  ansible.builtin.service:
+    name: amavis
+    state: "{{ features.get('use_amavis', false) | ternary ('restarted', 'stopped') }}"
+    enabled: "{{ features.get('use_amavis', false) | ternary(true, None) }}"
+
+- name: Service redis
+  ansible.builtin.service:
+    name: container-redis
+    state: "{{ features.get('use_amavis', false) | ternary ('restarted', 'stopped') }}"
+    enabled: "{{ features.get('use_amavis', false) | ternary(true, None) }}"
+    scope: user
+  become: true
+  become_user: rspamd
+
+- name: Service clamav
+  ansible.builtin.service:
+    name: clamav-daemon
+    state: "{{ (features.get('use_amavis', false) or features.get('use_rspamd')) | ternary ('restarted', 'stopped') }}"
+    enabled: "{{ (features.get('use_amavis', false) or features.get('use_amavis')) | ternary(true, None) }}"
+
+- name: Service rspamd
+  ansible.builtin.service:
+    name: container-rspamd
+    state: "{{ features.get('use_amavis', false) | ternary ('restarted', 'stopped') }}"
+    enabled: "{{ features.get('use_amavis', false) | ternary(true, None) }}"
+    scope: user
+  become: true
+  become_user: rspamd

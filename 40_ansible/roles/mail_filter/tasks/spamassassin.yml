@@ -1,22 +1,32 @@
 ---
-- name: Generate the spamassassin local.cf file
-  ansible.builtin.copy:
-    src: spamassassin-local.cf
-    dest: /etc/spamassassin/local.cf
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  notify:
-    - Restart spamd
-  tags: [spam]
+- name: Install mail filtering packages
+  ansible.builtin.apt:
+    package:
+      - spamd
+      - spamassassin
+    state: "{{ features.get('use_spamassassin', false) | ternary('present', 'absent') }}"
+  tags: [spam, spamassassin]
 
-- name: Copy the default options for spamassassin
-  ansible.builtin.template:
-    src: spamd.default.j2
-    dest: /etc/default/spamd
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  notify:
-    - Restart spamd
-  tags: [spam]
+- name: Generate the spamassassin config files
+  ansible.builtin.include_role:
+    name: "includes/file"
+  vars:
+    fileprops: "{{ file }}"
+    do_notify: "Service spamassassin"
+  loop:
+    - path: /etc/spamassassin/local.cf
+      mode: u=rw,g=r,o=r
+      owner: root
+      group: root
+      state: "{{ features.get('use_spamassassin', false) | ternary('present', 'absent') }}"
+      content: "{{ lookup('ansible.builtin.file', 'spamassassin-local.cf') }}"
+    - path: /etc/default/spamd
+      mode: u=rw,g=r,o=r
+      owner: root
+      group: root
+      state: "{{ features.get('use_spamassassin', false) | ternary('present', 'absent') }}"
+      content: "{{ lookup('ansible.builtin.template', 'spamd.default.j2') }}"
+  loop_control:
+    loop_var: file
+    label: "{{ file.path }}"
+  tags: [spam, spamassassin]

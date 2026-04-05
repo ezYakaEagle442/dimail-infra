@@ -1,24 +1,28 @@
 ---
-- name: Configuration file for amavis to check mails with clamav
-  ansible.builtin.template:
-    src: amavis-config.j2
-    dest: /etc/amavis/conf.d/99-dimail
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
-  notify: Restart amavis
-  tags: [spam]
+- name: Manage amavis filtering packages
+  ansible.builtin.apt:
+    package:
+      - amavisd-new
+    state: "{{ features.get('use_amavis', false) | ternary('present', 'absent') }}"
+  tags: [spam, amavis]
 
-- name: Restart Amavis each week
-  ansible.builtin.cron:
-    name: Redémarre Amavis chaque semaine pour remettre le répertoire `tmp` à 0
-    job: /usr/bin/systemctl restart amavis
-    weekday: 0 # le dimanche
-    user: root
-    hour: 1
-    minute: 11
-    state: absent
-  tags: [spam]
+- name: Generate the spamassassin config files
+  ansible.builtin.include_role:
+    name: "includes/file"
+  vars:
+    fileprops: "{{ file }}"
+    do_notify: "Service amavis"
+  loop:
+    - path: /etc/amavis/conf.d/99-dimail
+      mode: u=rw,g=r,o=r
+      owner: root
+      group: root
+      state: "{{ features.get('use_amavis', false) | ternary('present', 'absent') }}"
+      content: "{{ lookup('ansible.builtin.template', 'amavis-config.j2') }}"
+  loop_control:
+    loop_var: file
+    label: "{{ file.path }}"
+  tags: [spam, amavis]
 
 - name: Restart Amavis each week
   ansible.builtin.cron:
@@ -29,4 +33,17 @@
     hour: 1
     minute: 11
     cron_file: amavis-restart
-  tags: [spam]
+    state: "{{ features.get('use_amavis', false) | ternary('present', 'absent') }}"
+  tags: [spam, amavis]
+
+# old cleanup, we shall remove it when nobody uses it anymore
+- name: Restart Amavis each week
+  ansible.builtin.cron:
+    name: Redémarre Amavis chaque semaine pour remettre le répertoire `tmp` à 0
+    job: /usr/bin/systemctl restart amavis
+    weekday: 0 # le dimanche
+    user: root
+    hour: 1
+    minute: 11
+    state: absent
+  tags: [spam, amavis]

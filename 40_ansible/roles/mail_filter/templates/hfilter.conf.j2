@@ -1,0 +1,8 @@
+hfilter {
+    helo_enabled = true;      # HELO patterns and DNS/FQDN checks
+    hostname_enabled = true;  # reverse DNS/hostname patterns
+    url_enabled = true;       # URL-only / one-line content
+    from_enabled = true;      # MAIL FROM domain checks and bounce
+    rcpt_enabled = true;      # recipient sanity (e.g. bounces to many rcpts)
+    mid_enabled = false;      # Message-Id domain checks
+}
