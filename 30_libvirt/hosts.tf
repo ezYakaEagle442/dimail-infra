@@ -1,7 +1,19 @@
 locals {
   server_public_ip = {
     for name, server in var.servers:
-    name => null
+    name => "${cidrhost(var.network_range, server.private_ip_num)}"
+  }
+  server_private_ip = local.server_public_ip
+}
+
+locals {
+  libvirt_metadata = {
+    for name, server in var.servers: 
+    name => merge(local.metadata[name], {
+      public_ip = local.server_public_ip[name]
+      private_ip = local.server_public_ip[name]
+      roles = var.servers[name]["roles"]
+    })
   }
 }
 
@@ -10,9 +22,6 @@ resource "libvirt_network" "dimail" {
   domain = "example.com"
   mode = "nat"
   addresses = [var.network_range]
-  # dhcp { 
-  #   enabled = true
-  # }
   dns {
     enabled = true
   }
@@ -56,5 +65,11 @@ resource "libvirt_domain" "domain" {
 
   lifecycle {
     ignore_changes = [cpu]
+  }
+
+  xml {
+    xslt = templatefile("metadata.xslt", {
+      metadata = jsonencode(local.libvirt_metadata[each.key])
+    })
   }
 }
