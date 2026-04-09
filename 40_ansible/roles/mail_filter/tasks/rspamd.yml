@@ -3,7 +3,8 @@
     name: includes/create_user
   vars:
     system_username: rspamd
-  when: features.get('use_rspamd', false)
+  # TODO: this user might not be created when rspamd is not needed
+  # when: features.get('use_rspamd', false)
   tags: [spam, rspamd]
 
 - name: Read user map
@@ -81,21 +82,21 @@
       hostname: rspamd
   tags: [spam, rspamd]
 
-- name: Install Clamav container
-  ansible.builtin.include_role:
-    name: includes/podman_service
-  vars:
-    username: rspamd
-    state: "{{ features.get('use_rspamd', false) | ternary('present', 'absent') }}"
-    container:
-      name: clamav
-      image: docker.io/clamav/clamav:latest
-      pull: newer
-      publish:
-        - 3310:3310
-      volumes:
-        - /var/rspamd/clamav:/var/lib/clamav
-  tags: [spam, rspamd]
+### - name: Install Clamav container
+###   ansible.builtin.include_role:
+###     name: includes/podman_service
+###   vars:
+###     username: rspamd
+###     state: "{{ features.get('use_rspamd', false) | ternary('present', 'absent') }}"
+###     container:
+###       name: clamav
+###       image: docker.io/clamav/clamav:latest
+###       pull: newer
+###       publish:
+###         - 3310:3310
+###       volumes:
+###         - /var/rspamd/clamav:/var/lib/clamav
+###   tags: [spam, rspamd]
 
 - name: Manage configuration files
   ansible.builtin.include_role:
@@ -112,37 +113,37 @@
   tags: [spam, rspamd]
   loop:
     - filename: /var/rspamd/config/local.d/worker-controller.inc
-      content: "{{ lookup('ansible.builtin.template', 'worker-controller.inc.j2') }}"
+      content: "{{ features.get('use_rspamd', false) | ternary(lookup('ansible.builtin.template', 'worker-controller.inc.j2'), '') }}"
     - filename: /var/rspamd/config/local.d/redis.conf
-      content: "{{ lookup('ansible.builtin.template', 'redis.conf.j2') }}"
+      content: "{{ features.get('use_rspamd', false) | ternary(lookup('ansible.builtin.template', 'redis.conf.j2'), '') }}"
     - filename: /var/rspamd/config/local.d/spf.conf
-      content: "{{ lookup('ansible.builtin.template', 'spf.conf.j2') }}"
+      content: "{{ features.get('use_rspamd', false) | ternary(lookup('ansible.builtin.template', 'spf.conf.j2'), '') }}"
     - filename: /var/rspamd/config/local.d/dmarc.conf
-      content: "{{ lookup('ansible.builtin.template', 'dmarc.conf.j2') }}"
+      content: "{{ features.get('use_rspamd', false) | ternary(lookup('ansible.builtin.template', 'dmarc.conf.j2'), '') }}"
     - filename: /var/rspamd/config/local.d/greylist.conf
-      content: "{{ lookup('ansible.builtin.template', 'greylist.conf.j2') }}"
+      content: "{{ features.get('use_rspamd', false) | ternary(lookup('ansible.builtin.template', 'greylist.conf.j2'), '') }}"
     - filename: /var/rspamd/config/local.d/phishing.conf
-      content: "{{ lookup('ansible.builtin.template', 'phishing.conf.j2') }}"
+      content: "{{ features.get('use_rspamd', false) | ternary(lookup('ansible.builtin.template', 'phishing.conf.j2'), '') }}"
     - filename: /var/rspamd/config/local.d/hfilter.conf
-      content: "{{ lookup('ansible.builtin.template', 'hfilter.conf.j2') }}"
+      content: "{{ features.get('use_rspamd', false) | ternary(lookup('ansible.builtin.template', 'hfilter.conf.j2'), '') }}"
     - filename: /var/rspamd/config/local.d/mime_types.conf
-      content: "{{ lookup('ansible.builtin.file', 'mime_types.conf') }}"
+      content: "{{ features.get('use_rspamd', false) | ternary(lookup('ansible.builtin.file', 'mime_types.conf'), '') }}"
     - filename: /var/rspamd/config/local.d/url_redirector.conf
-      content: "{{ lookup('ansible.builtin.file', 'url_redirector.conf') }}"
+      content: "{{ features.get('use_rspamd', false) | ternary(lookup('ansible.builtin.file', 'url_redirector.conf'), '') }}"
     - filename: /var/rspamd/config/local.d/classifier-bayes.conf
-      content: "{{ lookup('ansible.builtin.template', 'classifier-bayes.conf.j2') }}"
+      content: "{{ features.get('use_rspamd', false) | ternary(lookup('ansible.builtin.template', 'classifier-bayes.conf.j2'), '') }}"
     - filename: /var/rspamd/config/local.d/multimap.conf
-      content: "{{ lookup('ansible.builtin.file', 'multimap.conf') }}"
+      content: "{{ features.get('use_rspamd', false) | ternary(lookup('ansible.builtin.file', 'multimap.conf'), '') }}"
     - filename: /var/rspamd/config/local.d/blocked_extensions.map
-      content: "{{ lookup('ansible.builtin.file', 'blocked_extensions.map') }}"
+      content: "{{ features.get('use_rspamd', false) | ternary(lookup('ansible.builtin.file', 'blocked_extensions.map'), '') }}"
     - filename: /var/rspamd/config/local.d/actions.conf
-      content: "{{ lookup('ansible.builtin.template', 'actions.conf.j2') }}"
+      content: "{{ features.get('use_rspamd', false) | ternary(lookup('ansible.builtin.template', 'actions.conf.j2'), '') }}"
     - filename: /var/rspamd/config/local.d/maps.d/mime_types.inc.local
-      content: "{{ lookup('ansible.builtin.template', 'mime_types.inc.local.j2') }}"
+      content: "{{ features.get('use_rspamd', false) | ternary(lookup('ansible.builtin.template', 'mime_types.inc.local.j2'), '') }}"
     - filename: /var/rspamd/config/local.d/maps.d/mime_types_group.conf
-      content: "{{ lookup('ansible.builtin.template', 'mime_type_group.conf.j2') }}"
+      content: "{{ features.get('use_rspamd', false) | ternary(lookup('ansible.builtin.template', 'mime_type_group.conf.j2'), '') }}"
     - filename: /var/rspamd/config/local.d/antivirus.conf
-      content: "{{ lookup('ansible.builtin.template', 'antivirus.conf.j2') }}"
+      content: "{{ features.get('use_rspamd', false) | ternary(lookup('ansible.builtin.template', 'antivirus.conf.j2'), '') }}"
   loop_control:
     loop_var: config_file
     label: "{{ config_file.filename }}"

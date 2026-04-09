@@ -75,6 +75,18 @@
     },
     "use_google_authenticator": {
       "type": "boolean"
+    },
+    "skip_sysctl": {
+      "type": "boolean"
+    },
+    "use_spamassassin": {
+      "type": "boolean"
+    },
+    "use_rspamd": {
+      "type": "boolean"
+    },
+    "use_amavis": {
+      "type": "boolean"
     }
   },
   "required": [
