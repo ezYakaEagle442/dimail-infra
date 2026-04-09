@@ -1,0 +1,20 @@
+# SSH Configuration Template
+# Usage: 
+# - copier ce fichier dans le répertoire ~/.ssh/config.d
+#   un `ln -s chemin/absolu/vers/ce/fichier ~/.ssh/config.d` fonctionne très bien aussi
+# - ajouter au début du fichier ~/.ssh/config l'instruction
+#   `Include config.d/*`
+
+Host *.${host_domain}
+   User ${username}
+   StricthostKeyChecking no
+   UserKnownHostsFile /dev/null
+%{ for name, ip in jsondecode(ssh_servers) }
+Host ${name}.priv.${host_domain}
+   HostName ${ip}
+   StrictHostKeyChecking no
+   ProxyJump ${ssh_bastion}.${host_domain}
+%{ endfor }
+Host ${ssh_bastion}.${host_domain}
+   HostName ${jsondecode(ssh_servers)[ssh_bastion]}
+   StricthostKeyChecking no

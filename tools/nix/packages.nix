@@ -9,6 +9,8 @@
     pkgs.envsubst
     pkgs.osc-cli
     pkgs.oath-toolkit
+    pkgs.libxslt
+    pkgs.yamllint
   ];
   ansible = [
     pkgs.ansible
@@ -19,8 +21,13 @@
       python-pkgs.python-ldap
       python-pkgs.boto3
       python-pkgs.configparser
+      python-pkgs.libvirt
       python-pkgs.pyhcl
+      python-pkgs.pymysql
       python-pkgs.pytest
+      python-pkgs.pytest-testinfra
+      python-pkgs.molecule
+      python-pkgs.molecule-plugins
     ]))
   ];
   opentofu = [

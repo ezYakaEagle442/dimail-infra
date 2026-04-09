@@ -1,4 +1,4 @@
-- name: Remove unwanted files
+- name: "Delete {{ fileprops.path }}"
   ansible.builtin.file:
     path: "{{ fileprops.path }}"
     state: "{{ fileprops.get('state', None) }}"
@@ -9,7 +9,7 @@
   notify: "{{ do_notify | default([]) }}"
   tags: [always]
 
-- name: Write present file
+- name: "Write {{ fileprops.path }}"
   ansible.builtin.copy:
     dest: "{{ fileprops.get('path', None) }}"
     mode: "{{ fileprops.get('mode', None) }}"

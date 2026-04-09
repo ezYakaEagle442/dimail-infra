@@ -14,5 +14,5 @@
     name: clamav
     groups: amavis
     append: true
-  when: features.get('use_amavis', false) or features.get('use_rspamd', false)
+  when: features.get('use_amavis', false)
   tags: [spam, amavis, rspamd]

@@ -3,8 +3,8 @@ locals {
     name => templatefile(
       "${path.module}/network_static.cfg.tpl",
       {
-          cidr = "${cidrhost(var.network_range, server.private_ip_num)}/24"
-          gateway = cidrhost(var.network_range, 1)
+        cidr = "${cidrhost(var.network_range, server.private_ip_num)}/24"
+        gateway = cidrhost(var.network_range, 1)
       }
     )
   }

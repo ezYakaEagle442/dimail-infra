@@ -6,6 +6,7 @@
   ansible.builtin.apt:
     package:
       - mariadb-client
+      - python3-pymysql
       - podman
       - uidmap
     state: latest

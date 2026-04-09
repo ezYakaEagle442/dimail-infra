@@ -1,4 +1,5 @@
 - name: Configure some network sysctl values
+  when: features.get('skip_sysctl', false)
   ansible.posix.sysctl:
     name: "{{ parameter.name }}"
     value: "{{ parameter.value }}"
