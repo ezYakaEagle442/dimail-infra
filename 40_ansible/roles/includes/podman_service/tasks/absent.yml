@@ -1,1 +1,48 @@
 ---
+# is user present ?
+
+- name: checks user {{ username }} existe
+  ansible.builtin.user:
+    name: "{{ username }}"
+  check_mode: true
+  register: _container_user
+  failed_when: false
+  changed_when: false
+  tags: [always]
+
+# if no -> let it go… :)
+# if yes -> we remove the container and service
+
+- name: remove the container {{ container.name }} and service container-{{ container.name }}
+  when: _container_user.state is defined and _container_user.state == "present"
+  tags: [always]
+  block: 
+  - name: "Stop the service container-{{ container.name }}"
+    ansible.builtin.systemd_service:
+      name: "container-{{ container.name }}"
+      state: stopped
+      scope: user
+    become: true
+    become_user: "{{ username }}"
+    ignore_errors: true
+    tags: [always]
+      
+  - name: "Remove the container-{{ container.name }} service file"
+    ansible.builtin.file:
+      path: "/home/{{ username }}/.config/systemd/user/container-{{ container.name }}.service"
+      state: absent
+    tags: [always]
+
+  - name: reload systemd
+    ansible.builtin.systemd_service:
+      daemon_reload: true
+    tags: [always]
+
+  - name: "Remove the container {{ container.name }} only if user exists"
+    containers.podman.podman_container:
+      name: "{{ container.name }}"
+      state: absent
+    become: true
+    become_user: "{{ username }}"
+    tags: [always] 
+

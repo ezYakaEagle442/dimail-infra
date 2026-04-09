@@ -3,7 +3,7 @@
   ansible.builtin.include_tasks: "{{ item }}"
   loop:
     - spamassassin.yml
-    - clamav.yml
     - amavis.yml
+    - clamav.yml
     - rspamd.yml
   tags: [spam, amavis, spamassassin, rspamd]
