@@ -2,7 +2,7 @@
   ansible.builtin.include_tasks: present.yml
   when: state | default('present') == 'present'
   tags: [always]
-  
+
 - name: Container is absent
   ansible.builtin.include_tasks: absent.yml
   when: state | default('present') == 'absent'
