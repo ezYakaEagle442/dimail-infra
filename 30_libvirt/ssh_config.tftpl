@@ -9,16 +9,12 @@ Host *.${host_domain}
    User ${username}
    StricthostKeyChecking no
    UserKnownHostsFile /dev/null
- 
 %{ for name, ip in jsondecode(ssh_servers) }
 Host ${name}.priv.${host_domain}
    HostName ${ip}
-   User ${username}
    StrictHostKeyChecking no
    ProxyJump ${ssh_bastion}.${host_domain}
 %{ endfor }
-
 Host ${ssh_bastion}.${host_domain}
    HostName ${jsondecode(ssh_servers)[ssh_bastion]}
-   User ${username}
    StricthostKeyChecking no
