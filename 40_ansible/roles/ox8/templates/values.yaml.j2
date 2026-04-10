@@ -164,6 +164,19 @@ core-mw:
     com.openexchange.passwordchange.script.enabled: "false"
     com.openexchange.passwordchange.db.enabled: "false"
 {% endif %}
+{% if using_role.garage %}
+    com.openexchange.filestore.s3.{{ hosting }}.endpoint: "http://s3.garage.priv.{{ host_domain.name }}:3900"
+    com.openexchange.filestore.s3.{{ hosting }}.region: "dc1"
+    com.openexchange.filestore.s3.{{ hosting }}.pathStyleAccess: "false"
+    com.openexchange.filestore.s3.{{ hosting }}.accessKey: "{{ garage.access_key_id }}"
+    com.openexchange.filestore.s3.{{ hosting }}.secretKey: "{{ garage.secret_access_key }}"
+    com.openexchange.filestore.s3.{{ hosting }}.encryption: "none"
+    com.openexchange.filestore.s3.{{ hosting }}.encryption.rsa.keyStore: ""
+    com.openexchange.filestore.s3.{{ hosting }}.encryption.rsa.password: ""
+    com.openexchange.filestore.s3.{{ hosting }}.signerOverride: "AWSS3V4SignerType"
+    com.openexchange.filestore.s3.{{ hosting }}.chunkSize: "5MB"
+    com.openexchange.filestore.s3.{{ hosting }}.bucketName: "openxchange"
+{% else %}
 {% for filestore_id in filestore_s3 %}
     com.openexchange.filestore.s3.{{ filestore_id }}.endpoint: "{{ filestore_s3[filestore_id].endpoint }}"
     com.openexchange.filestore.s3.{{ filestore_id }}.region: "{{ filestore_s3[filestore_id].region }}"
@@ -177,6 +190,7 @@ core-mw:
     com.openexchange.filestore.s3.{{ filestore_id }}.chunkSize: "5MB"
     com.openexchange.filestore.s3.{{ filestore_id }}.bucketName: "{{ filestore_s3[filestore_id].bucket_name }}"
 {% endfor %}
+{% endif %}
 {% if app == 'ox8-oidc' %}
     com.openexchange.oidc.enabled: "true"
     com.openexchange.oidc.startDefaultBackend: "true"

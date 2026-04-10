@@ -1,0 +1,8 @@
+- name: Install and configure garage
+  ansible.builtin.include_tasks: "{{ task }}"
+  loop:
+    - container.yml
+    - bucket.yml
+  loop_control:
+    loop_var: task
+  tags: [garage]

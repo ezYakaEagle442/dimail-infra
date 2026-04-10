@@ -4,3 +4,4 @@ using_role:
   ox:          "{{ 'ox'          in groups and groups['ox'] | length > 0 }}"
   solr:        "{{ 'solr'        in groups and groups['solr'] | length > 0 }}"
   webfront:    "{{ 'webfront'    in groups and groups['webfront'] | length > 0 }}"
+  garage:      "{{ 'garage'      in groups and groups['garage'] | length > 0 }}"

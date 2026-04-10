@@ -223,3 +223,21 @@
     scope: user
   become: true
   become_user: rspamd
+
+- name: Service garage
+  ansible.builtin.service:
+    name: container-garage
+    state: "{{ (groups.get('garage', []) | length > 0) | ternary ('restarted', 'stopped') }}"
+    enabled: "{{ features.get('use_rspamd', false) }}"
+    scope: user
+  become: true
+  become_user: garage
+
+- name: Service messagerie
+  ansible.builtin.service:
+    name: container-messagerie
+    state: "restarted"
+    enabled: true
+    scope: user
+  become: true
+  become_user: messagerie

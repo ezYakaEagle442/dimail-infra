@@ -12,3 +12,4 @@
       containers.podman.podman_container_exec:
         name: "{{ container }}"
         command: update-ca-certificates
+  notify: "{{ do_notify | default([]) }}"
