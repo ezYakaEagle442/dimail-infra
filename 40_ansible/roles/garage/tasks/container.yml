@@ -23,14 +23,13 @@
     group: garage
     mode: u=rx,g=r,o=
   loop:
-    - /home/garage/meta
-    - /home/garage/data
+    - /var/mail/garage/meta
+    - /var/mail/garage/data
   loop_control:
     loop_var: filepath
   notify: "Service garage"
   tags: [garage]
 
- 
 - name: Install garage container
   ansible.builtin.include_role:
     name: includes/podman_service
@@ -42,7 +41,6 @@
       state: stopped
       pull: newer
       ports:
-      #  - "8010:8000"
         - "3900:3900"
         - "3901:3901"
         - "3902:3902"
@@ -50,10 +48,10 @@
         - "3904:3904"
       volumes:
         - "/home/garage/garage.toml:/etc/garage.toml:U"
-        - "/home/garage/meta:/var/lib/garage/meta:U"
-        - "/home/garage/data:/var/lib/garage/data:U"
-      env:
-        RUST_LOG: "garage=debug"
+        - "/var/mail/garage/meta:/var/lib/garage/meta:U"
+        - "/var/mail/garage/data:/var/lib/garage/data:U"
+      # env:
+      #   RUST_LOG: "garage=debug"
       publish:
         - "9839:9839" # TODO
       hostname: garage
