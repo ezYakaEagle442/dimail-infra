@@ -1,8 +1,0 @@
-kube_apps:
-  virtox8: 
-    access: internal # or external if upstream is not a kube known to ansible, i.e. a real internet hostname
-    source_cidrs: [] # e.g. ['1.2.3.4/32'], will whitelist these ips in fail2ban
-    kube: "{{ groups['kube'].0 }}" # a `kube` name or "anyhost.example.com" if it's the cluster where your app is deployed
-    services: ["webfront:8888"] # would be transmitted by terraform/tags, no effect in ansible at the moment
-    targets: ["main:3306"] # would be transmitted by terraform/tags, no effect in ansible at the moment
-    app: ox8 # ox8 means it will be handled by the 'ox8' role. Any other value requires to create a specific role to handle it
