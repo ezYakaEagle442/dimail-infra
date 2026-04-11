@@ -82,7 +82,10 @@ locals {
         contains(server.kubes, app.kube) ?
         [{ "${name}_app" = app.app
         "${name}_kube" = app.kube }] : []
-      ])...) : {}
+      ])...) : {},
+      contains(server.roles, "object_store") ? {
+        "object_store_flavor": server.object_store_flavor,
+      } : {},
     )
   }
 }

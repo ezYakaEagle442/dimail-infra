@@ -5,4 +5,4 @@
     - bucket.yml
   loop_control:
     loop_var: task
-  tags: [garage]
+  tags: [object_store]

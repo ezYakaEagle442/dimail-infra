@@ -232,12 +232,12 @@
       tags: [mariadb, ox, oxdb, oxinit]
 
 - name: Install Garage
-  hosts: garage
+  hosts: object_store
   become: true
   tasks:
     - ansible.builtin.include_role:
-        name: garage
-      tags: [garage]
+        name: object_store
+      tags: [object_store]
 
 - name: Install Open-Xchange on the OX servers
   hosts: ox

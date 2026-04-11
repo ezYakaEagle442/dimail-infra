@@ -115,31 +115,32 @@ variable "global_private_networks" {
 variable "servers" {
   description = "The servers we are going to setup in this platform."
   type = map(object({
-    hostname        = optional(string)
-    region          = optional(string)
-    image           = string
-    network         = string
-    private_ip_num  = optional(number)
-    reverse         = optional(string)
-    roles           = list(string)
-    size            = string
-    sql_server_id   = optional(string)
-    backup_mail_src = optional(list(string))
-    backup_sql_src  = optional(list(string))
-    api_sql         = optional(string)
-    imap_sql        = optional(string)
-    smtp_sql        = optional(string)
-    ox_sql          = optional(string)
-    ox_name         = optional(string)
-    ox_store        = optional(string)
-    ox_params       = optional(list(string))
-    control_plane   = optional(string)
-    kubes           = optional(list(string))
-    kube_flavor     = optional(string)
-    local_volumes = list(object({
-      device_name = string,
-      size        = number,
-      type        = string
+    hostname              = optional(string)
+    region                = optional(string)
+    image                 = string
+    network               = string
+    private_ip_num        = optional(number)
+    reverse               = optional(string)
+    roles                 = list(string)
+    size                  = string
+    sql_server_id         = optional(string)
+    backup_mail_src       = optional(list(string))
+    backup_sql_src        = optional(list(string))
+    api_sql               = optional(string)
+    imap_sql              = optional(string)
+    smtp_sql              = optional(string)
+    object_store_flavor   = optional(string)
+    ox_sql                = optional(string)
+    ox_name               = optional(string)
+    ox_store              = optional(string)
+    ox_params             = optional(list(string))
+    control_plane         = optional(string)
+    kubes                 = optional(list(string))
+    kube_flavor           = optional(string)
+    local_volumes         = list(object({
+      device_name    = string,
+      size           = number,
+      type           = string
     }))
     volumes = list(object({
       name   = string # C'est le nom dans la variable 'volumes'
@@ -340,6 +341,13 @@ variable "servers" {
       can(cidrhost(server.wg_address, 0))
     ] : [ ] ]))
     error_message = "The 'wg_address' must be an IP address in a subnet. (syntax)"
+  }
+  validation {
+    # If server has role 'object_store' it must have 'object_flavor'
+    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "object_store") ? [
+      server.object_store_flavor != null
+    ] : [] ]))
+    error_message = "With role 'object_store' the 'object_store_flavor' attribute is required."
   }
 # Will be checked in the wireguard variable to avoid cycling
 #  validation {
