@@ -87,6 +87,7 @@ def build_inventory():
              for app_name in hostvars["kube_app_names"]:
                  hostvars[f"{app_name}_app"] = metadata[f"{app_name}_app"]
                  hostvars[f"{app_name}_kube"] = metadata[f"{app_name}_kube"]
+                 hostvars[f"{app_name}_params"] = metadata[f"{app_name}_params"]
 
          # TODO: populate storage information
          # outscale way of life below

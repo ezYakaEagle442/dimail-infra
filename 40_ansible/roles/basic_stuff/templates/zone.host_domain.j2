@@ -16,17 +16,18 @@ testing.{{ host_domain.name }}.        IN   MX         10  mx.{{ tech_domain.nam
 testing.{{ host_domain.name }}.        IN   TXT        "v=spf1 include:_spf.{{ tech_domain.name }} -all"
 
 ; services records
-api.{{ host_domain.name }}.                 IN   A          {{ hostvars[groups['api_server'].0].public_ip }} 
-webmail.testing.{{ host_domain.name }}.     IN   CNAME      webmail.{{ tech_domain.name }}.
-imap.testing.{{ host_domain.name }}.        IN   CNAME      imap.{{ tech_domain.name }}.
-smtp.testing.{{ host_domain.name }}.        IN   CNAME      smtp.{{ tech_domain.name }}.
-{% if 'garage' in groups %}
-*.s3.garage.priv.{{ host_domain.name }}.    IN   CNAME      {{ groups['garage'][0] }}.priv.{{ host_domain.name }}.
-*.web.garage.priv.{{ host_domain.name }}.   IN   CNAME      {{ groups['garage'][0] }}.priv.{{ host_domain.name }}.
-s3.garage.priv.{{ host_domain.name }}.      IN   CNAME      {{ groups['garage'][0] }}.priv.{{ host_domain.name }}.
-web.garage.priv.{{ host_domain.name }}.     IN   CNAME      {{ groups['garage'][0] }}.priv.{{ host_domain.name }}.
-{% endif %}
+api.{{ host_domain.name }}.                   IN   A          {{ hostvars[groups['api_server'].0].public_ip }} 
+webmail.testing.{{ host_domain.name }}.       IN   CNAME      webmail.{{ tech_domain.name }}.
+imap.testing.{{ host_domain.name }}.          IN   CNAME      imap.{{ tech_domain.name }}.
+smtp.testing.{{ host_domain.name }}.          IN   CNAME      smtp.{{ tech_domain.name }}.
+
+{% for host in groups['object_store'] %}
+s3.{{ host }}.priv.{{ host_domain.name }}.    IN   CNAME      {{ host }}.priv.{{ host_domain.name }}.
+*.s3.{{ host }}.priv.{{ host_domain.name }}.  IN   CNAME      {{ host }}.priv.{{ host_domain.name }}.
+{% endfor %}
+
 messagerie.{{ host_domain.name }}.          IN   CNAME      webmail.{{ tech_domain.name }}.
+
 {% if 'kubectl' in groups %}
 {% for kube_app_name in hostvars[groups['kubectl'].0].kube_app_names %}
 {{ kube_app_name }}.{{ hostvars[groups['webfront'].0].kube_apps[kube_app_name].app }}.{{ host_domain.name }}.            IN   CNAME      webmail.{{ tech_domain.name }}.

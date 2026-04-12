@@ -1,14 +1,3 @@
-### variable "global_tags" {
-###   type = map(string)
-### }
-### variable "image_ids" {
-###   description = "Nom de l'omi utilisée pour les VM"
-###   type        = map(string)
-###   default = {
-###     "bookworm" = "je dirais qu'il vaut mieux une erreur qu'une VM qu'on avait pas prévue"
-###   }
-### }
-
 # Defining who we are
 
 variable "env" {
@@ -146,8 +135,6 @@ variable "servers" {
       name   = string # C'est le nom dans la variable 'volumes'
       device = optional(string)
       mount  = string
-#      size   = number
-#      type   = string # n'est pas utilisé dans outscale
     }))
     wg_address = optional(string)
   }))
@@ -349,6 +336,13 @@ variable "servers" {
     ] : [] ]))
     error_message = "With role 'object_store' the 'object_store_flavor' attribute is required."
   }
+  validation {
+    # If 'ox_store' targets a server, server must have 'object_store'
+    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "ox") ? [
+      contains(["file", "s3"], server.ox_store) || (can(var.servers[server.ox_store]) ? contains(var.servers[server.ox_store].roles, "object_store") : false)
+    ] : [] ]))
+    error_message = "The 'ox_store' must targets an 'object_store' server, or 'file' or 's3'"
+  }
 # Will be checked in the wireguard variable to avoid cycling
 #  validation {
 #    # If server has role 'wireguard' the 'wg_address' must be in range of var.wireguard.subnet
@@ -399,6 +393,7 @@ variable "kube_apps" {
     services     = list(string)
     targets      = list(string)
     app          = string
+    params       = string
     kube         = string
     source_cidrs = optional(list(string), [])
   }))

@@ -224,11 +224,11 @@
   become: true
   become_user: rspamd
 
-- name: Service garage
+- name: Restart garage
   ansible.builtin.service:
     name: container-garage
-    state: "{{ (groups.get('garage', []) | length > 0) | ternary ('restarted', 'stopped') }}"
-    enabled: "{{ features.get('use_rspamd', false) }}"
+    state: "restarted"
+    enabled: "true"
     scope: user
   become: true
   become_user: garage

@@ -2,7 +2,7 @@
   ansible.builtin.uri:
     url: "http://localhost:3903/v2/GetClusterStatus"
     headers:
-      Authorization: "Bearer {{ garage.admin_token }}"
+      Authorization: "Bearer {{ object_store[hostname].admin_token }}"
   register: cluster_status
   tags: [object_store]
 
@@ -15,7 +15,7 @@
         layout_body: 
           roles:
             - id: "{{ cluster_status.json.nodes[0].id }}"
-              zone: "dc1"
+              zone: "{{ hostname }}"
               tags: []
               capacity: 10000000000
       tags: [object_store]
@@ -30,7 +30,7 @@
         url: "http://localhost:3903/v2/UpdateClusterLayout"
         method: POST
         headers:
-          Authorization: "Bearer {{ garage.admin_token }}"
+          Authorization: "Bearer {{ object_store[hostname].admin_token }}"
         body_format: json
         body: "{{ layout_body | to_json }}"
       register: stage_result
@@ -46,7 +46,7 @@
         url: "http://localhost:3903/v2/ApplyClusterLayout"
         method: POST
         headers:
-          Authorization: "Bearer {{ garage.admin_token }}"
+          Authorization: "Bearer {{ object_store[hostname].admin_token }}"
         body_format: json
         body:
           version: 1
@@ -57,11 +57,11 @@
     url: "http://localhost:3903/v2/ImportKey"
     method: POST
     headers:
-      Authorization: "Bearer {{ garage.admin_token }}"
+      Authorization: "Bearer {{ object_store[hostname].admin_token }}"
     body_format: json
     body:
-      accessKeyId: "{{ garage.access_key_id }}"
-      secretAccessKey: "{{ garage.secret_access_key }}"
+      accessKeyId: "{{ object_store[hostname].access_key_id }}"
+      secretAccessKey: "{{ object_store[hostname].secret_access_key }}"
   failed_when: false  # idempotent si la clé existe déjà
   tags: [object_store]
 
@@ -69,7 +69,7 @@
   ansible.builtin.uri:
     url: "http://localhost:3903/v2/GetBucketInfo?globalAlias=openxchange"
     headers:
-      Authorization: "Bearer {{ garage.admin_token }}"
+      Authorization: "Bearer {{ object_store[hostname].admin_token }}"
   register: bucket_info
   failed_when: false
   tags: [object_store]
@@ -79,7 +79,7 @@
     url: "http://localhost:3903/v2/CreateBucket"
     method: POST
     headers:
-      Authorization: "Bearer {{ garage.admin_token }}"
+      Authorization: "Bearer {{ object_store[hostname].admin_token }}"
     body_format: json
     body:
       globalAlias: "openxchange"
@@ -103,11 +103,11 @@
     url: "http://localhost:3903/v2/AllowBucketKey"
     method: POST
     headers:
-      Authorization: "Bearer {{ garage.admin_token }}"
+      Authorization: "Bearer {{ object_store[hostname].admin_token }}"
     body_format: json
     body:
       bucketId: "{{ bucket_info.json.get('id', bucket_created.json.id | default('')) }}"
-      accessKeyId: "{{ garage.access_key_id }}"
+      accessKeyId: "{{ object_store[hostname].access_key_id }}"
       permissions:
         read: true
         write: true

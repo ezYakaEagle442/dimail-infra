@@ -48,10 +48,10 @@
   when: "'ox' in group_names"
   ansible.builtin.assert:
     quiet: true
-    fail_msg: "Les machines avec le rôle 'ox' doivent avoir un attribut 'ox_store' qui vaut 'file' ou 's3'"
+    fail_msg: "Les machines avec le rôle 'ox' doivent avoir un attribut 'ox_store' qui vaut 'file', 's3' ou désigner un serveur du group object_store"
     that:
       - ox_store is defined
-      - ox_store in [ "file", "s3" ]
+      - ox_store in [ "file", "s3" ] or ox_store in groups.get("object_store", [])
   tags: [check, check_ox]
 
 - name: Check ox has a valid ox_params

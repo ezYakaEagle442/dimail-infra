@@ -78,6 +78,7 @@
         dynamic_theme_properties: ["mainColor", "logoURL/light", "logoURL/dark", "linkColor", "toolbarColor", "logoWidth", "logoHeight", "topbarColor",
                                    "topbarBackground", "topbarHover", "topbarSelected", "listSelected", "listHover", "listSelectedFocus",
                                    "folderBackground", "folderSelected", "folderHover", "folderSelectedFocus", "mailDetailCSS"]
+        ox_store: "{{ hostvars[ox_params].ox_store }}"
       loop:
         - patch.yaml
         - values.yaml

@@ -231,7 +231,7 @@
         db_servers: "{{ ox_all_sql_servers }}"
       tags: [mariadb, ox, oxdb, oxinit]
 
-- name: Install Garage
+- name: Install object storage server
   hosts: object_store
   become: true
   tasks:

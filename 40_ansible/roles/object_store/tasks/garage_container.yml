@@ -12,7 +12,7 @@
     owner: garage
     group: garage
     mode: u=rx,g=r,o=
-  notify: "Service garage"
+  notify: "Restart garage"
   tags: [object_store]
 
 - name: Create directories
@@ -27,7 +27,7 @@
     - /var/mail/garage/data
   loop_control:
     loop_var: filepath
-  notify: "Service garage"
+  notify: "Restart garage"
   tags: [object_store]
 
 - name: Install garage container
@@ -50,9 +50,7 @@
         - "/home/garage/garage.toml:/etc/garage.toml:U"
         - "/var/mail/garage/meta:/var/lib/garage/meta:U"
         - "/var/mail/garage/data:/var/lib/garage/data:U"
-      # env:
-      #   RUST_LOG: "garage=debug"
-      publish:
-        - "9839:9839" # TODO
+      env:
+        RUST_LOG: "garage=debug"
       hostname: garage
   tags: [object_store]

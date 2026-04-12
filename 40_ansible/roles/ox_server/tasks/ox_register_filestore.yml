@@ -24,6 +24,12 @@
     ox_storage_path: "s3://{{ hosting }}"
   tags: [ox, oxinit]
 
+- name: Set the filestore path if OX storage is an object_store server
+  when: ox_store not in ['s3', 'file']
+  ansible.builtin.set_fact:
+    ox_storage_path: "s3://{{ ox_store }}"
+  tags: [ox, oxinit]
+
 - name: Check if filestore registration is already ok
   ansible.builtin.shell: >
     mysql -u root -p'{{ mysql_root_pwd }}' -B -N -e "SELECT COUNT(*) FROM {{ ox_configdb_name }}.filestore WHERE uri = '{{ ox_storage_path }}';"
