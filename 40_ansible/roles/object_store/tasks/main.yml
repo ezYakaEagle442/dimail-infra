@@ -2,4 +2,4 @@
 - name: Install garage instance
   ansible.builtin.include_tasks: garage.yml
   when: object_store_flavor == 'garage'
-  tags: [object_store]
+  tags: [store, garage]

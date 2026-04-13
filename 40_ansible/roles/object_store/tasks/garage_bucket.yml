@@ -4,11 +4,11 @@
     headers:
       Authorization: "Bearer {{ object_store[hostname].admin_token }}"
   register: cluster_status
-  tags: [object_store]
+  tags: [store, garage]
 
 - name: Apply layout if not ready
   when: cluster_status.json.nodes[0].role is none
-  tags: [object_store]
+  tags: [store, garage]
   block:
     - name: Build layout body
       ansible.builtin.set_fact:
@@ -18,12 +18,12 @@
               zone: "{{ hostname }}"
               tags: []
               capacity: 10000000000
-      tags: [object_store]
+      tags: [store, garage]
 
     - name: Show layout body
       ansible.builtin.debug:
         var: layout_body
-      tags: [object_store, never]
+      tags: [store, garage, never]
 
     - name: Stage layout
       ansible.builtin.uri:
@@ -34,12 +34,12 @@
         body_format: json
         body: "{{ layout_body | to_json }}"
       register: stage_result
-      tags: [object_store]
+      tags: [store, garage]
 
     - name: Debug stage result
       ansible.builtin.debug:
         var: stage_result.json
-      tags: [object_store, never]
+      tags: [store, garage, never]
 
     - name: Apply layout
       ansible.builtin.uri:
@@ -50,7 +50,7 @@
         body_format: json
         body:
           version: 1
-      tags: [object_store]
+      tags: [store, garage]
 
 - name: Import access key
   ansible.builtin.uri:
@@ -63,7 +63,7 @@
       accessKeyId: "{{ object_store[hostname].access_key_id }}"
       secretAccessKey: "{{ object_store[hostname].secret_access_key }}"
   failed_when: false  # idempotent si la clé existe déjà
-  tags: [object_store]
+  tags: [store, garage]
 
 - name: Get bucket info
   ansible.builtin.uri:
@@ -72,7 +72,7 @@
       Authorization: "Bearer {{ object_store[hostname].admin_token }}"
   register: bucket_info
   failed_when: false
-  tags: [object_store]
+  tags: [store, garage]
 
 - name: Create bucket
   ansible.builtin.uri:
@@ -86,17 +86,17 @@
   register: bucket_created
   failed_when: false
   when: bucket_info.status == 404
-  tags: [object_store]
+  tags: [store, garage]
 
 - name: Show existing bucket
   ansible.builtin.debug:
     var: bucket_info
-  tags: [object_store, never]
+  tags: [store, garage, never]
 
 - name: Show created bucket
   ansible.builtin.debug:
     var: bucket_created
-  tags: [object_store, never]
+  tags: [store, garage, never]
 
 - name: Allow bucket key
   ansible.builtin.uri:
@@ -112,4 +112,4 @@
         read: true
         write: true
         owner: false
-  tags: [object_store]
+  tags: [store, garage]
