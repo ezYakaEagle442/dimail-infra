@@ -2,6 +2,7 @@
   become: true
   become_user: "{{ user }}"
   tags: [always]
+  notify: "{{ do_notify | default([]) }}"
   block:
     - name: Ajoute le certificat Pebble dans {{ container }}
       containers.podman.podman_container_copy:
@@ -12,4 +13,3 @@
       containers.podman.podman_container_exec:
         name: "{{ container }}"
         command: update-ca-certificates
-  notify: "{{ do_notify | default([]) }}"

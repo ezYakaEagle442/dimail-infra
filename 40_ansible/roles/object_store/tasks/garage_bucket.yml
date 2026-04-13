@@ -12,7 +12,7 @@
   block:
     - name: Build layout body
       ansible.builtin.set_fact:
-        layout_body: 
+        layout_body:
           roles:
             - id: "{{ cluster_status.json.nodes[0].id }}"
               zone: "{{ hostname }}"
@@ -88,12 +88,12 @@
   when: bucket_info.status == 404
   tags: [object_store]
 
-- name: show me existing bucket
+- name: Show existing bucket
   ansible.builtin.debug:
     var: bucket_info
   tags: [object_store, never]
 
-- name: show me created bucket
+- name: Show created bucket
   ansible.builtin.debug:
     var: bucket_created
   tags: [object_store, never]

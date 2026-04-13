@@ -12,7 +12,7 @@
   block:
     - name: Build layout body
       ansible.builtin.set_fact:
-        layout_body: 
+        layout_body:
           roles:
             - id: "{{ cluster_status.json.nodes[0].id }}"
               zone: "{{ hostname }}"
