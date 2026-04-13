@@ -1,4 +1,4 @@
-New in v0.0.9 (WIP):
+New in v0.0.9:
   * Fix: backup of all the sql db instead of only the 3 that were listed before
   * Change: recommended version for dimail-api: v0.6.0
   * Fix: update the process limits for dovecot
@@ -12,7 +12,8 @@ New in v0.0.9 (WIP):
          - features.use_rspamd
          - features.use_spamassassin
          - features.use_amavis
-         You need to enable spamassassin and amavis if you don't want to uninstall it.
+         You must enable spamassassin and amavis if you don't want to uninstall it.
+  * New: object storage is now installable trough `object_store` role
 
 New in v0.0.8:
   * Change: recommended version for dimail-api: v0.5.3
