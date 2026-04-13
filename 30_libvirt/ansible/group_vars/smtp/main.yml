@@ -1,1 +1,0 @@
-smtp_sql: "{{ groups['sql_master'].0 }}"

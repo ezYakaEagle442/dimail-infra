@@ -80,9 +80,15 @@ locals {
       contains(server.roles, "kubectl") ? merge(flatten([
         for name, app in var.kube_apps :
         contains(server.kubes, app.kube) ?
-        [{ "${name}_app" = app.app
-        "${name}_kube" = app.kube }] : []
-      ])...) : {}
+        [{
+          "${name}_app" = app.app
+          "${name}_kube" = app.kube
+          "${name}_params" = app.params
+        }] : []
+      ])...) : {},
+      contains(server.roles, "object_store") ? {
+        "object_store_flavor": server.object_store_flavor,
+      } : {},
     )
   }
 }

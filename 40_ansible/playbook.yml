@@ -231,6 +231,14 @@
         db_servers: "{{ ox_all_sql_servers }}"
       tags: [mariadb, ox, oxdb, oxinit]
 
+- name: Install object storage server
+  hosts: object_store
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: object_store
+      tags: [object_store]
+
 - name: Install Open-Xchange on the OX servers
   hosts: ox
   become: true

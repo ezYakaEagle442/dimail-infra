@@ -1,0 +1,115 @@
+- name: Get cluster status
+  ansible.builtin.uri:
+    url: "http://localhost:3903/v2/GetClusterStatus"
+    headers:
+      Authorization: "Bearer {{ object_store[hostname].admin_token }}"
+  register: cluster_status
+  tags: [object_store]
+
+- name: Apply layout if not ready
+  when: cluster_status.json.nodes[0].role is none
+  tags: [object_store]
+  block:
+    - name: Build layout body
+      ansible.builtin.set_fact:
+        layout_body:
+          roles:
+            - id: "{{ cluster_status.json.nodes[0].id }}"
+              zone: "{{ hostname }}"
+              tags: []
+              capacity: 10000000000
+      tags: [object_store]
+
+    - name: Show layout body
+      ansible.builtin.debug:
+        var: layout_body
+      tags: [object_store, never]
+
+    - name: Stage layout
+      ansible.builtin.uri:
+        url: "http://localhost:3903/v2/UpdateClusterLayout"
+        method: POST
+        headers:
+          Authorization: "Bearer {{ object_store[hostname].admin_token }}"
+        body_format: json
+        body: "{{ layout_body | to_json }}"
+      register: stage_result
+      tags: [object_store]
+
+    - name: Debug stage result
+      ansible.builtin.debug:
+        var: stage_result.json
+      tags: [object_store, never]
+
+    - name: Apply layout
+      ansible.builtin.uri:
+        url: "http://localhost:3903/v2/ApplyClusterLayout"
+        method: POST
+        headers:
+          Authorization: "Bearer {{ object_store[hostname].admin_token }}"
+        body_format: json
+        body:
+          version: 1
+      tags: [object_store]
+
+- name: Import access key
+  ansible.builtin.uri:
+    url: "http://localhost:3903/v2/ImportKey"
+    method: POST
+    headers:
+      Authorization: "Bearer {{ object_store[hostname].admin_token }}"
+    body_format: json
+    body:
+      accessKeyId: "{{ object_store[hostname].access_key_id }}"
+      secretAccessKey: "{{ object_store[hostname].secret_access_key }}"
+  failed_when: false  # idempotent si la clé existe déjà
+  tags: [object_store]
+
+- name: Get bucket info
+  ansible.builtin.uri:
+    url: "http://localhost:3903/v2/GetBucketInfo?globalAlias=openxchange"
+    headers:
+      Authorization: "Bearer {{ object_store[hostname].admin_token }}"
+  register: bucket_info
+  failed_when: false
+  tags: [object_store]
+
+- name: Create bucket
+  ansible.builtin.uri:
+    url: "http://localhost:3903/v2/CreateBucket"
+    method: POST
+    headers:
+      Authorization: "Bearer {{ object_store[hostname].admin_token }}"
+    body_format: json
+    body:
+      globalAlias: "openxchange"
+  register: bucket_created
+  failed_when: false
+  when: bucket_info.status == 404
+  tags: [object_store]
+
+- name: Show existing bucket
+  ansible.builtin.debug:
+    var: bucket_info
+  tags: [object_store, never]
+
+- name: Show created bucket
+  ansible.builtin.debug:
+    var: bucket_created
+  tags: [object_store, never]
+
+- name: Allow bucket key
+  ansible.builtin.uri:
+    url: "http://localhost:3903/v2/AllowBucketKey"
+    method: POST
+    headers:
+      Authorization: "Bearer {{ object_store[hostname].admin_token }}"
+    body_format: json
+    body:
+      bucketId: "{{ bucket_info.json.get('id', bucket_created.json.id | default('')) }}"
+      accessKeyId: "{{ object_store[hostname].access_key_id }}"
+      permissions:
+        read: true
+        write: true
+        owner: false
+  tags: [object_store]

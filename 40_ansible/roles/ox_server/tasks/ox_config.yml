@@ -63,7 +63,7 @@
     - filestore-s3.properties
   loop_control:
     loop_var: file
-  when: ox_store == "s3"
+  when: ox_store != "file"
   notify: Reload ox
   tags: [ox, oxconfig, oxplugins]
 

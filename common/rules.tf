@@ -56,6 +56,11 @@ locals {
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
       { name = "nginx_prom", proto = "tcp", from = "role:monitor", port = "9080" },
     ],
+    "garage" = [
+      { name = "s3_from_ox", proto = "tcp", from = "role:ox", port = "3900" },
+      { name = "s3_from_kube", proto = "tcp", from = "role:kube", port = "3900" },
+      { name = "s3_from_kube_worker", proto = "tcp", from = "role:kube_worker", port = "3900" },
+    ],
     "imap_front" = [
       { name = "imap", proto = "tcp", from = "0.0.0.0/0", port = "143" },
       { name = "imaps", proto = "tcp", from = "0.0.0.0/0", port = "993" },

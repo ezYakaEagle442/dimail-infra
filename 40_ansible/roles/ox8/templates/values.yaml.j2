@@ -164,6 +164,19 @@ core-mw:
     com.openexchange.passwordchange.script.enabled: "false"
     com.openexchange.passwordchange.db.enabled: "false"
 {% endif %}
+{% if ox_store != "s3" %}
+    com.openexchange.filestore.s3.{{ ox_store }}.endpoint: "http://s3.{{ ox_store }}.priv.{{ host_domain.name }}:3900"
+    com.openexchange.filestore.s3.{{ ox_store }}.region: "{{ ox_store }}"
+    com.openexchange.filestore.s3.{{ ox_store }}.pathStyleAccess: "false"
+    com.openexchange.filestore.s3.{{ ox_store }}.accessKey: "{{ object_store[ox_store].access_key_id }}"
+    com.openexchange.filestore.s3.{{ ox_store }}.secretKey: "{{ object_store[ox_store].secret_access_key }}"
+    com.openexchange.filestore.s3.{{ ox_store }}.encryption: "none"
+    com.openexchange.filestore.s3.{{ ox_store }}.encryption.rsa.keyStore: ""
+    com.openexchange.filestore.s3.{{ ox_store }}.encryption.rsa.password: ""
+    com.openexchange.filestore.s3.{{ ox_store }}.signerOverride: "AWSS3V4SignerType"
+    com.openexchange.filestore.s3.{{ ox_store }}.chunkSize: "5MB"
+    com.openexchange.filestore.s3.{{ ox_store }}.bucketName: "openxchange"
+{% else %}
 {% for filestore_id in filestore_s3 %}
     com.openexchange.filestore.s3.{{ filestore_id }}.endpoint: "{{ filestore_s3[filestore_id].endpoint }}"
     com.openexchange.filestore.s3.{{ filestore_id }}.region: "{{ filestore_s3[filestore_id].region }}"
@@ -177,6 +190,7 @@ core-mw:
     com.openexchange.filestore.s3.{{ filestore_id }}.chunkSize: "5MB"
     com.openexchange.filestore.s3.{{ filestore_id }}.bucketName: "{{ filestore_s3[filestore_id].bucket_name }}"
 {% endfor %}
+{% endif %}
 {% if app == 'ox8-oidc' %}
     com.openexchange.oidc.enabled: "true"
     com.openexchange.oidc.startDefaultBackend: "true"

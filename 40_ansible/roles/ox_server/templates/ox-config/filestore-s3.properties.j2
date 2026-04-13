@@ -18,136 +18,30 @@
 # template for available configuration options, or further down for a simple 
 # example.
 
+{% if ox_store == 's3' %}
 {% for filestore_id in filestore_s3 %}
-# == Template ================================================================
-
-# Specifies the endpoint (e.g. "ec2.amazonaws.com") or a full URL, including 
-# the protocol (e.g. "https://ec2.amazonaws.com") of the region specific AWS 
-# endpoint this client will communicate with. Defaults to "s3.amazonaws.com" 
-# if not defined.
 com.openexchange.filestore.s3.{{ filestore_id }}.endpoint={{ filestore_s3[filestore_id].endpoint }}
-
-# Configures the Amazon S3 region to use when creating new buckets. This value
-# is also used to pre-configure the client when no specific endpoint is set.
-# Possible values are "us-gov-west-1", "us-east-1", "us-west-1", "us-west-2", 
-# "eu-west-1", "eu-central-1", "ap-southeast-1", "ap-southeast-2", 
-# "ap-northeast-1", "sa-east-1", "cn-north-1". Defaults to "us-west-2".
 com.openexchange.filestore.s3.{{ filestore_id }}.region={{ filestore_s3[filestore_id].region }}
-
-# Defines if path-style-access should be used when accessing the S3 API. If 
-# not set to "true", virtual-hosted-style access is used. Please refer to
-# http://docs.aws.amazon.com/AmazonS3/latest/dev/VirtualHosting.html for 
-# details. Defaults to "true".
 com.openexchange.filestore.s3.{{ filestore_id }}.pathStyleAccess=true
-
-# Configures the AWS access key to use.
-# This property is required provided that property "com.openexchange.filestore.s3.[filestoreID].credentialsSource" is set to "static".
 com.openexchange.filestore.s3.{{ filestore_id }}.accessKey={{ filestore_s3[filestore_id].access_key }}
-
-# Configures the AWS secret key to use.
-# This property is required provided that property "com.openexchange.filestore.s3.[filestoreID].credentialsSource" is set to "static".
 com.openexchange.filestore.s3.{{ filestore_id }}.secretKey={{ filestore_s3[filestore_id].secret_key }}
-
-# Optionally specifies which client-side encryption should be used. Current 
-# options include "none" for no encryption, or "rsa" for an RSA-based asymmetric
-# encryption. Defaults to "none".  
-# Please note that depending on the used key length and Java runtime, one 
-# might need to replace the so-called "JCE Unlimited Strength Jurisdiction 
-# Policy Files" accordingly.
 com.openexchange.filestore.s3.{{ filestore_id }}.encryption=none
-
-# Specifies the path to the local keystore file (PKCS #12) containing the 
-# public-/private-key pair to use for encryption, e.g. 
-# "/opt/open-xchange/etc/cert/awss3.p12". Required if 
-# "com.openexchange.aws.s3.[filestoreID].encryption" is set to "rsa".
 com.openexchange.filestore.s3.{{ filestore_id }}.encryption.rsa.keyStore=
-
-# Specifies the password used when creating the referenced keystore containing
-# public-/private-key pair to use for encryption. Note that blank or null 
-# passwords are in violation of the PKCS #12 specifications. Required if 
-# "com.openexchange.aws.s3.[filestoreID].encryption" is set to "rsa".
 com.openexchange.filestore.s3.{{ filestore_id }}.encryption.rsa.password=
-
-# Optionally configures an override for the algorithm used to sign requests
-# against the S3 interface. If left empty, the underlying client will choose a 
-# suitable signer type based on the actually used service and region 
-# automatically, however, auto-detection only works properly for the "vanilla" 
-# Amazon S3, and may lead to unwanted results when targeting an S3 
-# implementation where not all signature types are supported.
-# Possible values include "S3SignerType" to enforce the AWS signature v2, and 
-# "AWSS3V4SignerType" for AWS signature v4.
-# For backwards compatibility, the setting defaults to "S3SignerType", and 
-# needs to be adjusted explicitly when targeting the newer "v4-only" regions 
-# like Frankfurt or Beijing.
 com.openexchange.filestore.s3.{{ filestore_id }}.signerOverride=S3SignerType
-
-# Defines the chunk size to use for multipart-uploads. Uploads larger than 
-# this size are splitted and uploaded into multiple requests. The value can be
-# specified with one of the units "B" (bytes), "kB" (kilobyte), "MB"
-# (Megabyte) or "GB" (Gigabyte), e.g. "10 MB". For AWS, the minimum size is 
-# 5 MB, which is also the default value. 
 com.openexchange.filestore.s3.{{ filestore_id }}.chunkSize=5MB
-
-# Specifies the names of the buckets this client serves. It is possible to apply
-# wildcards and to specify multiple values as comma-separated list.
-#
-# For example 
-#
-# 'com.openexchange.filestore.s3client.myClient1.buckets=bucket1, bucket2'
-#
-# You can also use wildcards instead. For example:
-#
-# 'com.openexchange.filestore.s3client.myClient1.buckets=bucket*'
-#
-# It is also possible to use a combination of both:
-# com.openexchange.filestore.s3client.myClient1.buckets=bucketA_*, bucketB_*
-#
-# This property is required. #DIMAIL: but in case we do not use client notion… s3 provider does just work
-# com.openexchange.filestore.s3.<client_id>.buckets=<client_id>_*
-
-# Maps a registered filestore to its bucket name and with that implicitely
-# the client name to be used.
-#
-# This property is optional. It can be left away, if the according filestore ID
-# is effectively the wanted bucket name and matches the 'com.openexchange.filestore.s3client.[clientID].buckets'
-# value of a configured client.
-#
-# The bucket will be created automatically if it not yet exists, however, it's still possible to use an
-# already existing one. There are some naming restrictions, please refer to 
-# http://docs.aws.amazon.com/AmazonS3/latest/dev/BucketRestrictions.html for
-# details.
-#
-# Required.
 com.openexchange.filestore.s3.{{ filestore_id }}.bucketName={{ filestore_s3[filestore_id].bucket_name }}
 {% endfor %}
-
-# Maps a registered filestore to its bucket name and with that implicitely
-# the client name to be used.
-#
-# This property is optional. It can be left away, if the according filestore ID
-# is effectively the wanted bucket name and matches the 'com.openexchange.filestore.s3client.[clientID].buckets'
-# value of a configured client.
-#
-# The bucket will be created automatically if it not yet exists, however, it's still possible to use an
-# already existing one. There are some naming restrictions, please refer to 
-# http://docs.aws.amazon.com/AmazonS3/latest/dev/BucketRestrictions.html for
-# details.
-#
-# Required.
-
-
-# == Specific File Stores go here ============================================
-
-# As an example, the following lines configure a Ceph-based S3 storage at 
-# "http://radosgw.example.com", referenced by the URI "s3://radosgw" in the
-# configuration database, previously registered using
-# "./registerfilestore -t s3://radosgw":
-
-# com.openexchange.filestore.s3client.default.endpoint=http://radosgw.example.com
-# com.openexchange.filestore.s3client.default.accessKey=AKIAIOSFODNN7EXAMPLE
-# com.openexchange.filestore.s3client.default.secretKey=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
-# com.openexchange.filestore.s3client.default.pathStyleAccess=true
-# com.openexchange.filestore.s3client.default.signerOverride=S3SignerType
-# com.openexchange.filestore.s3client.default.encryption=none
-# com.openexchange.filestore.s3client.default.chunkSize=5MB
-# com.openexchange.filestore.s3client.default.buckets=ox-*
+{% else %}
+com.openexchange.filestore.s3.{{ ox_store }}.endpoint=http://s3.{{ ox_store }}.priv.{{ host_domain.name }}:3900
+com.openexchange.filestore.s3.{{ ox_store }}.region=garage
+com.openexchange.filestore.s3.{{ ox_store }}.pathStyleAccess=false
+com.openexchange.filestore.s3.{{ ox_store }}.accessKey={{ object_store[ox_store].access_key_id }}
+com.openexchange.filestore.s3.{{ ox_store }}.secretKey={{ object_store[ox_store].secret_access_key }}
+com.openexchange.filestore.s3.{{ ox_store }}.encryption=none
+com.openexchange.filestore.s3.{{ ox_store }}.encryption.rsa.keyStore=
+com.openexchange.filestore.s3.{{ ox_store }}.encryption.rsa.password=
+com.openexchange.filestore.s3.{{ ox_store }}.signerOverride=AWSS3V4SignerType
+com.openexchange.filestore.s3.{{ ox_store }}.chunkSize=5MB
+com.openexchange.filestore.s3.{{ ox_store }}.bucketName=openxchange
+{% endif %}

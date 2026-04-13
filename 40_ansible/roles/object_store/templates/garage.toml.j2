@@ -1,0 +1,28 @@
+metadata_dir = "/var/lib/garage/meta"
+data_dir = "/var/lib/garage/data"
+db_engine = "sqlite"
+
+replication_factor = 1
+
+rpc_bind_addr = "[::]:3901"
+rpc_public_addr = "127.0.0.1:3901"
+rpc_secret = "{{ object_store[hostname].rpc_secret }}"
+
+[s3_api]
+s3_region = "{{ hostname }}"
+api_bind_addr = "[::]:3900"
+root_domain = ".s3.{{ hostname }}.priv.{{ host_domain.name }}"
+
+[s3_web]
+bind_addr = "[::]:3902"
+root_domain = ".web.{{ hostname }}.priv.{{ host_domain.name }}"
+index = "index.html"
+
+[k2v_api]
+api_bind_addr = "[::]:3904"
+
+[admin]
+api_bind_addr = "[::]:3903"
+admin_token = "{{ object_store[hostname].admin_token }}"
+metrics_token = "{{ object_store[hostname].metrics_token }}"
+

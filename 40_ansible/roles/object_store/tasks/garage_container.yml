@@ -1,0 +1,56 @@
+- name: Create garage user
+  ansible.builtin.include_role:
+    name: includes/create_user
+  vars:
+    system_username: garage
+  tags: [object_store]
+
+- name: Generate config file
+  ansible.builtin.template:
+    src: garage.toml.j2
+    dest: /home/garage/garage.toml
+    owner: garage
+    group: garage
+    mode: u=rx,g=r,o=
+  notify: "Restart garage"
+  tags: [object_store]
+
+- name: Create directories
+  ansible.builtin.file:
+    path: "{{ filepath }}"
+    state: directory
+    owner: garage
+    group: garage
+    mode: u=rx,g=r,o=
+  loop:
+    - /var/mail/garage/meta
+    - /var/mail/garage/data
+  loop_control:
+    loop_var: filepath
+  notify: "Restart garage"
+  tags: [object_store]
+
+- name: Install garage container
+  ansible.builtin.include_role:
+    name: includes/podman_service
+  vars:
+    username: garage
+    container:
+      name: garage
+      image: docker.io/dxflrs/garage:v2.2.0
+      state: stopped
+      pull: newer
+      ports:
+        - "3900:3900"
+        - "3901:3901"
+        - "3902:3902"
+        - "3903:3903"
+        - "3904:3904"
+      volumes:
+        - "/home/garage/garage.toml:/etc/garage.toml:U"
+        - "/var/mail/garage/meta:/var/lib/garage/meta:U"
+        - "/var/mail/garage/data:/var/lib/garage/data:U"
+      env:
+        RUST_LOG: "garage=debug"
+      hostname: garage
+  tags: [object_store]

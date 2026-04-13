@@ -1,4 +1,6 @@
 ---
+# TODO: remove file filestore from logic
+
 - name: Create filestore directory owned by openxchange user in /var/mail/
   when: ox_store == 'file'
   ansible.builtin.file:
@@ -16,10 +18,16 @@
     ox_storage_path: file:/var/mail/filestore
   tags: [ox, oxinit]
 
-- name: Set the filestore path if OX storage is s3
+- name: Set the filestore path if OX storage is hosting s3
   when: ox_store == 's3'
   ansible.builtin.set_fact:
-    ox_storage_path: s3://{{ hosting }}
+    ox_storage_path: "s3://{{ hosting }}"
+  tags: [ox, oxinit]
+
+- name: Set the filestore path if OX storage is an object_store server
+  when: ox_store not in ['s3', 'file']
+  ansible.builtin.set_fact:
+    ox_storage_path: "s3://{{ ox_store }}"
   tags: [ox, oxinit]
 
 - name: Check if filestore registration is already ok
