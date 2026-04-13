@@ -182,6 +182,21 @@ variable "servers" {
     error_message = "At least one server is attaching a volume from a different region than its network."
   }
   validation {
+    # Some roles must have a public IP address, check we are consistent
+    condition = alltrue(flatten([ 
+      for name, server in var.servers: [
+        for role in server.roles: contains(local.public_ip_roles, role) ? [ var.networks[server.network].is_public ] : []
+      ]
+    ]))
+    error_message = jsonencode(flatten([
+      for name, server in var.servers: [
+        for role in server.roles: contains(local.public_ip_roles, role) ?
+          [ var.networks[server.network].is_public ? [] : ["Server ${name} must be public for role ${role}."] ] : []
+      ]
+    ]))
+#    error_message = "Some roles require a public address, check your configuration"
+  }
+  validation {
     # If server has role 'backup_sql' it must have 'backup_sql_src'
     condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "backup_sql") ? [
       server.backup_sql_src != null

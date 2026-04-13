@@ -91,6 +91,6 @@ locals {
     (try(var.postfix_global_out_spf, "") != "" ? [try(var.postfix_global_out_spf, "")] : [])
   )
 
-  spf_record = "\"v=spf1 ${join(" ", [for ip in local.spf_ips_tech : "ip4:${ip}"])} -all\""
+  spf_record = "v=spf1 ${join(" ", [for ip in local.spf_ips_tech : "ip4:${ip}"])} -all"
 
 }

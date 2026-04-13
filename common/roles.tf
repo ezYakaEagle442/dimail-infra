@@ -12,8 +12,45 @@ locals {
 
 # FIXME Should be 'all_role_names' ?
   # All the roles
-  # eg: [ <role_name>, <role_name>... ]
-  all_roles = keys(local.mandatory_rules_for_role)
+  all_roles = [
+    "main",
+    "api_server",
+    "backup_mail",
+    "backup_sql",
+    "bastion",
+    "cert_manager",
+    "cert_user",
+    "imap_front",
+    "imap_store",
+    "keycloak",
+    "ldap_server",
+    "mail_filter",
+    "monitor",
+    "mx",
+    "ox",
+    "smtp",
+    "solr",
+    "sql_master",
+    "webfront",
+    "kube",
+    "kube_worker",
+    "kubectl",
+    "sftp",
+    "wireguard",
+  ]
+
+  # Those roles *must* have a public IP address
+  public_ip_roles = [
+    "bastion",
+    "cert_manager",
+    "imap_front",
+    "monitor",
+    "mx",
+    "smtp",
+    "webfront",
+    "wireguard",
+    "sftp",
+  ]
 
   # For each role, the servers having this role
   # eg: <role_name> => [ <server_name>, <server_name>... ]

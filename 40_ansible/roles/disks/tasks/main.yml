@@ -26,16 +26,16 @@
   when: in_ovh
   tags: [system, disk]
 
-- name: Create ext4 filesystem on all block devices (Outscale)
+- name: Create ext4 filesystem on all block devices (Outscale or Scaleway)
   community.general.filesystem:
     fstype: ext4
     dev: "{{ item.device }}"
     resizefs: true
   with_items: "{{ block_dev }}"
-  when: in_outscale
+  when: in_outscale or in_scaleway
   tags: [system, disk]
 
-- name: Mount the filesystem in the right place (Outscale)
+- name: Mount the filesystem in the right place (Outscale or Scaleway)
   ansible.posix.mount:
     path: "{{ item.mount }}"
     src: "{{ item.device }}"
@@ -44,7 +44,7 @@
     state: mounted
     passno: "2"
   with_items: "{{ block_dev }}"
-  when: in_outscale
+  when: in_outscale or in_scaleway
   tags: [system, disk]
 
 - name: Register facts on the devices (VMware)

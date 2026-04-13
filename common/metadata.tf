@@ -5,7 +5,8 @@ locals {
       "env": var.env.name,
       "priv_fqdn" : "${name}.priv.${var.host_domain}",
       "tech_fqdn" : "${name}.${var.host_domain}",
-      "Is_public" : true,
+      "Is_public" : var.networks[server.network].is_public,
+      "roles": server.roles,
       },
       server.sql_server_id != null ? {
         "sql_server_id" : server.sql_server_id,

@@ -9,6 +9,20 @@ locals {
     for name, server in var.servers:
       name => cidrhost(var.networks[server.network].ip_range, server.private_ip_num)
   }
+
+  # On injecte dans les metadata les informations sur les volumes (uuid et point de montage)
+  scw_metadata = {
+    for name, server in var.servers:
+      name => merge(local.metadata[name], {
+        volumes = [
+          for idx, vol in server.volumes: {
+            id = scaleway_block_volume.volumes[vol.name].id
+            name = vol.name,
+            mount = vol.mount,
+          }
+        ]
+      })
+  }
 }
 
 locals {
@@ -16,8 +30,8 @@ locals {
     for name, server in var.servers:
       name => server
   }
-  # plug user_data exactly as they commonly are
-  user_data = local.common_userdata
+  # plug userdata exactly as they commonly are
+  userdata = local.common_userdata
 }
 
 resource "scaleway_instance_server" "server" {
@@ -25,11 +39,12 @@ resource "scaleway_instance_server" "server" {
   name = "Server ${each.key}"
   project_id = var.project_id
   type       = can(local.sizes[each.value.size]) ? local.sizes[each.value.size] : each.value.size
-  image      = data.scaleway_instance_image.images[each.value.image].id
+  image      = data.scaleway_instance_image.images["${each.value.image}-${var.networks[each.value.network].region}"].id
 
   ip_ids = flatten([
     var.networks[each.value.network].is_public ? [ scaleway_instance_ip.public_ip[each.key].id ] : [],
   ])
+  zone = var.regions[var.networks[each.value.network].region]
   # private_ips = [ scaleway_instance_ip[each.key].id ]
   # private_ips {
   #   address = local.server_private_ip[each.key]
@@ -50,7 +65,12 @@ resource "scaleway_instance_server" "server" {
     volume_type = "l_ssd"
   }
 
-  user_data = local.cloudinit_userdata[each.key]
+  user_data = {
+    "cloud-init" = local.cloudinit_userdata[each.key]
+    "metadata" = jsonencode(local.scw_metadata[each.key])
+  }
+
+  tags = [ "mecol", "env:${var.env.name}" ]
 
   security_group_id = scaleway_instance_security_group.sg_server[each.key].id
 }
@@ -60,5 +80,6 @@ resource "scaleway_instance_private_nic" "private_nic" {
   private_network_id = scaleway_vpc_private_network.priv_net[each.value.network].id
   server_id = scaleway_instance_server.server[each.key].id
   ipam_ip_ids = [ scaleway_ipam_ip.private_ip[each.key].id ]
+  zone = var.regions[var.networks[each.value.network].region]
 }
 
