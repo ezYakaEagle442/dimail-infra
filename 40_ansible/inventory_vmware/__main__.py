@@ -130,6 +130,11 @@ def build_inventory(resource_pool="resource"):
             inventory.inventory["_meta"]["hostvars"][host] = {}
         inventory.inventory["_meta"]["hostvars"][host]["features"] = features_data["features"]
 
+    # It is possible that some roles are missing, so we create this pre-emptively
+    for role in [ "kube", "kube_worker", "kubectl", "solr", "mail_filter" ]:
+        inventory.inventory[role] = { "hosts": [] }
+
+
     # --- Setup vsphere_client once per inventory build ---
     session = requests.session()
     session.verify = False  # or True, depending on your SSL setup
@@ -237,6 +242,12 @@ def build_inventory(resource_pool="resource"):
             "env": description.get('env'),
             "hostname": name,
         }
+
+        # External MX patch flags are passed from Terraform metadata only for API VMs.
+        if isinstance(description.get("external_in_mx"), str) and description.get("external_in_mx").strip():
+            hostvars["external_in_mx"] = description.get("external_in_mx").strip()
+        if isinstance(description.get("external_in_mx_prio"), str) and description.get("external_in_mx_prio").strip():
+            hostvars["external_in_mx_prio"] = description.get("external_in_mx_prio").strip()
 
         # If the VM annotation contains `block_dev` metadata (injected by Terraform),
         # normalize entries and expose them in hostvars so Ansible roles can consume them.
@@ -360,6 +371,16 @@ def build_inventory(resource_pool="resource"):
         hostvars["vsphere_custom_attributes"] = custom_attrs
         print(f"VM '{name}' custom attributes: {custom_attrs}", file=sys.stderr)
 
+        # Fallback to custom attributes if metadata annotation did not contain values.
+        if not hostvars.get("external_in_mx") and isinstance(custom_attrs.get("external_in_mx"), str):
+            hostvars["external_in_mx"] = custom_attrs.get("external_in_mx").strip()
+        if not hostvars.get("external_in_mx_prio") and isinstance(custom_attrs.get("external_in_mx_prio"), str):
+            hostvars["external_in_mx_prio"] = custom_attrs.get("external_in_mx_prio").strip()
+
+        has_external_values = bool(hostvars.get("external_in_mx")) and bool(hostvars.get("external_in_mx_prio"))
+        has_external_tags = "external_in_mx_set" in tags and "external_in_mx_prio_set" in tags
+        hostvars["external_mx_patch_enabled"] = has_external_values or has_external_tags
+
         # ------------------------------------------------------------------
         # OPTIONAL: expose the post-deploy marker as a hostvar
         # The project writes a persistent host fact on the VM filesystem
@@ -449,6 +470,86 @@ if __name__ == '__main__':
 
     if len(sys.argv) == 1 or sys.argv[1] == '--list':
         inventory = build_inventory(resource_pool=RESOURCE_POOL)
-        sys.stdout.write(inventory.to_json())
+        inv_json = inventory.to_json()
+        # Also write the same inventory to the generated_inventory folder
+        gen_dir = os.path.join(os.path.dirname(__file__), 'generated_inventory')
+        try:
+            os.makedirs(gen_dir, exist_ok=True)
+            # JSON
+            gen_path = os.path.join(gen_dir, 'inventory.json')
+            with open(gen_path, 'w', encoding='utf-8') as gf:
+                gf.write(inv_json)
+            if DEBUG_MODE:
+                print(f"Wrote inventory to {gen_path}", file=sys.stderr)
+
+            # YAML
+            try:
+                import yaml
+                ypath = os.path.join(gen_dir, 'inventory.yaml')
+                with open(ypath, 'w', encoding='utf-8') as yf:
+                    # dump the underlying dict (groups + _meta) for readability
+                    yaml.safe_dump(inventory.inventory, yf, default_flow_style=False, sort_keys=False)
+                if DEBUG_MODE:
+                    print(f"Wrote YAML inventory to {ypath}", file=sys.stderr)
+            except Exception as e:
+                print(f"Warning: Could not write YAML inventory: {e}", file=sys.stderr)
+
+            # INI (flat) - groups and hostvars
+            try:
+                def _format_val(v):
+                    # Scalars: booleans lowercased, numbers and strings as-is
+                    if isinstance(v, bool):
+                        return 'true' if v else 'false'
+                    if isinstance(v, (int, float)):
+                        return str(v)
+                    if isinstance(v, str):
+                        return v
+                    # Fallback: JSON encode complex structures
+                    return json.dumps(v, ensure_ascii=False)
+
+                ini_lines = []
+                for group_name, group_data in inventory.inventory.items():
+                    if group_name == '_meta':
+                        continue
+                    hosts = group_data.get('hosts') or []
+                    if hosts:
+                        ini_lines.append(f'[{group_name}]')
+                        # write unique hosts preserving order
+                        seen = set()
+                        for h in hosts:
+                            if h in seen:
+                                continue
+                            seen.add(h)
+                            ini_lines.append(h)
+                        ini_lines.append('')
+
+                    gvars = group_data.get('vars')
+                    if gvars:
+                        ini_lines.append(f'[{group_name}:vars]')
+                        for k, v in gvars.items():
+                            ini_lines.append(f"{k}={_format_val(v)}")
+                        ini_lines.append('')
+
+                hostvars = inventory.inventory.get('_meta', {}).get('hostvars', {}) or {}
+                for hostname, vars in hostvars.items():
+                    if not vars:
+                        continue
+                    ini_lines.append(f'[{hostname}:vars]')
+                    for k, v in vars.items():
+                        ini_lines.append(f"{k}={_format_val(v)}")
+                    ini_lines.append('')
+
+                ini_path = os.path.join(gen_dir, 'inventory.ini')
+                with open(ini_path, 'w', encoding='utf-8') as inf:
+                    inf.write('\n'.join(ini_lines))
+                if DEBUG_MODE:
+                    print(f"Wrote INI inventory to {ini_path}", file=sys.stderr)
+            except Exception as e:
+                print(f"Warning: Could not write INI inventory: {e}", file=sys.stderr)
+
+        except Exception as e:
+            print(f"Warning: Could not write generated inventory: {e}", file=sys.stderr)
+
+        sys.stdout.write(inv_json)
     else:
         sys.stdout.write("{}")
