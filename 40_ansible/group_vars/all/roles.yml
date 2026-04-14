@@ -5,3 +5,4 @@ using_role:
   solr:              "{{ 'solr'         in groups and groups['solr'] | length > 0 }}"
   webfront:          "{{ 'webfront'     in groups and groups['webfront'] | length > 0 }}"
   object_store:      "{{ 'object_store' in groups and groups['object_store'] | length > 0 }}"
+  idp:               "{{ 'idp'          in groups and groups['idp'] | length > 0 }}"
