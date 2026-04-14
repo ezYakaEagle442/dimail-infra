@@ -53,3 +53,5 @@ Desktop.ini
 # Generated artifacts from iptables/dns generation
 generated-iptables/
 generated-dns/
+# Generated per-VM metadata exported by Terraform
+generated-json/

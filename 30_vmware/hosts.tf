@@ -145,8 +145,29 @@ resource "vsphere_virtual_machine" "vm" {
     }
   }
 
-  tags       = [for role in each.value.roles : vsphere_tag.role[role].id]
-  annotation = jsonencode(local.vmware_metadata[each.key])
+  tags       = concat(
+    [for role in each.value.roles : vsphere_tag.role[role].id],
+    contains(each.value.roles, "api_server") && trimspace(var.external_in_mx) != "" && trimspace(var.external_in_mx_prio) != "" ? [
+      vsphere_tag.feature["external_in_mx_set"].id,
+      vsphere_tag.feature["external_in_mx_prio_set"].id,
+    ] : []
+  )
+  annotation = jsonencode(merge(
+    local.vmware_metadata[each.key],
+    {
+      "vsphere_tags" : concat(
+        [for role in each.value.roles : vsphere_tag.role[role].name],
+        contains(each.value.roles, "api_server") && trimspace(var.external_in_mx) != "" && trimspace(var.external_in_mx_prio) != "" ? [vsphere_tag.feature["external_in_mx_set"].name, vsphere_tag.feature["external_in_mx_prio_set"].name] : []
+      ),
+      "vsphere_custom_attributes" : merge(
+        { for role in each.value.roles : vsphere_custom_attribute.role[role].name => var.env.name },
+        contains(each.value.roles, "api_server") && trimspace(var.external_in_mx) != "" && trimspace(var.external_in_mx_prio) != "" ? {
+          (vsphere_custom_attribute.external_in_mx.name)      = var.external_in_mx,
+          (vsphere_custom_attribute.external_in_mx_prio.name) = var.external_in_mx_prio,
+        } : {}
+      )
+    }
+  ))
 
   custom_attributes = merge(
     {
@@ -155,7 +176,11 @@ resource "vsphere_virtual_machine" "vm" {
     },
     {
       "${vsphere_custom_attribute.annotation.id}" = jsonencode(local.vmware_metadata[each.key])
-    }
+    },
+    contains(each.value.roles, "api_server") && trimspace(var.external_in_mx) != "" && trimspace(var.external_in_mx_prio) != "" ? {
+      "${vsphere_custom_attribute.external_in_mx.id}"      = var.external_in_mx
+      "${vsphere_custom_attribute.external_in_mx_prio.id}" = var.external_in_mx_prio
+    } : {}
   )
 
   # Lifecycle policy: ignore changes to VM `disk` configuration by default.
@@ -204,5 +229,15 @@ resource "vsphere_custom_attribute" "role" {
 
 resource "vsphere_custom_attribute" "annotation" {
   name                 = "annotation"
+  managed_object_type  = "VirtualMachine"
+}
+
+resource "vsphere_custom_attribute" "external_in_mx" {
+  name                 = "external_in_mx"
+  managed_object_type  = "VirtualMachine"
+}
+
+resource "vsphere_custom_attribute" "external_in_mx_prio" {
+  name                 = "external_in_mx_prio"
   managed_object_type  = "VirtualMachine"
 }

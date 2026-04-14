@@ -5,6 +5,8 @@ locals {
       {
         "roles": toset(concat(server.roles, [var.env.name, "mecol"])),
         "ip": local.vm_network[name].dmz_ip_v4,
+        "public_ip": local.vm_network[name].dmz_ip_v4,
+        "private_ip": local.vm_network[name].priv1_ip_v4,
         # Expose block device attachments so inventory scripts can map guest /dev paths.
         "block_dev": [
           for idx, vol in try(server.volumes, []) : {

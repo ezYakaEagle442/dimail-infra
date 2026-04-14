@@ -30,6 +30,16 @@ locals {
       })
     ]
   }
+
+  # Group servers by network (fallback to "default" when missing)
+  networks = distinct([ for name in keys(var.servers) : lookup(local.vm_network[name], "network", "default") ])
+
+  servers_by_network = {
+    for net in local.networks : net => [
+      for name in keys(var.servers) : name
+      if lookup(local.vm_network[name], "network", "default") == net
+    ]
+  }
 }
 
 resource "local_file" "iptables_per_server" {
@@ -65,4 +75,40 @@ resource "local_file" "iptables_per_server_json" {
 
 output "generated_iptables_json_files" {
   value = { for k, f in local_file.iptables_per_server_json : k => f.filename }
+}
+
+# Combined files per network (flattened rules for all servers in the network)
+resource "local_file" "iptables_per_network" {
+  for_each = { for net, names in local.servers_by_network : net => names if length(names) > 0 }
+
+  filename = "${path.module}/generated-iptables/${each.key}.rules.v4"
+  content  = join("\n\n", [
+    for name in each.value : templatefile("${path.module}/templates/iptables.rules.tmpl", {
+      hostname = var.servers[name].hostname
+      ip       = local.vm_network[name].dmz_ip_v4
+      rules    = local.iptables_server_rules_resolved[name]
+    })
+  ])
+}
+
+resource "local_file" "iptables_per_network_json" {
+  for_each = { for net, names in local.servers_by_network : net => names if length(names) > 0 }
+
+  filename = "${path.module}/generated-iptables/${each.key}.rules.json"
+  content  = jsonencode({
+    network = each.key
+    servers = [ for name in each.value : {
+      hostname = var.servers[name].hostname
+      ip       = local.vm_network[name].dmz_ip_v4
+      rules    = local.iptables_server_rules_resolved[name]
+    } ]
+  })
+}
+
+output "generated_iptables_network_files" {
+  value = { for k, f in local_file.iptables_per_network : k => f.filename }
+}
+
+output "generated_iptables_network_json_files" {
+  value = { for k, f in local_file.iptables_per_network_json : k => f.filename }
 }
