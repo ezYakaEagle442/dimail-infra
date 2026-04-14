@@ -21,10 +21,12 @@ webmail.testing.{{ host_domain.name }}.       IN   CNAME      webmail.{{ tech_do
 imap.testing.{{ host_domain.name }}.          IN   CNAME      imap.{{ tech_domain.name }}.
 smtp.testing.{{ host_domain.name }}.          IN   CNAME      smtp.{{ tech_domain.name }}.
 
+{% if using_role.object_store %}
 {% for host in groups['object_store'] %}
 s3.{{ host }}.priv.{{ host_domain.name }}.    IN   CNAME      {{ host }}.priv.{{ host_domain.name }}.
 *.s3.{{ host }}.priv.{{ host_domain.name }}.  IN   CNAME      {{ host }}.priv.{{ host_domain.name }}.
 {% endfor %}
+{% endif %}
 
 messagerie.{{ host_domain.name }}.          IN   CNAME      webmail.{{ tech_domain.name }}.
 
