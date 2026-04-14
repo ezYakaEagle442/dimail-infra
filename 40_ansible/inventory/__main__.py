@@ -4,32 +4,6 @@ import json, os, sys
 import importlib
 import backend
 
-role_specific_tags = {
-    "sql_master":  [ "sql_server_id" ], 
-    "imap_front":  [ "imap_sql" ],
-    "imap_store":  [ "imap_sql" ],
-    "smtp":        [ "smtp_sql" ],
-    "mx":          [ "smtp_sql" ],
-    "api_server":  [ "api_sql" ],
-    "ox":          [ "ox_sql", "ox_name", "ox_store" ],
-    "kube":        [ "kube_flavor" ],
-    "kube_worker": [ "control_plane" ],
-}               
-
-role_specific_lists = { 
-    "ox":           [ "ox_params" ],
-    "backup_sql" :  [ "backup_sql_src" ],
-    "backup_mail" : [ "backup_mail_src" ],
-    "kubectl":      [ "kubes", "kube_app_names" ],
-}
-
-mandatory_roles = [
-    "kube",
-    "kube_worker",
-    "kubectl",
-    "solr",
-]
-
 class Inventory():
     def __init__(self):
         self.hosts = []
@@ -39,7 +13,7 @@ class Inventory():
                 "vars": {}
             }
         }
-        for role in mandatory_roles:
+        for role in backend.mandatory_roles:
             self.inventory[role] = {
                 "hosts": []
             }
@@ -63,7 +37,7 @@ class Inventory():
         self.inventory["_meta"] = {"hostvars": {}}
     
         # On rentre certains groupes au marteau dans l'inventaire.
-        for role in mandatory_roles:
+        for role in backend.mandatory_roles:
             self.inventory[role] = { "hosts": [] }
     
         servers = self.provider.all_the_machines(self.env)
@@ -93,13 +67,13 @@ class Inventory():
                     self.inventory[role] = { "hosts": [] }
                 self.inventory[role]["hosts"].append(name)
     
-                if role in role_specific_tags:
-                    for tag in role_specific_tags[role]:
+                if role in backend.role_specific_tags:
+                    for tag in backend.role_specific_tags[role]:
                         if getattr(metadata, tag) is None:
                             raise Exception(f"Pour le role '{role}' du serveur '{name}', il faut un '{tag}'")
                         hostvars[tag] = getattr(metadata, tag)
-                if role in role_specific_lists:
-                    for tag in role_specific_lists[role]:
+                if role in backend.role_specific_lists:
+                    for tag in backend.role_specific_lists[role]:
                         if len(getattr(metadata, tag)) == 0:
                             raise Exception(f"Pour le role '{role}' du server '{name}', il faut une liste '{tag}'")
                         hostvars[tag] = getattr(metadata, tag)
