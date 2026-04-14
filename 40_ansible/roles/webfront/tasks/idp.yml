@@ -1,0 +1,20 @@
+- name: Test if certificate exists for auth.{{ tech_domain.name }}
+  ansible.builtin.stat:
+    path: /etc/letsencrypt/live/{{ tech_domain.cert_name }}/privkey.pem
+  register: idp_ssl_certificate
+  tags: [idp, rauthy, webfront]
+
+- name: Generate nginx config file for server and TLS for auth.{{ tech_domain.name }}
+  ansible.builtin.template:
+    src: idp.conf.j2
+    dest: /etc/nginx/webfront/idp.conf
+    mode: u=rw,g=r,o=r
+    owner: root
+    group: root
+  notify:
+    - Reload nginx
+  tags: [idp, rauthy, webfront]
+
+- name: Ensure Nginx is reloaded now
+  ansible.builtin.meta: flush_handlers
+  tags: [idp, rauthy, webfront]

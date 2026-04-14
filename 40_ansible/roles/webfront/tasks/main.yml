@@ -87,6 +87,17 @@
       ansible.builtin.include_tasks: monitor_kube_apps.yml
       tags: [webfront_kube_apps, webfront, kube_apps, monitor, monitorcert]
 
+- name: Setup webfront for identity provider
+  when: using_role.idp
+  tags: [webfront, idp, rauthy, monitor, monitorcert]
+  block:
+    - name: Nginx proxy_pass for idp
+      ansible.builtin.include_tasks: idp.yml
+      tags: [webfront, idp, rauthy]
+    - name: Setup nagios checks for idp
+      ansible.builtin.include_tasks: monitor_idp.yml
+      tags: [webfront, idp, rauthy, monitor, monitorcert]
+
 - name: Clean directory '/etc/nginx/webfront'
   ansible.builtin.include_role:
     name: includes/clean_dir

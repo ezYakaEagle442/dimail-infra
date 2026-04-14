@@ -202,7 +202,8 @@
         name: webfront
       tags: [api, ohlala, ohlala-api, ohlala-ui, monitor,
              monitorcert, ox, oxfront, oxplugins, webfront,
-             webfront_kube_apps, kube_apps, soap, messagerie]
+             webfront_kube_apps, kube_apps, soap, messagerie,
+             idp, rauthy]
 
 - name: Install MariaDB on the sql servers (masters)
   hosts: sql_master
@@ -234,13 +235,21 @@
         db_servers: "{{ ox_all_sql_servers }}"
       tags: [mariadb, ox, oxdb, oxinit]
 
+- name: Install identity provider
+  hosts: idp
+  become: true
+  tasks:
+    - ansible.builtin.include_role:
+        name: idp
+      tags: [idp, rauthy]
+
 - name: Install object storage server
   hosts: object_store
   become: true
   tasks:
     - ansible.builtin.include_role:
         name: object_store
-      tags: [object_store]
+      tags: [store, garage]
 
 - name: Install Open-Xchange on the OX servers
   hosts: ox
