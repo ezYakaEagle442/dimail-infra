@@ -1,0 +1,3 @@
+---
+# Destination path for iptables rules on remote hosts
+iptables_dest: /etc/iptables/rules.v4

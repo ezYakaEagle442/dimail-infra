@@ -1,0 +1,78 @@
+---
+- block:
+    - name: Check for generated rules file on controller
+      ansible.builtin.stat:
+        path: "{{ playbook_dir }}/roles/generated_iptables/files/{{ inventory_hostname }}.rules.v4"
+      delegate_to: localhost
+      become: false
+      run_once: false
+      register: controller_rules
+
+    - name: No generated rules on controller announce and skip host
+      ansible.builtin.debug:
+        msg: "No iptables rules for {{ inventory_hostname }} in role files; skipping host"
+      when: not controller_rules.stat.exists
+
+    - name: Mark that this host does not need generated rules
+      ansible.builtin.set_fact:
+        want_generated_iptables: false
+      when: not controller_rules.stat.exists
+
+    - name: End play for this host if no rules exist
+      ansible.builtin.meta: end_host
+      when: not controller_rules.stat.exists
+
+    - name: Gather minimal facts when a rules file exists
+      ansible.builtin.setup:
+        gather_subset: min
+      when: controller_rules.stat.exists
+
+    - name: Install iptables package on apt-based systems
+      ansible.builtin.apt:
+        name: [iptables, iptables-persistent]
+        state: present
+        update_cache: yes
+      become: true
+      when:
+        - controller_rules.stat.exists
+        - ansible_facts.pkg_mgr == 'apt'
+
+    - name: Install iptables package on other systems
+      ansible.builtin.package:
+        name: [iptables, iptables-persistent]
+        state: present
+      become: true
+      when:
+        - controller_rules.stat.exists
+        - ansible_facts.pkg_mgr != 'apt'
+
+    - name: Ensure iptables directory exists
+      ansible.builtin.file:
+        path: "{{ iptables_dest | dirname }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      become: true
+      when: controller_rules.stat.exists
+
+    - name: Copy host rules file to destination
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/roles/generated_iptables/files/{{ inventory_hostname }}.rules.v4"
+        dest: "{{ iptables_dest }}"
+        owner: root
+        group: root
+        mode: '0644'
+      become: true
+      when: controller_rules.stat.exists
+
+    # It runs every time the block is executed, regardless of 'changed' status.
+    - name: Force apply iptables rules to ensure consistency
+      ansible.builtin.shell: "iptables-restore < {{ iptables_dest }}"
+      become: true
+      when: controller_rules.stat.exists
+      # We set changed_when to false so the playbook doesn't report
+      # a "change" every single time you run it.
+      changed_when: false
+
+  tags: [generated_iptables]

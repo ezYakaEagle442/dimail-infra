@@ -1,0 +1,5 @@
+---
+- name: restore iptables
+  become: true
+  ansible.builtin.shell: "iptables-restore < {{ iptables_dest }}"
+  failed_when: false

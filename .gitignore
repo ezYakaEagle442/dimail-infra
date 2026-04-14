@@ -47,7 +47,7 @@ override.tf.json
 terraform.rc
 **/host_vars/main.yml
 inventory.ini
-# End of https://www.toptal.com/developers/gitignore/api/terraform
+40_ansible/inventory_vmware/generated_inventory/*
 vaultpasswd_file
 
 # IDE misc
@@ -71,3 +71,6 @@ outputs/**/*
 # Ignore generated architecture exports (local, renamed)
 30_vmware/generated-upsay-archi/
 network/*
+
+# Ignore generated iptables files copied into the Ansible role
+40_ansible/roles/generated_iptables/files/
