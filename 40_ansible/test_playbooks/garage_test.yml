@@ -1,0 +1,31 @@
+---
+# Test playbook for the `object_store` role with the `garage` flavor.
+# Intended for local testing (vsphere, libvirt)
+# Run with `--check` first to preview changes.
+
+- name: Test garage role (dry-run)
+  hosts: localhost
+  connection: local
+  become: yes
+  gather_facts: no
+
+  vars:
+    # ensure the role picks the garage flavor
+    object_store_flavor: garage
+
+    # override storage paths to a safe test location
+    garage_host_base: /tmp/garage-test
+    garage_config_file: /tmp/garage-test/garage.toml
+
+    # minimal object_store mapping expected by the role; key is inventory_hostname
+    object_store:
+      localhost:
+        access_key_id: test-access
+        secret_access_key: test-secret
+        admin_token: dummy-admin-token
+        rpc_secret: dummy-rpc
+        metrics_token: dummy-metrics
+
+  roles:
+    - role: object_store
+      tags: [object_store]

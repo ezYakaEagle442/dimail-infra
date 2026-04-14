@@ -8,7 +8,7 @@
 - name: Generate config file
   ansible.builtin.template:
     src: garage.toml.j2
-    dest: /home/garage/garage.toml
+    dest: "{{ garage_config_file }}"
     owner: garage
     group: garage
     mode: u=rx,g=r,o=
@@ -23,8 +23,8 @@
     group: garage
     mode: u=rx,g=r,o=
   loop:
-    - /var/mail/garage/meta
-    - /var/mail/garage/data
+    - "{{ garage_host_base }}/meta"
+    - "{{ garage_host_base }}/data"
   loop_control:
     loop_var: filepath
   notify: "Restart garage"
@@ -47,9 +47,9 @@
         - "3903:3903"
         - "3904:3904"
       volumes:
-        - "/home/garage/garage.toml:/etc/garage.toml:U"
-        - "/var/mail/garage/meta:/var/lib/garage/meta:U"
-        - "/var/mail/garage/data:/var/lib/garage/data:U"
+        - "{{ garage_config_file }}:/etc/garage.toml:U"
+        - "{{ garage_host_base }}/meta:/var/lib/garage/meta:U"
+        - "{{ garage_host_base }}/data:/var/lib/garage/data:U"
       env:
         RUST_LOG: "garage=debug"
       hostname: garage

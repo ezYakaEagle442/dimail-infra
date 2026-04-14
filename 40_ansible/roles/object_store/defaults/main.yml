@@ -1,0 +1,7 @@
+---
+# Defaults for object_store role
+# Base path on the host where garage will store data (meta + data)
+garage_host_base: /var/mail/garage
+
+# Path to the garage config file on the host
+garage_config_file: /home/garage/garage.toml
