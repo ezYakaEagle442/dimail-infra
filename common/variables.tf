@@ -309,12 +309,30 @@ variable "servers" {
     error_message = "With role 'kubectl' the attribute 'kubes' is required."
   }
   validation {
+    # If server has role 'kubectl' each value in 'kubes' must be a server
+    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "kubectl") ? [
+      for kube_srv in server.kubes: can(var.servers[kube_srv])
+    ] : [] ]))
+    error_message = jsonencode(flatten([for name, server in var.servers : contains(server.roles, "kubectl") ? [
+      for kube_srv in server.kubes: can(var.servers[kube_srv]) ? [] : [
+        "Server ${name} lists server ${kube_srv} in its 'kubes' attribute, but ${kube_srv} is not a server."
+      ]
+    ] : [] ]))
+  }
+  validation {
     # If server has role 'kubectl' each server listed in 'kubes' must have role 'kube'
     condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "kubectl") ? [
       for kube_srv in server.kubes:
         contains(var.servers[kube_srv].roles, "kube")
     ] : [] ]))
-    error_message = "Server having role 'kubectl' must list in 'kubes' only servers having 'kube' role."
+    error_message = jsonencode(flatten([
+      for name, server in var.servers : contains(server.roles, "kubectl") ? [
+        for kube_srv in server.kubes:
+          contains(var.servers[kube_srv].roles, "kube") ? [] : [
+            "Server ${name} lists server ${kube_srv} in the kubes attribut, but ${kube_srv} does not have the 'kube' role."
+          ]
+    ] : [] ]))
+# "Server having role 'kubectl' must list in 'kubes' only servers having 'kube' role."
   }
   validation {
     # If server has role 'kube_worker' is must have 'control_plane' attribute
