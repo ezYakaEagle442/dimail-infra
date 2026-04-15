@@ -1,6 +1,6 @@
 global:
   mysql:
-    host: "{{ hostvars[hostvars[groups['ox'].0].ox_sql_master].priv_fqdn }}"
+    host: "{{ hostvars[hostvars[ox_host].ox_sql_master].priv_fqdn }}"
   as:
     # Syntax: list of single-item dictionary name: <name>
     imagePullSecrets: &as-image-pull-secrets []
@@ -8,7 +8,7 @@ global:
 ################ MIDDLEWARE #################
 core-mw:
   enabled: true
-  replicas: {{ kubes_info[kube].nb_hosts }}
+  replicas: {{ kubes_info[kube_name].nb_hosts }}
   imagePullSecrets: *as-image-pull-secrets
   shareHostname: "" # optional
 
@@ -198,25 +198,25 @@ core-mw:
     com.openexchange.oidc.ssoLogout: "true"
     com.openexchange.oidc.backchannelLogoutEnabled: "true"
     com.openexchange.oidc.frontchannelLogoutEnabled: "true"
-    com.openexchange.oidc.clientId: "{{ kube_oidc[kube_app].client_id }}"
-    com.openexchange.oidc.clientSecret: "{{ kube_oidc[kube_app].client_secret }}"
-    com.openexchange.oidc.rpRedirectURILogout: "{{ kube_oidc[kube_app].url_after_logout }}home"
+    com.openexchange.oidc.clientId: "{{ kube_oidc[app_name].client_id }}"
+    com.openexchange.oidc.clientSecret: "{{ kube_oidc[app_name].client_secret }}"
+    com.openexchange.oidc.rpRedirectURILogout: "{{ kube_oidc[app_name].url_after_logout }}home"
     com.openexchange.oidc.rpRedirectURIInit: "https://{{ dimail_oidc.domain_name }}/appsuite/api/oidc/init?flow=thirdParty"
     com.openexchange.oidc.rpRedirectURIAuth: "https://{{ dimail_oidc.domain_name }}/appsuite/api/oidc/auth"
     com.openexchange.oidc.rpRedirectURIPostSSOLogout: "https://{{ dimail_oidc.domain_name }}/appsuite/api/oidc/logout"
-    com.openexchange.oidc.opIssuer: "{{ kube_oidc[kube_app].issuer }}"
-    com.openexchange.oidc.opAuthorizationEndpoint: "{{ kube_oidc[kube_app].authorization_endpoint }}"
-    com.openexchange.oidc.opTokenEndpoint: "{{ kube_oidc[kube_app].token_endpoint }}"
-    com.openexchange.oidc.opJwkSetEndpoint: "{{ kube_oidc[kube_app].jwks_endpoint }}"
-    com.openexchange.oidc.opLogoutEndpoint: "{{ kube_oidc[kube_app].logout_endpoint }}"
+    com.openexchange.oidc.opIssuer: "{{ kube_oidc[app_name].issuer }}"
+    com.openexchange.oidc.opAuthorizationEndpoint: "{{ kube_oidc[app_name].authorization_endpoint }}"
+    com.openexchange.oidc.opTokenEndpoint: "{{ kube_oidc[app_name].token_endpoint }}"
+    com.openexchange.oidc.opJwkSetEndpoint: "{{ kube_oidc[app_name].jwks_endpoint }}"
+    com.openexchange.oidc.opLogoutEndpoint: "{{ kube_oidc[app_name].logout_endpoint }}"
     com.openexchange.oidc.uiWebPath: "/"
-    com.openexchange.oidc.failureRedirect: "{{ kube_oidc[kube_app].failure_url }}"
+    com.openexchange.oidc.failureRedirect: "{{ kube_oidc[app_name].failure_url }}"
     com.openexchange.oidc.enablePasswordGrant: "false"
     com.openexchange.oidc.passwordGrantUserNamePart: "local-part"
     com.openexchange.oidc.tryRecoverStoredTokens: "false"
     com.openexchange.oidc.contextLookupClaim: "email"
     com.openexchange.oidc.userLookupClaim: "email"
-    com.openexchange.oidc.oauthRefreshTime: "{{ 1000 * (kube_oidc[kube_app].access_token_lifetime / 4) | int }}"
+    com.openexchange.oidc.oauthRefreshTime: "{{ 1000 * (kube_oidc[app_name].access_token_lifetime / 4) | int }}"
     com.openexchange.mail.authType: "oauthbearer"
     com.openexchange.mail.transport.authType: "oauthbearer"
     com.openexchange.mail.secondary.authType: "oauthbearer"
@@ -266,7 +266,7 @@ core-mw:
     com.openexchange.mail.snoozed.active: "true"
 
   yamlFiles:
-{% if kube_app in kube_app_vars and 'globaldb' in kube_app_vars[kube_app] and kube_app_vars[kube_app].globaldb %}
+{% if app_name in kube_app_vars and 'globaldb' in kube_app_vars[app_name] and kube_app_vars[app_name].globaldb %}
     globaldb.yml:
       default:
         groups: [default]
@@ -299,7 +299,7 @@ core-mw:
   etcFiles:
     secrets: |-
       <password>
-      <user-id> + '{{ ox8_secrets[kube_app].password_secret }}' + <context-id>
+      <user-id> + '{{ ox8_secrets[app_name].password_secret }}' + <context-id>
 
   propertiesFiles:
     /opt/open-xchange/etc/imapauth.properties:
@@ -319,13 +319,13 @@ core-mw:
       MASTER_ACCOUNT_OVERRIDE: "true"
     /opt/open-xchange/etc/plugin/hosting.properties:
       AVERAGE_CONTEXT_SIZE: "0"
-{% if kube_app in kube_app_vars and 'dynamic_theme' in kube_app_vars[kube_app] %}
+{% if app_name in kube_app_vars and 'dynamic_theme' in kube_app_vars[app_name] %}
     /opt/open-xchange/etc/dynamic-theme.properties:
       com.openexchange.capability.dynamic-theme: "true"
     /opt/open-xchange/etc/settings/open-xchange-dynamic-theme.properties:
 {% for property in dynamic_theme_properties %}
-{% if property in kube_app_vars[kube_app]['dynamic_theme'] %}
-      io.ox/dynamic-theme//{{ property }}: "{{ kube_app_vars[kube_app]['dynamic_theme'][property] }}"
+{% if property in kube_app_vars[app_name]['dynamic_theme'] %}
+      io.ox/dynamic-theme//{{ property }}: "{{ kube_app_vars[app_name]['dynamic_theme'][property] }}"
 {% endif %}
 {% endfor %}
 {% endif %}
@@ -496,14 +496,14 @@ ingress:
 {% if app == 'ox8-oidc' %}
       - {{ dimail_oidc.domain_name }}
 {% endif %}
-      - {{ kube_app }}.{{ app }}.{{ host_domain.name }}
+      - {{ app_name }}.{{ app }}.{{ host_domain.name }}
   dav:
     enabled: true
     hosts:
 {% if app == 'ox8-oidc' %}
       - {{ dimail_oidc.domain_name }}
 {% endif %}
-      - {{ kube_app }}.{{ app }}.{{ host_domain.name }}
+      - {{ app_name }}.{{ app }}.{{ host_domain.name }}
   routes:
     trailslash:
       enabled: false

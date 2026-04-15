@@ -106,7 +106,8 @@ role_specific_lists = {
     "ox":           [ "ox_params" ],
     "backup_sql" :  [ "backup_sql_src" ],
     "backup_mail" : [ "backup_mail_src" ],
-    "kubectl":      [ "kubes", "kube_app_names" ],
+    "kubectl":      [ "kubes" ],
+    "kube":         [ "kube_app_names" ],
 }
 
 mandatory_roles = [

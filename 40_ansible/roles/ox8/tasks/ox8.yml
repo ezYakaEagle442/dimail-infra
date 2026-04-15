@@ -1,7 +1,6 @@
 ---
-- name: Setup ox8 only if app in 'ox8', 'ox8-oidc' (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
-  when: "app in [ 'ox8', 'ox8-oidc' ]"
-  become_user: "kube_{{ kube }}"
+- name: Setup ox8 only if app in 'ox8', 'ox8-oidc' (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }})
+  become_user: "kube_{{ kube_name }}"
   become: true
   block:
     - name: Setup ox8 namespace
@@ -11,20 +10,20 @@
           apiVersion: v1
           kind: Namespace
           metadata:
-            name: "{{ kube_app }}"
+            name: "{{ app_name }}"
       tags: [kube_apps, ox8]
 
-    - name: Setup base dir for apps (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+    - name: Setup base dir for apps (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }})
       ansible.builtin.file:
         name: "{{ app_basedir }}/extra/templates"
         state: directory
-        owner: "kube_{{ kube }}"
-        group: "kube_{{ kube }}"
+        owner: "kube_{{ kube_name }}"
+        group: "kube_{{ kube_name }}"
         mode: u=rwx,g=rx,o=
         recurse: true
       tags: [kube_apps, ox8]
 
-    - name: Clean helm files directory (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+    - name: Clean helm files directory (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }})
       ansible.builtin.include_role:
         name: includes/clean_dir
       vars:
@@ -35,50 +34,50 @@
         may_notify: []
       tags: [kube_apps, ox8]
 
-    - name: Copy helm files (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+    - name: Copy helm files (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }})
       ansible.builtin.copy:
         src: "{{ item }}"
         dest: "{{ app_basedir }}/{{ item }}"
-        owner: "kube_{{ kube }}"
-        group: "kube_{{ kube }}"
+        owner: "kube_{{ kube_name }}"
+        group: "kube_{{ kube_name }}"
         mode: u=rw,g=r,o=
       with_items:
         - extra/Chart.yaml
         - extra/templates/dimail-ui-8.yaml
       tags: [kube_apps, ox8]
 
-    - name: Generate helm files (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+    - name: Generate helm files (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }})
       ansible.builtin.template:
-        src: "{{ item }}"
+        src: "{{ item }}.j2"
         dest: "{{ app_basedir }}/{{ item }}"
-        owner: "kube_{{ kube }}"
-        group: "kube_{{ kube }}"
+        owner: "kube_{{ kube_name }}"
+        group: "kube_{{ kube_name }}"
         mode: u=rw,g=r,o=
       with_items:
         - helmfile.yaml
       tags: [kube_apps, ox8]
 
-    - name: Generate executable run_ox8.sh script (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+    - name: Generate executable run_ox8.sh script (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }})
       ansible.builtin.template:
-        src: run_ox8.sh
+        src: run_ox8.sh.j2
         dest: "{{ app_basedir }}/run_ox8.sh"
-        owner: "kube_{{ kube }}"
-        group: "kube_{{ kube }}"
+        owner: "kube_{{ kube_name }}"
+        group: "kube_{{ kube_name }}"
         mode: u=rwx,g=rx,o=
       tags: [kube_apps, ox8]
 
-    - name: Generate helm values files (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+    - name: Generate helm values files (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }})
       ansible.builtin.template:
         src: "{{ item }}.j2"
         dest: "{{ app_basedir }}/{{ item }}"
-        owner: "kube_{{ kube }}"
-        group: "kube_{{ kube }}"
+        owner: "kube_{{ kube_name }}"
+        group: "kube_{{ kube_name }}"
         mode: u=rw,g=r,o=r
       vars:
         dynamic_theme_properties: ["mainColor", "logoURL/light", "logoURL/dark", "linkColor", "toolbarColor", "logoWidth", "logoHeight", "topbarColor",
                                    "topbarBackground", "topbarHover", "topbarSelected", "listSelected", "listHover", "listSelectedFocus",
                                    "folderBackground", "folderSelected", "folderHover", "folderSelectedFocus", "mailDetailCSS"]
-        ox_store: "{{ hostvars[ox_params].ox_store }}"
+        ox_store: "{{ hostvars[ox_host].ox_store }}"
       loop:
         - patch.yaml
         - values.yaml
@@ -98,7 +97,7 @@
     # C'est très laid, et très dommage, mais nous n'avons pas de meilleure solution, sauf à autoriser l'ip derrière
     # laquelle sont natée toutes les machines des réseaux privés.
     # Il faudra à l'avenir trouver une autre logique… (laquelle ?)
-    - name: Apply ox8 charts (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }}) # noqa command-instead-of-shell
+    - name: Apply ox8 charts (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }}) # noqa command-instead-of-shell
       ansible.builtin.shell: ./run_ox8.sh
       args:
         chdir: "{{ app_basedir }}"

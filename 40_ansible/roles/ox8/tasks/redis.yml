@@ -2,20 +2,19 @@
 # if the first deploy has done
 # and you change redis-operator repo_url
 # use force_update: true
-- name: Run redis install (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
-  when: "app in [ 'ox8', 'ox8-oidc' ]"
-  become_user: "kube_{{ kube }}"
+- name: Run redis install (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }})
+  become_user: "kube_{{ kube_name }}"
   become: true
   tags: [kube_apps, ox8]
   block:
-    - name: Setup Redis operator repo (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+    - name: Setup Redis operator repo (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }})
       kubernetes.core.helm_repository:
         repo_name: redis-operator
         repo_url: https://spotahome.github.io/redis-operator
         force_update: false
       tags: [always]
 
-    - name: Setup Redis operator (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+    - name: Setup Redis operator (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }})
       kubernetes.core.helm:
         name: redis-operator
         chart_ref: redis-operator/redis-operator
@@ -31,23 +30,23 @@
       ansible.builtin.file:
         name: "{{ app_basedir }}"
         state: directory
-        owner: "kube_{{ kube }}"
-        group: "kube_{{ kube }}"
+        owner: "kube_{{ kube_name }}"
+        group: "kube_{{ kube_name }}"
         mode: u=rwx,g=rx,o=
         recurse: true
       tags: [always]
 
-    - name: Download OX8 charts (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+    - name: Download OX8 charts (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }})
       ansible.builtin.unarchive:
         src: https://gitlab.open-xchange.com/appsuite/operation-guides/-/archive/main/operation-guides-main.tar.gz
         dest: "{{ app_basedir }}"
         remote_src: true
       tags: [always]
 
-    - name: Setup Redis failover for OX8 (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+    - name: Setup Redis failover for OX8 (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }})
       kubernetes.core.helm:
         name: redis
-        chart_ref: /home/kube_{{ kube }}/apps/{{ kube_app }}/operation-guides-main/batteries/redis/helm/failover
-        release_namespace: "{{ kube_app }}"
+        chart_ref: /home/kube_{{ kube_name }}/apps/{{ app_name }}/operation-guides-main/batteries/redis/helm/failover
+        release_namespace: "{{ app_name }}"
         create_namespace: true
       tags: [always]

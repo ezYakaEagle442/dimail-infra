@@ -1,0 +1,6 @@
+- name: Install kube applications on {{ kube_name }}
+  ansible.builtin.include_tasks: kube_appli.yml
+  with_items: "{{ hostvars[kube_name].kube_app_names }}"
+  loop_control:
+    loop_var: app_name
+  tags: [ kube_apps, ox8 ]

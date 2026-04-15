@@ -61,6 +61,7 @@ locals {
       { name = "s3_from_kube", proto = "tcp", from = "role:kube", port = "3900" },
       { name = "s3_from_kube_worker", proto = "tcp", from = "role:kube_worker", port = "3900" },
     ],
+    "idp" = [],
     "imap_front" = [
       { name = "imap", proto = "tcp", from = "0.0.0.0/0", port = "143" },
       { name = "imaps", proto = "tcp", from = "0.0.0.0/0", port = "993" },
@@ -109,6 +110,7 @@ locals {
       { name = "postfix_prom", proto = "tcp", from = "role:monitor", port = "9154" },
       { name = "amavis_return", proto = "tcp", from = "role:mail_filter", port = "10025" },
     ],
+    "object_store" = [],
     "ox" = [
       { name = "http", proto = "tcp", from = "0.0.0.0/0", port = "80" },
       { name = "https", proto = "tcp", from = "0.0.0.0/0", port = "443" },
