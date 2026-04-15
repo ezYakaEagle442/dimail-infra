@@ -188,7 +188,7 @@ variable "servers" {
       for name, server in var.servers: [
         for role in server.roles: contains(local.all_roles, role)
       ]
-    ])
+    ]))
     error_message = jsonencode(flatten([
       for name, server in var.servers: [
         for role in server.roles: contains(local.all_roles, role) ? [] : [ "The role ${role} for server ${name} does not exist" ]
