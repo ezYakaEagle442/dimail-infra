@@ -42,6 +42,7 @@ class Metadata(pydantic.BaseModel):
     ox_store: str | None = None
     kube_flavor: str | None = None
     control_plane: str | None = None
+    object_store_flavor: str | None = None
 
     ox_params: list[str] = []
     backup_sql_src: list[str] = []
