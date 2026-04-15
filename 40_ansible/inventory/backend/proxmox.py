@@ -50,6 +50,7 @@ class ProxmoxMachine(base.Machine):
         vmid: str,
     ):
         self.backend = backend
+        self._name = name
 
         config = self.get(f"/nodes/{node_name}/qemu/{vmid}/config")
         if not "description" in config:
@@ -75,6 +76,9 @@ class ProxmoxMachine(base.Machine):
         self._private_ip = ipconfig["ip"]
 
         self.roles = description["roles"]
+
+    def name(self) -> str:
+        return self.name()
 
     def is_public(self) -> bool:
         return False
