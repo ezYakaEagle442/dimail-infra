@@ -183,6 +183,19 @@ variable "servers" {
     error_message = "At least one server is attaching a volume from a different region than its network."
   }
   validation {
+    # All the roles of the server must exist
+    condition = alltrue(flatten([
+      for name, server in var.servers: [
+        for role in server.roles: contains(local.all_roles, role)
+      ]
+    ])
+    error_message = jsonencode(flatten([
+      for name, server in var.servers: [
+        for role in server.roles: contains(local.all_roles, role) ? [] : [ "The role ${role} for server ${name} does not exist" ]
+      ]
+    ]))
+  }
+  validation {
     # Some roles must have a public IP address, check we are consistent
     condition = alltrue(flatten([ 
       for name, server in var.servers: [
