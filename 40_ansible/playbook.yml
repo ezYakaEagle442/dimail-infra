@@ -260,7 +260,10 @@
   become: true
   tasks:
     - ansible.builtin.include_role:
-        name: ox8
+        name: kube_apps
+      with_items: "{{ kubes }}"
+      loop_control:
+        loop_var: kube_name
       tags: [kube_apps, ox8]
 
 - name: Install postfix on the smtp servers

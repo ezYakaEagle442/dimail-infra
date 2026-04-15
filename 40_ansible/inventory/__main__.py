@@ -78,13 +78,7 @@ class Inventory():
                             raise Exception(f"Pour le role '{role}' du server '{name}', il faut une liste '{tag}'")
                         hostvars[tag] = getattr(metadata, tag)
     
-            if "kubectl" in roles:
-                for app_name in hostvars["kube_app_names"]:
-                    hostvars[f"{app_name}_app"] = metadata.kube_apps[app_name].app
-                    hostvars[f"{app_name}_kube"] = metadata.kube_apps[app_name].kube
-                    hostvars[f"{app_name}_params"] = metadata.kube_apps[app_name].params
-
-            if "webfront" in roles:
+            if "kube" in roles:
                 hostvars["kube_apps"] = { name: value.model_dump() for name, value in metadata.kube_apps.items() }
                  
             # Rattachement des volumes
