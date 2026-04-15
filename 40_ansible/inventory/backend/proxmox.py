@@ -1,4 +1,5 @@
 import os 
+import json
 import requests
 
 from . import base
@@ -32,11 +33,13 @@ class ProxmoxMetadata(base.Metadata):
                 }
 
         args = json | {
+            "machine": machine,
+            "name": machine.name(),
             "is_public": machine.is_public(),
             "private_ip": machine.private_ip(),
             "public_ip": machine.public_ip(),
             "ansible_ssh_host": machine.private_ip(),
-            "hostname": machine.name,
+            "hostname": machine.name(),
             "kube_apps": kube_apps,
         }
    
@@ -52,7 +55,7 @@ class ProxmoxMachine(base.Machine):
         self.backend = backend
         self._name = name
 
-        config = self.get(f"/nodes/{node_name}/qemu/{vmid}/config")
+        config = self.backend.get(f"/nodes/{node}/qemu/{vmid}/config")
         if not "description" in config:
             raise Exception(f"On a une vm, {name}, qui n'a pas de configuration. C'est pas bien.")
         try:
@@ -78,7 +81,7 @@ class ProxmoxMachine(base.Machine):
         self.roles = description["roles"]
 
     def name(self) -> str:
-        return self.name()
+        return self._name
 
     def is_public(self) -> bool:
         return False
@@ -156,14 +159,15 @@ class ProxmoxBackend(base.Backend):
                 if not tag in tags:
                     continue
             resources.append(res)
+        return resources
 
     def all_the_machines(self,
         env_name: str,
-    ) -> list[ProxmoxMachine]:
+    ) -> dict[str, ProxmoxMachine]:
         if hasattr(self, "machines"):
             return self.machines
 
-        machines = []
+        machines = {}
         vms = self.get_resources(type = "vm", tag = f"env-{env_name}")
 
         for vm in vms:
@@ -171,12 +175,12 @@ class ProxmoxBackend(base.Backend):
             vmid = vm["vmid"]
             name = vm["name"]
 
-            machines.append(ProxmoxMachine(
+            machines[name] = ProxmoxMachine(
                 backend = self,
                 name = name,
                 node = node_name,
                 vmid = vmid,
-            ))
+            )
    
         self.machines = machines
         return self.machines
