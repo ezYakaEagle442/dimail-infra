@@ -1,3 +1,8 @@
+- name: Show me the kube names
+  ansible.builtin.debug:
+    msg: "{{ hostvars[kube_name].kube_app_names }}"
+  tags: [kube_apps, ox8]
+
 - name: Install kube applications on {{ kube_name }}
   ansible.builtin.include_tasks: kube_appli.yml
   with_items: "{{ hostvars[kube_name].kube_app_names }}"
