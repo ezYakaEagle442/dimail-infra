@@ -98,6 +98,7 @@ role_specific_tags = {
     "ox":          [ "ox_sql", "ox_name", "ox_store" ],
     "kube":        [ "kube_flavor" ],
     "kube_worker": [ "control_plane" ],
+    "object_store":[ "object_store_flavor" ],
 }               
 
 role_specific_lists = { 
