@@ -14,12 +14,12 @@ class Volume(abc.ABC):
 
 class KubeApp(pydantic.BaseModel):
     app: str
-    kube: str
-    access: str
-    source_cidrs: list[str]
-    services: list[str]
-    targets: list[str]
-    params: str
+    kube: str | None = None
+    access: str | None = None
+    source_cidrs: list[str] = []
+    services: list[str] = []
+    targets: list[str] = []
+    params: str | None = None
 
 class Metadata(pydantic.BaseModel):
     model_config = pydantic.ConfigDict(arbitrary_types_allowed=True)
