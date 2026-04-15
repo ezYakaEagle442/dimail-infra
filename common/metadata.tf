@@ -39,6 +39,9 @@ locals {
         "kube_flavor" : server.kube_flavor,
       } : {},
       contains(server.roles, "kube") ? {
+        "kube_app_names": local.apps_for_kube[name]
+      } : {},
+      contains(server.roles, "kube") ? {
         "kube_apps": local.kube_apps_for_kube[name],
       } : {},
       contains(server.roles, "kube_worker") ? {

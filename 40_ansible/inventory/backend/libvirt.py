@@ -1,6 +1,6 @@
 import json
 import libvirt
-import xml.etree
+import xml.etree.ElementTree
 
 from . import base
 
@@ -13,30 +13,18 @@ class LibvirtMetadata(base.Metadata):
         data: dict,
     ):
         kube_apps = {}
-        if "kubectl" in data["roles"]:
-            for app in data["kube_app_names"]:
-                kube_apps[app] = {
-                    "app": data[f"{app}_app"],
-                    "kube": data[f"{app}_kube"],
-                    "params": data[f"{app}_params"],
-                }
 
-        if "webfront" in data["roles"]:
-            for app in data["kube_apps"]:
-                kube_apps[app] = {
-                    "app": app,
-                    "access": data[f"{app}_access"],
-                    "source_cidrs": data[f"{app}_source_cidrs"],
-                    "kube": data[f"{app}_kube"],
-                    "services": data[f"{app}_services"],
-                    "targets": data[f"{app}_targets"],
-                }
+        if "kube" in data["roles"]:
+            kube_apps = data["kube_apps"]
+
         args = data | {
             "machine": machine,
+            "name": data["Name"],
             "hostname": data["Name"],
             "is_public": machine.is_public(),
             "kube_apps": kube_apps,
         }
+
         super().__init__(**args)
 
 class LibvirtMachine(base.Machine):
@@ -47,13 +35,13 @@ class LibvirtMachine(base.Machine):
         self.backend = backend
         self.data = data
 
-    def metadata(self) -> LibvirstMetadata:
+    def metadata(self) -> LibvirtMetadata:
         if hasattr(self, "_metadata"):
             return self._metadata
 
         self._metadata = LibvirtMetadata(
             machine = self,
-            data = data,
+            data = self.data,
         )
         return self._metadata
 
@@ -117,7 +105,7 @@ class LibvirtBackend(base.Backend):
 
         machines = {}
         for name, data in metadatas.items():
-            machines[name] = LibvirstMachine(
+            machines[name] = LibvirtMachine(
                 backend = self,
                 data = data,
             )
