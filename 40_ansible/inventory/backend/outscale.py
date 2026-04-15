@@ -62,7 +62,7 @@ class OsMachine(base.Machine):
 
         data = {
             "name": self.name,
-            "roles": self.get_tag_as_array("Roles"),
+            "roles": self.get_tag_as_array("roles"),
             "tech_fqdn": self.get_tag("tech_fqdn"),
             "priv_fqdn": self.get_tag("priv_fqdn"),
             "is_public": self._is_public,
@@ -74,37 +74,27 @@ class OsMachine(base.Machine):
                 for tag in base.role_specific_tags[role]:
                     val = self.get_tag(tag)
                     if val == "" or val is None:
-                        raise Exception(f"Pour le role '{role}' du serveur '{name}', il faut un '{tag}'")
+                        raise Exception(f"Pour le role '{role}' du serveur '{self.name}', il faut un '{tag}'")
                     data[tag] = val
             if role in base.role_specific_lists:
                 for tag in base.role_specific_lists[role]:
                     val = self.get_tag_as_array(tag)
                     if len(val) == 0:
-                        raise Exception(f"Pour le role '{role}' du server '{name}', il faut une liste '{tag}'")
+                        raise Exception(f"Pour le role '{role}' du server '{self.name}', il faut une liste '{tag}'")
                     data[tag] = val
 
-        if "kubectl" in data["roles"]:
+        if "kube" in data["roles"]:
             kube_apps = {}
-            for app_name in data["kube_app_names"]:
-                kube_apps[app_name] = {
-                    "app": self.get_tag(f"{app_name}_app"),
-                    "kube": self.get_tag(f"{app_name}_kube"),
-                    "params": selg.get_tag(f"{app_name}_paams"), 
-                }
-            data["kube_apps"] = kube_apps
-
-        if "webfront" in data["roles"]:
-            kube_apps = {}
-            kube_apps_names = self.get_tag_as_array("kube_apps")
-            for kube_app_name in kube_apps_names:
-                app = self.get_tag(f"{kube_app_name}_app")
-                kube_apps[kube_app_name] = {
-                    "access": self.get_tag(f"{kube_app_name}_access"),
-                    "source_cidrs": self.get_tag_as_array(f"{kube_app_name}_source_cidrs"),
-                    "kube": self.get_tag(f"{kube_app_name}_kube"),
-                    "services": self.get_tag_as_array(f"{kube_app_name}_services"),
-                    "targets": self.get_tag_as_array(f"{kube_app_name}_targets"),
-                    "app": app,
+            app_names = self.get_tag_as_array("kube_app_names")
+            for app in app_names:
+                kube_apps[app] = {
+                    "access": self.get_tag(f"{app}_access"),
+                    "source_cidrs": self.get_tag_as_array(f"{app}_source_cidrs"),
+                    "kube": self.get_tag(f"{app}_kube"),
+                    "services": self.get_tag_as_array(f"{app}_services"),
+                    "targets": self.get_tag_as_array(f"{app}_targets"),
+                    "app": self.get_tag(f"{app}_app"),
+                    "params": self.get_tag(f"{app}_params"),
                 }
             data["kube_apps"] = kube_apps
 

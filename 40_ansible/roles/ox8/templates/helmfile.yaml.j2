@@ -6,14 +6,14 @@ repositories:
 
 releases:
   - name: extra
-    namespace: "{{ kube_app }}"
+    namespace: "{{ app_name }}"
     chart: ./extra
     values:
       - values.yaml
       - values.secret.yaml
   - name: ox8
     version: 8.47.607
-    namespace: "{{ kube_app }}"
+    namespace: "{{ app_name }}"
     chart: ox8/appsuite
     values:
       - values.yaml

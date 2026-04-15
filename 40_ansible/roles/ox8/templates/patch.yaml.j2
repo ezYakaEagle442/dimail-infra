@@ -33,6 +33,6 @@ spec:
     spec:
       #@overlay/match missing_ok=True
       hostAliases:
-        - ip: "{{ hostvars[hostvars[groups['ox'].0].ox_sql_master].private_ip }}"
+        - ip: "{{ hostvars[hostvars[ox_host].ox_sql_master].private_ip }}"
           hostnames:
-          - "{{ hostvars[hostvars[groups['ox'].0].ox_sql_master].tech_fqdn }}"
+          - "{{ hostvars[hostvars[ox_host].ox_sql_master].tech_fqdn }}"
