@@ -160,7 +160,7 @@ class ProxmoxBackend(base.Backend):
             return self.machines
 
         machines = []
-        vms = self.get_resources(type = "vm", tag = f"env:{env_name}")
+        vms = self.get_resources(type = "vm", tag = f"env-{env_name}")
 
         for vm in vms:
             node_name = vm["node"]
