@@ -137,6 +137,7 @@ variable "servers" {
       mount  = string
     }))
     wg_address = optional(string)
+    metadata = optional(map(string))
   }))
   validation {
     # If a region is on the server, must be declared

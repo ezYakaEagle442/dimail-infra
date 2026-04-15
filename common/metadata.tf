@@ -90,6 +90,7 @@ locals {
       contains(server.roles, "object_store") ? {
         "object_store_flavor": server.object_store_flavor,
       } : {},
+      can(server.metadata) ? server.metadata : {} 
     )
   }
 }
