@@ -84,7 +84,7 @@ class Inventory():
                     hostvars[f"{app_name}_kube"] = metadata.kube_apps[app_name].kube
 
             if "webfront" in roles:
-                hostvars["kube_apps"] = metadata.kube_apps
+                hostvars["kube_apps"] = { name: value.model_dump() for name, value in metadata.kube_apps.items() }
                  
             # Rattachement des volumes
             hostvars["block_dev"] = []
