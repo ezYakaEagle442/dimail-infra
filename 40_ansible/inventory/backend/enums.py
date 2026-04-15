@@ -25,6 +25,7 @@ class Role(str, BaseEnum):
     Bastion =     "bastion"
     CertManager = "cert_manager"
     CertUser =    "cert_user"
+    Idp =         "idp"
     ImapFront =   "imap_front"
     ImapStore =   "imap_store"
     Keycloak =    "keycloak"
