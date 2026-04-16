@@ -44,7 +44,7 @@ locals {
   os_tags = { for name, data in local.os_metadata:
     name => merge(flatten([ for key, value in data:
       key == "kube_apps" ? flatten([
-        [ { "kube_app_names": join(",",keys(value)) } ],
+        # [ { "kube_app_names": join(",",keys(value)) } ],
         [ for app_name, app in value:
           [ for k_key, k_val in app:
             { "${app_name}_${k_key}": can(join(",",k_val)) ? join(",",k_val) : join("", [k_val]) }
