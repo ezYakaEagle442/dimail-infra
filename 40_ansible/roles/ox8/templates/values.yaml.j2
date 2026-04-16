@@ -302,6 +302,12 @@ core-mw:
       <user-id> + '{{ ox8_secrets[app_name].password_secret }}' + <context-id>
 
   propertiesFiles:
+{% if ox_vars and 'module_access_definitions' in ox_vars.get(ox_host, {}) %}
+    /opt/open-xchange/etc/ModuleAccessDefinitions.properties:
+{% for name, modules in ox_vars[ox_host].module_access_definitions.items() %}
+      {{ name }}: "{{ modules | join(",") }}"
+{% endfor %}
+{% endif %}
     /opt/open-xchange/etc/imapauth.properties:
       IMAP_SERVER: "imap.{{ tech_domain.name }}"
       IMAP_PORT: "993"
@@ -319,6 +325,9 @@ core-mw:
       MASTER_ACCOUNT_OVERRIDE: "true"
     /opt/open-xchange/etc/plugin/hosting.properties:
       AVERAGE_CONTEXT_SIZE: "0"
+{% if ox_host in (ox_vars | default({})) %}
+      NEW_CONTEXT_DEFAULT_ACCESS_COMBINATION_NAME: "{{ ox_vars[ox_host].default_module_access_definition | default('groupware') }}"
+{% endif %}
 {% if app_name in kube_app_vars and 'dynamic_theme' in kube_app_vars[app_name] %}
     /opt/open-xchange/etc/dynamic-theme.properties:
       com.openexchange.capability.dynamic-theme: "true"
@@ -439,7 +448,6 @@ core-imageconverter:
 
   imageconverter:
     imageUserComment: OX_IC
-
   objectCache:
     mysql:
       # will be created automatically

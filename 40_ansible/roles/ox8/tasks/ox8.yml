@@ -15,12 +15,17 @@
 
     - name: Setup base dir for apps (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }})
       ansible.builtin.file:
-        name: "{{ app_basedir }}/extra/templates"
+        name: "{{ directory }}"
         state: directory
         owner: "kube_{{ kube_name }}"
         group: "kube_{{ kube_name }}"
         mode: u=rwx,g=rx,o=
-        recurse: true
+      loop:
+        - "{{ app_basedir }}"
+        - "{{ app_basedir }}/extra"
+        - "{{ app_basedir }}/extra/templates" 
+      loop_control:
+        loop_var: directory
       tags: [kube_apps, ox8]
 
     - name: Clean helm files directory (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }})
@@ -36,14 +41,16 @@
 
     - name: Copy helm files (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }})
       ansible.builtin.copy:
-        src: "{{ item }}"
-        dest: "{{ app_basedir }}/{{ item }}"
+        src: "{{ filename }}"
+        dest: "{{ app_basedir }}/{{ filename }}"
         owner: "kube_{{ kube_name }}"
         group: "kube_{{ kube_name }}"
         mode: u=rw,g=r,o=
-      with_items:
+      loop:
         - extra/Chart.yaml
         - extra/templates/dimail-ui-8.yaml
+      loop_control:
+        loop_var: filename
       tags: [kube_apps, ox8]
 
     - name: Generate helm files (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }})
@@ -72,7 +79,7 @@
         dest: "{{ app_basedir }}/{{ item }}"
         owner: "kube_{{ kube_name }}"
         group: "kube_{{ kube_name }}"
-        mode: u=rw,g=r,o=r
+        mode: u=rwx,g=rx,o=
       vars:
         dynamic_theme_properties: ["mainColor", "logoURL/light", "logoURL/dark", "linkColor", "toolbarColor", "logoWidth", "logoHeight", "topbarColor",
                                    "topbarBackground", "topbarHover", "topbarSelected", "listSelected", "listHover", "listSelectedFocus",

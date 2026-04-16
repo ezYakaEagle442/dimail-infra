@@ -33,7 +33,6 @@
         owner: "kube_{{ kube_name }}"
         group: "kube_{{ kube_name }}"
         mode: u=rwx,g=rx,o=
-        recurse: true
       tags: [always]
 
     - name: Download OX8 charts (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }})
