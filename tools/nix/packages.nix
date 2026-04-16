@@ -16,18 +16,19 @@
     pkgs.ansible
     pkgs.ansible-lint
     (pkgs.python3.withPackages (python-pkgs: [
-      python-pkgs.openstacksdk
-      python-pkgs.passlib
-      python-pkgs.python-ldap
       python-pkgs.boto3
       python-pkgs.configparser
       python-pkgs.libvirt
+      python-pkgs.molecule
+      python-pkgs.molecule-plugins
+      python-pkgs.openstacksdk
+      python-pkgs.passlib
+      python-pkgs.pydantic
       python-pkgs.pyhcl
       python-pkgs.pymysql
       python-pkgs.pytest
       python-pkgs.pytest-testinfra
-      python-pkgs.molecule
-      python-pkgs.molecule-plugins
+      python-pkgs.python-ldap
     ]))
   ];
   opentofu = [
