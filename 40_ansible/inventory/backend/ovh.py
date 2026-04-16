@@ -1,5 +1,6 @@
 import novaclient.client
 import os
+# import ovh
 
 from . import base
 
@@ -24,9 +25,9 @@ class OvhBackend(base.Backend):
 ###         print("Welcome", self.client.get('/me')['firstname'])
 ### 
 
-        regions = os.environ["OS_REGION_NAME"].split(",")
+        self.regions = os.environ["OS_REGION_NAME"].split(",")
         self.client = {}
-        for region in regions:
+        for region in self.regions:
             self.client[region] = novaclient.client.Client(
                 version = "2",
                 username = os.environ["OS_USERNAME"],
@@ -38,16 +39,6 @@ class OvhBackend(base.Backend):
                 region_name = region,
             )
 
-        for region in regions:
-            items = self.client[region].servers.list()
-            for item in items:
-                print(item)
-                print(item.human_id)
-                print(item.networks)
-                print(item.to_dict())
-                # print(item.tag_list())
-            print(f"Pour {region}: {plop}")
-
     def all_the_machines(self,
         env_name = str,
     ) -> dict[str, OvhMachine]:
@@ -55,6 +46,14 @@ class OvhBackend(base.Backend):
             return self.machines
 
         machines = {}
+        for region in self.regions:
+            items = self.client[region].servers.list()
+            for item in items:
+                print(item)
+                print(item.human_id)
+                print(item.networks)
+                print(item.to_dict())
+                # print(item.tag_list())
 
         self.machines = machines
         return self.machines
