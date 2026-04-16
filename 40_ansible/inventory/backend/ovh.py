@@ -37,14 +37,7 @@ class OvhBackend(base.Backend):
                 user_domain_name = os.environ["OS_USER_DOMAIN_NAME"],
                 region_name = region,
             )
-#export OS_AUTH_URL="https://auth.cloud.ovh.net/v3/"
-#export OS_USERNAME="user-efhXnCTzDRZe"
-#export OS_PASSWORD="BWg6ZBnPSRtkmyqaqQYnyZNYq8agBSxP"
-#export OS_PROJECT_DOMAIN_NAME="Default"
-#export OS_USER_DOMAIN_NAME="Default"
-#export OS_PROJECT_ID=1c5fd1e61d9940bc912a4d571277bd18
-#export OS_PROJECT_NAME="8350028085521055"
-#export OS_REGION_NAME="GRA7,SBG7"
+
         for region in regions:
             items = self.client[region].servers.list()
             for item in items:
