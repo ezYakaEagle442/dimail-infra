@@ -36,18 +36,7 @@ define service {
 	check_command		check_nrpe!check_apt
 }
 
-{% if in_ovh %}
-{% for vol in openstack.volumes %}
-define service {
-	use			dimail-service
-	host_name		{{ hostname }}
-	service_description	Disk {{ openstack.metadata['mount_'+vol.attachments[0].id] }} on {{ hostname }}
-	check_command		check_nrpe!check_disk_{{ openstack.metadata['mount_'+vol.attachments[0].id] }}
-}
-
-{% endfor %}
-{% endif %}
-{% if in_outscale %}
+{% if in_outscale or in_scaleway or in_ovh %}
 {% for vol in block_dev %}
 define service {
 	use			dimail-service

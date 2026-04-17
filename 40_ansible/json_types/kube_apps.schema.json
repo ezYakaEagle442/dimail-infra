@@ -36,6 +36,9 @@
       },
       "app": {
         "type": "string"
+      },
+      "params": {
+        "type": "string"
       }
     },
     "required": [
@@ -44,7 +47,8 @@
       "kube",
       "services",
       "targets",
-      "app"
+      "app",
+      "params"
     ],
     "additionalProperties": false
   }

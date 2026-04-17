@@ -1,41 +1,14 @@
 ---
-- name: Create ext4 filesystem on all block devices (OVH)
-  community.general.filesystem:
-    fstype: ext4
-    dev: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_{{ item.attachments[0].id }}
-    resizefs: true
-  with_items: "{{ openstack.volumes }}"
-  loop_control:
-    loop_var: item
-    label: "id {{ item.attachments[0].id }}"
-  when: in_ovh
-  tags: [system, disk]
-
-- name: Mount the filesystems in the right place (OVH)
-  ansible.posix.mount:
-    path: "{{ openstack.metadata['mount_'+item.attachments[0].id] }}"
-    src: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_{{ item.attachments[0].id }}
-    fstype: ext4
-    opts: rw
-    state: mounted
-    passno: "2"
-  with_items: "{{ openstack.volumes }}"
-  loop_control:
-    loop_var: item
-    label: "id {{ item.attachments[0].id }} on {{ openstack.metadata['mount_'+item.attachments[0].id] }}"
-  when: in_ovh
-  tags: [system, disk]
-
-- name: Create ext4 filesystem on all block devices (Outscale or Scaleway)
+- name: Create ext4 filesystem on all block devices (OVH, Outscale or Scaleway)
   community.general.filesystem:
     fstype: ext4
     dev: "{{ item.device }}"
     resizefs: true
   with_items: "{{ block_dev }}"
-  when: in_outscale or in_scaleway
+  when: in_outscale or in_scaleway or in_ovh
   tags: [system, disk]
 
-- name: Mount the filesystem in the right place (Outscale or Scaleway)
+- name: Mount the filesystem in the right place (OVH, Outscale or Scaleway)
   ansible.posix.mount:
     path: "{{ item.mount }}"
     src: "{{ item.device }}"
@@ -44,7 +17,7 @@
     state: mounted
     passno: "2"
   with_items: "{{ block_dev }}"
-  when: in_outscale or in_scaleway
+  when: in_outscale or in_scaleway or in_ovh
   tags: [system, disk]
 
 - name: Register facts on the devices (VMware)

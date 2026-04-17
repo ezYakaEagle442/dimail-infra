@@ -47,7 +47,42 @@ locals {
   # plug userdata exactly as they commonly are
   userdata = local.common_userdata
 
-  ovh_metadata_for_server = {
+  ovh_metadata = {
+    for name, server in var.servers:
+      name => merge(
+        local.metadata[name],
+        {
+          for volume in server.volumes:
+            "mount_${openstack_blockstorage_volume_v3.volumes[volume.name].id}" => volume.mount
+        },
+        var.networks[server.network].is_public ? { 
+          "public_ip" = local.server_public_ip[name]
+        } : {},
+        {
+          "ovh-monthly-instance" = "${var.env.type}" == "prod" ? 1 : 0
+        },
+    )
+  }
+
+  ovh_metadata_serialized = { for name, data in local.ovh_metadata:
+    name => merge(flatten([ for key, value in data:
+      key == "kube_apps" ? flatten([
+        # [ { "kube_app_names": join(",",keys(value)) } ],
+        [ for app_name, app in value:
+          [ for k_key, k_val in app:
+            { "${app_name}_${k_key}": can(join(",",k_val)) ? join(",",k_val) : join("", [k_val]) }
+          ]
+        ]
+      ]) : key == "block_dev" ? tolist([
+        for item in value:
+          { "Mount[${item.device}]": item.mount }
+      ]) : tolist([
+        { "${key}": can(join(",", value)) ? join(",", value) : join("", [value]) }
+      ])
+    ])...)
+  }
+
+  old_ovh_metadata_for_server = {
     for name, server in local.servers:
       name => merge(
         {
@@ -70,14 +105,10 @@ locals {
         } : {},
         contains(server.roles, "backup_sql") ? {
           "backup_sql_src" : join(",", server.backup_sql_src),
-        } : {
-          "backup_sql_src" : "",
-        },
+        } : { },
         contains(server.roles, "backup_mail") ? {
           "backup_mail_src" : join(",",server.backup_mail_src)
-        } : {
-          "backup_mail_src" : "",
-        },
+        } : { },
         contains(server.roles, "ox") ? {
           "ox_sql" : server.ox_sql,
           "ox_name" : server.ox_name,
@@ -152,7 +183,7 @@ resource "openstack_compute_instance_v2" "vm" {
   image_id        = data.openstack_images_image_v2.debian["${each.value.image}-${each.value.region}"].id
   flavor_id       = data.openstack_compute_flavor_v2.size["${each.value.size}-${each.value.region}"].id
 
-  metadata        = local.ovh_metadata_for_server[each.key]
+  metadata        = local.ovh_metadata_serialized[each.key]
   user_data       = local.cloudinit_userdata[each.key]
 
   tags = concat([for r in each.value.roles : "rle-${r}"], ["archi-mecol", "hosting-ovh", "env-${var.env.name}"])
