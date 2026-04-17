@@ -1,11 +1,67 @@
+def all_kube_apps(groups, hostvars) -> dict:
+    kube_apps = {}
+    for host in groups['kube']:
+        for name, app in hostvars[host]['kube_apps'].items():
+            kube_apps[name] = app
+    return kube_apps
+
+def filter_kube_apps(groups, hostvars, key, vals) -> dict:
+    kube_apps = all_kube_apps(groups, hostvars)
+    res = {}
+    for name, app in kube_apps.items():
+        if key not in app:
+            continue
+        if app[key] not in vals:
+            continue
+        res[name] = app
+    return res
+
+import ansible.utils.display
+def ox8_kube_apps(groups, hostvars) -> dict:
+    display  = ansible.utils.display.Display()
+    display.display(f"Type de hostvars: {type(hostvars)}")
+    return filter_kube_apps(groups, hostvars, "app", [ "ox8", "ox8-oidc" ])
+
+# Essai d'injection en dur d'une variable... Marche pas pour le moment.
+# Le but : injecter hostvars au marteau.
+def cochon(host, hostvars):
+    display  = ansible.utils.display.Display()
+    display.display(f"Je fais le cochon pour {host}")
+    hostvars._variable_manager._inventory.get_host(host).set_variable("cochonvars", "coincoin")
+    return "Céfé"
+
+### import ansible.inventory
+### import ansible.utils.display
+### def ox8_kube_apps(entities, groups) -> dict:
+###     display  = ansible.utils.display.Display()
+###     display.display("Analyse...")
+###     for entity in entities:
+###         if isinstance(entity, ansible.inventory.group.Group):
+###             display.display(f"Le groupe {entity.name}")
+###         elif isinstance(entity, ansible.inventory.host.Host):
+###             display.display(f"Le host {entity.name}")
+###             v = entity.get_magic_vars()
+###             display.display(f"Les vars: {v} type = {type(v)}")
+###         else:
+###             display.display(f"** Pour {entity}: {entity.name}")
+###             t = type(entity)
+###             print(f"Mon type: {t}")
+###             d = entity.__dict__
+###             for k in d.keys():
+###                 print(f"J'ai {k}")
+###             d = t.__dict__
+###             for k in d.keys():
+###                 print(f"Mon type a {k}")
+###     return xxox8_kube_apps(groups, {})
+### 
+def internal_kube_apps(groups, hostvars) -> dict:
+    return filter_kube_apps(groups, hostvars, "access", [ "internal" ])
 
 def have_ox_oidc_server(groups, hostvars) -> bool:
-    webfront = groups['webfront'][0]
-    wf_hostvars = hostvars[webfront]
-    if 'kube_apps' in wf_hostvars:
-        for name, kube_app in wf_hostvars['kube_apps'].items():
-             if kube_app['app'] == 'ox8-oidc':
-                 return True
+    for host in groups['kube']:
+        for name, app in hostvars[host]['kube_apps'].items():
+            if app['app'] == "ox8-oidc":
+                return True
     if 'ox' not in groups:
         raise Exception("The is no OX server, but you activated OIDC. Too weird for me.")
     for ox in groups['ox']:
@@ -22,10 +78,7 @@ def kube_oidc_config(groups, hostvars):
     if len(groups['webfront']) == 0:
         raise Exception("Je ne peux pas travailler sans webfront")
 
-    kube_apps = {}
-    for host in groups['kube']:
-        for name, app in hostvars[host]['kube_apps'].items():
-            kube_apps[name] = app
+    kube_oidc_apps = filter_kube_apps(groups, hostvars, "app", [ "ox8-oidc" ])
 
     webfront = groups['webfront'][0]
     wf_hostvars = hostvars[webfront]
@@ -37,16 +90,11 @@ def kube_oidc_config(groups, hostvars):
         return {}
     if use_dimail and use_keycloak:
         raise Exception("The two features 'use_dimail_oidc' and 'use_keycloak_oidc' are exclusive one of the other. Choose.")
-#    if not "kube_apps" in wf_hostvars:
-#        raise Exception("Pourquoi j'ai pas de kube_apps dans webfront ?")
 
     res = {}
     secrets = wf_hostvars['ox8_secrets']
 
-#    for name, kube_app in wf_hostvars["kube_apps"].items():
-    for name, kube_app in kube_apps.items():
-        if kube_app['app'] != 'ox8-oidc':
-            continue
+    for name, kube_app in kube_oidc_apps.items():
         if name not in secrets:
             raise Exception(f"Il me manque l'appli {name} dans ox8_secrets")
         if 'client_secret' not in secrets[name]:
