@@ -33,7 +33,7 @@
   tags: [check, check_vars, always]
 
 - name: Vérifie les variables spécifiques pour webfront
-  when: "'webfront' in group_names"
+  when: "'kube' in group_names"
   ansible.builtin.include_tasks: ./check_var.yml
   loop:
     - { name: kube_apps }

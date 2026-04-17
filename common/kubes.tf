@@ -45,7 +45,7 @@ locals {
     for kube_name in local.all_kubes:
       kube_name => {
         for app_name in local.apps_for_kube[kube_name]:
-          app_name => var.kube_apps[app_name]
+          app_name => merge(var.kube_apps[app_name], { "access": "internal" })
       }
   }
 
