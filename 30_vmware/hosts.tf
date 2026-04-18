@@ -10,21 +10,20 @@ locals {
   # Compute IPs and netmasks for each VM and each interface
   vm_network = {
     for name, server in var.servers : name => {
-      # DMZ (frontend)
-      dmz_ip_v4      = cidrhost(var.networks["frontend"].ip_range, server.private_ip_num)
-      dmz_netmask_v4 = cidrnetmask(var.networks["frontend"].ip_range)
-      dmz_gateway    = cidrhost(var.networks["frontend"].ip_range, 1)
+      # DMZ (frontend) — only use explicit `public_ip` for DMZ. If absent
+      # pass an empty string so templates can choose DHCP or skip static config.
+      dmz_ip_v4      = try(server.public_ip, "")
+      dmz_netmask_v4 = try(var.networks["frontend"].netmask, cidrnetmask(var.networks["frontend"].ip_range))
+      dmz_gateway    = try(var.networks["frontend"].gateway_ip, cidrhost(var.networks["frontend"].ip_range, 1))
       dmz_dns        = "138.195.194.23,138.195.194.24"
 
-      # Private network 1 (backend)
-      priv1_ip_v4      = cidrhost(var.networks["backend"].ip_range, server.private_ip_num)
-      priv1_netmask_v4 = cidrnetmask(var.networks["backend"].ip_range)
-      priv1_gateway    = cidrhost(var.networks["backend"].ip_range, 1)
+      # Private network 1 (backend) — prefer explicit `private_ip`, else
+      # compute from `private_ip_num` as a fallback.
+      priv1_ip_v4      = (try(server.private_ip, "") != "" ? try(server.private_ip, "") : (try(server.private_ip_num, null) != null ? cidrhost(var.networks["backend"].ip_range, server.private_ip_num) : ""))
+      priv1_netmask_v4 = try(var.networks["backend"].netmask, cidrnetmask(var.networks["backend"].ip_range))
+      priv1_gateway    = try(var.networks["backend"].gateway_ip, cidrhost(var.networks["backend"].ip_range, 1))
 
-      # Private network 2 (cluster)
-      priv2_ip_v4      = cidrhost(var.networks["cluster"].ip_range, server.private_ip_num)
-      priv2_netmask_v4 = cidrnetmask(var.networks["cluster"].ip_range)
-      priv2_gateway    = cidrhost(var.networks["cluster"].ip_range, 1)
+      # Private network 2 (cluster) removed — not used anymore
     }
   }
 
@@ -42,18 +41,16 @@ locals {
   # of SSH keys into the common userdata portion.
   userdata_vmware = {
     for name, server in var.servers : name => yamldecode(templatefile(local.cloudinit_tpl, {
-      hostname             = coalesce(server.hostname, name),
-      fqdn                 = "${coalesce(server.hostname, name)}.${var.host_domain}",
-      ip_v4                = local.vm_network[name].dmz_ip_v4,
-      netmask_v4           = local.vm_network[name].dmz_netmask_v4,
-      gateway              = local.vm_network[name].dmz_gateway,
-      dns                  = local.vm_network[name].dmz_dns,
-      private_ip_1_v4      = local.vm_network[name].priv1_ip_v4,
-      private_netmask_1_v4 = local.vm_network[name].priv1_netmask_v4,
-      gateway_private_1    = local.vm_network[name].priv1_gateway,
-      private_ip_2_v4      = local.vm_network[name].priv2_ip_v4,
-      private_netmask_2_v4 = local.vm_network[name].priv2_netmask_v4,
-      gateway_private_2    = local.vm_network[name].priv2_gateway,
+        hostname             = coalesce(server.hostname, name),
+        fqdn                 = "${coalesce(server.hostname, name)}.${var.host_domain}",
+        ip_v4                = (local.vm_network[name].dmz_ip_v4 == null ? "" : tostring(local.vm_network[name].dmz_ip_v4)),
+        netmask_v4           = (local.vm_network[name].dmz_netmask_v4 == null ? "" : tostring(local.vm_network[name].dmz_netmask_v4)),
+        gateway              = (local.vm_network[name].dmz_gateway == null ? "" : tostring(local.vm_network[name].dmz_gateway)),
+        dns                  = (local.vm_network[name].dmz_dns == null ? "" : tostring(local.vm_network[name].dmz_dns)),
+        private_ip_1_v4      = (local.vm_network[name].priv1_ip_v4 == null ? "" : tostring(local.vm_network[name].priv1_ip_v4)),
+        private_netmask_1_v4 = (local.vm_network[name].priv1_netmask_v4 == null ? "" : tostring(local.vm_network[name].priv1_netmask_v4)),
+        gateway_private_1    = (local.vm_network[name].priv1_gateway == null ? "" : tostring(local.vm_network[name].priv1_gateway)),
+      # private_ip_2_v4 removed — cluster network no longer used
       ssh_authorized_keys  = jsonencode(flatten([for n in sort(keys(local.ssh_authorized_keys)) : local.ssh_authorized_keys[n]])),
       local_volumes        = jsonencode(try(server.local_volumes, [])),
     }))
@@ -125,11 +122,7 @@ resource "vsphere_virtual_machine" "vm" {
     adapter_type = "vmxnet3"
   }
 
-  # Private network 2
-  network_interface {
-    network_id   = data.vsphere_network.networks["cluster"].id
-    adapter_type = "vmxnet3"
-  }
+  # Private network 2 removed — cluster network not used
 
   cdrom {
     client_device = true

@@ -98,6 +98,12 @@ variable "external_in_mx_prio" {
 	default     = "10"
 }
 
+variable "external_bastion_ip" {
+	description = "Optional external bastion IP address (for templates/records)."
+	type        = string
+	default     = ""
+}
+
 variable "dmarc_record_mail" {
 	description = "Email address to receive DMARC reports (eg. postmaster@domain). Empty = no DMARC record."
 	type        = string

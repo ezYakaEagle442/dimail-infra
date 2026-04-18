@@ -8,6 +8,7 @@ ${common_userdata}
           version: 2
           renderer: networkd
           ethernets:
+%{ if ip_v4 != "" }
             ens192:
               link-local: []
               optional: true
@@ -16,16 +17,20 @@ ${common_userdata}
               nameservers:
                 addresses : [${dns}]
                 search: [${fqdn}]
+%{ else }
+            ens192:
+              dhcp4: true
+%{ endif }
+%{ if private_ip_1_v4 != "" }
             ens224:
               link-local: []
               optional: true
               addresses: [${private_ip_1_v4}]
               gateway4: ${gateway_private_1}
-            ens256:
-              link-local: []
-              optional: true
-              addresses: [${private_ip_2_v4}]
-              gateway4: ${gateway_private_2}
+%{ else }
+            ens224:
+              dhcp4: true
+%{ endif }
         EOF
 
         cat > /etc/hosts <<EOF

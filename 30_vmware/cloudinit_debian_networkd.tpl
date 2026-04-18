@@ -7,24 +7,28 @@ write_files:
         auto lo
         iface lo inet loopback
 
+      %{ if ip_v4 != "" }
         auto ens192
         iface ens192 inet static
           address ${ip_v4}
           netmask ${netmask_v4}
           gateway ${gateway}
           dns-nameservers ${dns}
+      %{ else }
+        auto ens192
+        iface ens192 inet dhcp
+      %{ endif }
 
+      %{ if private_ip_1_v4 != "" }
         auto ens224
         iface ens224 inet static
           address ${private_ip_1_v4}
           netmask ${private_netmask_1_v4}
           gateway ${gateway_private_1}
-
-        auto ens256
-        iface ens256 inet static
-          address ${private_ip_2_v4}
-          netmask ${private_netmask_2_v4}
-          gateway ${gateway_private_2}
+      %{ else }
+        auto ens224
+        iface ens224 inet dhcp
+      %{ endif }
         EOF
 
         cat > /etc/hosts <<EOF

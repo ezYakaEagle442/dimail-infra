@@ -4,11 +4,10 @@ locals {
   # Map of public and private IPs derived from vm_network
   server_public_ip = { # using the common variables
     for name, s in var.servers : name => (
-      can(var.networks[s.network]) && try(var.networks[s.network].is_public, false) ? local.vm_network[name].dmz_ip_v4 : ""
+      can(var.networks[s.network]) && try(var.networks[s.network].is_public, false) ? coalesce(try(s.public_ip, null), try(s.private_ip, null), local.vm_network[name].dmz_ip_v4) : ""
     )
   }
-
-  server_private_ip = { for name, s in var.servers : name => local.vm_network[name].priv1_ip_v4 } #using the common variable
+  server_private_ip = { for name, s in var.servers : name => coalesce(try(s.private_ip, null), local.vm_network[name].priv1_ip_v4) } #using the common variable
 
 #  dns_a_records_for_tech_domain = flatten([
 #    for role_name, dns_names in local.public_techdomain_names_for_role :

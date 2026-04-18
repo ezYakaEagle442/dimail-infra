@@ -1,12 +1,12 @@
 locals {
-  ip_by_server = { for name, s in var.servers : name => local.vm_network[name].dmz_ip_v4 }
+  ip_by_server = { for name, s in var.servers : name => (local.vm_network[name].dmz_ip_v4 == null ? "" : tostring(local.vm_network[name].dmz_ip_v4)) }
 
   iptables_all_roles = distinct(flatten([for s in var.servers : s.roles]))
 
   iptables_role_to_ips = {
     for role in local.iptables_all_roles : role => [
-      for name, s in var.servers : local.vm_network[name].dmz_ip_v4
-      if contains(s.roles, role)
+      for name, s in var.servers : tostring(local.vm_network[name].dmz_ip_v4)
+      if contains(s.roles, role) && local.vm_network[name].dmz_ip_v4 != null
     ]
   }
 
@@ -38,7 +38,7 @@ resource "local_file" "iptables_per_server" {
   filename = "${path.module}/generated-iptables/${each.key}.rules.v4"
   content  = templatefile("${path.module}/templates/iptables.rules.tmpl", {
     hostname = each.value.hostname
-    ip       = local.vm_network[each.key].dmz_ip_v4
+    ip       = (local.vm_network[each.key].dmz_ip_v4 == null ? "" : tostring(local.vm_network[each.key].dmz_ip_v4))
     rules    = local.iptables_server_rules_resolved[each.key]
   })
 }
@@ -58,7 +58,7 @@ resource "local_file" "iptables_per_server_json" {
   filename = "${path.module}/generated-iptables/${each.key}.rules.json"
   content  = jsonencode({
     hostname = each.value.hostname
-    ip       = local.vm_network[each.key].dmz_ip_v4
+    ip       = (local.vm_network[each.key].dmz_ip_v4 == null ? "" : tostring(local.vm_network[each.key].dmz_ip_v4))
     rules    = local.iptables_server_rules_resolved[each.key]
   })
 }

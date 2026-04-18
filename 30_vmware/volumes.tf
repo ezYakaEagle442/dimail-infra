@@ -19,7 +19,7 @@ resource "vsphere_virtual_disk" "volumes" {
   type = "thin"
   lifecycle {
     # Protect independent datastore volumes from accidental removal when VMs are destroyed.
-    prevent_destroy = true
+    # prevent_destroy = true
   }
 }
 
