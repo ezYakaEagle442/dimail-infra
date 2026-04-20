@@ -10,7 +10,6 @@ from dimail_code.oidc_config import (
     kube_oidc_config,
     oidc_config, 
     ox8_kube_apps,
-    cochon,
 )
 from dimail_code.kube import kubes_info
 from dimail_code.platform import (
@@ -20,7 +19,6 @@ from dimail_code.platform import (
 __all__ = [
     all_platform_ips,
     cert_info,
-    cochon,
     fail2ban_config,
     internal_kube_apps,
 #    kube_app_facts_for_ovh,

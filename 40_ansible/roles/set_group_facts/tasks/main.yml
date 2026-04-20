@@ -1,0 +1,18 @@
+---
+# We use this file to set facts which cannot be set in the group_vars files.
+# Main reason : when reading those variables from another host (e.g. hostvars[other].variable)
+# the the variable is itself calculated via hostvars, it will fail. When it is calculated
+# here, as a fact, it will succeed.
+- name: Set facts for group webfront
+  when: "'webfront' in group_names"
+  ansible.builtin.set_fact:
+    ox8_kube_apps: "{{ dimail_code.ox8_kube_apps(groups, hostvars) }}"
+    internal_kube_apps: "{{ dimail_code.internal_kube_apps(groups, hostvars) }}"
+  tags: [always]
+
+- name: Set facts for group kube_worker
+  when: "'kube_worker' in group_names"
+  ansible.builtin.set_fact:
+    kube_flavor: "{{ hostvars[control_plane]['kube_flavor'] }}"
+  tags: [always]
+
