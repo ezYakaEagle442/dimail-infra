@@ -16,44 +16,9 @@ def filter_kube_apps(groups, hostvars, key, vals) -> dict:
         res[name] = app
     return res
 
-import ansible.utils.display
 def ox8_kube_apps(groups, hostvars) -> dict:
-    display  = ansible.utils.display.Display()
-    display.display(f"Type de hostvars: {type(hostvars)}")
     return filter_kube_apps(groups, hostvars, "app", [ "ox8", "ox8-oidc" ])
 
-# Essai d'injection en dur d'une variable... Marche pas pour le moment.
-# Le but : injecter hostvars au marteau.
-def cochon(host, hostvars):
-    display  = ansible.utils.display.Display()
-    display.display(f"Je fais le cochon pour {host}")
-    hostvars._variable_manager._inventory.get_host(host).set_variable("cochonvars", "coincoin")
-    return "Céfé"
-
-### import ansible.inventory
-### import ansible.utils.display
-### def ox8_kube_apps(entities, groups) -> dict:
-###     display  = ansible.utils.display.Display()
-###     display.display("Analyse...")
-###     for entity in entities:
-###         if isinstance(entity, ansible.inventory.group.Group):
-###             display.display(f"Le groupe {entity.name}")
-###         elif isinstance(entity, ansible.inventory.host.Host):
-###             display.display(f"Le host {entity.name}")
-###             v = entity.get_magic_vars()
-###             display.display(f"Les vars: {v} type = {type(v)}")
-###         else:
-###             display.display(f"** Pour {entity}: {entity.name}")
-###             t = type(entity)
-###             print(f"Mon type: {t}")
-###             d = entity.__dict__
-###             for k in d.keys():
-###                 print(f"J'ai {k}")
-###             d = t.__dict__
-###             for k in d.keys():
-###                 print(f"Mon type a {k}")
-###     return xxox8_kube_apps(groups, {})
-### 
 def internal_kube_apps(groups, hostvars) -> dict:
     return filter_kube_apps(groups, hostvars, "access", [ "internal" ])
 

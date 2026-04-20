@@ -1,1 +1,1 @@
-kube_flavor: "{{ hostvars[control_plane]['kube_flavor'] }}"
+# kube_flavor: "{{ hostvars[control_plane]['kube_flavor'] }}"

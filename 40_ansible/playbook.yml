@@ -1,45 +1,10 @@
 ---
-- name: Cochon
-  hosts: all
+- name: Set group facts
+  hosts: mecol
   tasks:
-   - ansible.builtin.set_fact:
-       useless: "{{ dimail_code.cochon(inventory_hostname, hostvars) }}"
+   - ansible.builtin.include_role:
+       name: set_group_facts
      tags: [always]
-   - ansible.builtin.debug:
-       msg: "{{ cochonvars }}"
-     tags: [ xxx ]
-
-- name: Coincoin
-  hosts: webfront
-  tasks:
-#    - ansible.builtin.set_fact:
-#        available_webmails: >
-#          {{
-#            ([ 'ox-7' ] if using_role.ox else []) +
-#            (ox8_kube_apps | list)
-#          }}
-#      tags: [ always ]
-    - ansible.builtin.debug:
-        msg: "{{ available_webmails }}"
-      tags: [ xxx ]
-- name: Panpan
-  hosts: kube
-  tasks:
-    - ansible.builtin.debug:
-        msg: "groups: {{ groups['webfront'].0 }}"
-      tags: [ xxx ]
-    - ansible.builtin.debug:
-        msg: "hostname: {{ hostvars[groups['webfront'].0].hostname }}"
-      tags: [ xxx ]
-    - ansible.builtin.debug:
-        msg: "api_sql_slave_port: {{ hostvars[groups['webfront'].0].api_sql_slave_port }}"
-      tags: [ xxx ]
-#    - ansible.builtin.debug:
-#        msg: "all_platform_ips: {{ hostvars[groups['webfront'].0].all_platform_ips}}"
-#      tags: [ xxx ]
-    - ansible.builtin.debug:
-        msg: "{{ hostvars[groups['webfront'].0].available_webmails }}"
-      tags: [ xxx ]
 
 # Par défaut, ssh lancé par ansible refuse le keyboard interactive et donc
 # va nous bloquer (même quand il n'a PAS besoin du TOTP). Donc, on calcule le
@@ -82,11 +47,6 @@
       ansible.builtin.include_role:
         name: check_dns
       tags: [check, check_dns, always]
-#    - name: Set ox8 facts for ovh
-#      when: "'ovh' in groups"
-#      ansible.builtin.include_role:
-#        name: set_ox8_facts
-#      tags: [always]
     - name: Check the global inventory # noqa run-once[task]
       run_once: true
       ansible.builtin.include_role:
