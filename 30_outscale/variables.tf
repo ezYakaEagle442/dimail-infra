@@ -19,17 +19,18 @@ variable "image_ids" {
   }
 }
 
-variable "k8s_fqdn" {
-  type    = string
-  default = ""
-}
-
 variable "inbound_peerings" {
   description = "external outscale networks that connects to you"
   type = map(object({
     net_peering_id = string
     cidr           = string
   }))
+  default = {}
+}
+
+variable "vpn" {
+  description = "external outscale vpn"
+  type = any
   default = {}
 }
 
