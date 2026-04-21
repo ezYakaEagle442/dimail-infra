@@ -5,16 +5,6 @@
     system_username: rauthy
   tags: [idp, rauthy]
 
-### - name: Generate config file
-###   ansible.builtin.template:
-###     src: garage.toml.j2
-###     dest: /home/garage/garage.toml
-###     owner: garage
-###     group: garage
-###     mode: u=rx,g=r,o=
-###   notify: "Restart garage"
-###   tags: [store, garage]
-
 - name: Create directories
   ansible.builtin.file:
     path: "{{ directory }}"
