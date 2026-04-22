@@ -14,8 +14,8 @@ resource "outscale_volume" "volumes" {
     }
   }
   # these 3 lines prevent destroying volumes, comment them only if you know exactly what you're doing
-  #lifecycle {
-  #  prevent_destroy = true
-  #}
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
