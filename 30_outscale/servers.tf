@@ -122,7 +122,8 @@ locals {
           for name, app in var.kube_apps :
           contains(server.kubes, app.kube) ?
           [{ "${name}_app" = app.app
-          "${name}_kube" = app.kube }] : []
+             "${name}_kube" = app.kube
+             "${name}_params" = app.params }] : []
         ])...) : {}
       )
       user_data : base64encode(local.cloudinit_userdata[name])
