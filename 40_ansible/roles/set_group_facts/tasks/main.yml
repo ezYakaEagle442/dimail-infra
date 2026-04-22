@@ -16,3 +16,8 @@
     kube_flavor: "{{ hostvars[control_plane]['kube_flavor'] }}"
   tags: [always]
 
+- name: Set facts for group kubectl
+  when: "'kubectl' in group_names"
+  ansible.builtin.set_fact:
+    kubes_info: "{{ dimail_code.kubes_info(groups, hostvars) }}"
+  tags: [always]

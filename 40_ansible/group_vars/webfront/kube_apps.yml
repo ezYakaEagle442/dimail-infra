@@ -1,3 +1,0 @@
-#ox8_kube_apps: "{{ dimail_code.ox8_kube_apps(groups, hostvars) }}"
-#internal_kube_apps: "{{ dimail_code.internal_kube_apps(groups, hostvars) }}"
-
