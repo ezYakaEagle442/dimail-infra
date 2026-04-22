@@ -1,40 +1,73 @@
 server {
-        listen 80;
-        listen [::]:80;
+	listen 80;
+	listen [::]:80;
 
-        server_name {{ kube_app_name }}.{{ kube_app.app }}.{{ host_domain.name }}; 
+	server_name {{ kube_app_name }}.{{ kube_app.app }}.{{ host_domain.name }}; 
 
-        # Redirect all HTTP requests to HTTPS with a 301 Moved Permanently response.
-        include /etc/nginx/letsencrypt/*.conf;
-        location / {
-                return 301 https://$host$request_uri;
-        }
+	# Redirect all HTTP requests to HTTPS with a 301 Moved Permanently response.
+	include /etc/nginx/letsencrypt/*.conf;
+	location / {
+		return 301 https://$host$request_uri;
+	}
 }
 
 server {
-        # SSL configuration
-        listen 443 ssl http2;
-        listen [::]:443 ssl http2;
+	# SSL configuration
+	listen 443 ssl http2;
+	listen [::]:443 ssl http2;
 
-        server_name {{ kube_app_name }}.{{ kube_app.app }}.{{ host_domain.name }};
-        ssl_certificate /etc/letsencrypt/live/webfront_{{ kube_app_name }}.{{ kube_app.app }}/fullchain.pem;
-        ssl_certificate_key /etc/letsencrypt/live/webfront_{{ kube_app_name }}.{{ kube_app.app }}/privkey.pem;
+	server_name {{ kube_app_name }}.{{ kube_app.app }}.{{ host_domain.name }};
+	ssl_certificate /etc/letsencrypt/live/webfront_{{ kube_app_name }}.{{ kube_app.app }}/fullchain.pem;
+	ssl_certificate_key /etc/letsencrypt/live/webfront_{{ kube_app_name }}.{{ kube_app.app }}/privkey.pem;
 
-        include /etc/nginx/letsencrypt/*.conf;
+	include /etc/nginx/letsencrypt/*.conf;
 
-        gzip on;
-        gzip_types text/plain text/javascript application/javascript text/css text/xml application/xml text/x-js application/x-javascript;
-        gzip_vary off;
+	gzip on;
+	gzip_types text/plain text/javascript application/javascript text/css text/xml application/xml text/x-js application/x-javascript;
+	gzip_vary off;
 
-        location / {
-            proxy_pass http://{{ kube_app_name }}.{{ kube_app.app }}.priv.{{ host_domain.name }}:8888/;
-            proxy_set_header Host {{ kube_app_name }}.{{ kube_app.app }}.{{ host_domain.name }};
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
-        }
+	location / {
+	    proxy_pass http://{{ kube_app_name }}.{{ kube_app.app }}.priv.{{ host_domain.name }}:8888/;
+	    proxy_set_header Host {{ kube_app_name }}.{{ kube_app.app }}.{{ host_domain.name }};
+	    proxy_set_header X-Real-IP $remote_addr;
+	    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+	    proxy_set_header X-Forwarded-Proto $scheme;
+	}
 
-        location /appsuite/api/init {
-            rewrite ^/appsuite/api/init(.*) /ajax/oidc/init$1 last;
-        }
+	location /appsuite/api/init {
+	    rewrite ^/appsuite/api/init(.*) /ajax/oidc/init$1 last;
+	}
+
+	location = /appsuite/favicon.ico {
+		try_files /favicon.ico =404;
+	}
+
+	location = /appsuite/favicon.svg {
+		try_files /logo.svg =404;
+	}
+
+	location = /appsuite/ui {
+		rewrite .* /appsuite/ permanent;
+	}
+
+	location = /logo.svg {
+		try_files /logo.svg =404;
+	}
+
+	location = /logo-dark.svg {
+		try_files /logo-dark.svg =404;
+	}
+
+	location = /appsuite/themes/default/logo-dynamic.svg {
+		try_files /logo.svg =404;
+	}
+
+	location = /Marianne-Regular.woff2 {
+		try_files /Marianne-Regular.woff2 =404;
+	}
+
+	location = /Marianne-Medium.woff2 {
+		try_files /Marianne-Medium.woff2 =404;
+	}
+
 }

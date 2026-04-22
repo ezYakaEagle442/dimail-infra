@@ -264,6 +264,9 @@ core-mw:
     com.openexchange.redis.cache.enabled: "false"
     com.openexchange.mail.snoozed.enabled: "true"
     com.openexchange.mail.snoozed.active: "true"
+    com.openexchange.import.ical.limit: "-1"
+    com.openexchange.import.contacts.limit: "-1"
+
 
   yamlFiles:
 {% if kube_app in kube_app_vars and 'globaldb' in kube_app_vars[kube_app] and kube_app_vars[kube_app].globaldb %}

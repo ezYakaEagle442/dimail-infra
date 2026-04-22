@@ -99,7 +99,7 @@
   tags: [imap]
 
 # TODO for each ox8 oidc client
-- name: "Generate the oauth2 passdb dovecot conf file (kube_app={{ kube_app_name }})"
+- name: "Generate the oauth2 passdb dovecot conf file"
   when: features.use_dimail_oidc
   ansible.builtin.template:
     src: dovecot-oauth2.conf.ext.j2 # Is it the same template ?

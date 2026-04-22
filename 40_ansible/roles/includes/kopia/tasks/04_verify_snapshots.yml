@@ -8,6 +8,7 @@
     mode: u=rwx,g=rx,o=rx
 
 - name: Configure cron Kopia to verify snapshots
+  when: false
   ansible.builtin.cron:
     cron_file: "kopia_snapshot_verification"
     user: "{{ backup_username }}"

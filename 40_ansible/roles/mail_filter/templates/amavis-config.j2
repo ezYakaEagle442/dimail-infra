@@ -21,6 +21,17 @@ $banned_quarantine_to     = undef;
 $bad_header_quarantine_to = undef;
 $spam_quarantine_to       = undef;
 
+$bypass_decode_parts = 1;
+
+our @banned_filename_re;
+
+unshift @banned_filename_re, new_RE(
+    [qr'\.pgp$'i                    => 0],
+    [qr'\.gpg$'i                    => 0],
+    [qr'application/pgp-encrypted'i => 0],
+    [qr'application/pgp-signature'i => 0]
+);
+
 #------------ Do not modify anything below this line -------------
 1;  # ensure a defined return
 

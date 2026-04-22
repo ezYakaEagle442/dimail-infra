@@ -19,7 +19,7 @@
 
 - name: Create Kopia directories
   ansible.builtin.file:
-    path: "{{ item }}"
+    path: "{{ dirname }}"
     state: directory
     mode: u=rwx,g=,o=
     owner: "{{ backup_username }}"
@@ -27,3 +27,5 @@
   loop:
     - "{{ kopia_cache_directory }}"
     - "{{ kopia_log_directory }}"
+  loop_control:
+    loop_var: dirname

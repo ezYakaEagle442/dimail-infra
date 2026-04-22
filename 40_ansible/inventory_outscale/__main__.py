@@ -138,6 +138,7 @@ def build_inventory(instances, volumes):
                 for app_name in hostvars["kube_app_names"]:
                     hostvars[f"{app_name}_app"] = get_tag(instance, f"{app_name}_app")
                     hostvars[f"{app_name}_kube"] = get_tag(instance, f"{app_name}_kube")
+                    hostvars[f"{app_name}_params"] = get_tag(instance, f"{app_name}_params")
 
             # check for public IP
             is_public = get_tag(instance, "Is_public")

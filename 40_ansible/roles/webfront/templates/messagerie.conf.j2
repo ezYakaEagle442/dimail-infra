@@ -25,26 +25,26 @@ upstream messagerie {
 }
 
 map $request_uri $target_upstream {
-	~^/(404|401).html                          messagerie;
-	~^/(_next|assets).*                        messagerie;
-	~^/(do|show|add)_alias                     messagerie;
-	~^/(finish_|)proconnect                    messagerie;
+	~^/(404|401).html			   messagerie;
+	~^/(_next|assets).*			   messagerie;
+	~^/(do|show|add)_alias			   messagerie;
+	~^/(finish_|)proconnect			   messagerie;
 	~^/(messagerie.svg|robots.txt|sitemap.xml) messagerie;
-	~^/alias.*                                 messagerie;
-	~^/api.*                                   messagerie;
-	~^/authorization.*                         messagerie;
-	~^/cacapoum                                messagerie;
-	~^/choose.*                                messagerie;
-	~^/close.*                                 messagerie;
-	~^/code                                    messagerie;
-	~^/endsession.*                            messagerie;
-	~^/home                                    messagerie;
-	~^/log(in|out)                             messagerie;
-        ~^/mailbox.*                               messagerie;
-	~^/token                                   messagerie;
-	~^/userinfo                                messagerie;
-	~^/verify_logout.*                         messagerie;
-	default                                    openxchange;
+	~^/alias.*				   messagerie;
+	~^/api.*				   messagerie;
+	~^/authorization.*			   messagerie;
+	~^/cacapoum				   messagerie;
+	~^/choose.*				   messagerie;
+	~^/close.*				   messagerie;
+	~^/code					   messagerie;
+	~^/endsession.*				   messagerie;
+	~^/home					   messagerie;
+	~^/log(in|out)				   messagerie;
+	~^/mailbox.*				   messagerie;
+	~^/token				   messagerie;
+	~^/userinfo				   messagerie;
+	~^/verify_logout.*			   messagerie;
+	default					   openxchange;
 }
 
 server {
@@ -63,13 +63,13 @@ server {
 		proxy_set_header X-Real-IP $remote_addr;
 		proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 		proxy_set_header X-Forwarded-Proto $scheme;
-        }
+	}
 
 	root /var/www/html;
 
-        location /appsuite/api/init {
+	location /appsuite/api/init {
 		rewrite ^/appsuite/api/init(.*) /ajax/oidc/init$1 last;
-        }
+	}
 
 	location = /appsuite/favicon.ico {
 		try_files /favicon.ico =404;
@@ -80,12 +80,12 @@ server {
 	}
 	
 	location = /favicon.ico {
-                try_files /favicon.ico =404;
-        }
+		try_files /favicon.ico =404;
+	}
 
-        location = /favicon.svg {
-                try_files /favicon.svg =404;
-        }
+	location = /favicon.svg {
+		try_files /favicon.svg =404;
+	}
 
 	location = /appsuite/ui {
 		rewrite .* /appsuite/ permanent;
