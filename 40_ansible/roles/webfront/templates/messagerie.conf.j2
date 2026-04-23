@@ -38,6 +38,7 @@ map $request_uri $target_upstream {
 	~^/close.*				   messagerie;
 	~^/code					   messagerie;
 	~^/endsession.*				   messagerie;
+	~^/health				   messagerie;
 	~^/home					   messagerie;
 	~^/log(in|out)				   messagerie;
 	~^/mailbox.*				   messagerie;
