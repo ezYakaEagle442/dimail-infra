@@ -1,4 +1,4 @@
-${common_userdata}
+write_files:
   - path: /tmp/manual-network.sh
     content: |
         #!/bin/bash
@@ -15,8 +15,11 @@ ${common_userdata}
               addresses: [${ip_v4}]
               gateway4: ${gateway}
               nameservers:
-                addresses : [${dns}]
-                search: [${fqdn}]
+                addresses:
+%{ for s in jsondecode(dns_list) }
+                  - ${s}
+%{ endfor }
+                search: [${host_domain}]
 %{ else }
             ens192:
               dhcp4: true
@@ -57,7 +60,8 @@ ${common_userdata}
           if [ -b "$$dev" ]; then
             mkfs.ext4 -F "$$dev"
             mkdir -p "$$m"
-            echo "$$dev $$m ext4 defaults 0 2" >> /etc/fstab
+              entry="$$dev $$m ext4 defaults 0 2"
+              grep -Fqx "$entry" /etc/fstab || echo "$entry" >> /etc/fstab
             mount "$$m"
             i=$$((i+1))
           fi

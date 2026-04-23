@@ -8,20 +8,26 @@ locals {
   }
 
   # Compute IPs and netmasks for each VM and each interface
+  # Guard lookups against missing `var.networks` entries by computing
+  # per-network local maps with safe defaults.
+  frontend_net = try(var.networks["frontend"], {})
+  backend_net  = try(var.networks["backend"], {})
+
   vm_network = {
     for name, server in var.servers : name => {
       # DMZ (frontend) — only use explicit `public_ip` for DMZ. If absent
       # pass an empty string so templates can choose DHCP or skip static config.
       dmz_ip_v4      = try(server.public_ip, "")
-      dmz_netmask_v4 = try(var.networks["frontend"].netmask, cidrnetmask(var.networks["frontend"].ip_range))
-      dmz_gateway    = try(var.networks["frontend"].gateway_ip, cidrhost(var.networks["frontend"].ip_range, 1))
+      dmz_ip_range   = try(local.frontend_net.ip_range, "")
+      dmz_netmask_v4 = (try(local.frontend_net.ip_range, "") != "" ? cidrnetmask(try(local.frontend_net.ip_range, "")) : "")
+      dmz_gateway    = (try(local.frontend_net.ip_range, "") != "" ? cidrhost(try(local.frontend_net.ip_range, ""), 1) : "")
       dmz_dns        = "138.195.194.23,138.195.194.24"
 
       # Private network 1 (backend) — prefer explicit `private_ip`, else
       # compute from `private_ip_num` as a fallback.
-      priv1_ip_v4      = (try(server.private_ip, "") != "" ? try(server.private_ip, "") : (try(server.private_ip_num, null) != null ? cidrhost(var.networks["backend"].ip_range, server.private_ip_num) : ""))
-      priv1_netmask_v4 = try(var.networks["backend"].netmask, cidrnetmask(var.networks["backend"].ip_range))
-      priv1_gateway    = try(var.networks["backend"].gateway_ip, cidrhost(var.networks["backend"].ip_range, 1))
+      priv1_ip_v4      = (try(server.private_ip, "") != "" ? try(server.private_ip, "") : (try(server.private_ip_num, null) != null ? (try(local.backend_net.ip_range, "") != "" ? cidrhost(local.backend_net.ip_range, server.private_ip_num) : "") : ""))
+      priv1_netmask_v4 = try(local.backend_net.netmask, (try(local.backend_net.ip_range, "") != "" ? cidrnetmask(local.backend_net.ip_range) : ""))
+      priv1_gateway    = (try(local.backend_net.ip_range, "") != "" ? cidrhost(local.backend_net.ip_range, 1) : "")
 
       # Private network 2 (cluster) removed — not used anymore
     }
@@ -43,10 +49,12 @@ locals {
     for name, server in var.servers : name => yamldecode(templatefile(local.cloudinit_tpl, {
         hostname             = coalesce(server.hostname, name),
         fqdn                 = "${coalesce(server.hostname, name)}.${var.host_domain}",
+        host_domain          = var.host_domain,
         ip_v4                = (local.vm_network[name].dmz_ip_v4 == null ? "" : tostring(local.vm_network[name].dmz_ip_v4)),
         netmask_v4           = (local.vm_network[name].dmz_netmask_v4 == null ? "" : tostring(local.vm_network[name].dmz_netmask_v4)),
         gateway              = (local.vm_network[name].dmz_gateway == null ? "" : tostring(local.vm_network[name].dmz_gateway)),
         dns                  = (local.vm_network[name].dmz_dns == null ? "" : tostring(local.vm_network[name].dmz_dns)),
+        dns_list             = jsonencode([for s in split(",", (local.vm_network[name].dmz_dns == null ? "" : tostring(local.vm_network[name].dmz_dns))) : trimspace(s)]),
         private_ip_1_v4      = (local.vm_network[name].priv1_ip_v4 == null ? "" : tostring(local.vm_network[name].priv1_ip_v4)),
         private_netmask_1_v4 = (local.vm_network[name].priv1_netmask_v4 == null ? "" : tostring(local.vm_network[name].priv1_netmask_v4)),
         gateway_private_1    = (local.vm_network[name].priv1_gateway == null ? "" : tostring(local.vm_network[name].priv1_gateway)),
