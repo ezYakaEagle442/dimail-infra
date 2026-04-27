@@ -67,6 +67,7 @@
         DIMAIL_DB_URL: "mysql://messagerie:{{ mysql_messagerie_pwd }}@{{ hostvars[api_sql_master].private_ip }}:3306/messagerie"
         DIMAIL_PORT: 8005
         DIMAIL_DEFAULT_CLIENT: "{{ dimail_oidc.default_client_id }}"
+        FORWARDED_ALLOW_IPS: "{{ groups['webfront'] | map('extract', hostvars, ['private_ip']) | join(',') }}"
         SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
       publish:
         - "8005:8005"
