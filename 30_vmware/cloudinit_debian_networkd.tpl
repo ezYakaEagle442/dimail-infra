@@ -36,11 +36,21 @@ write_files:
         127.0.1.1 ${fqdn} ${hostname}
         EOF
 
-        # Overwrite /etc/resolv.conf with the correct DNS servers
+        # Overwrite /etc/resolv.conf with the correct DNS servers (dns_list is JSON array)
         echo "" > /etc/resolv.conf
-        for dns_server in $(echo "${dns}" | tr ',' ' '); do
-          echo "nameserver $dns_server" >> /etc/resolv.conf
-        done
+        if command -v jq >/dev/null 2>&1; then
+          for dns_server in $$(printf '%s' '${dns_list}' | jq -r '.[]'); do
+            if [ -n "$$dns_server" ]; then
+              echo "nameserver $$dns_server" >> /etc/resolv.conf
+            fi
+          done
+        else
+          for dns_server in $$(printf '%s' '${dns_list}' | tr -d '[]"' | tr ',' ' '); do
+            if [ -n "$$dns_server" ]; then
+              echo "nameserver $$dns_server" >> /etc/resolv.conf
+            fi
+          done
+        fi
 
         systemctl restart networking
 
@@ -53,17 +63,21 @@ write_files:
           apt-get update -y
           apt-get install -y -q jq e2fsprogs
         fi
-        # Read mounts in order and find unpartitioned disks, then format and mount them
+        # Read mounts in order and find unpartitioned disks, then format and mount them.
+        # Guard mkfs with blkid: re-runs of cloud-init must not reformat existing data.
         mounts=$$(echo '${local_volumes}' | jq -r '.[].mount')
         disks=( $$(lsblk -ndo NAME,TYPE,MOUNTPOINT | awk '$$2=="disk" && $$3=="" {print "/dev/"$$1}') )
         i=0
         for m in $$mounts; do
           dev=$${disks[$$i]}
           if [ -b "$$dev" ]; then
-            mkfs.ext4 -F "$$dev"
+            if ! blkid "$$dev" >/dev/null 2>&1; then
+              mkfs.ext4 -F "$$dev"
+            fi
             mkdir -p "$$m"
-            echo "$$dev $$m ext4 defaults 0 2" >> /etc/fstab
-            mount "$$m"
+            entry="$$dev $$m ext4 defaults 0 2"
+            grep -Fqx "$$entry" /etc/fstab || echo "$$entry" >> /etc/fstab
+            mount "$$m" 2>/dev/null || true
             i=$$((i+1))
           fi
         done
@@ -81,4 +95,7 @@ runcmd:
 %{ if length(jsondecode(local_volumes)) > 0 }
   - /bin/bash /tmp/setup-disks.sh
 %{ endif }
-  - /usr/sbin/reboot
+  # Reboot once on first cloud-init run, then never again. If cloud-init
+  # re-executes (clean+init) on a system that already provisioned, the
+  # sentinel skips the reboot to prevent a boot loop.
+  - /usr/bin/bash -c '[ -f /var/lib/dimail-bootstrap-done ] && exit 0; touch /var/lib/dimail-bootstrap-done; /usr/sbin/reboot'

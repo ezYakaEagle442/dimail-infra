@@ -13,23 +13,33 @@ locals {
   frontend_net = try(var.networks["frontend"], {})
   backend_net  = try(var.networks["backend"], {})
 
+  # Naming note:
+  # - `frontend` (var.networks key) = "DMZ publique" / external-facing DMZ (e.g. 129.175.173.0/24).
+  # - `backend`  (var.networks key) = "DMZ interne"  / internal DMZ (e.g. 172.22.69.0/24).
+  # The local fields keep the historic `priv*` prefix for backward compatibility,
+  # but the "internal" network is itself a filtered DMZ with its own gateway —
+  # not an isolated private LAN. Treat `priv1_*` as "internal-DMZ NIC".
   vm_network = {
     for name, server in var.servers : name => {
-      # DMZ (frontend) — only use explicit `public_ip` for DMZ. If absent
-      # pass an empty string so templates can choose DHCP or skip static config.
+      # Public DMZ (frontend) — use explicit `public_ip`. If absent, pass empty
+      # string so templates choose DHCP or skip static config.
       dmz_ip_v4      = try(server.public_ip, "")
       dmz_ip_range   = try(local.frontend_net.ip_range, "")
       dmz_netmask_v4 = (try(local.frontend_net.ip_range, "") != "" ? cidrnetmask(try(local.frontend_net.ip_range, "")) : "")
       dmz_gateway    = (try(local.frontend_net.ip_range, "") != "" ? cidrhost(try(local.frontend_net.ip_range, ""), 1) : "")
-      dmz_dns        = "138.195.194.23,138.195.194.24"
+      dmz_dns        = var.dmz_dns_servers
 
-      # Private network 1 (backend) — prefer explicit `private_ip`, else
-      # compute from `private_ip_num` as a fallback.
+      # Internal DMZ (backend) — prefer explicit `private_ip`, else compute from
+      # `private_ip_num`. The internal DMZ has its own gateway and packet
+      # filtering; both NICs need a gateway so the guest can reach the
+      # respective subnet's filter rules.
       priv1_ip_v4      = (try(server.private_ip, "") != "" ? try(server.private_ip, "") : (try(server.private_ip_num, null) != null ? (try(local.backend_net.ip_range, "") != "" ? cidrhost(local.backend_net.ip_range, server.private_ip_num) : "") : ""))
       priv1_netmask_v4 = try(local.backend_net.netmask, (try(local.backend_net.ip_range, "") != "" ? cidrnetmask(local.backend_net.ip_range) : ""))
       priv1_gateway    = (try(local.backend_net.ip_range, "") != "" ? cidrhost(local.backend_net.ip_range, 1) : "")
 
-      # Private network 2 (cluster) removed — not used anymore
+      # Private network 2 (cluster) was previously wired here as ens256 and removed
+      # when the cluster network stopped being used. If you re-introduce a third NIC,
+      # re-add `priv2_*` here AND a third `network_interface` block below.
     }
   }
 
@@ -58,7 +68,6 @@ locals {
         private_ip_1_v4      = (local.vm_network[name].priv1_ip_v4 == null ? "" : tostring(local.vm_network[name].priv1_ip_v4)),
         private_netmask_1_v4 = (local.vm_network[name].priv1_netmask_v4 == null ? "" : tostring(local.vm_network[name].priv1_netmask_v4)),
         gateway_private_1    = (local.vm_network[name].priv1_gateway == null ? "" : tostring(local.vm_network[name].priv1_gateway)),
-      # private_ip_2_v4 removed — cluster network no longer used
       ssh_authorized_keys  = jsonencode(flatten([for n in sort(keys(local.ssh_authorized_keys)) : local.ssh_authorized_keys[n]])),
       local_volumes        = jsonencode(try(server.local_volumes, [])),
     }))
@@ -78,12 +87,20 @@ resource "vsphere_virtual_machine" "vm" {
   scsi_type        = "pvscsi"
   num_cpus         = local.vm_size[each.value.size].cpu
   memory           = local.vm_size[each.value.size].memory
+  # guest_id must match the template's guest_id in vSphere; the Debian-12
+  # template was registered with the legacy "debian10_64Guest" identifier and
+  # `vsphere_virtual_machine` clone refuses any other value. Do not "fix" this
+  # to debian12_64Guest unless the template is re-imported with that id first.
   guest_id         = var.os_type == "debian" ? "debian10_64Guest" : "ubuntu64Guest"
   folder           = var.folder
   host_system_id   = data.vsphere_host.host.id
 
   disk {
-    label            = "disk0"
+    label = "disk0"
+    # Boot disk size is configurable per-server via `disk_size` in var.servers.
+    # The schema lives in common/variables.tf; if that field is absent the try()
+    # falls back to 20GB so the module still applies. To make `disk_size`
+    # first-class, add `optional(number)` to the servers schema in common.
     size             = try(each.value.disk_size, 20)
     unit_number      = 0
     eagerly_scrub    = false
@@ -96,12 +113,13 @@ resource "vsphere_virtual_machine" "vm" {
     content {
       attach           = true
       label            = "attached-${disk.value.name}"
-      # Attach the existing vSphere virtual disk by its datastore path created in volumes.tf
-      # Provide the datastore id (required when attaching existing disks) and the vmdk path
+      # Attach the existing vSphere virtual disk by its datastore path created in volumes.tf.
+      # Provide the datastore id (required when attaching existing disks) and the vmdk path.
       # The `vmdk_path` from `vsphere_virtual_disk.volumes` is a relative path under the datastore.
       datastore_id     = data.vsphere_datastore.ds.id
       path             = vsphere_virtual_disk.volumes[disk.value.name].vmdk_path
-      # choose a unique SCSI unit_number for attached disks (not colliding with local disks)
+      # choose a unique SCSI unit_number for attached disks (not colliding with local disks).
+      # Same arithmetic also computed in volumes.tf output and metadata.tf block_dev — keep in sync.
       unit_number      = 1 + length(try(each.value.local_volumes, [])) + tonumber(disk.key)
       # The provider requires a `size` for disk blocks; use the existing virtual disk's size
       # so Terraform recognizes the attachment rather than attempting to create a new disk.
@@ -111,12 +129,12 @@ resource "vsphere_virtual_machine" "vm" {
     }
   }
 
-# Note: To migrate an existing non-thin boot disk to thin safely:
-# Create a new thin `vsphere_virtual_disk` (or let Terraform create an additional thin disk via `vsphere_virtual_disk.volumes`).
-# 2. Attach it to the VM at a new `unit_number` (e.g. 100) and boot the VM.
-# 3. Copy data from the old disk to the new disk inside the guest (rsync/dd).
-# 4. Update any configs to use the new disk, detach the old disk, then optionally remove it.
-# This avoids trying to change `thin_provisioned` in-place which the provider disallows.
+  # Note: To migrate an existing non-thin boot disk to thin safely:
+  # 1. Create a new thin `vsphere_virtual_disk` (or let Terraform create one via `vsphere_virtual_disk.volumes`).
+  # 2. Attach it to the VM at a new `unit_number` (e.g. 100) and boot the VM.
+  # 3. Copy data from the old disk to the new disk inside the guest (rsync/dd).
+  # 4. Update configs to use the new disk, detach the old disk, then optionally remove it.
+  # This avoids trying to change `thin_provisioned` in-place which the provider disallows.
 
   # DMZ interface
   network_interface {
@@ -124,13 +142,13 @@ resource "vsphere_virtual_machine" "vm" {
     adapter_type = "vmxnet3"
   }
 
-  # Private network 1
+  # Private network 1 (backend)
   network_interface {
     network_id   = data.vsphere_network.networks["backend"].id
     adapter_type = "vmxnet3"
   }
 
-  # Private network 2 removed — cluster network not used
+  # Private network 2 (cluster) removed — cluster network not used. See vm_network local above.
 
   cdrom {
     client_device = true
@@ -159,32 +177,18 @@ resource "vsphere_virtual_machine" "vm" {
     }
   )
 
-  # Lifecycle policy: ignore changes to VM `disk` configuration by default.
-  # Rationale:
-  # - Many Terraform updates in this project only change VM metadata (vApp properties,
-  #   annotations, custom attributes) and should not trigger disk reconfiguration.
-  # - Reconfiguring disks via the provider can require powering off the VM or
-  #   performing disruptive operations in vSphere. To avoid unexpected downtime
-  #   when applying metadata-only changes, we instruct Terraform to ignore
-  #   changes to the `disk` block.
-  # Notes and safe workflow:
-  # - If you *do* need Terraform to attach/detach or otherwise manage disks,
-  #   temporarily remove or adjust this `ignore_changes` entry, run a plan/apply
-  #   to perform the disk changes, then restore the `ignore_changes` setting.
-  # - As an alternative to editing this file, consider managing disk attachments
-  #   with a dedicated resource or an external tool (govc/PowerCLI) to avoid
-  #   impacting unrelated metadata workflows.
+  # Lifecycle policy for VM-level attributes:
+  # - host_system_id, hv_mode, ept_rvi_mode are read by the provider during refresh
+  #   and would otherwise force reconfiguration on metadata-only updates. They are
+  #   ignored to avoid unintended host migration / hv-mode flips when applying
+  #   vApp / annotation / custom-attribute changes.
+  # - Disk changes are NOT ignored. If you need to skip disk reconfiguration
+  #   during a metadata-only apply (e.g. to avoid powering off the VM), add
+  #   `disk,` to ignore_changes temporarily, run the apply, then restore.
+  # - As an alternative, manage disk attachments out-of-band with govc/PowerCLI
+  #   to keep this Terraform module focused on metadata workflows.
   lifecycle {
     ignore_changes = [
-      # Ignore all `disk` block changes by default to prevent VM power operations
-      # on metadata-only updates. See notes above for how to re-enable disk
-      # management when needed.
-      # disk,
-      # Also ignore these VM-level attributes which can be reported by the
-      # provider during refresh and would otherwise cause Terraform to
-      # attempt a reconfiguration (which can be disruptive). Keeping them
-      # ignored prevents unintended host migration / hv-mode changes when
-      # applying metadata-only updates.
       host_system_id,
       hv_mode,
       ept_rvi_mode,

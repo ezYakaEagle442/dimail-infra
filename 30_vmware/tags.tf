@@ -5,8 +5,7 @@ resource "vsphere_tag_category" "dimail" {
 }
 
 resource "vsphere_tag" "role" {
-  for_each    = toset(concat(tolist(local.roles), [var.env.name, "mecol"]))
+  for_each    = toset(concat(tolist(local.roles), local.extra_role_tags))
   name        = each.key
   category_id = vsphere_tag_category.dimail.id
 }
-

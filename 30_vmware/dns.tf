@@ -7,20 +7,14 @@ locals {
       can(var.networks[s.network]) && try(var.networks[s.network].is_public, false) ? coalesce(try(s.public_ip, null), try(s.private_ip, null), local.vm_network[name].dmz_ip_v4) : ""
     )
   }
-  server_private_ip = { for name, s in var.servers : name => coalesce(try(s.private_ip, null), local.vm_network[name].priv1_ip_v4) } #using the common variable
+  # using the common variables (a_records_for_*_domain are produced by common/dns.tf
+  # via the symlinked common_dns.tf)
+  server_private_ip = { for name, s in var.servers : name => coalesce(try(s.private_ip, null), local.vm_network[name].priv1_ip_v4) }
 
-#  dns_a_records_for_tech_domain = flatten([
-#    for role_name, dns_names in local.public_techdomain_names_for_role :
-#    [ for server_name in local.servers_for_role[role_name] :
-#      [ for a_name in dns_names :
-#        {
-#          name      = "${server_name}-${a_name}"
-#          ipv4      = lookup(local.server_public_ip, server_name, "")
-#          subdomain = a_name
-#        }
-#      ]
-#    ]
-#  ])
+  # Historical: tech-domain A records were derived locally here from
+  # `local.public_techdomain_names_for_role`; the logic now lives in
+  # common/dns.tf and we just consume `local.a_records_for_tech_domain`.
+  # Kept the per-zone pivot below since the host_/tech_ split is vmware-specific.
 
  subdomains_for_tech_domain = distinct ( flatten ([
   for record in local.a_records_for_tech_domain : record.subdomain
@@ -44,16 +38,16 @@ locals {
     ])
  }
 
-  # SPF
-  #dns_spf_ips = concat(
-  #  var.foreign_spf_ips,
-  #  [ for server_name in local.servers_by_role["smtp"] : lookup(local.server_public_ip, server_name, "") ]
-  #)
-  #dns_spf_record = "\"v=spf1 ${join(" ", [for ip in local.dns_spf_ips : "ip4:${ip}"])} -all\""
+  # SPF record is provided by common/dns.tf as `local.spf_record`. Historical
+  # local computation (kept for context) was:
+  #   dns_spf_ips = concat(var.foreign_spf_ips,
+  #     [ for s in local.servers_by_role["smtp"] : lookup(local.server_public_ip, s, "") ])
+  #   dns_spf_record = "\"v=spf1 ${join(" ", [for ip in dns_spf_ips : "ip4:${ip}"])} -all\""
 
-  # Filter out empty ip entries
-  dns_a_records_for_tech_domain_filtered = [ for r in local.a_records_for_tech_domain : r if length(r.ipv4) > 0 ]
-  dns_a_records_for_host_domain_filtered = [ for r in local.a_records_for_host_domain : r if length(r.ipv4) > 0 ] #pulled the common variable, and not the dns_a_records_for_host_domain
+  # Filter out empty ip entries (servers in private-only networks have no public IP)
+  dns_a_records_for_tech_domain_filtered = [for r in local.a_records_for_tech_domain : r if length(r.ipv4) > 0]
+  # Pulled from the common variable (a_records_for_host_domain), not from a local copy.
+  dns_a_records_for_host_domain_filtered = [for r in local.a_records_for_host_domain : r if length(r.ipv4) > 0]
 
   # Apps CNAMEs (follow 30_vms/common_dns_ovh.tf logic)
   apps_dns = merge([
@@ -155,8 +149,8 @@ locals {
   # extract that prefix so we can create records in the apex zone that include
   # the subzone label (e.g. "imap.system.host"). When no prefix is present
   # (user supplied the apex directly) the prefix is empty.
-  host_zone_prefix = var.host_domain == local.host_zone_name ? "" : replace(var.host_domain, ".${local.host_zone_name}", "")
-  tech_zone_prefix = var.tech_domain == local.tech_zone_name ? "" : replace(var.tech_domain, ".${local.tech_zone_name}", "")
+  host_zone_prefix = var.host_domain == local.host_zone_name ? "" : trimsuffix(var.host_domain, ".${local.host_zone_name}")
+  tech_zone_prefix = var.tech_domain == local.tech_zone_name ? "" : trimsuffix(var.tech_domain, ".${local.tech_zone_name}")
 }
 
 data "gandi_domain" "host" {

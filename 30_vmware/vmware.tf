@@ -17,11 +17,6 @@ data "vsphere_resource_pool" "pool" {
   datacenter_id = data.vsphere_datacenter.dc.id
 }
 
-#data "vsphere_network" "network" {
-#  name          = var.network_name
-#  datacenter_id = data.vsphere_datacenter.dc.id
-#}
-
 data "vsphere_host" "host" {
   name          = var.esxi_host
   datacenter_id = data.vsphere_datacenter.dc.id

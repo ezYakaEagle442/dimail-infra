@@ -1,4 +1,7 @@
-// Declared here so the root module accepts an optional SPF IP from var-files
+// vSphere-specific variables. Common variables (env, host_domain, networks,
+// servers, volumes, kube_apps, postfix_global_out_spf, etc.) are declared in
+// ../common/variables.tf and reach this module via the common_*.tf symlinks.
+
 variable "datacenter" { type = string }
 variable "datastore" { type = string }
 variable "folder" { type = string }
@@ -8,110 +11,73 @@ variable "esxi_host" { type = string }
 
 variable "template_name" { type = string }
 
-#variable "env" { type = string }
-#variable "host_domain" { type = string }
+variable "os_type" {
+  type        = string
+  description = "Guest OS family of the cloned template. One of: debian, ubuntu."
+  validation {
+    condition     = contains(["debian", "ubuntu"], var.os_type)
+    error_message = "os_type must be \"debian\" or \"ubuntu\"."
+  }
+}
 
-variable "os_type" { type = string }
+variable "dmz_dns_servers" {
+  description = "Comma-separated DNS resolvers configured on the DMZ interface."
+  type        = string
+  default     = "138.195.194.23,138.195.194.24"
+}
 
 variable "dns_provider" {
-	description = "DNS provider name to sync zones to (eg. \"gandi\"). Null or empty means no external DNS sync."
-	type        = string
-	#default     = null
-	default     = "gandi"
+  description = "DNS provider name to sync zones to (e.g. \"gandi\"). Empty means no external DNS sync."
+  type        = string
+  default     = "gandi"
 }
 
 variable "gandi_api_key" {
-	description = "API key for Gandi LiveDNS (used when dns_provider == \"gandi\")"
-	type        = string
-	default     = ""
-	sensitive   = true
-}
-
-variable "gandi_base_url" {
-	description = "Base URL for Gandi API"
-	type        = string
-	default     = "https://api.gandi.net/v5"
+  description = "Legacy API key for Gandi LiveDNS (used when gandi_personal_access_token is empty)."
+  type        = string
+  default     = ""
+  sensitive   = true
 }
 
 variable "gandi_personal_access_token" {
-	description = "Personal Access Token for Gandi provider (preferred). If empty, `gandi_api_key` will be used for backward compatibility."
-	type        = string
-	default     = ""
-	sensitive   = true
+  description = "Personal Access Token for Gandi provider (preferred). If empty, gandi_api_key is used."
+  type        = string
+  default     = ""
+  sensitive   = true
 }
 
-#
-#variable "networks" {
-#  description = "Map of network names to vSphere network objects"
-#  type = map(object({
-#    name     = string
-#    ip_range = string
-#  }))
-#}
-#
-#variable "ssh_public_keys" {
-#  description = "Map of SSH public keys"
-#  type        = map(string)
-#}
-#
-#variable "vms" {
-#  description = "Map of VM definitions"
-#  type = map(object({
-#    hostname       = string
-#    size           = string
-#    disk_size      = number
-#    network        = string
-#    private_ip_num = number
-#    roles          = list(string)
-#    region         = string
-#  }))
-#}
-#
-#variable "admin_user" {
-#  description = "Username for the main admin user"
-#  type        = string
-#}
-#variable "admin_pass" {
-#  description = "Password for the main admin user"
-#  type        = string
-#}
-#variable "ansible_pass" {
-#  description = "Password for the ansible user"
-#  type        = string
-#}
-
 variable "keep_hosts_together" {
-	description = "If true, create a DRS affinity rule that keeps all VMs together on the same host"
-	type        = bool
-	default     = false
+  description = "If true, create a DRS affinity rule that keeps all VMs together on the same host."
+  type        = bool
+  default     = false
 }
 
 variable "external_in_mx" {
-	description = "External MX host for inbound mail (FQDN without trailing dot). Empty = none."
-	type        = string
-	default     = ""
+  description = "External MX host for inbound mail (FQDN without trailing dot). Empty = none."
+  type        = string
+  default     = ""
 }
 
 variable "external_in_mx_prio" {
-	description = "Priority for the external MX record (as a string, e.g. \"5\")."
-	type        = string
-	default     = "10"
+  description = "Priority for the external MX record (as a string, e.g. \"5\")."
+  type        = string
+  default     = "10"
 }
 
 variable "external_bastion_ip" {
-	description = "Optional external bastion IP address (for templates/records)."
-	type        = string
-	default     = ""
+  description = "Optional external bastion IP. Currently consumed only by tfvars wiring; reserved for templates."
+  type        = string
+  default     = ""
 }
 
 variable "dmarc_record_mail" {
-	description = "Email address to receive DMARC reports (eg. postmaster@domain). Empty = no DMARC record."
-	type        = string
-	default     = ""
+  description = "Email address to receive DMARC reports. Empty = no DMARC record."
+  type        = string
+  default     = ""
 }
 
 variable "dmarc_record_policy" {
-	description = "DMARC policy (eg. none, quarantine, reject). Empty = no DMARC record."
-	type        = string
-	default     = ""
+  description = "DMARC policy (none, quarantine, reject). Empty = no DMARC record."
+  type        = string
+  default     = ""
 }
