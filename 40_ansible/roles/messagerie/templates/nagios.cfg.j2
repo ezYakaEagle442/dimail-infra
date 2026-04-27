@@ -1,0 +1,13 @@
+define hostgroup {
+	hostgroup_name	api-servers
+	alias		Messagerie servers
+	members		{{ groups['api_server'] | map('extract', hostvars, ['hostname']) | product(['priv']) | map('join', '_') | join(', ') }}
+}
+
+define service {
+	use			dimail-service
+	service_description	HTTP Messagerie service
+	hostgroup_name		api-servers
+	check_command		check_http!'-p 8000 -u /health'
+}
+
