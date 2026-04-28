@@ -2,7 +2,7 @@
 - name: Install nagios config for http://messagerie
   ansible.builtin.template:
     src: nagios.cfg.j2
-    dest: /etc/nagios4/conf.d/services/api.cfg
+    dest: /etc/nagios4/conf.d/services/messagerie.cfg
     owner: nagios
     group: nagios
     mode: u=rw,g=r,o=r
