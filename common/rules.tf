@@ -23,8 +23,9 @@ locals {
     "main" = [],
     "api_server" = [
       { name = "api", proto = "tcp", from = "role:webfront", port = "8000" },
-      { name = "messagerie", proto = "tcp", from = "role:webfront", port = "8005" },
       { name = "api", proto = "tcp", from = "role:monitor", port = "8000" },
+      { name = "messagerie", proto = "tcp", from = "role:webfront", port = "8005" },
+      { name = "messagerie", proto = "tcp", from = "role:monitor", port = "8005" },
     ],
     "backup_mail" = [
     ],

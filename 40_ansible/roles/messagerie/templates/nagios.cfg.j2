@@ -8,6 +8,6 @@ define service {
 	use			dimail-service
 	service_description	HTTP Messagerie service
 	hostgroup_name		api-servers
-	check_command		check_http!'-p 8000 -u /health'
+	check_command		check_http!'-p 8005 -u /health'
 }
 
