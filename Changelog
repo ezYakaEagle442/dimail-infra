@@ -14,6 +14,7 @@ New in v0.0.9:
          - features.use_amavis
          You must enable spamassassin and amavis if you don't want to uninstall it.
   * New: object storage is now installable trough `object_store` role
+  * Fix: .well-known/caldav and .well-known/carddav are now routed the right way by kubernetes
 
 New in v0.0.8:
   * Change: recommended version for dimail-api: v0.5.3
