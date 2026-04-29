@@ -26,6 +26,40 @@ spec:
         path: /dav/(.*)
         pathType: ImplementationSpecific
 ---
+#@overlay/match by=overlay.subset({"kind":  "Ingress", "metadata": {"name": "ox8-appsuite-caldav-well-known-redirect"}}), missing_ok=True
+---
+spec:
+  rules:
+  #@overlay/match by=overlay.index(0)
+  - http:
+      paths:
+      #@overlay/match by=overlay.index(0)
+      #@overlay/replace
+      - backend:
+          service:
+            name: ox8-core-mw-sync
+            port:
+              number: 80
+        path: /.well-known/caldav
+        pathType: ImplementationSpecific
+---
+#@overlay/match by=overlay.subset({"kind":  "Ingress", "metadata": {"name": "ox8-appsuite-carddav-well-known-redirect"}}), missing_ok=True
+---
+spec:
+  rules:
+  #@overlay/match by=overlay.index(0)
+  - http:
+      paths:
+      #@overlay/match by=overlay.index(0)
+      #@overlay/replace
+      - backend:
+          service:
+            name: ox8-core-mw-sync
+            port:
+              number: 80
+        path: /.well-known/carddav
+        pathType: ImplementationSpecific
+---
 #@overlay/match by=overlay.subset({"kind": "Deployment", "metadata": {"name": "ox8-core-mw-default"}}), missing_ok=False
 ---
 spec:
