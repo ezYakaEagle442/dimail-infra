@@ -13,7 +13,7 @@ metadata:
     nginx.ingress.kubernetes.io/rewrite-target: /dav/$1
 spec:
   rules:
-  #@overlay/match by=overlay.index(0)
+  #@overlay/match by=overlay.all, expects="1+"
   - http:
       paths:
       #@overlay/match by=overlay.index(0)
@@ -30,7 +30,7 @@ spec:
 ---
 spec:
   rules:
-  #@overlay/match by=overlay.index(0)
+  #@overlay/match by=overlay.all, expects="1+"
   - http:
       paths:
       #@overlay/match by=overlay.index(0)
@@ -47,7 +47,7 @@ spec:
 ---
 spec:
   rules:
-  #@overlay/match by=overlay.index(0)
+  #@overlay/match by=overlay.all, expects="1+"
   - http:
       paths:
       #@overlay/match by=overlay.index(0)

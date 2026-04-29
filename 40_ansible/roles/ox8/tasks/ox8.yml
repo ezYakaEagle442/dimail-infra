@@ -14,14 +14,18 @@
             name: "{{ kube_app }}"
       tags: [kube_apps, ox8]
 
-    - name: Setup base dir for apps (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+    - name: Create extra directory (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       ansible.builtin.file:
-        name: "{{ app_basedir }}/extra/templates"
+        name: "{{ directory }}"
         state: directory
         owner: "kube_{{ kube }}"
         group: "kube_{{ kube }}"
         mode: u=rwx,g=rx,o=
-        recurse: true
+      loop:
+        - "{{ app_basedir }}/extra"
+        - "{{ app_basedir }}/extra/templates"
+      loop_control:
+        loop_var: directory
       tags: [kube_apps, ox8]
 
     - name: Clean helm files directory (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
