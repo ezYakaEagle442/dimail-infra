@@ -41,7 +41,7 @@
 - name: Install (nagios) hosts file for each hosts
   ansible.builtin.template:
     src: nagios_host.cfg.j2
-    dest: /etc/nagios4/conf.d/hosts/{{ ansible_hostname }}.cfg
+    dest: /etc/nagios4/conf.d/hosts/{{ ansible_facts['hostname'] }}.cfg
     mode: u=rw,g=r,o=r
     owner: nagios
     group: nagios
