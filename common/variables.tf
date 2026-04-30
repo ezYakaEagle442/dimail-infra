@@ -332,7 +332,6 @@ variable "servers" {
             "Server ${name} lists server ${kube_srv} in the kubes attribut, but ${kube_srv} does not have the 'kube' role."
           ]
     ] : [] ]))
-# "Server having role 'kubectl' must list in 'kubes' only servers having 'kube' role."
   }
   validation {
     # If server has role 'kube_worker' is must have 'control_plane' attribute
@@ -362,6 +361,7 @@ variable "servers" {
     ] : [] ]))
     error_message = "The 'kube_flavor' must be either 'k3s' or 'rke2'."
   }
+  # TODO: Si un serveur a le role 'kube', il doit y avoir (au moins) un serveur avec le role 'kubectl' qui le référence dans ses 'kubes'
   validation {
     # If server has role 'wireguard' it must have 'wg_address'
     condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "wireguard") ? [
