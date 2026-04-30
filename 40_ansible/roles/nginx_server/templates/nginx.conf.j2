@@ -20,8 +20,8 @@ http {
 	types_hash_max_size 2048;
 	# server_tokens off;
 
-        # on augmente la taille par défaut du max_body_size
-        client_max_body_size 256M;
+	# on augmente la taille par défaut du max_body_size
+	client_max_body_size 256M;
 
 	server_names_hash_bucket_size 128;
 	# server_name_in_redirect off;
@@ -48,11 +48,11 @@ http {
 
 	gzip off; # confirm default value.
 
-        ##
-        # Hide nginx version in errors and logs
-        ##
+	##
+	# Hide nginx version in errors and logs
+	##
 
-        server_tokens off;
+	server_tokens off;
 
 	##
 	# Virtual Host Configs
@@ -77,14 +77,14 @@ http {
 #	# imap_capabilities "IMAP4rev1" "UIDPLUS";
 #
 #	server {
-#		listen     localhost:110;
+#		listen	   localhost:110;
 #		protocol   pop3;
-#		proxy      on;
+#		proxy	   on;
 #	}
 #
 #	server {
-#		listen     localhost:143;
+#		listen	   localhost:143;
 #		protocol   imap;
-#		proxy      on;
+#		proxy	   on;
 #	}
 #}

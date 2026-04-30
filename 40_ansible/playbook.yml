@@ -1,6 +1,7 @@
 ---
 - name: Set group facts
   hosts: mecol
+  gather_facts: false
   tasks:
    - ansible.builtin.include_role:
        name: set_group_facts

@@ -1,0 +1,19 @@
+---
+- name: Look for debian owned dir
+  ansible.builtin.stat:
+    path: /home/debian
+  register: debian_home_dir
+  tags: [sticky_users, system]
+
+- name: Create debian user if needed
+  ansible.builtin.include_role:
+    name: includes/create_user
+  vars:
+    system_username: "debian"
+    system_uid: "{{ debian_home_dir.stat.uid | int }}"
+    system_gid: "{{ debian_home_dir.stat.gid | int }}"
+    system_home: "/home/debian"
+    system_shell: "/bin/bash"
+    system_linger: false
+  when: debian_home_dir.stat.exists and 'debian' in admin_users
+  tags: [sticky_users, system]

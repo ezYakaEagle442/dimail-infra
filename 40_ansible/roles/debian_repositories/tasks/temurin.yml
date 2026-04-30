@@ -7,12 +7,17 @@
   when: "'ox' in group_names or 'solr' in group_names or 'webfront' in group_names"
   tags: [imap, solr, ox, oxinit, system, repo]
 
+- name: Debug
+  ansible.builtin.debug:
+    msg: "{{ ansible_facts }}"
+  tags: [imap, solr, ox, oxinit, system, repo]
+
 - name: Add repo using key from URL
   ansible.builtin.deb822_repository:
     name: temurin
     types: deb
     uris: https://packages.adoptium.net/artifactory/deb
-    suites: '{{ ansible_distribution_release }}'
+    suites: '{{ ansible_facts["distribution_release"] }}'
     components: main
     architectures: amd64
     signed_by: /etc/apt/keyrings/adoptium.asc

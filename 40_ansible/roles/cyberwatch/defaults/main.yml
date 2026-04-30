@@ -1,1 +1,1 @@
-archive_name_prefix: "cyberwatch-dimail-{{ env_name }}-{{ ansible_hostname }}"
+archive_name_prefix: "cyberwatch-dimail-{{ env_name }}-{{ ansible_facts['hostname'] }}"

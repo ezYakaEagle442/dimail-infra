@@ -6,4 +6,6 @@
     - api.yml
     - dovecot.yml
     - solr.yml
+    - debian.yml
+    - outscale.yml
   tags: [sticky_users, system]

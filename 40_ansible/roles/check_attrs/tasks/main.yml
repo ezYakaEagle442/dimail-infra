@@ -90,25 +90,11 @@
   when: "'kubectl' in group_names"
   ansible.builtin.assert:
     quiet: true
-    fail_msg: "Les machines avec le rôle 'kubectl' doivent avoir un attribut 'kubes' qui liste des kubes et un attribut 'kube_app_names' qui liste des apps"
+    fail_msg: "Les machines avec le rôle 'kubectl' doivent avoir un attribut 'kubes' qui liste des kubes."
     that:
       - kubes is defined
       - '( kubes | type_debug ) == "list"'
-      - kube_app_names is defined
-      - '( kube_app_names | type_debug ) == "list"'
-
-- name: Check kubes for kubectl
-  when: "'kubectl' in group_names"
-  ansible.builtin.assert:
-    quiet: true
-    fail_msg: "Les machines avec le rôle 'kubectl' ne doivent référencer que des `kube`s dans kubes"
-    that:
-      - kube_name in hostvars
-      - '"kube" in hostvars[kube_name].group_names'
-  with_items: "{{ kubes }}"
-  loop_control:
-    loop_var: kube_name
-  tags: [check, check_kube]
+      - kubes is subset(groups['kube'])
 
 - name: Check kube_apps for kube
   when: "'kube' in group_names"

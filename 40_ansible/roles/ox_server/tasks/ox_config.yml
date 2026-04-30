@@ -3,9 +3,9 @@
   ansible.builtin.template:
     src: "ox-config/{{ file }}.j2"
     dest: /opt/open-xchange/etc/{{ file }}
-    mode: u=rw,g=r,o=
+    mode: u=rw,g=r,o=r
     owner: root
-    group: open-xchange
+    group: root
   loop:
     - caldav.properties
     - carddav.properties
