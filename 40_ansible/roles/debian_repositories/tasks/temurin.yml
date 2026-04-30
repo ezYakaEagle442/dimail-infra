@@ -7,11 +7,6 @@
   when: "'ox' in group_names or 'solr' in group_names or 'webfront' in group_names"
   tags: [imap, solr, ox, oxinit, system, repo]
 
-- name: Debug
-  ansible.builtin.debug:
-    msg: "{{ ansible_facts }}"
-  tags: [imap, solr, ox, oxinit, system, repo]
-
 - name: Add repo using key from URL
   ansible.builtin.deb822_repository:
     name: temurin
