@@ -1,0 +1,19 @@
+---
+- name: Look for outscale owned dir
+  ansible.builtin.stat:
+    path: /home/outscale
+  register: outscale_home_dir
+  tags: [sticky_users, system]
+
+- name: Create outscale user if needed
+  ansible.builtin.include_role:
+    name: includes/create_user
+  vars:
+    system_username: "outscale"
+    system_uid: "{{ outscale_home_dir.stat.uid | int }}"
+    system_gid: "{{ outscale_home_dir.stat.gid | int }}"
+    system_home: "/home/outscale"
+    system_shell: "/bin/bash"
+    system_linger: false
+  when: outscale_home_dir.stat.exists and 'outscale' in admin_users
+  tags: [sticky_users, system]

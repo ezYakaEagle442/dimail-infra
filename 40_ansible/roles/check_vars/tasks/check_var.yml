@@ -10,7 +10,7 @@
     - name: Vérifie la définition de la variable `{{ var.name }}`
       ansible.builtin.assert:
         that:
-          - "var.name in vars"
+          - "var.name in hostvars[inventory_hostname]"
           - lookup('ansible.builtin.file', criteria_file_path) is defined
         quiet: true
         fail_msg: "La variable {{ var.name }} doit être définie"
