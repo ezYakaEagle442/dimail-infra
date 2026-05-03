@@ -191,6 +191,7 @@ core-mw:
     com.openexchange.filestore.s3.{{ filestore_id }}.bucketName: "{{ filestore_s3[filestore_id].bucket_name }}"
 {% endfor %}
 {% endif %}
+    com.openexchange.quota.calendar: "10000000"
 {% if app == 'ox8-oidc' %}
     com.openexchange.oidc.enabled: "true"
     com.openexchange.oidc.startDefaultBackend: "true"
