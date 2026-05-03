@@ -1,3 +1,27 @@
+- name: Create app base directory
+  ansible.builtin.file:
+    name: "/home/kube_{{ hostvars[inventory_hostname][kube_app + '_kube'] }}/apps/"
+    state: directory
+    owner: "kube_{{ hostvars[inventory_hostname][kube_app + '_kube'] }}"
+    group: "kube_{{ hostvars[inventory_hostname][kube_app + '_kube'] }}"
+    mode: u=rwx,g=rx,o=
+  loop: "{{ kube_app_names }}"
+  loop_control:
+    loop_var: kube_app
+  tags: [kube_apps, ox8]
+
+- name: Create app base directory
+  ansible.builtin.file:
+    name: "/home/kube_{{ hostvars[inventory_hostname][kube_app + '_kube'] }}/apps/{{ kube_app }}/"
+    state: directory
+    owner: "kube_{{ hostvars[inventory_hostname][kube_app + '_kube'] }}"
+    group: "kube_{{ hostvars[inventory_hostname][kube_app + '_kube'] }}"
+    mode: u=rwx,g=rx,o=
+  loop: "{{ kube_app_names }}"
+  loop_control:
+    loop_var: kube_app
+  tags: [kube_apps, ox8]
+
 - name: Setup redis operator & redis failover instance for all kube_apps
   ansible.builtin.include_tasks: redis.yml
   vars:

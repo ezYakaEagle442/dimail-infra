@@ -27,16 +27,6 @@
       when: "not ansible_check_mode"
       changed_when: not helm_redis_upgrade.status == "Already deploy"
 
-    - name: Crée le répertoire {{ app_basedir }}
-      ansible.builtin.file:
-        name: "{{ app_basedir }}"
-        state: directory
-        owner: "kube_{{ kube }}"
-        group: "kube_{{ kube }}"
-        mode: u=rwx,g=rx,o=
-        recurse: true
-      tags: [always]
-
     - name: Download OX8 charts (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
       ansible.builtin.unarchive:
         src: https://gitlab.open-xchange.com/appsuite/operation-guides/-/archive/main/operation-guides-main.tar.gz
