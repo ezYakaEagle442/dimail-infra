@@ -1,3 +1,6 @@
+from ansible.utils.display import Display
+
+display = Display()
 
 def _hosts_in_group(group, groups, hostvars):
     ips = []
@@ -13,7 +16,7 @@ def _hosts_in_group(group, groups, hostvars):
 
 def _hosts_for_kubeapp(app, groups, hostvars):
     ips = []
-    for srv in groups['webfront']:
+    for srv in groups['kube']:
         if not 'kube_apps' in hostvars[srv]:
             continue
         for kube_app_name, kube_app in hostvars[srv]['kube_apps'].items():
@@ -97,6 +100,7 @@ def fail2ban_config(hostname, groups, hostvars):
             _hosts_for_kubeapp('ox8', groups, hostvars) +
             _hosts_for_kubeapp('ox8-oidc', groups, hostvars)
         )
+    display.v(f"front_ips are: {front_ips}")
 
     # Si hostname est un serveur IMAP_STORE
     store_ips = []
@@ -115,6 +119,8 @@ def fail2ban_config(hostname, groups, hostvars):
     # On dédoublonne et on met dans l'ordre alphabétique
     for jail in ignore_ip.keys():
         ignore_ip[jail] = sorted(set(ignore_ip[jail]))
+
+    display.v(f"ignore_ip is {ignore_ip}")
 
     return ignore_ip
 
