@@ -115,5 +115,6 @@ mandatory_roles = [
     "kube_worker",
     "kubectl",
     "solr",
+    "object_store",
 ]
 
