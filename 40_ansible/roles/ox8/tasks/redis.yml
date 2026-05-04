@@ -26,7 +26,7 @@
       when: "not ansible_check_mode"
       changed_when: not helm_redis_upgrade.status == "Already deploy"
 
-    - name: Download OX8 charts (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+    - name: Download OX8 charts (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }})
       ansible.builtin.unarchive:
         src: https://gitlab.open-xchange.com/appsuite/operation-guides/-/archive/main/operation-guides-main.tar.gz
         dest: "{{ app_basedir }}"

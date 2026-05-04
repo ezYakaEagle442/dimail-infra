@@ -164,7 +164,7 @@ core-mw:
     com.openexchange.passwordchange.script.enabled: "false"
     com.openexchange.passwordchange.db.enabled: "false"
 {% endif %}
-{% if ox_store != "s3" %}
+{% if ox_store in groups['object_store'] %}
     com.openexchange.filestore.s3.{{ ox_store }}.endpoint: "http://s3.{{ ox_store }}.priv.{{ host_domain.name }}:3900"
     com.openexchange.filestore.s3.{{ ox_store }}.region: "{{ ox_store }}"
     com.openexchange.filestore.s3.{{ ox_store }}.pathStyleAccess: "false"

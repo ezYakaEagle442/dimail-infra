@@ -13,7 +13,7 @@
             name: "{{ app_name }}"
       tags: [kube_apps, ox8]
 
-    - name: Create extra directory (kube={{ kube }}, kube_app={{ kube_app }}, app={{ app }})
+    - name: Create extra directory (kube_name={{ kube_name }}, app_name={{ app_name }}, app={{ app }})
       ansible.builtin.file:
         name: "{{ directory }}"
         state: directory
