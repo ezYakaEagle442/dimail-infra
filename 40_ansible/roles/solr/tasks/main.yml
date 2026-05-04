@@ -92,7 +92,6 @@
   ansible.builtin.copy:
     src: "{{ item.file }}"
     dest: "/var/solr/data/dovecot/conf/{{ item.name }}"
-    state: present
     owner: solr
     group: solr
     mode: u=rw,g=r,o=
