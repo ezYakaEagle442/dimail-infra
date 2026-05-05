@@ -31,13 +31,12 @@ locals {
   }
 }
 
-output "vpn_connection_client_gateway_configuration_vpg_tunnel_outside_ip" {
-   value = { for name, vpn in var.vpn: name => local.tunnel[name].VirtualGateway.TunnelOutside.IpAddress }
-}
-
-Output sensible — masqué. Pour la récupérer, utilser la commande : tofu output -raw siem_vpn_connection_client_gateway_configuration_pre_shared_key
-output "siem_vpn_connection_client_gateway_configuration_pre_shared_key" {
-  value     = { for name, vpn in var.vpn: name => local.tunnel[name].Ike.PreSharedKey }
+# hidden sensible output. tofu output -json vpn_information
+output "vpn_information" {
+  value     = { for name, vpn in var.vpn: name => {
+    key = local.tunnel[name].Ike.PreSharedKey
+    outside_ip = local.tunnel[name].VirtualGateway.TunnelOutside.IpAddress 
+  }}
   sensitive = true
 }
 
@@ -47,10 +46,10 @@ resource "outscale_vpn_connection_route" "static_routes" {
   destination_ip_range = each.value.destination_ip_range
 }
 
-# resource "outscale_route_table" "vpn_route_table" {
-#   for_each = var.vpn
-#   net_id   = outscale_subnet.subnet[each.value.network].net_id
-# }
+resource "outscale_route_table" "vpn_route_table" {
+   for_each = var.vpn
+   net_id   = outscale_subnet.subnet[each.value.network].net_id
+}
 
 locals {
   vpn_routes = toset(flatten([ for vpn_name, vpn in var.vpn:
@@ -63,7 +62,7 @@ locals {
 
 resource "outscale_route" "vpn_route" {
   for_each             = { for vpn in local.vpn_routes: "${vpn.vpn}_${vpn.net}" => vpn }
-  route_table_id       = outscale_route_table.route[each.value.net].route_table_id
+  route_table_id       = outscale_route_table.vpn_route_table[each.value.vpn].route_table_id
   destination_ip_range = var.vpn[each.value.vpn].destination_ip_range
   gateway_id           = outscale_virtual_gateway.virtual_gateway[each.value.vpn].virtual_gateway_id
   depends_on           = [outscale_virtual_gateway_link.virtual_gateway_link]
