@@ -1,7 +1,9 @@
 locals {
-  # Tags appended to every VM's role set in addition to the configured roles.
-  # `mecol` is the operator-team marker used in vCenter inventory queries.
-  # Centralized here so tags.tf and the metadata block below cannot drift.
+  # Extra role markers appended to every VM's role list inside the JSON
+  # metadata payload (`local.vmware_metadata[*].roles`). `mecol` is the
+  # operator-team marker; the env name groups VMs by deployment. Previously
+  # also drove vSphere tag/CA-per-role resources — those have been removed in
+  # favour of a single `dimail_metadata` custom attribute carrying this JSON.
   extra_role_tags = [var.env.name, "mecol"]
 
   vmware_metadata = {

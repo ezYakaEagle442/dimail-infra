@@ -21,8 +21,8 @@ locals {
   # not an isolated private LAN. Treat `priv1_*` as "internal-DMZ NIC".
   vm_network = {
     for name, server in var.servers : name => {
-      # Public DMZ (frontend) — use explicit `public_ip`. If absent, pass empty
-      # string so templates choose DHCP or skip static config.
+      # Public DMZ (frontend) — only use explicit `public_ip` for DMZ. If absent
+      # pass an empty string so templates can choose DHCP or skip static config.
       dmz_ip_v4      = try(server.public_ip, "")
       dmz_ip_range   = try(local.frontend_net.ip_range, "")
       dmz_netmask_v4 = (try(local.frontend_net.ip_range, "") != "" ? cidrnetmask(try(local.frontend_net.ip_range, "")) : "")
@@ -45,10 +45,10 @@ locals {
 
   cloudinit_tpl = var.os_type == "debian" ? "${path.module}/cloudinit_debian_networkd.tpl" : "${path.module}/cloudinit_ubuntu_netplan.tpl"
 
-  userdata = { for name, userdata in local.common_userdata:
+  userdata = { for name, userdata in local.common_userdata :
     name => merge(local.common_userdata[name], {
-      "runcmd": concat(local.common_userdata[name]["runcmd"], local.userdata_vmware[name]["runcmd"]),
-      "write_files": concat(local.common_userdata[name]["write_files"], local.userdata_vmware[name]["write_files"])
+      "runcmd" : concat(local.common_userdata[name]["runcmd"], local.userdata_vmware[name]["runcmd"]),
+      "write_files" : concat(local.common_userdata[name]["write_files"], local.userdata_vmware[name]["write_files"])
     })
   }
 
@@ -57,17 +57,17 @@ locals {
   # of SSH keys into the common userdata portion.
   userdata_vmware = {
     for name, server in var.servers : name => yamldecode(templatefile(local.cloudinit_tpl, {
-        hostname             = coalesce(server.hostname, name),
-        fqdn                 = "${coalesce(server.hostname, name)}.${var.host_domain}",
-        host_domain          = var.host_domain,
-        ip_v4                = (local.vm_network[name].dmz_ip_v4 == null ? "" : tostring(local.vm_network[name].dmz_ip_v4)),
-        netmask_v4           = (local.vm_network[name].dmz_netmask_v4 == null ? "" : tostring(local.vm_network[name].dmz_netmask_v4)),
-        gateway              = (local.vm_network[name].dmz_gateway == null ? "" : tostring(local.vm_network[name].dmz_gateway)),
-        dns                  = (local.vm_network[name].dmz_dns == null ? "" : tostring(local.vm_network[name].dmz_dns)),
-        dns_list             = jsonencode([for s in split(",", (local.vm_network[name].dmz_dns == null ? "" : tostring(local.vm_network[name].dmz_dns))) : trimspace(s)]),
-        private_ip_1_v4      = (local.vm_network[name].priv1_ip_v4 == null ? "" : tostring(local.vm_network[name].priv1_ip_v4)),
-        private_netmask_1_v4 = (local.vm_network[name].priv1_netmask_v4 == null ? "" : tostring(local.vm_network[name].priv1_netmask_v4)),
-        gateway_private_1    = (local.vm_network[name].priv1_gateway == null ? "" : tostring(local.vm_network[name].priv1_gateway)),
+      hostname             = coalesce(server.hostname, name),
+      fqdn                 = "${coalesce(server.hostname, name)}.${var.host_domain}",
+      host_domain          = var.host_domain,
+      ip_v4                = (local.vm_network[name].dmz_ip_v4 == null ? "" : tostring(local.vm_network[name].dmz_ip_v4)),
+      netmask_v4           = (local.vm_network[name].dmz_netmask_v4 == null ? "" : tostring(local.vm_network[name].dmz_netmask_v4)),
+      gateway              = (local.vm_network[name].dmz_gateway == null ? "" : tostring(local.vm_network[name].dmz_gateway)),
+      dns                  = (local.vm_network[name].dmz_dns == null ? "" : tostring(local.vm_network[name].dmz_dns)),
+      dns_list             = jsonencode([for s in split(",", (local.vm_network[name].dmz_dns == null ? "" : tostring(local.vm_network[name].dmz_dns))) : trimspace(s)]),
+      private_ip_1_v4      = (local.vm_network[name].priv1_ip_v4 == null ? "" : tostring(local.vm_network[name].priv1_ip_v4)),
+      private_netmask_1_v4 = (local.vm_network[name].priv1_netmask_v4 == null ? "" : tostring(local.vm_network[name].priv1_netmask_v4)),
+      gateway_private_1    = (local.vm_network[name].priv1_gateway == null ? "" : tostring(local.vm_network[name].priv1_gateway)),
       ssh_authorized_keys  = jsonencode(flatten([for n in sort(keys(local.ssh_authorized_keys)) : local.ssh_authorized_keys[n]])),
       local_volumes        = jsonencode(try(server.local_volumes, [])),
     }))
@@ -91,9 +91,9 @@ resource "vsphere_virtual_machine" "vm" {
   # template was registered with the legacy "debian10_64Guest" identifier and
   # `vsphere_virtual_machine` clone refuses any other value. Do not "fix" this
   # to debian12_64Guest unless the template is re-imported with that id first.
-  guest_id         = var.os_type == "debian" ? "debian10_64Guest" : "ubuntu64Guest"
-  folder           = var.folder
-  host_system_id   = data.vsphere_host.host.id
+  guest_id       = var.os_type == "debian" ? "debian10_64Guest" : "ubuntu64Guest"
+  folder         = var.folder
+  host_system_id = data.vsphere_host.host.id
 
   disk {
     label = "disk0"
@@ -101,9 +101,9 @@ resource "vsphere_virtual_machine" "vm" {
     # The schema lives in common/variables.tf; if that field is absent the try()
     # falls back to 20GB so the module still applies. To make `disk_size`
     # first-class, add `optional(number)` to the servers schema in common.
-    size             = try(each.value.disk_size, 20)
-    unit_number      = 0
-    eagerly_scrub    = false
+    size          = try(each.value.disk_size, 20)
+    unit_number   = 0
+    eagerly_scrub = false
     # keep existing provisioning for the boot disk to avoid immutable changes
     thin_provisioned = false
   }
@@ -111,16 +111,16 @@ resource "vsphere_virtual_machine" "vm" {
   dynamic "disk" {
     for_each = try(each.value.volumes, [])
     content {
-      attach           = true
-      label            = "attached-${disk.value.name}"
+      attach = true
+      label  = "attached-${disk.value.name}"
       # Attach the existing vSphere virtual disk by its datastore path created in volumes.tf.
       # Provide the datastore id (required when attaching existing disks) and the vmdk path.
       # The `vmdk_path` from `vsphere_virtual_disk.volumes` is a relative path under the datastore.
-      datastore_id     = data.vsphere_datastore.ds.id
-      path             = vsphere_virtual_disk.volumes[disk.value.name].vmdk_path
+      datastore_id = data.vsphere_datastore.ds.id
+      path         = vsphere_virtual_disk.volumes[disk.value.name].vmdk_path
       # choose a unique SCSI unit_number for attached disks (not colliding with local disks).
       # Same arithmetic also computed in volumes.tf output and metadata.tf block_dev — keep in sync.
-      unit_number      = 1 + length(try(each.value.local_volumes, [])) + tonumber(disk.key)
+      unit_number = 1 + length(try(each.value.local_volumes, [])) + tonumber(disk.key)
       # The provider requires a `size` for disk blocks; use the existing virtual disk's size
       # so Terraform recognizes the attachment rather than attempting to create a new disk.
       # size             = vsphere_virtual_disk.volumes[disk.value.name].size
@@ -164,18 +164,13 @@ resource "vsphere_virtual_machine" "vm" {
     }
   }
 
-  tags       = [for role in each.value.roles : vsphere_tag.role[role].id]
-  annotation = jsonencode(local.vmware_metadata[each.key])
-
-  custom_attributes = merge(
-    {
-      for role in each.value.roles :
-      vsphere_custom_attribute.role[role].id => var.env.name
-    },
-    {
-      "${vsphere_custom_attribute.annotation.id}" = jsonencode(local.vmware_metadata[each.key])
-    }
-  )
+  # All Terraform-injected metadata travels via a single vSphere custom
+  # attribute (`dimail_metadata`). Notes/annotation and per-role tags are
+  # intentionally NOT set — the inventory script reads only the custom
+  # attribute. See documentation/inventory-custom-attributes-only.md.
+  custom_attributes = {
+    "${vsphere_custom_attribute.dimail_metadata.id}" = jsonencode(local.vmware_metadata[each.key])
+  }
 
   # Lifecycle policy for VM-level attributes:
   # - host_system_id, hv_mode, ept_rvi_mode are read by the provider during refresh
@@ -196,18 +191,11 @@ resource "vsphere_virtual_machine" "vm" {
   }
 
   depends_on = [
-    vsphere_custom_attribute.annotation,
-    vsphere_custom_attribute.role
+    vsphere_custom_attribute.dimail_metadata,
   ]
 }
 
-resource "vsphere_custom_attribute" "role" {
-  for_each             = { for role in local.roles : role => role }
-  name                 = each.key
-  managed_object_type  = "VirtualMachine"
-}
-
-resource "vsphere_custom_attribute" "annotation" {
-  name                 = "annotation"
-  managed_object_type  = "VirtualMachine"
+resource "vsphere_custom_attribute" "dimail_metadata" {
+  name                = "dimail_metadata"
+  managed_object_type = "VirtualMachine"
 }
