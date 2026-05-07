@@ -30,13 +30,24 @@
       - "'webfront' in groups and groups['webfront'] | length > 0"
   tags: [check, check_env]
 
-- name: Check the default webmail is available
+- name: Check we have available webmails
   when: using_role.webfront
   ansible.builtin.assert:
     quiet: true
+    fail_msg: "Ca ne marche pas"
+    that:
+      - "hostvars[groups['webfront'].0]['available_webmails'] | length > 0"
+  tags: [check, check_env]
+
+- name: Check the default webmail is available
+  when: using_role.webfront
+  delegate_to: groups['webfront'].0
+  ansible.builtin.assert:
+    quiet: true
+#      La variable 'default_webmail' (='{{ default_webmail | default("<undefined>") }}')
+#      doit citer un webmail qui est disponible parmi {{ hostvars[groups['webfront'].0]['available_webmails'] }}.
     fail_msg: >-
-      La variable 'default_webmail' (='{{ default_webmail | default("<undefined>") }}')
-      doit citer un webmail qui est disponible parmi {{ hostvars[groups['webfront'].0]['available_webmails'] }}.
+      Coin coin.
     that:
       - "default_webmail is defined"
       - "default_webmail in hostvars[groups['webfront'].0]['available_webmails']"

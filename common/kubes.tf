@@ -39,6 +39,16 @@ locals {
       ])
   }
 
+  # For each (internal) kube, a map of the apps it runs
+  # eg: <kube_name> => { 'app_name' => { 'app' => 'app_name', 'access' => [... ] } }
+  kube_apps_for_kube = {
+    for kube_name in local.all_kubes:
+      kube_name => {
+        for app_name in local.apps_for_kube[kube_name]:
+          app_name => merge(var.kube_apps[app_name], { "access": "internal" })
+      }
+  }
+
   # For each kube_app, all the servers
   # eg: <app_name> => [ <server_name>, <server_name>... ]
   servers_for_kube_app = {

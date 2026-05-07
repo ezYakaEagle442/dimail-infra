@@ -67,20 +67,17 @@ Les rôles peuvent être liés et l'un ne fonctionne pas sans l'autre
 L'inventaire utilisé par Ansible est défini par la variable `ANSIBLE_INVENTORY` fixée dans le fichier `.env.common`.
 Actuellement nous utilisons des inventaires dynamiques construits à partir des données de nos fournisseurs IAAS.
 
-### inventaire Outscale 
+L'inventaire dynamique est codé dans inventory/__main__.py, pour chaque fournisseur de IAAS, il y a un fichier
+`backend/<provider>.py` qui gère les parties spécifiques :
+- lire les creds dans les variables d'environnement
+- gérer la connexion vers les API
+- ramener les informations sur les machines
+- si les métadonnées ont été sérialisées d'une manière particulière, les désérialiser
 
-L'inventaire Outscale est mouliné par le script Python `inventory_outscale/__main__.py` pour calculer certains rôles
-non écrits dans les tags. 
-- _exemple : si une machine est dans le groupe `ox_imap` alors on l'ajoute au groupe `ox`_
+À partir de ce backend spécifique, le code commun de l'inventaire se chargera de faire des contrôles (vérifier que
+toutes les variables indispensables sont définies) et de traduire tout ça en inventaire.
 
-Pour voir le résultat : `inventory_outscale/__main__.py | jq`
-
-### inventaire OVH 
-
-L'inventaire OVH est généré grâce au fichier `openstack.yml` et les rôles sont mappés depuis les tags Terraform
-- _exemple_ : si une machine a le tag `role-sqlmaster` ou `role-sqlslave`, elle est ajoutée au groupe `mysql_server`
-
-__ATTENTION actuellement le rôle `ox_oidc` n'existe pas depuis un inventaire OVH
+Pour voir le résultat de l'inventaire dynamique : `inventory/__main__.py | jq`
 
 ## Les variables Ansible
 

@@ -1,4 +1,5 @@
 ---
+DEPRECATED
 - name: Set facts # noqa no-free-form
   when: "'ovh' in group_names and 'webfront' in group_names"
   ansible.builtin.set_fact:

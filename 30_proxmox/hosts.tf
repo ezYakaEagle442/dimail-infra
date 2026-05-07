@@ -19,6 +19,8 @@ locals {
   }
 
   userdata = local.common_userdata
+  server_public_ip = { for name, server in var.servers : name => "${cidrhost(var.networks[server.network].ip_range, server.private_ip_num)}" }
+  server_private_ip = { for name, server in var.servers : name => "${cidrhost(var.networks[server.network].ip_range, server.private_ip_num)}" }
 }
 
 resource "proxmox_virtual_environment_vm" "debian_vm" {
@@ -68,7 +70,7 @@ resource "proxmox_virtual_environment_vm" "debian_vm" {
   }
 
   description = jsonencode(local.metadata[each.key])
-  tags = sort(concat(each.value.roles, [var.env.name, "mecol"]))
+  tags = sort(["env-${var.env.name}", "mecol"])
 }
 
 resource "proxmox_virtual_environment_file" "cloudinit" {

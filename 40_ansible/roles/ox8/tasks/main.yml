@@ -1,46 +1,34 @@
 - name: Create app base directory
   ansible.builtin.file:
-    name: "/home/kube_{{ hostvars[inventory_hostname][kube_app + '_kube'] }}/apps/"
+    name: "/home/kube_{{ kube_name }}/apps/"
     state: directory
-    owner: "kube_{{ hostvars[inventory_hostname][kube_app + '_kube'] }}"
-    group: "kube_{{ hostvars[inventory_hostname][kube_app + '_kube'] }}"
+    owner: "kube_{{ kube_name }}"
+    group: "kube_{{ kube_name }}"
     mode: u=rwx,g=rx,o=
-  loop: "{{ kube_app_names }}"
-  loop_control:
-    loop_var: kube_app
   tags: [kube_apps, ox8]
 
 - name: Create app base directory
   ansible.builtin.file:
-    name: "/home/kube_{{ hostvars[inventory_hostname][kube_app + '_kube'] }}/apps/{{ kube_app }}/"
+    name: "/home/kube_{{ kube_name }}/apps/{{ app_name }}/"
     state: directory
-    owner: "kube_{{ hostvars[inventory_hostname][kube_app + '_kube'] }}"
-    group: "kube_{{ hostvars[inventory_hostname][kube_app + '_kube'] }}"
+    owner: "kube_{{ kube_name }}"
+    group: "kube_{{ kube_name }}"
     mode: u=rwx,g=rx,o=
-  loop: "{{ kube_app_names }}"
-  loop_control:
-    loop_var: kube_app
   tags: [kube_apps, ox8]
 
 - name: Setup redis operator & redis failover instance for all kube_apps
   ansible.builtin.include_tasks: redis.yml
   vars:
-    kube: "{{ hostvars[inventory_hostname][kube_app + '_kube'] }}"
-    app: "{{ hostvars[inventory_hostname][kube_app + '_app'] }}"
-    app_basedir: "/home/kube_{{ hostvars[inventory_hostname][kube_app + '_kube'] }}/apps/{{ kube_app }}"
-  with_items: "{{ kube_app_names }}"
-  loop_control:
-    loop_var: kube_app
+#    kube: "{{ hostvars[kube_name].kube_apps[app_name].kube }}"
+    app: "{{ hostvars[kube_name].kube_apps[app_name].app }}"
+    app_basedir: "/home/kube_{{ kube_name }}/apps/{{ app_name }}"
   tags: [kube_apps, ox8]
 
-- name: Setup ox8 charts for all kube_apps
+- name: Setup ox8 charts
   ansible.builtin.include_tasks: ox8.yml
   vars:
-    kube: "{{ hostvars[inventory_hostname][kube_app + '_kube'] }}"
-    app: "{{ hostvars[inventory_hostname][kube_app + '_app'] }}"
-    app_basedir: "/home/kube_{{ hostvars[inventory_hostname][kube_app + '_kube'] }}/apps/{{ kube_app }}"
-    ox_params: "{{ hostvars[inventory_hostname][kube_app + '_params'] }}"
-  with_items: "{{ kube_app_names }}"
-  loop_control:
-    loop_var: kube_app
+#    kube: "{{ hostvars[kube_name].kube_apps[app_name].kube }}"
+    app: "{{ hostvars[kube_name].kube_apps[app_name].app }}"
+    app_basedir: "/home/kube_{{ kube_name }}/apps/{{ app_name }}"
+    ox_host: "{{ hostvars[kube_name].kube_apps[app_name].params }}"
   tags: [kube_apps, ox8]

@@ -1,4 +1,12 @@
 ---
+- name: Set group facts
+  hosts: mecol
+  gather_facts: false
+  tasks:
+    - ansible.builtin.include_role:
+        name: set_group_facts
+      tags: [always]
+
 # Par défaut, ssh lancé par ansible refuse le keyboard interactive et donc
 # va nous bloquer (même quand il n'a PAS besoin du TOTP). Donc, on calcule le
 # TOTP, on le stocke dans "ansible_password", et ansible va changer de comportement.
@@ -40,11 +48,6 @@
       ansible.builtin.include_role:
         name: check_dns
       tags: [check, check_dns, always]
-    - name: Set ox8 facts for ovh
-      when: "'ovh' in groups"
-      ansible.builtin.include_role:
-        name: set_ox8_facts
-      tags: [always]
     - name: Check the global inventory # noqa run-once[task]
       run_once: true
       ansible.builtin.include_role:
@@ -260,7 +263,10 @@
   become: true
   tasks:
     - ansible.builtin.include_role:
-        name: ox8
+        name: kube_apps
+      with_items: "{{ kubes }}"
+      loop_control:
+        loop_var: kube_name
       tags: [kube_apps, ox8]
 
 - name: Install postfix on the smtp servers

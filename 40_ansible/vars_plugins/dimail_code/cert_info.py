@@ -97,7 +97,8 @@ def cert_info(groups, hostvars):
 
     if 'kubectl' in groups and len(groups['kubectl']) > 0:
         for kubectl in groups['kubectl']:
-            for kube_app in hostvars[kubectl]['kube_app_names']:
-                app = hostvars[kubectl][f"{kube_app}_app"]
-                certs.append(cert_info_app(f"{kube_app}.{app}", host_domain))
+            for kube in hostvars[kubectl]['kubes']:
+                for kube_app in hostvars[kube]['kube_app_names']:
+                    app = hostvars[kube]["kube_apps"][kube_app]["app"]
+                    certs.append(cert_info_app(f"{kube_app}.{app}", host_domain))
     return certs

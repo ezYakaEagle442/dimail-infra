@@ -18,7 +18,7 @@
     group: root
     mode: u=rw,g=r,o=r
   vars:
-    kube_app: "{{ kube_apps[kube_app_name] }}"
+    kube_app: "{{ internal_kube_apps[kube_app_name] }}"
   with_items: "{{ internal_kube_apps.keys() }}"
   loop_control:
     loop_var: kube_app_name

@@ -12,7 +12,7 @@
     name: temurin
     types: deb
     uris: https://packages.adoptium.net/artifactory/deb
-    suites: '{{ ansible_distribution_release }}'
+    suites: '{{ ansible_facts["distribution_release"] }}'
     components: main
     architectures: amd64
     signed_by: /etc/apt/keyrings/adoptium.asc

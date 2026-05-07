@@ -1,0 +1,18 @@
+- name: Install ox8 application on {{ kube_name }}
+  when: hostvars[kube_name].kube_apps[app_name].app == "ox8"
+  ansible.builtin.include_role:
+    name: ox8
+  tags: [kube_apps, ox8]
+
+- name: Install ox8-oidc application on {{ kube_name }}
+  when: hostvars[kube_name].kube_apps[app_name].app == "ox8-oidc"
+  ansible.builtin.include_role:
+    name: ox8
+  tags: [kube_apps, ox8]
+
+# Not yet fully implemented
+# - name: Install visio application on {{ kube_name }}
+#   when: hostvars[kube_name].kube_apps[app_name].app == 'visio'
+#   ansible.builtin.include_role:
+#     name: visio
+#   tags: [ kube_apps, visio ]

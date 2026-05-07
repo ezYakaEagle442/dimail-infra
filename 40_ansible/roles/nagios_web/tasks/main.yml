@@ -19,11 +19,19 @@
   notify: Reload nginx
   tags: [monitor, nagios]
 
+- name: Install nginx document_root
+  ansible.builtin.file:
+    state: directory
+    path: /var/www/monitor
+    owner: www-data
+    group: www-data
+    mode: u=rx,g=rx,o=rx
+
 - name: Install nginx homepage
   ansible.builtin.copy:
     src: index.html
-    dest: /usr/share/nginx/html/index.html
-    mode: u=rw,g=r,o=r
-    owner: root
-    group: root
+    dest: /var/www/monitor/index.html
+    mode: u=r,g=r,o=r
+    owner: www-data
+    group: www-data
   tags: [monitor, nagios]

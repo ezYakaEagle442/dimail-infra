@@ -1,11 +1,32 @@
+def all_kube_apps(groups, hostvars) -> dict:
+    kube_apps = {}
+    for host in groups['kube']:
+        for name, app in hostvars[host]['kube_apps'].items():
+            kube_apps[name] = app
+    return kube_apps
+
+def filter_kube_apps(groups, hostvars, key, vals) -> dict:
+    kube_apps = all_kube_apps(groups, hostvars)
+    res = {}
+    for name, app in kube_apps.items():
+        if key not in app:
+            continue
+        if app[key] not in vals:
+            continue
+        res[name] = app
+    return res
+
+def ox8_kube_apps(groups, hostvars) -> dict:
+    return filter_kube_apps(groups, hostvars, "app", [ "ox8", "ox8-oidc" ])
+
+def internal_kube_apps(groups, hostvars) -> dict:
+    return filter_kube_apps(groups, hostvars, "access", [ "internal" ])
 
 def have_ox_oidc_server(groups, hostvars) -> bool:
-    webfront = groups['webfront'][0]
-    wf_hostvars = hostvars[webfront]
-    if 'kube_apps' in wf_hostvars:
-        for name, kube_app in wf_hostvars['kube_apps'].items():
-             if kube_app['app'] == 'ox8-oidc':
-                 return True
+    for host in groups['kube']:
+        for name, app in hostvars[host]['kube_apps'].items():
+            if app['app'] == "ox8-oidc":
+                return True
     if 'ox' not in groups:
         raise Exception("The is no OX server, but you activated OIDC. Too weird for me.")
     for ox in groups['ox']:
@@ -22,6 +43,8 @@ def kube_oidc_config(groups, hostvars):
     if len(groups['webfront']) == 0:
         raise Exception("Je ne peux pas travailler sans webfront")
 
+    kube_oidc_apps = filter_kube_apps(groups, hostvars, "app", [ "ox8-oidc" ])
+
     webfront = groups['webfront'][0]
     wf_hostvars = hostvars[webfront]
     use_dimail = wf_hostvars['features']['use_dimail_oidc']
@@ -32,15 +55,11 @@ def kube_oidc_config(groups, hostvars):
         return {}
     if use_dimail and use_keycloak:
         raise Exception("The two features 'use_dimail_oidc' and 'use_keycloak_oidc' are exclusive one of the other. Choose.")
-    if not "kube_apps" in wf_hostvars:
-        raise Exception("Pourquoi j'ai pas de kube_apps dans webfront ?")
 
     res = {}
     secrets = wf_hostvars['ox8_secrets']
 
-    for name, kube_app in wf_hostvars["kube_apps"].items():
-        if kube_app['app'] != 'ox8-oidc':
-            continue
+    for name, kube_app in kube_oidc_apps.items():
         if name not in secrets:
             raise Exception(f"Il me manque l'appli {name} dans ox8_secrets")
         if 'client_secret' not in secrets[name]:
