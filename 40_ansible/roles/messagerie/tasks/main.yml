@@ -77,6 +77,13 @@
         - /home/messagerie/clients.yml:/opt/dimail-oidc/etc/clients.yml
   tags: [messagerie]
 
+- name: Launch some tasks to configure messagerie
+  ansible.builtin.include_tasks: "{{ item }}"
+  loop:
+    - monitor.yml
+  tags: [monitor, messagerie]
+
+
 - name: Ajoute le certificat root de pebble dans le cacert de messagerie
   when: features.use_selfsigned_ca
   tags: [messagerie]

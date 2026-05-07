@@ -327,7 +327,7 @@
     - ansible.builtin.include_role:
         name: messagerie
       when: features.use_dimail_oidc
-      tags: [messagerie]
+      tags: [messagerie, monitor]
 
 - name: Setup the API server
   hosts: api_server

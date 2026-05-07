@@ -1,0 +1,4 @@
+---
+dependencies:
+  - role: handlers
+  - role: nagios_services
