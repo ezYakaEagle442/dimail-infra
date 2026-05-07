@@ -8,4 +8,4 @@
   with_items: "{{ hostvars[kube_name].kube_app_names }}"
   loop_control:
     loop_var: app_name
-  tags: [ kube_apps, ox8 ]
+  tags: [kube_apps, ox8]

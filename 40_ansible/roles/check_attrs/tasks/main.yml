@@ -108,5 +108,3 @@
   loop_control:
     loop_var: app_name
   tags: [check, check_kube]
-
-

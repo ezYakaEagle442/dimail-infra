@@ -3,9 +3,9 @@
   hosts: mecol
   gather_facts: false
   tasks:
-   - ansible.builtin.include_role:
-       name: set_group_facts
-     tags: [always]
+    - ansible.builtin.include_role:
+        name: set_group_facts
+      tags: [always]
 
 # Par défaut, ssh lancé par ansible refuse le keyboard interactive et donc
 # va nous bloquer (même quand il n'a PAS besoin du TOTP). Donc, on calcule le
