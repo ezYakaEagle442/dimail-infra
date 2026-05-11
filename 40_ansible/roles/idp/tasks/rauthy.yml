@@ -11,26 +11,27 @@
     state: directory
     owner: rauthy
     group: rauthy
-    mode: u=rx,g=r,o=
+    mode: u=rwx,g=,o=
   loop:
     - /home/rauthy/data
     - /home/rauthy/bootstrap
   loop_control:
     loop_var: directory
-  tags: [store, garage]
+  tags: [idp, rauthy]
 
-- name: Generate clients bootstrap file 
+- name: Generate config files
   ansible.builtin.template:
-    src: "{{ bootstrap_file }}.j2"
-    dest: "/home/rauthy/bootstrap/{{ bootstrap_file }}.toml"
+    src: "{{ config_file }}.j2"
+    dest: "/home/rauthy/{{ config_file }}"
     owner: rauthy
     group: rauthy
-    mode: u=rx,g=r,o=
+    mode: u=rw,g=,o=
   loop:
-    - clients.json
+    - config.toml
+    - bootstrap/dudule.json
   loop_control:
-    loop_var: bootstrap_file
-  tags: [store, garage]
+    loop_var: config_file
+  tags: [idp, rauthy]
 
 - name: Install rauthy container
   ansible.builtin.include_role:
@@ -45,17 +46,17 @@
       ports:
         - "8010:8443"
       volumes:
-        - "/home/rauthy/config.toml:/app/config.toml"
+        - "/home/rauthy/config.toml:/app/config.toml:z"
         - "/home/rauthy/data:/app/data"
         - "/home/rauthy/bootstrap:/app/bootstrap"
       env:
         BOOTSTRAP_ADMIN_EMAIL: "{{ idp.admin_email }}"
         BOOTSTRAP_ADMIN_PASSWORD_PLAIN: "{{ idp.admin_password }}"
-        BOOTSTRAP_API_KEY: "{{ lookup('ansible.builtin.lookup', 'api_key.json.j2') | ansible.builtin.b64encode }}"
+        BOOTSTRAP_API_KEY: "{{ lookup('ansible.builtin.template', 'api_key.json.j2') | ansible.builtin.b64encode }}"
         BOOTSTRAP_API_KEY_SECRET: "{{ idp.api_key_secret }}"
         PROXY_MODE: "true"
         TRUSTED_PROXIES: "{{ hostvars[groups['webfront'].0].private_ip }}"
+        RUST_BACKTRACE: "full"
         PUB_URL: "auth.{{ tech_domain.name }}"
-        
       hostname: rauthy
   tags: [idp, rauthy]
