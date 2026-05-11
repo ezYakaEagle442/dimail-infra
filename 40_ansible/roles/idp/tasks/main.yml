@@ -1,5 +1,5 @@
 ---
 - name: Install rauthy instances
   ansible.builtin.include_tasks: rauthy.yml
-  tags: ['idp']
+  tags: ['idp','rauthy']
   
