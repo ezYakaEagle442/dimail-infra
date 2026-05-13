@@ -12,6 +12,7 @@ locals {
       {
         "roles" : toset(concat(server.roles, local.extra_role_tags)),
         "ip" : local.vm_network[name].dmz_ip_v4,
+        "private_ip" : local.vm_network[name].priv1_ip_v4,
         # Expose block device attachments so inventory scripts can map guest /dev paths.
         # unit_number arithmetic mirrors hosts.tf and volumes.tf — keep in sync.
         "block_dev" : [
