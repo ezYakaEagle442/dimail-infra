@@ -45,6 +45,44 @@ class Inventory():
     def to_json(self):
         return json.dumps(self.inventory)
 
+    def to_yaml(self):
+        import yaml
+        return yaml.safe_dump(self.inventory, sort_keys=False, default_flow_style=False)
+
+    def to_ini(self):
+        # Convert the Ansible dynamic-inventory dict to classic INI format:
+        #   [group]
+        #   host[ ansible_ssh_host=...]
+        #   [group:vars]
+        #   key=value
+        meta_hostvars = self.inventory.get("_meta", {}).get("hostvars", {})
+        out = []
+        for group, body in self.inventory.items():
+            if group == "_meta":
+                continue
+            if not isinstance(body, dict):
+                continue
+            hosts = body.get("hosts", []) or []
+            gvars = body.get("vars", {}) or {}
+            if hosts:
+                out.append(f"[{group}]")
+                for h in hosts:
+                    hv = meta_hostvars.get(h, {})
+                    ssh = hv.get("ansible_ssh_host")
+                    suffix = f" ansible_ssh_host={ssh}" if ssh else ""
+                    out.append(f"{h}{suffix}")
+                out.append("")
+            if gvars:
+                out.append(f"[{group}:vars]")
+                for k, v in gvars.items():
+                    if isinstance(v, bool):
+                        v = str(v).lower()
+                    elif isinstance(v, (list, dict)):
+                        v = json.dumps(v)
+                    out.append(f"{k}={v}")
+                out.append("")
+        return "\n".join(out) + "\n"
+
 si = None
 content = None
 
@@ -413,8 +451,33 @@ if __name__ == '__main__':
             print(f"{key}: {value}", file=sys.stderr)
         print("=======================", file=sys.stderr)
 
-    if len(sys.argv) == 1 or sys.argv[1] == '--list':
+    # `--write-all` writes JSON + YAML + INI to OUTPUT_DIR and still emits JSON
+    # to stdout so Ansible dynamic-inventory contracts keep working.
+    # Optional: `--output-dir=PATH` to override target directory.
+    WRITE_ALL = '--write-all' in sys.argv
+    OUTPUT_DIR = next(
+        (a.split('=', 1)[1] for a in sys.argv if a.startswith('--output-dir=')),
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), 'generated_inventory'),
+    )
+
+    if len(sys.argv) == 1 or '--list' in sys.argv or WRITE_ALL:
         inventory = build_inventory(resource_pool=RESOURCE_POOL)
+
+        if WRITE_ALL:
+            os.makedirs(OUTPUT_DIR, exist_ok=True)
+            json_path = os.path.join(OUTPUT_DIR, 'inventory.json')
+            yaml_path = os.path.join(OUTPUT_DIR, 'inventory.yaml')
+            ini_path  = os.path.join(OUTPUT_DIR, 'inventory.ini')
+            with open(json_path, 'w') as f:
+                f.write(json.dumps(inventory.inventory, indent=2, sort_keys=True))
+            with open(yaml_path, 'w') as f:
+                f.write(inventory.to_yaml())
+            with open(ini_path, 'w') as f:
+                f.write(inventory.to_ini())
+            print(f"Wrote: {json_path}", file=sys.stderr)
+            print(f"Wrote: {yaml_path}", file=sys.stderr)
+            print(f"Wrote: {ini_path}",  file=sys.stderr)
+
         sys.stdout.write(inventory.to_json())
     else:
         sys.stdout.write("{}")
