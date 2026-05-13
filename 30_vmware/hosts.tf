@@ -7,11 +7,16 @@ locals {
     huge   = { cpu = 2, memory = 8192 }
   }
 
-  # Compute IPs and netmasks for each VM and each interface
-  # Guard lookups against missing `var.networks` entries by computing
-  # per-network local maps with safe defaults.
-  frontend_net = try(var.networks["frontend"], {})
-  backend_net  = try(var.networks["backend"], {})
+  # Per-VM network selection.
+  # `server.network` already drives is_public / region in dns.tf and
+  # security_groups.tf — treat it as the frontend NIC selector.
+  # `server.backend_network` is new and falls back to "backend" for
+  # un-migrated tfvars.
+  vm_fe_key = { for n, s in var.servers : n => coalesce(try(s.network, null), "frontend") }
+  vm_be_key = { for n, s in var.servers : n => coalesce(try(s.backend_network, null), "backend") }
+
+  vm_fe = { for n, _ in var.servers : n => try(var.networks[local.vm_fe_key[n]], {}) }
+  vm_be = { for n, _ in var.servers : n => try(var.networks[local.vm_be_key[n]], {}) }
 
   # Naming note:
   # - `frontend` (var.networks key) = "DMZ publique" / external-facing DMZ (e.g. 129.175.173.0/24).
@@ -24,18 +29,22 @@ locals {
       # Public DMZ (frontend) — only use explicit `public_ip` for DMZ. If absent
       # pass an empty string so templates can choose DHCP or skip static config.
       dmz_ip_v4      = try(server.public_ip, "")
-      dmz_ip_range   = try(local.frontend_net.ip_range, "")
-      dmz_netmask_v4 = (try(local.frontend_net.ip_range, "") != "" ? cidrnetmask(try(local.frontend_net.ip_range, "")) : "")
-      dmz_gateway    = (try(local.frontend_net.ip_range, "") != "" ? cidrhost(try(local.frontend_net.ip_range, ""), 1) : "")
+      dmz_ip_range   = try(local.vm_fe[name].ip_range, "")
+      dmz_netmask_v4 = (try(local.vm_fe[name].ip_range, "") != "" ? cidrnetmask(local.vm_fe[name].ip_range) : "")
+      dmz_gateway    = (try(local.vm_fe[name].ip_range, "") != "" ? cidrhost(local.vm_fe[name].ip_range, 1) : "")
       dmz_dns        = var.dmz_dns_servers
 
       # Internal DMZ (backend) — prefer explicit `private_ip`, else compute from
       # `private_ip_num`. The internal DMZ has its own gateway and packet
       # filtering; both NICs need a gateway so the guest can reach the
       # respective subnet's filter rules.
-      priv1_ip_v4      = (try(server.private_ip, "") != "" ? try(server.private_ip, "") : (try(server.private_ip_num, null) != null ? (try(local.backend_net.ip_range, "") != "" ? cidrhost(local.backend_net.ip_range, server.private_ip_num) : "") : ""))
-      priv1_netmask_v4 = try(local.backend_net.netmask, (try(local.backend_net.ip_range, "") != "" ? cidrnetmask(local.backend_net.ip_range) : ""))
-      priv1_gateway    = (try(local.backend_net.ip_range, "") != "" ? cidrhost(local.backend_net.ip_range, 1) : "")
+      priv1_ip_v4 = (
+        try(server.private_ip, "") != "" ? server.private_ip :
+        (try(server.private_ip_num, null) != null && try(local.vm_be[name].ip_range, "") != "" ?
+        cidrhost(local.vm_be[name].ip_range, server.private_ip_num) : "")
+      )
+      priv1_netmask_v4 = try(local.vm_be[name].netmask, (try(local.vm_be[name].ip_range, "") != "" ? cidrnetmask(local.vm_be[name].ip_range) : ""))
+      priv1_gateway    = (try(local.vm_be[name].ip_range, "") != "" ? cidrhost(local.vm_be[name].ip_range, 1) : "")
 
       # Private network 2 (cluster) was previously wired here as ens256 and removed
       # when the cluster network stopped being used. If you re-introduce a third NIC,
@@ -136,15 +145,15 @@ resource "vsphere_virtual_machine" "vm" {
   # 4. Update configs to use the new disk, detach the old disk, then optionally remove it.
   # This avoids trying to change `thin_provisioned` in-place which the provider disallows.
 
-  # DMZ interface
+  # DMZ interface (frontend NIC #1 — ens192)
   network_interface {
-    network_id   = data.vsphere_network.networks["frontend"].id
+    network_id   = data.vsphere_network.networks[local.vm_fe_key[each.key]].id
     adapter_type = "vmxnet3"
   }
 
-  # Private network 1 (backend)
+  # Private network 1 (backend NIC #2 — ens224)
   network_interface {
-    network_id   = data.vsphere_network.networks["backend"].id
+    network_id   = data.vsphere_network.networks[local.vm_be_key[each.key]].id
     adapter_type = "vmxnet3"
   }
 
