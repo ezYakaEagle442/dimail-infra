@@ -1,48 +1,7 @@
 // Terraform-side generator for the same Ansible dynamic-inventory artifacts
 // produced by 40_ansible/inventory_vmware/__main__.py --write-all.
+// Writes to <module>/generated_inventory/{inventory.json,yaml,ini}.
 //
-// Useful for: airgapped/offline preview, pre-apply diffs, CI inventory snapshots.
-// Both views write to <module>/generated_inventory/{inventory.json,yaml,ini}.
-//
-// SOURCE OF TRUTH:
-//   - TF view: var.servers / var.networks / var.kube_apps (this module).
-//             Reflects tfvars BEFORE apply. No vSphere connection needed.
-//   - PY view: live vSphere read of dimail_metadata custom attribute.
-//             Reflects what's actually deployed.
-//
-// CONVERGENCE STATUS (post fqdn + hostname alignment):
-//   - Groups: ✓ identical set, identical host membership
-//   - Host count: ✓ identical
-//   - INI sections: ✓ identical
-//   - Per-host private_ip / public_ip / ip / env / fqdns: ✓ converge after
-//     `terraform apply` (vSphere metadata refresh) + python re-run
-//
-// REMAINING SEMANTIC DIFFS (won't go away):
-//
-//   TF-only keys (leak from common/metadata.tf merge):
-//     - Is_public, Name, ip, roles                         (all 31 hosts)
-//     - ox-8_app, ox-8_kube, ox-8_access, ox-8_services,
-//       ox-8_source_cidrs, ox-8_targets, ox-8_params       (webfront role)
-//     - sql_server_id                                       (sql_master role)
-//     - external_in_mx, external_in_mx_prio                 (api_server role)
-//     Reason: inv_hostvars = merge(local.metadata[name], {...}). Strip the
-//     merge if you need exact PY parity — but you lose the role-conditional
-//     payload TF already has for free.
-//
-//   PY-only keys (live vSphere read — TF cannot replicate):
-//     - vsphere_custom_attributes  (all 31 hosts, including dimail_metadata JSON blob)
-//     - kube_apps_meta             (1 host, monitor)
-//
-//   Value-shape diffs:
-//     - kube_apps: TF emits list ['ox-8'] (per common/metadata.tf); PY emits
-//       nested dict {'ox-8': {access, app, kube, services, targets, ...}}.
-//       2 hosts affected (webfront01/02). Cosmetic — same info, different shape.
-//
-// ALIGNED FIELDS (after recent edits):
-//   - priv_fqdn / tech_fqdn / ansible_ssh_host → use server map key (not hostname).
-//   - hostname → server map key. The original `server.hostname` field is no
-//     longer exposed in inventory; consult the tfvars or `local.inv_hostname`
-//     if you need the human name override.
 
 locals {
   // ---------- per-host vars ----------
