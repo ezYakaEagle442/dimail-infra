@@ -1,29 +1,21 @@
 #!/usr/bin/env python3
 
-# pip3 install --upgrade git+https://github.com/vmware/vsphere-automation-sdk-python.git
+# Reads inventory metadata from a single vSphere custom attribute named
+# `dimail_metadata` (Terraform writes the JSON payload there). Annotation
+# (notes) and tags are no longer consulted; the REST `vsphere_client` /
+# `requests` setup that previously fetched tags has been removed accordingly.
 
+import atexit
 import json
 import os, sys
 from pyVim.connect import SmartConnect, Disconnect
 from pyVmomi import vim
 import ssl
 
-# fetch tags from VM annotations
-from com.vmware.vapi.std_client import DynamicID
-from vmware.vapi.vsphere.client import create_vsphere_client
-import requests
-import urllib3
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-
 VSPHERE_USER = os.getenv("VSPHERE_USER")
 VSPHERE_PASSWORD = os.getenv("VSPHERE_PASSWORD")
 VSPHERE_SERVER = os.getenv("VSPHERE_SERVER")
 VSPHERE_ALLOW_UNVERIFIED_SSL = os.getenv("VSPHERE_ALLOW_UNVERIFIED_SSL") == "true"
-
-session = requests.session()
-session.verify = False  # or True, depending on your SSL setup
-
-vsphere_client = create_vsphere_client(server=VSPHERE_SERVER, username=VSPHERE_USER, password=VSPHERE_PASSWORD, session=session)
 
 
 # tags associations
@@ -53,24 +45,33 @@ class Inventory():
     def to_json(self):
         return json.dumps(self.inventory)
 
-VSPHERE_USER = os.getenv("VSPHERE_USER")
-VSPHERE_PASSWORD = os.getenv("VSPHERE_PASSWORD")
-VSPHERE_SERVER = os.getenv("VSPHERE_SERVER")
-VSPHERE_ALLOW_UNVERIFIED_SSL = os.getenv("VSPHERE_ALLOW_UNVERIFIED_SSL") == "true"
+si = None
+content = None
 
-if VSPHERE_ALLOW_UNVERIFIED_SSL:
-    context = ssl._create_unverified_context()
-else:
-    context = ssl._create_verified_context()
 
-si = SmartConnect(
-    host=VSPHERE_SERVER,
-    user=VSPHERE_USER,
-    pwd=VSPHERE_PASSWORD,
-    sslContext=context
-)
+def _disconnect_si():
+    if si is not None:
+        try:
+            Disconnect(si)
+        except Exception:
+            pass
 
-content = si.RetrieveContent()
+
+def connect_vcenter():
+    global si, content
+    if not VSPHERE_SERVER:
+        print("Error: VSPHERE_SERVER env var is not set.", file=sys.stderr)
+        sys.exit(1)
+    ctx = ssl._create_unverified_context() if VSPHERE_ALLOW_UNVERIFIED_SSL \
+        else ssl._create_verified_context()
+    si = SmartConnect(
+        host=VSPHERE_SERVER,
+        user=VSPHERE_USER,
+        pwd=VSPHERE_PASSWORD,
+        sslContext=ctx,
+    )
+    atexit.register(_disconnect_si)
+    content = si.RetrieveContent()
 
 def get_obj(content, vimtype, name):
     container = content.viewManager.CreateContainerView(
@@ -79,25 +80,6 @@ def get_obj(content, vimtype, name):
         if obj.name == name:
             return obj
     return None
-
-role_specific_tags = {
-    "sql_master":  [ "sql_server_id" ],
-    "imap_front":  [ "imap_sql" ],
-    "imap_store":  [ "imap_sql" ],
-    "smtp":        [ "smtp_sql" ],
-    "mx":          [ "smtp_sql" ],
-    "api_server":  [ "api_sql" ],
-    "ox":          [ "ox_sql", "ox_name", "ox_store" ],
-    "kube":        [ "kube_flavor" ],
-    "kube_worker": [ "control_plane" ],
-}
-
-role_specific_lists = {
-    "ox":           [ "ox_params" ],
-    "backup_sql" :  [ "backup_sql_src" ],
-    "backup_mail" : [ "backup_mail_src" ],
-    "kubectl":      [ "kubes", "kube_app_names" ],
-}
 
 def build_inventory(resource_pool="resource"):
     inventory = Inventory()
@@ -111,11 +93,36 @@ def build_inventory(resource_pool="resource"):
         print("Available resource pools:", list_resource_pools(content), file=sys.stderr)
         raise Exception("Resource pool introuvable")
 
-    # Load features from authoritative features.yml for mecol group
+    # Load features from authoritative features.yml for mecol group.
+    # Search order: FEATURES_YAML env var → BUNDLE_DATA/features.yml →
+    # repo-relative fallback. Fails gracefully with empty features so the
+    # bundle can run without the file present on the airgapped machine.
     import yaml
-    features_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../dimail-infra-template/group_vars/mecol/features.yml'))
-    with open(features_path, 'r') as f:
-        features_data = yaml.safe_load(f)
+
+    def _find_features_yaml():
+        v = os.getenv("FEATURES_YAML")
+        if v and os.path.isfile(v):
+            return v
+        bd = os.getenv("BUNDLE_DATA")
+        if bd:
+            candidate = os.path.join(bd, "features.yml")
+            if os.path.isfile(candidate):
+                return candidate
+        repo_rel = os.path.abspath(os.path.join(
+            os.path.dirname(__file__),
+            "../../../dimail-infra-template/group_vars/mecol/features.yml",
+        ))
+        if os.path.isfile(repo_rel):
+            return repo_rel
+        return None
+
+    _features_path = _find_features_yaml()
+    if _features_path is None:
+        print("Warning: features.yml not found (set FEATURES_YAML or BUNDLE_DATA). Features will be empty.", file=sys.stderr)
+        features_data = {"features": {}}
+    else:
+        with open(_features_path, "r") as f:
+            features_data = yaml.safe_load(f)
 
     for group in ["mecol", os.environ["DIMAIL_HOSTING"], os.environ["DIMAIL_ENV"]]:
         inventory.inventory[group] = {"hosts": hosts}
@@ -130,49 +137,28 @@ def build_inventory(resource_pool="resource"):
             inventory.inventory["_meta"]["hostvars"][host] = {}
         inventory.inventory["_meta"]["hostvars"][host]["features"] = features_data["features"]
 
-    # --- Setup vsphere_client once per inventory build ---
-    session = requests.session()
-    session.verify = False  # or True, depending on your SSL setup
-    try:
-        vsphere_client = create_vsphere_client(
-            server=VSPHERE_SERVER,
-            username=VSPHERE_USER,
-            password=VSPHERE_PASSWORD,
-            session=session
-        )
-    except Exception as e:
-        print(f"Warning: Could not create vSphere REST client: {e}", file=sys.stderr)
-        vsphere_client = None
-
     for vm in pool.vm:
         name = vm.config.name
-        # Try multiple metadata sources for the Terraform-injected JSON:
-        # 1) VM annotation (preferred)
-        # 2) guestinfo.extraConfig key 'guestinfo.dimail_metadata'
-        # 3) custom attribute named 'dimail_metadata'
+        # Metadata source order:
+        # 1) Custom attribute `dimail_metadata` (Terraform-managed, primary)
+        # 2) `guestinfo.dimail_metadata` in extraConfig (defensive fallback for
+        #    setups that inject the JSON via vApp/guestinfo instead of CA)
+        # Annotation/notes are no longer consulted.
         description = None
-        annotation = getattr(vm.config, 'annotation', None)
-        if annotation:
-            try:
-                description = json.loads(annotation)
-            except json.JSONDecodeError:
-                print(f"Warning: VM '{name}' has invalid JSON annotation, ignoring annotation.", file=sys.stderr)
-
-        # Try custom attribute 'dimail_metadata' (useful for this stack)
-        if description is None:
-            try:
-                custom_fields_mgr = content.customFieldsManager
-                # Map name -> key
-                field_defs = {field.name: field.key for field in custom_fields_mgr.field}
-                vm_custom_values = {val.key: val.value for val in getattr(vm, 'customValue', [])}
-                dimail_key = field_defs.get('dimail_metadata')
-                if dimail_key is not None:
-                    dimail_attr = vm_custom_values.get(dimail_key)
-                    if dimail_attr:
+        try:
+            custom_fields_mgr = content.customFieldsManager
+            field_defs = {field.name: field.key for field in custom_fields_mgr.field}
+            vm_custom_values = {val.key: val.value for val in getattr(vm, 'customValue', [])}
+            dimail_key = field_defs.get('dimail_metadata')
+            if dimail_key is not None:
+                dimail_attr = vm_custom_values.get(dimail_key)
+                if dimail_attr:
+                    try:
                         description = json.loads(dimail_attr)
-                        print(f"Using custom attribute dimail_metadata for VM '{name}'", file=sys.stderr)
-            except Exception as e:
-                print(f"Warning: could not read custom attribute for VM '{name}': {e}", file=sys.stderr)
+                    except json.JSONDecodeError:
+                        print(f"Warning: VM '{name}' has invalid JSON in dimail_metadata custom attribute.", file=sys.stderr)
+        except Exception as e:
+            print(f"Warning: could not read custom attribute for VM '{name}': {e}", file=sys.stderr)
 
         # Try guestinfo/extraConfig if still no valid metadata
         if description is None:
@@ -288,30 +274,37 @@ def build_inventory(resource_pool="resource"):
         inventory.inventory["_meta"]["hostvars"][name] = hostvars
 
         if "kubectl" in description["roles"]:
-            for app_name in hostvars["kube_app_names"]:
-                hostvars[f"{app_name}_app"] = description[f"{app_name}_app"]
-                hostvars[f"{app_name}_kube"] = description[f"{app_name}_kube"]
+            # Keep per-app kube metadata under a nested dict to avoid
+            # creating invalid variable names like 'ox-8_kube'.
+            # Consumers can still access this as hostvars['kube_apps_meta'][app_name].
+            hostvars.setdefault('kube_apps_meta', {})
+            for app_name in hostvars.get("kube_app_names", []):
+                host_meta = {
+                    'app': description.get(f"{app_name}_app"),
+                    'kube': description.get(f"{app_name}_kube"),
+                }
+                hostvars['kube_apps_meta'][app_name] = host_meta
 
-        # TODO: populate storage information
-        # outscale way of life below
-        # blocks = instance["BlockDeviceMappings"]
-        # hostvars["block_dev"] = []
-        # for block in blocks:
-        #     device_name = block["DeviceName"]
-        #     vid = block["Ebs"]["VolumeId"]
-        #     if vid not in volume_ids:
-        #         # Si ce n'est pas un volume externe, ça ne nous intéresse pas.
-        #         continue
-        #     mount_point = get_tag(instance, f"Mount[{device_name}]")
-        #
-        #     hostvars["block_dev"].append({
-        #         "device": device_name,
-        #         "mount": mount_point,
-        #     })
+        storage = []
+        for att in hostvars.get('block_dev', []):
+            if not isinstance(att, dict):
+                continue
+            by_path_suffix = by_path_suffix_for_attachment(att)
+            storage.append({
+                "name": att.get("name"),
+                "mount": att.get("mount"),
+                "unit_number": att.get("unit_number"),
+                "by_path_suffix": by_path_suffix,
+                "by_path_glob": f"/dev/disk/by-path/*{by_path_suffix}",
+            })
+        hostvars["storage"] = storage
 
         if "webfront" in description["roles"]:
             kube_apps = {}
-            kube_apps_names = description["kube_apps"]
+            # Patch A2 (#5): defensive — webfront server with no kube_apps
+            # in metadata no longer raises KeyError. Empty list short-circuits
+            # the loop and `hostvars["kube_apps"]` becomes `{}`.
+            kube_apps_names = description.get("kube_apps", []) or []
             for kube_app_name in kube_apps_names:
                 app = description[f"{kube_app_name}_app"]
                 kube_apps[kube_app_name] = {
@@ -331,20 +324,6 @@ def build_inventory(resource_pool="resource"):
         else:
             hostvars["is_public"] = True
 
-        # --- Tag fetching block ---
-        tags = []
-        if vsphere_client:
-            try:
-                dynamic_id = DynamicID(type='VirtualMachine', id=vm._moId)
-                attached_tag_ids = vsphere_client.tagging.TagAssociation.list_attached_tags(dynamic_id)
-                tags = [vsphere_client.tagging.Tag.get(tag_id).name for tag_id in attached_tag_ids]
-            except Exception as e:
-                print(f"Warning: Could not fetch tags for VM '{name}': {e}", file=sys.stderr)
-        else:
-            print(f"Warning: vSphere REST client not available, cannot fetch tags for VM '{name}'", file=sys.stderr)
-        hostvars["vsphere_tags"] = tags
-        print(f"VM '{name}' tags: {tags}", file=sys.stderr)
-
         # --- Custom attributes block ---
         custom_attrs = {}
         try:
@@ -361,30 +340,16 @@ def build_inventory(resource_pool="resource"):
         print(f"VM '{name}' custom attributes: {custom_attrs}", file=sys.stderr)
 
         # ------------------------------------------------------------------
-        # OPTIONAL: expose the post-deploy marker as a hostvar
-        # The project writes a persistent host fact on the VM filesystem
-        # (/etc/ansible/facts.d/dimail_custom_post.fact). That file is
-        # not directly visible to the vSphere inventory script, but you can
-        # surface the same information here by copying it into a vSphere
-        # custom attribute or by applying a tag when the `50_ansible_custom`
-        # role runs. Below are two optional examples to set a hostvar
-        # `custom_post_applied` from either a custom attribute or a tag.
-        # Keep these lines commented until you decide to enable this.
+        # OPTIONAL: expose the post-deploy marker as a hostvar via the
+        # custom attribute `dimail_custom_post`. Populate that CA from the
+        # `50_ansible_custom` role (vSphere REST API or govc) when you want
+        # the inventory to surface deployment progress.
         #
-        # # Option 1: from vSphere custom attribute named 'dimail_custom_post'
         # marker_val = custom_attrs.get('dimail_custom_post')
-        # if marker_val is not None:
-        #     # Accept common truthy values (1/true/yes/applied)
-        #     hostvars['custom_post_applied'] = str(marker_val).lower() in ['1','true','yes','applied']
-        # else:
-        #     hostvars['custom_post_applied'] = False
-        #
-        # # Option 2: from a vSphere tag e.g. 'dimail_custom_post_applied'
-        # # hostvars['custom_post_applied'] = 'dimail_custom_post_applied' in tags
-        #
-        # Note: to populate the custom attribute or tag you must update
-        # the VM's vSphere metadata when running `50_ansible_custom` (for
-        # example via the vSphere REST API or an external process).
+        # hostvars['custom_post_applied'] = (
+        #     str(marker_val).lower() in ['1', 'true', 'yes', 'applied']
+        #     if marker_val is not None else False
+        # )
         # ------------------------------------------------------------------
 
     return inventory
@@ -413,6 +378,13 @@ def list_resource_pools(content):
     return pools
 
 if __name__ == '__main__':
+    connect_vcenter()
+
+    if len(sys.argv) > 1 and sys.argv[1] == '--list-pools':
+        pools = list_resource_pools(content)
+        print("Available resource pools:", pools)
+        sys.exit(0)
+
     DIMAIL_CONFIG_PATH = os.environ['DIMAIL_CONFIG_PATH']
     DIMAIL_ENV = os.environ['DIMAIL_ENV']
     DIMAIL_HOSTING = os.environ['DIMAIL_HOSTING']
@@ -440,12 +412,6 @@ if __name__ == '__main__':
                 value = "******"
             print(f"{key}: {value}", file=sys.stderr)
         print("=======================", file=sys.stderr)
-
-    # List resource pools if requested
-    if len(sys.argv) > 1 and sys.argv[1] == '--list-pools':
-        pools = list_resource_pools(content)
-        print("Available resource pools:", pools)
-        sys.exit(0)
 
     if len(sys.argv) == 1 or sys.argv[1] == '--list':
         inventory = build_inventory(resource_pool=RESOURCE_POOL)
