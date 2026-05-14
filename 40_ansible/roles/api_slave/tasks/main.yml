@@ -54,13 +54,19 @@
     - api_dovecot_kick.sh
   tags: [api, apislave]
 
+# Le code de api_update_stuff pour décider s'il faut re-hash la map globale
+# des certificats en plus compliqué, il faut lire le fichier certs-api, en
+# extraire les noms de tous les fichiers de certificat, et si un seul est plus
+# récent, il faut rehash. Autant faire appel à ce script, plutôt que le recoder
+# entièrement ici.
 - name: Re-hash the SSL certs map for postfix, every monday at 8:10am
   ansible.builtin.cron:
     name: hash the postfix certs map
     weekday: 1
     hour: 8
     minute: 10
-    job: /usr/sbin/postmap -o -F /opt/certs/config/postfix/certs-api; /usr/sbin/service postfix reload
+#    job: /usr/sbin/postmap -o -F /opt/certs/config/postfix/certs-api; /usr/sbin/service postfix reload
+    job: /usr/bin/api_update_stuff.sh
     cron_file: postmap-api-certs
     user: root
   when: '"smtp" in group_names'

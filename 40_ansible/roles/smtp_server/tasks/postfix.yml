@@ -35,7 +35,7 @@
 
 - name: Re-hash the SSL certs map for postfix, every monday at 8am
   ansible.builtin.cron:
-    name: hash the postfix certs map
+    name: hash the postfix certs map (certs)
     weekday: 1
     hour: 8
     minute: 0

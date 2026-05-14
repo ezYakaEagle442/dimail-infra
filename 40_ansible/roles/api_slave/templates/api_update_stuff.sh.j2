@@ -62,7 +62,18 @@ service dovecot reload
 {% endif %}
 
 {% if 'smtp' in group_names %}
-if [ /opt/certs/config/postfix/certs-api -nt /etc/postfix/certs-global.db ]; then
+rehash=$(cat /opt/certs/config/postfix/certs-api | while read domain files; do
+	for file in $files; do
+		if [ $file -nt /etc/postfix/certs-global.db ]; then
+			echo oui
+			# echo "Le fichier $file est plus recent. Remap." 1>&2
+			exit
+		fi
+	done
+done)
+# echo "Rehash: $rehash"
+if [ $rehash == "oui" ]; then
+	# echo "Je postmap"
 	# -o : do not drop root privileges, required to be able to read the private keys.
 	postmap -o -F /etc/postfix/certs-global
 	service postfix reload
