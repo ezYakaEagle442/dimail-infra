@@ -72,7 +72,7 @@ rehash=$(cat /opt/certs/config/postfix/certs-api | while read domain files; do
 	done
 done)
 # echo "Rehash: $rehash"
-if [ $rehash == "oui" ]; then
+if [ "$rehash" == "oui" ]; then
 	# echo "Je postmap"
 	# -o : do not drop root privileges, required to be able to read the private keys.
 	postmap -o -F /etc/postfix/certs-global
