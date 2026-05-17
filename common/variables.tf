@@ -116,6 +116,7 @@ variable "servers" {
     backup_mail_src       = optional(list(string))
     backup_sql_src        = optional(list(string))
     api_sql               = optional(string)
+    idp_flavor            = optional(string)
     imap_sql              = optional(string)
     smtp_sql              = optional(string)
     object_store_flavor   = optional(string)
@@ -389,6 +390,13 @@ variable "servers" {
       contains(["file", "s3"], server.ox_store) || (can(var.servers[server.ox_store]) ? contains(var.servers[server.ox_store].roles, "object_store") : false)
     ] : [] ]))
     error_message = "The 'ox_store' must targets an 'object_store' server, or 'file' or 's3'"
+  }
+  validation {
+    # If server has role 'idp' it must have 'idp_flavor'
+    condition = alltrue(flatten([for name, server in var.servers : contains(server.roles, "idp") ? [
+      server.idp_flavor != null
+    ] : [] ]))
+    error_message = "With role 'object_store' the 'object_store_flavor' attribute is required."
   }
 # Will be checked in the wireguard variable to avoid cycling
 #  validation {

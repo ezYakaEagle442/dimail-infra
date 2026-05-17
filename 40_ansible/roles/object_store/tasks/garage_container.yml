@@ -3,7 +3,7 @@
     name: includes/create_user
   vars:
     system_username: garage
-  tags: [object_store]
+  tags: [store, garage]
 
 - name: Generate config file
   ansible.builtin.template:
@@ -13,7 +13,7 @@
     group: garage
     mode: u=rx,g=r,o=
   notify: "Restart garage"
-  tags: [object_store]
+  tags: [store, garage]
 
 - name: Create directories
   ansible.builtin.file:
@@ -28,7 +28,7 @@
   loop_control:
     loop_var: filepath
   notify: "Restart garage"
-  tags: [object_store]
+  tags: [store, garage]
 
 - name: Install garage container
   ansible.builtin.include_role:
@@ -53,4 +53,4 @@
       env:
         RUST_LOG: "garage=debug"
       hostname: garage
-  tags: [object_store]
+  tags: [store, garage]

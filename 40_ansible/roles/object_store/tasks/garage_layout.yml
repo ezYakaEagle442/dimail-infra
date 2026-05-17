@@ -4,11 +4,11 @@
     headers:
       Authorization: "Bearer {{ object_store[hostname].admin_token }}"
   register: cluster_status
-  tags: [object_store]
+  tags: [store, garage]
 
 - name: Apply layout if not ready
   when: cluster_status.json.nodes[0].role is none
-  tags: [object_store]
+  tags: [store, garage]
   block:
     - name: Build layout body
       ansible.builtin.set_fact:
@@ -18,12 +18,12 @@
               zone: "{{ hostname }}"
               tags: []
               capacity: 10000000000
-      tags: [object_store]
+      tags: [store, garage]
 
     - name: Show layout body
       ansible.builtin.debug:
         var: layout_body
-      tags: [object_store, never]
+      tags: [store, garage, never]
 
     - name: Stage layout
       ansible.builtin.uri:
@@ -34,12 +34,12 @@
         body_format: json
         body: "{{ layout_body | to_json }}"
       register: stage_result
-      tags: [object_store]
+      tags: [store, garage]
 
     - name: Debug stage result
       ansible.builtin.debug:
         var: stage_result.json
-      tags: [object_store, never]
+      tags: [store, garage, never]
 
     - name: Apply layout
       ansible.builtin.uri:
@@ -50,4 +50,4 @@
         body_format: json
         body:
           version: 1
-      tags: [object_store]
+      tags: [store, garage]

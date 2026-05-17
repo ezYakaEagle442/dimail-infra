@@ -1,0 +1,62 @@
+- name: Create rauthy user
+  ansible.builtin.include_role:
+    name: includes/create_user
+  vars:
+    system_username: rauthy
+  tags: [idp, rauthy]
+
+- name: Create directories
+  ansible.builtin.file:
+    path: "{{ directory }}"
+    state: directory
+    owner: rauthy
+    group: rauthy
+    mode: u=rwx,g=,o=
+  loop:
+    - /home/rauthy/data
+    - /home/rauthy/bootstrap
+  loop_control:
+    loop_var: directory
+  tags: [idp, rauthy]
+
+- name: Generate config files
+  ansible.builtin.template:
+    src: "{{ config_file }}.j2"
+    dest: "/home/rauthy/{{ config_file }}"
+    owner: rauthy
+    group: rauthy
+    mode: u=rw,g=,o=
+  loop:
+    - config.toml
+    - bootstrap/dudule.json
+  loop_control:
+    loop_var: config_file
+  tags: [idp, rauthy]
+
+- name: Install rauthy container
+  ansible.builtin.include_role:
+    name: includes/podman_service
+  vars:
+    username: rauthy
+    container:
+      name: rauthy
+      image: ghcr.io/sebadob/rauthy:0.35.0 
+      state: stopped
+      pull: newer
+      ports:
+        - "8010:8443"
+      volumes:
+        - "/home/rauthy/config.toml:/app/config.toml:z"
+        - "/home/rauthy/data:/app/data"
+        - "/home/rauthy/bootstrap:/app/bootstrap"
+      env:
+        BOOTSTRAP_ADMIN_EMAIL: "{{ idp.admin_email }}"
+        BOOTSTRAP_ADMIN_PASSWORD_PLAIN: "{{ idp.admin_password }}"
+        BOOTSTRAP_API_KEY: "{{ lookup('ansible.builtin.template', 'api_key.json.j2') | ansible.builtin.b64encode }}"
+        BOOTSTRAP_API_KEY_SECRET: "{{ idp.api_key_secret }}"
+        PROXY_MODE: "true"
+        TRUSTED_PROXIES: "{{ hostvars[groups['webfront'].0].private_ip }}"
+        RUST_BACKTRACE: "full"
+        PUB_URL: "auth.{{ tech_domain.name }}"
+      hostname: rauthy
+  tags: [idp, rauthy]
