@@ -60,7 +60,7 @@
     weekday: 1
     hour: 8
     minute: 10
-    job: /usr/sbin/postmap -o -F /opt/certs/config/postfix/certs-api; /usr/sbin/service postfix reload
+    job: /usr/sbin/postmap -o -F /etc/postfix/certs-global; /usr/sbin/service postfix reload
     cron_file: postmap-api-certs
     user: root
   when: '"smtp" in group_names'
