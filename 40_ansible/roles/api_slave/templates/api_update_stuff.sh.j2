@@ -71,6 +71,9 @@ rehash=$(cat /opt/certs/config/postfix/certs-api | while read domain files; do
 		fi
 	done
 done)
+if [ /opt/certs/config/postfix/certs-api -nt /etc/postfix/certs-global.db ]; then
+	rehash="oui"
+fi
 # echo "Rehash: $rehash"
 if [ "$rehash" == "oui" ]; then
 	# echo "Je postmap"
