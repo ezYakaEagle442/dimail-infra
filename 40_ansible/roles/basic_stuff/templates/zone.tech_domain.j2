@@ -9,5 +9,6 @@ ns1                            IN   A          {{ hostvars[groups['mecol'].0].pu
 mx.{{ tech_domain.name }}.       IN   A     {{ hostvars[groups['smtp'].0].public_ip }}
 imap.{{ tech_domain.name }}.     IN   A     {{ hostvars[groups['imap_front'].0].public_ip }}
 smtp.{{ tech_domain.name }}.     IN   A     {{ hostvars[groups['smtp'].0].public_ip }}
-webmail.{{ tech_domain.name }}.  IN   A     {{ hostvars[groups['webfront'].0].public_ip}}
+webmail.{{ tech_domain.name }}.  IN   A     {{ hostvars[groups['webfront'].0].public_ip }}
 soap.{{ tech_domain.name }}.     IN   A     {{ hostvars[groups['webfront'].0].public_ip }}
+auth.{{ tech_domain.name }}.     IN   A     {{ hostvars[groups['webfront'].0].public_ip }}

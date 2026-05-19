@@ -69,6 +69,7 @@
         DIMAIL_DEFAULT_CLIENT: "{{ dimail_oidc.default_client_id }}"
         FORWARDED_ALLOW_IPS: "{{ groups['webfront'] | map('extract', hostvars, ['private_ip']) | join(',') }}"
         SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+        REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
       publish:
         - "8005:8005"
       stop_signal: 9 # SIGKILL

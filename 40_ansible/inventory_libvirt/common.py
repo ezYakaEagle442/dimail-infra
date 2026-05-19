@@ -9,6 +9,7 @@ role_specific_tags = {
     "kube":         [ "kube_flavor" ],
     "kube_worker":  [ "control_plane" ],
     "object_store": [ "object_store_flavor" ],
+    "idp":          [ "idp_flavor" ],
 }
 
 role_specific_lists = {

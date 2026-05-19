@@ -6,6 +6,7 @@ locals {
     "mx"         = ["mx"]
     "smtp"       = ["smtp"]
     "imap_front" = ["imap"]
+    "idp"        = ["auth"]
     "webfront"   = concat(["webmail", "soap"], local.has_oidc ? ["oidc"] : [])
   }
 

@@ -6,4 +6,4 @@
     - garage_bucket.yml
   loop_control:
     loop_var: task
-  tags: [object_store]
+  tags: [store, garage]

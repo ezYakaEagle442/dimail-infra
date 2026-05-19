@@ -1,0 +1,35 @@
+server {
+	listen 80;
+	listen [::]:80;
+
+	server_name auth.{{ tech_domain.name }};
+
+	# Redirect all HTTP requests to HTTPS with a 301 Moved Permanently response.
+	include /etc/nginx/letsencrypt/*.conf;
+{% if idp_ssl_certificate.stat.exists %}
+	location / {
+		return 301 https://$host$request_uri;
+	}
+{% endif %}
+}
+
+{% if idp_ssl_certificate.stat.exists %}
+server {
+        # SSL configuration
+        listen 443 ssl http2;
+        listen [::]:443 ssl http2;
+
+        server_name auth.{{ tech_domain.name }};
+        ssl_certificate /etc/letsencrypt/live/{{ tech_domain.cert_name }}/fullchain.pem;
+        ssl_certificate_key /etc/letsencrypt/live/{{ tech_domain.cert_name }}/privkey.pem;
+
+        location / {
+                proxy_pass https://{{ hostvars[groups['idp'].0].private_ip }}:8010/;
+                proxy_set_header  Host $host;
+                proxy_set_header  X-Real-IP $remote_addr;
+                proxy_set_header  X-Forwarded-Proto https;
+                proxy_set_header  X-Forwarded-For $remote_addr;
+                proxy_set_header  X-Forwarded-Host $remote_addr;
+        }
+}
+{% endif %}
