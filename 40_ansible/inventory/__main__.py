@@ -55,10 +55,9 @@ class Inventory():
             hostvars["priv_fqdn"] = metadata.priv_fqdn
             hostvars["tech_fqdn"] = metadata.tech_fqdn
             
-            # ip = res["ip_ids"][server["private_nics"][0]["ipam_ip_ids"][0]]["address"]
             hostvars["private_ip"] = metadata.private_ip
             hostvars["is_public"] = metadata.is_public
-            if server.is_public():
+            if server.is_public() or metadata.public_ip is not None:
                 hostvars["public_ip"] = metadata.public_ip
     
             roles = metadata.roles
