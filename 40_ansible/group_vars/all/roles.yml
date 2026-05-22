@@ -1,5 +1,6 @@
 using_role:
   api_server:        "{{ 'api_server'   in groups and groups['api_server'] | length > 0 }}"
+  imap_store:        "{{ 'imap_store'   in groups and groups['imap_store'} | length > 0 }}"
   ldap_server:       "{{ 'ldap_server'  in groups and groups['ldap_server'] | length > 0 }}"
   ox:                "{{ 'ox'           in groups and groups['ox'] | length > 0 }}"
   solr:              "{{ 'solr'         in groups and groups['solr'] | length > 0 }}"
