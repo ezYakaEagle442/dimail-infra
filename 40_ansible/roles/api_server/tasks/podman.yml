@@ -113,7 +113,7 @@
         DIMAIL_MYSELF: "{{ env_name }}"
         DIMAIL_OTHERS: "{{ [api_password] | map('compute_api_others', platforms, env_name) | first | to_json }}"
         DIMAIL_LOG: "normal"
-        DIMAIL_DEFAULT_IMAP_STORE: "{{ groups['imap_store'].0 }}"
+        DIMAIL_DEFAULT_IMAP_STORE: "{{ api_default_imap_store }}"
         DIMAIL_USE_CODE_FEATURE: "true"
         FORWARDED_ALLOW_IPS: "{{ groups['webfront'] | map('extract', hostvars, ['private_ip']) | join(',') }}"
         SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt

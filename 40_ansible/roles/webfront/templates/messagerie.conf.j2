@@ -64,6 +64,8 @@ server {
 		proxy_set_header X-Real-IP $remote_addr;
 		proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 		proxy_set_header X-Forwarded-Proto $scheme;
+		proxy_redirect http://{{ kube_oidc.keys()[0] }}.ox8-oidc.priv.{{ host_domain.name }}:8888/ https://{{ dimail_oidc.domain_name }}/;
+		proxy_redirect http://{{ dimail_oidc.domain_name }}/ https://{{ dimail_oidc.domain_name }}/;
 	}
 
 	root /var/www/html;

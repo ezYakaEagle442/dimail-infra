@@ -52,3 +52,14 @@
       - "default_webmail is defined"
       - "default_webmail in hostvars[groups['webfront'].0]['available_webmails']"
   tags: [check, check_env]
+
+- name: Check we have default imap store
+  when: using_role.imap_store and using_role.api_server
+  delegate_to: groups['api_server'].0
+  ansible.builtin.assert:
+    quiet: true
+    fail_msg: >-
+      default imap store is not defined, meaning you have more than one imap_store. Congrats !
+    that:
+      - "api_default_imap_store in groups['imap_store']"       
+  tags: [check, check_env]

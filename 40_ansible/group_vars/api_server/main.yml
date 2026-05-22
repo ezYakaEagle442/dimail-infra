@@ -2,3 +2,11 @@ api_sql_master: "{{ api_sql | get_sql_master }}"
 api_sql_slave: "{{ api_sql | get_sql_slave }}"
 api_sql_slave_port: "{{ hostvars[api_sql_slave].backup_sql_ports[api_sql_master] if api_sql_slave != api_sql_master else 3306 }}"
 api_all_sql_servers: "{{ all_sql_servers[api_sql_master] }}"
+
+api_default_imap_store: >-
+  {%- if groups['imap_store'] | length == 1 -%}
+    {{ groups['imap_store'].0 }}
+  {%- else -%}
+    {{ default_imap_store }}
+  {%- endif -%}
+
