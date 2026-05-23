@@ -72,6 +72,8 @@ def fail2ban_config(hostname, groups, hostvars):
         # Il ne faut pas ban les serveurs KUBE des appli 'ox8' et 'ox8-oidc'
         smtp_ips = (
             _hosts_in_group('ox', groups, hostvars) + 
+            _hosts_in_group('kube', groups, hostvars) +
+            _hosts_in_group('kube_worker', groups, hostvars) +
             _hosts_for_kubeapp('ox8', groups, hostvars) + 
             _hosts_for_kubeapp('ox8-oidc', groups, hostvars)
         )
