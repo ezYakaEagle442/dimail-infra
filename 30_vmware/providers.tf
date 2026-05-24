@@ -10,6 +10,10 @@ terraform {
       source  = "go-gandi/gandi"
       # version can be pinned by the operator if desired
     }
+    local = {
+      source  = "hashicorp/local"
+      version = "~> 2.1"
+    }
   }
 }
 
@@ -23,4 +27,8 @@ provider "vsphere" {
 provider "gandi" {
   # Prefer the Personal Access Token variable; fall back to legacy api_key if set
   personal_access_token = var.gandi_personal_access_token != "" ? var.gandi_personal_access_token : var.gandi_api_key
+}
+
+# Local provider for writing generated files from Terraform
+provider "local" {
 }
