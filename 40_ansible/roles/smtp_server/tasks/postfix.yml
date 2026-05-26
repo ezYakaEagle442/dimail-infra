@@ -113,6 +113,7 @@
     - transport
     - transport_mysql_inactive_domain.cf
     - transport_mysql_domain.cf
+    - transport_mysql_forward.cf
     - transport_mysql_user.cf
     - transport_mysql_wait.cf
     - virtual_aliases_mysql.cf
