@@ -137,3 +137,20 @@
           SET domain = SUBSTRING_INDEX(login, '@', -1)
           WHERE domain IS NULL
   tags: [smtp, smtpdb]
+
+- name: Create table 'forwards' in database 'postfix'
+  ansible.builtin.include_role:
+    name: includes/create_db_table
+  vars:
+    db_name: postfix
+    db_server: "{{ smtp_sql_master }}"
+    table_name: forwards
+    create_table_query: |
+      CREATE TABLE forwards (
+        domain varchar(128),
+        username varchar(128),
+        nexthop varchar(200),
+        PRIMARY KEY (domain, username)
+      ) 
+    updates: []
+  tags: [smtp, smtpdb] 

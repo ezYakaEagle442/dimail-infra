@@ -1,0 +1,5 @@
+hosts = {{ hostvars[smtp_sql_slave].private_ip }}:{{ smtp_sql_slave_port }}
+user = postfix
+password = {{ mysql_postfix_pwd }}
+dbname = postfix
+query = SELECT nexthop FROM forwards WHERE username = SUBSTRING_INDEX('%u', '+', 1) AND domain = '%d'
